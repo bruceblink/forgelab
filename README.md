@@ -23,7 +23,7 @@ flowchart LR
 
 ## 当前状态
 
-当前 `main` 为 `daafc67864f2ecf5b645885572a9209890cc36f0`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
+当前 `main` 为 `f243eb3fb00333a1fdc67674b6102b63c07586ce`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
 
 - P0 浏览器内固定实验、真实 Guest 退出、验收检查、负向控制和输出限制已完成。
 - P1a 已移除旧 API 与 Native Runner。
@@ -66,6 +66,8 @@ pnpm run dev
 ```
 
 构建脚本会核对 Unkernel 发布包、内核和 Go 工具链摘要。静态发布只包含 `web/dist`，不包含负向测试资源。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
+
+最近一次生产部署为 Cloudflare Pages 部署 `99cfc643`，对应提交 `f243eb3`。站点受 Cloudflare Access 账户邮箱策略保护。
 
 ## 贡献流程
 
