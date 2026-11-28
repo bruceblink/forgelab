@@ -1,21 +1,116 @@
-# ForgeLab 架构 v0.2（固定 fixture 已验证）
+# ForgeLab 架构 v0.3
 
-## 产品边界
+本文描述 ForgeLab 当前主线的浏览器运行边界、实验生命周期和静态发布关系。图中的箭头表示真实的数据或控制流。
 
-面向已有编程经验的系统工程研究者。实验是问题、行为契约、代码、测试和复盘，不是视频课程。当前只运行固定 Go errgroup 参考实现。后续支持在 Guest 内修改、编译、执行；不构建服务端多租户平台，不把客户端结果当可信认证。
+## 术语与命名
 
-## 运行架构
+| 术语 | 中文名称 | 职责 | 不包含的职责 |
+|---|---|---|---|
+| Browser SPA | 浏览器单页应用 | 展示实验、收集本地输入、显示运行证据 | 不提供服务端 API，不证明结果可信 |
+| Experiment Registry | 实验注册表 | 将实验标识和固定版本映射到同源资源 | 不接受请求拼接路径、命令或环境变量 |
+| Host Supervisor | 宿主监督器 | 校验请求、创建 Worker、观察 deadline、处理取消和终态 | 不直接执行 Guest 命令 |
+| Dedicated Web Worker | 独立 Web Worker | 为一次运行承载 Unkernel，隔离运行消息和资源 | 不承担持久队列，不保证宿主 OS 资源立即回收 |
+| Unkernel | Unkernel 执行引擎 | 在浏览器内创建 Linux ARM64 Guest，执行固定程序 | 不访问 Guest 外网，不调用宿主命令 |
+| Guest | Linux Guest | 复制已校验资源，编译、链接并执行实验程序 | 不挂载主机目录，不接收宿主凭据 |
+| Static Hosting | 静态托管 | 提供同源 HTML、JavaScript、Wasm、SDK 和固定实验资源 | 不运行计算 Worker，不保存实验任务 |
 
-静态托管 → Browser SPA → Experiment Registry → Host Supervisor → Dedicated Web Worker → Unkernel（base Linux ARM64）→ 固定实验。用户侧无 Native/Container fallback。每次运行新建 Worker，正常先停止 Guest 再终止 Worker，异常直接终止 Worker。旧 Go API 和 Native Runner 已从工作树清理，历史实现保留在 Git 历史。保留 v1 请求、终态及结果字段语义；浏览器传递结构化事件而非 stdout JSONL。没有持久任务队列，关闭页面任务中止。Guest 网络未配置，不挂载主机目录、不传入凭据或宿主执行回调。
+“Runner”在本文中指浏览器内的无状态实验执行接口。它保留 `runner/contract/v1` 的请求、事件和结果语义。它不指历史 Native Runner。
 
-## 资源与信任
+## 系统边界与数据流
 
-构建阶段从固定 GitHub Release 获取 SDK，核对包与内核 SHA-256；Go vendor 依赖离线交叉编译 ARM64 fixture，生成同源 manifest。浏览器核验实际 bytes，Guest 从只读 9p 复制后再次校验。主线程监督 1–120 秒 deadline；后台节流不是硬实时；64 KiB 原始合并日志，截断不能成功。客户端可信边界限于本地学习；WebAssembly 与 Worker 不自动等同于生产沙箱。256 MiB 为 Guest 预算而非宿主总 RSS。
+```mermaid
+flowchart LR
+    U[研究者] --> SPA[Browser SPA<br/>实验 UI、Registry]
+    HOST[Static Hosting<br/>Cloudflare Pages] --> SPA
+    SPA --> SUP[Host Supervisor<br/>validate / deadline / cancel]
+    SUP --> WORKER[Dedicated Web Worker<br/>每次运行一实例]
+    ASSET[同源固定资源<br/>Wasm、SDK、manifest、fixture、Lab Pack] --> WORKER
+    WORKER --> ENGINE[Unkernel<br/>浏览器内 Linux ARM64]
+    ENGINE --> GUEST[Guest<br/>只读 9p + 临时内存文件系统]
+    GUEST --> PROGRAM[固定 fixture<br/>或 Guest 内 Go compile/link]
+    SPA -. P3 计划：源码、结果、笔记 .-> IDB[(IndexedDB)]
+    SPA -. 不连接 .-> OUT[排除范围<br/>Go API、Node Runner、容器池、数据库、Wisp]
+```
 
-## 生命周期
+静态托管只提供资源。页面创建 Host Supervisor，Host Supervisor 为每次运行创建一个新的 Dedicated Web Worker。Worker 在 Unkernel 中加载内核和固定资源，再启动 Guest 程序。编辑模式的编译器、依赖档案和用户源码也在 Guest 内处理。
 
-queued → running → succeeded / failed / timeout / cancelled；invalid request 仅 failed。退出码为 0、五项通过且恰好一次、摘要有效、日志未截断和 Guest 停止均是成功前提。异常销毁 Worker，不将丢失出口视为通过。协议见 runner/contract/v1/contract.md；固定 fixture 的基础行为已由 PR #2 的 Chromium CI 证明；运行中超时、资源回收和编辑编译仍需扩展验证。
+Guest 不配置外部网络，不挂载主机目录，不接收凭据或宿主执行回调。浏览器只校验同源资源和 SHA-256 摘要。客户端结果属于本地学习证据，不是可信服务端认证。
 
-## 数据与发布
+## 单次运行时序
 
-P0 无数据库。P3 IndexedDB 保存实验版本、源码、结果和笔记，提供导入导出。P4 离线缓存和版本协商。Cloudflare 只服务静态文件；同源 SDK、Wasm 和 fixture，_headers 配置跨源隔离。不得把 Wisp/R2/付费计算提前纳入。当前发布前置条件见 DEVELOPMENT_PLAN.md。
+```mermaid
+sequenceDiagram
+    actor User as 研究者
+    participant SPA as Browser SPA
+    participant Host as Host Supervisor
+    participant Worker as Dedicated Web Worker
+    participant VM as Unkernel Guest
+    participant Proc as Guest 程序
+
+    User->>SPA: 选择实验并提交运行参数
+    SPA->>Host: run_id、experiment、revision、timeout_ms
+    Host->>Host: 校验请求并发送 queued、running
+    Host->>Worker: postMessage(request 或 {request, source})
+    Worker->>VM: 加载同源 Wasm、SDK、manifest 和固定资源
+    VM->>VM: 校验摘要并启动 Guest
+    alt 编辑模式
+        Worker-->>Host: loading_toolchain、compiling、linked
+        VM->>VM: 编译并链接用户源码
+    end
+    VM->>Proc: 启动固定验收命令
+    Proc-->>Worker: stdout / stderr
+    Worker-->>Host: guest_output 和运行结果
+    Host->>Worker: 结果前检查 AbortSignal 或 deadline
+    Host->>Worker: 终止 Worker
+    Host-->>SPA: succeeded、failed、timeout 或 cancelled
+    SPA-->>User: 阶段、检查项、日志和结构化结果
+```
+
+正常终态要求 Guest 先完成 `vm.stop()`，再调用 `Worker.terminate()`。异常终态直接终止 Worker。浏览器没有 Worker join API，因此不把 Worker 消失解释为宿主 OS 资源已全部回收。后台页面节流会影响时间精度。
+
+## 构建与静态发布
+
+```mermaid
+flowchart TD
+    SRC[实验源码与 vendor 依赖] --> BUILD1[构建固定 ARM64 fixture]
+    GO[Go 1.27.4 官方工具链] --> BUILD2[生成 Go Lab Pack]
+    UNK[固定 Unkernel Release] --> VERIFY[核对发布包与内核 SHA-256]
+    BUILD1 --> VERIFY2[生成 manifest 与 artifact digest]
+    BUILD2 --> VERIFY2
+    VERIFY --> PACKAGE[web/public 静态资源]
+    VERIFY2 --> PACKAGE
+    PACKAGE --> CHECK[真实 Chromium 正向验收<br/>逐文件摘要与大小检查]
+    CHECK --> PREVIEW[Cloudflare Pages 预览]
+    PREVIEW --> PRODUCTION[通过发布检查后发布正式版本]
+    NEG[负向测试资源] -. 只进入 CI .-> CHECK
+    NEG -. 不进入 .-> PACKAGE
+```
+
+构建脚本拒绝不匹配的 Go 版本、Unkernel 发布包或内核摘要。静态包只包含正向验收所需资源。负向 fixture 只用于 CI 控制，不进入发布目录。发布前需要完成许可证、第三方声明和 Unkernel 对应源码审核。
+
+## 生命周期与成功条件
+
+运行状态为 `queued → running → succeeded / failed / timeout / cancelled`。无效请求只产生一个 `failed` 事件。
+
+只有以下条件同时满足时才返回成功：
+
+1. 固定 artifact 摘要匹配。
+2. Guest 程序退出码为 `0`。
+3. 五项注册验收检查各出现一次并全部通过。
+4. 合并日志未截断。
+5. Guest 已完成停止。
+
+取消和超时由 Host Supervisor 的 `AbortSignal`、单调时钟和 Worker 终止处理。超时不是 Guest 响应的结果。清理失败显式返回失败结果。
+
+## 资源与信任边界
+
+- 固定参考模式使用 256 MiB Guest、单 vCPU 和 64 KiB 合并日志上限。
+- 编辑编译模式使用 768 MiB Guest、单 vCPU 和 120000 毫秒最大 deadline。
+- 资源加载使用同源请求、大小上限和 SHA-256 校验。
+- 9p 只暴露已校验的只读资源，Guest 内再复制并校验实际文件。
+- 用户源码限制为一个不超过 64 KiB 的 Go 文件和固定依赖集合。
+- WebAssembly 与 Worker 不自动等同于经过认证的生产多租户沙箱。
+
+## 后续边界
+
+P3 增加 IndexedDB 以保存实验版本、源码、结果和笔记，并提供导入、导出、重置和配额错误提示。P4 增加离线缓存和版本协商。P5 再评估 Zig、Rust 和其他 Linux 实验。除非单独完成机制验证，不引入虚拟网络、多 Guest、快照或远程执行服务。
