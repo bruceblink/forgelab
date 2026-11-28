@@ -2,7 +2,7 @@
 
 当前使用 Cloudflare Pages 静态托管，不引入计算实例。项目名称为 `forgelab`，生产域名为 `forgelab-11q.pages.dev`。GitHub 仓库 `bruceblink/forgelab` 的 `main` 分支已启用生产自动部署，主域和预览域当前开放访问。不创建付费服务，不启用 Functions。登录鉴权列入后续阶段。
 
-最近一次成功部署为 `a2867f68`，对应提交 `c5d92369a81ba2c596a8c853316d19ebb48c8466`。部署 URL 为 `https://a2867f68.forgelab-11q.pages.dev`，主域和预览域当前开放访问。
+最近一次成功部署为 `4def1894`，对应提交 `cc71e6d9ff242ac6f1eaf17c516478e0fa1b3cde`。部署 URL 为 `https://4def1894.forgelab-11q.pages.dev`，主域和预览域当前开放访问。
 
 ## 构建与交付
 

@@ -12,7 +12,7 @@
 | Field Station | Personal 与 Administrator 工作区 | 切换个人和管理员空间、展示实验目录、静态发布检查、访问角色、许可证记录 | 已完成 |
 | Signal Console | 实验详情与调试区 | 源码编辑、运行控制、Guest 阶段、验收检查、输出和结构化结果 | 已完成 |
 
-三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，实验调试区保持现有 Runner Contract 和元素 ID。后续增加 IndexedDB 后，进度、源码和运行记录接入本地数据层。登录鉴权单独规划，接入前保持开放部署。
+三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，Signal Console 保持现有 Runner Contract 和元素 ID。Personal 活动记录写入 IndexedDB，并保留本地存储回退。实现提交为 `cc71e6d`，生产部署为 `4def1894`。登录鉴权单独规划，接入前保持开放部署。
 
 ## PR 纪律
 
