@@ -1,6 +1,6 @@
 # Cloudflare 静态托管
 
-当前选择 Pages Direct Upload（静态文件托管，不引入计算实例）。Workers Static Assets 仍可作为同等备选。当前仓库没有已确认的 ForgeLab Cloudflare 项目；不创建付费服务，不自动部署生产。
+当前使用 Cloudflare Pages 静态托管，不引入计算实例。项目名称为 `forgelab`，生产域名为 `forgelab-11q.pages.dev`。GitHub 仓库 `bruceblink/forgelab` 的 `main` 分支已启用生产自动部署，预览分支部署保持受限访问。不创建付费服务，不启用 Functions。
 
 ## 构建与交付
 
@@ -10,10 +10,10 @@
 FORGELAB_NEGATIVE_CONTROL=0 bash scripts/build-browser-assets.sh
 bash scripts/build-lifecycle-fixtures.sh
 cd web
-npm install
-npm run build
-npx playwright install chromium
-npm run test:browser
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm exec playwright install chromium
+pnpm run test:browser
 cd ..
 node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
 ```
@@ -30,4 +30,4 @@ Browser Runtime 的正向矩阵在真实 Chromium 测试后生成 `forgelab-stat
 
 参考：[Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)、[Pages Headers](https://developers.cloudflare.com/pages/configuration/headers/)、[Pages Limits](https://developers.cloudflare.com/pages/platform/limits/)。
 
-CI artifact 不是 Cloudflare 部署。当前 PR 只准备和验证静态发布包，不创建云资源、修改域名或开通付费服务。
+CI artifact 不是 Cloudflare 部署。合并到 `main` 后由 Pages 自动构建和发布。生产部署完成后检查提交摘要、构建阶段、响应头、Wasm MIME、`crossOriginIsolated`、JSPI、正向实验和取消重置。公共匿名开放前仍需完成 Unkernel GPL 对应源码审核。

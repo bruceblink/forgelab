@@ -11,8 +11,8 @@
 | P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
 | P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
 | P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
-| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包准备中；公共部署待审核 |
-| P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 本 PR，待真实 Chromium CI |
+| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、预览和生产部署已验证；公共匿名开放前仍需完成对应源码审核 |
+| P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
 | P5 | Zig/Rust 与 Linux 实验 | 固定工具链、实际兼容性和资源测量 | 待完成 |
@@ -24,7 +24,7 @@
 
 ## 发布与回滚
 
-Cloudflare Pages Direct Upload 或 Workers Static Assets，不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。当前未实际部署。
+Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 已保留主域和预览部署，访问控制仍限于账户邮箱。
 
 ## P0 验收记录
 
@@ -40,8 +40,10 @@ P1b 的 CI-only ARM64 fixture 位于 web/tests/browser/fixtures，不进入 publ
 
 [PR #4](https://github.com/bruceblink/forgelab/pull/4) 经 Rebase Merge 合并，主线 `3ecc7d2`。[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46133627549) 正向 7/7、负向 4/4（3 个压力用例按设计跳过），每组宿主测试 9/9；[CI](https://github.com/bruceblink/forgelab/actions/runs/46133627558) 通过。实际 ARM64 忙循环、取消、超时、Worker 重建、日志溢出和资源损坏均通过。没有将 Worker 消失等同于宿主 RSS 回收，也未测试浏览器崩溃或后台冻结。
 
-P1c 仅在正向真实浏览器测试通过后生成静态交付包和 SHA-256 inventory。公共部署、完整对应源码合规审核及真实 Cloudflare 预览尚未完成，见 docs/cloudflare.md。
+P1c 已在正向真实浏览器测试通过后生成静态交付包和 SHA-256 inventory，并完成受限访问的 Cloudflare 预览与生产部署。公共匿名开放前仍需完成 Unkernel 及随包组件的许可证、第三方声明和对应源码审核，见 docs/cloudflare.md。
 
-## P2 设计边界
+## P2 验收记录与设计边界
+
+P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，每组宿主测试 9/9。参考编译、链接和验收在 CI 中约 16 秒完成，实际耗时随用户设备和浏览器资源变化。P2 只支持固定单文件实验和有限 import 集合，不是通用 Go 模块构建器。
 
 采用最小、版本化 Go Lab pack：官方 ARM64 Go 1.27.4 compiler/linker（固定官方 SHA-256），构建期生成目标架构依赖档案、固定 importcfg 和验收 testmain，gzip 后分成不超过 8 MiB 的块。浏览器按需验证块和完整包，Guest 内真实解包、编译、链接、运行。只允许固定单文件实验及有限 import 集合，不是通用 Go 模块构建器；不调用宿主编译器或远程服务。编辑模式 768 MiB Guest、单 vCPU、120000 ms 最大 deadline；实际耗时及浏览器可用性待测。用户输入最多 64 KiB，结果带 source_sha256、生成 binary digest；用户代码可伪造结果，因此只用于本地练习。旧固定参考模式继续使用 Unkernel，不是第二个执行后端。Go 1.27.4（2026-11-10 发布）统一用于 CI、ARM64 fixture、依赖档案和 Guest compiler/linker；构建脚本拒绝其他工具链版本，Guest 校验实际 compile/link 版本。Go 1.22 的实验语言级别保留，避免改变已发布 v1 行为契约。固定上游 Linux ARM64 tarball SHA-256：3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92（https://go.dev/dl/）。
