@@ -25,3 +25,12 @@ described in docs/cloudflare.md.
 
 ForgeLab experiment source:
 https://github.com/bruceblink/forgelab/tree/main/experiments/go-errgroup-cancellation
+
+Go lab: Go 1.23.2 compiler, linker and compiled packages from the official
+Go distribution and this repository's vendored x/sync dependency.
+https://go.dev/dl/
+https://github.com/golang/go/tree/go1.23.2
+/go-lab/GO-LICENSE
+/go-lab/GO-PATENTS
+/go-lab/SYNC-LICENSE
+/go-lab/SYNC-PATENTS

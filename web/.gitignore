@@ -7,3 +7,5 @@ public/runtime-assets/
 .cache/
 
 tests/browser/fixtures/*.test
+
+public/go-lab/

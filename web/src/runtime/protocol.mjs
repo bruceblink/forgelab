@@ -16,6 +16,11 @@ export function validate(request) {
     throw new Error("invalid fixed experiment request");
   return request;
 }
+export function validateSource(source) {
+  if(typeof source!=="string" || !source.trim() || new TextEncoder().encode(source).byteLength>64*1024)
+    throw Error("invalid editable source (max 64 KiB)");
+  return source;
+}
 export function parseChecks(output) {
   const records = new Map(CHECKS.map(name => [name, []]));
   for (const line of output.split(/\r?\n/)) {
@@ -35,6 +40,7 @@ export function fromGuest(g) {
   if (!g || typeof g.output !== "string" || typeof g.output_truncated !== "boolean" ||
       !(g.exit_code === null || Number.isInteger(g.exit_code)) ||
       (g.artifact_sha256 !== undefined && !/^[a-f0-9]{64}$/.test(g.artifact_sha256)) ||
+      (g.source_sha256 !== undefined && !/^[a-f0-9]{64}$/.test(g.source_sha256)) ||
       typeof g.reason !== "string") return emptyResult("process_error");
   if (new TextEncoder().encode(g.output).length > MAX_OUTPUT * 3)
     return {...emptyResult("incomplete_acceptance"),output_truncated:true};
@@ -43,11 +49,11 @@ export function fromGuest(g) {
   if (reason === "executed") {
     reason = !g.artifact_sha256 ? "artifact_error" : g.exit_code !== 0 ? "process_error" :
       g.output_truncated || !checks.every(c => c.state === "passed") ? "incomplete_acceptance" : "accepted";
-  } else if (!["artifact_error","start_error","process_error","incomplete_acceptance","cleanup_error"].includes(reason)) {
+  } else if (!["artifact_error","start_error","compile_error","process_error","incomplete_acceptance","cleanup_error"].includes(reason)) {
     reason = "process_error";
   }
   return {...emptyResult(reason),exit_code:g.exit_code,checks,output:g.output,
-    output_truncated:g.output_truncated,...(g.artifact_sha256 ? {artifact_sha256:g.artifact_sha256}: {})};
+    output_truncated:g.output_truncated,...(g.artifact_sha256 ? {artifact_sha256:g.artifact_sha256}: {}),...(g.source_sha256?{source_sha256:g.source_sha256}:{})};
 }
 // Preserve the first 64 KiB of merged raw bytes; drain both pipes even when capped.
 export class BoundedOutput {

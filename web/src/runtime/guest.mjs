@@ -1,4 +1,5 @@
-import {validate,ID,REVISION,RELEASE,KERNEL_SHA256,CHECKS,BoundedOutput} from "./protocol.mjs";
+import {validate,validateSource,ID,REVISION,RELEASE,KERNEL_SHA256,CHECKS,BoundedOutput} from "./protocol.mjs";
+import {loadCompiler,compileGuest} from "./compiler.mjs";
 const ASSETS = "/runtime-assets/";
 const SDK = "/vendor/unkernel/web.mjs";
 let started = false;
@@ -23,28 +24,37 @@ async function readBounded(path,limit) {
 async function sha256(bytes) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
 }
-async function run(request) {
+async function run(data) {
   const out = new BoundedOutput();
-  let vm, digest, exitCode=null, reason="artifact_error";
+  let vm, digest, sourceDigest, exitCode=null, reason="artifact_error";
   try {
+    const editable=!!data && Object.hasOwn(data,"request");
+    const request=editable?data.request:data;
+    let source;
+    if(editable){
+      if(Object.keys(data).length!==2||!Object.hasOwn(data,"source"))throw Error("invalid editor envelope");
+      source=validateSource(data.source);sourceDigest=await sha256(new TextEncoder().encode(source));
+    }
     validate(request);
     const manifest = JSON.parse(new TextDecoder().decode(await readBounded(ASSETS+"manifest.json",4096)));
     if (manifest.experiment !== ID || manifest.revision !== REVISION || manifest.unkernel !== RELEASE ||
         manifest.arch !== "linux/arm64" || manifest.kernel_sha256 !== KERNEL_SHA256 ||
         !/^[a-f0-9]{64}$/.test(manifest.artifact_sha256)) throw new Error("manifest mismatch");
-    const [kernel,fixture] = await Promise.all([
+    if(editable)self.postMessage({kind:"progress",phase:"loading_toolchain"});
+    const [kernel,payload] = await Promise.all([
       readBounded("/vendor/unkernel/unkernel.wasm",25*1024*1024),
-      readBounded(ASSETS+"fixture.test",25*1024*1024)
+      editable?loadCompiler(readBounded,sha256):readBounded(ASSETS+"fixture.test",25*1024*1024)
     ]);
-    if (await sha256(kernel) !== KERNEL_SHA256 || await sha256(fixture) !== manifest.artifact_sha256)
+    if (await sha256(kernel) !== KERNEL_SHA256 || (!editable && await sha256(payload) !== manifest.artifact_sha256))
       throw new Error("digest mismatch");
     reason="start_error";
     const sdkURL = new URL(SDK,self.location.origin).href;
     const {createKernel,checkSupport} = await import(/* @vite-ignore */ sdkURL);
     const support = await checkSupport();
     if (!support.ok) throw new Error("browser lacks JSPI: "+support.problems.join("; "));
-    vm = await createKernel({kernel,memoryMiB:256,memoryFallbackMiB:[],cpus:1,worker:false,
-      mounts:{"/mnt/fixture":{fs:{"fixture.test":fixture},readOnly:true}}});
+    vm = await createKernel({kernel,memoryMiB:editable?768:256,memoryFallbackMiB:[],cpus:1,worker:false,
+      mounts:editable?{"/mnt/lab":{fs:{"lab.tar.gz":payload,"user.go":source},readOnly:true}}:
+        {"/mnt/fixture":{fs:{"fixture.test":payload},readOnly:true}}});
     // Base initramfs only, no distro/network/persistent disk or host commands.
     // 9p exports only the approved bytes. Copy and hash the actual guest file.
     async function setup(args) {
@@ -52,12 +62,18 @@ async function run(request) {
       if (r.exitCode !== 0) throw new Error("guest setup failed");
       return r.stdout;
     }
-    await setup(["cp","/mnt/fixture/fixture.test","/tmp/fixture.test"]);
-    await setup(["chmod","500","/tmp/fixture.test"]);
-    if ((await setup(["sha256sum","/tmp/fixture.test"])).trim().split(/\s+/)[0] !== manifest.artifact_sha256) {
-      reason="artifact_error"; throw new Error("guest artifact digest mismatch");
+    if(editable){
+      reason="compile_error";self.postMessage({kind:"progress",phase:"compiling"});
+      digest=await compileGuest(vm,sourceDigest,out,setup);
+      self.postMessage({kind:"progress",phase:"linked"});
+    } else {
+      await setup(["cp","/mnt/fixture/fixture.test","/tmp/fixture.test"]);
+      await setup(["chmod","500","/tmp/fixture.test"]);
+      if ((await setup(["sha256sum","/tmp/fixture.test"])).trim().split(/\s+/)[0] !== manifest.artifact_sha256) {
+        reason="artifact_error"; throw new Error("guest artifact digest mismatch");
+      }
+      digest=manifest.artifact_sha256;
     }
-    digest=manifest.artifact_sha256;
     reason="process_error";
     const proc = await vm.spawn("/tmp/fixture.test",
       ["-test.v","-test.run=^("+CHECKS.join("|")+")$","-test.count=1","-test.timeout=0"],
@@ -94,7 +110,7 @@ async function run(request) {
       } catch {reason="cleanup_error";}
     }
   }
-  return {reason,exit_code:exitCode,...(digest?{artifact_sha256:digest}:{}),output:out.text(),output_truncated:out.truncated};
+  return {reason,exit_code:exitCode,...(digest?{artifact_sha256:digest}:{}),...(sourceDigest?{source_sha256:sourceDigest}:{}),output:out.text(),output_truncated:out.truncated};
 }
 self.onmessage = async ({data}) => {
   if (started) return;
