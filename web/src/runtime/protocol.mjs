@@ -1,6 +1,7 @@
 // Browser adaptation of runner/contract/v1; no arbitrary commands.
 export const ID = "go-errgroup-cancellation";
 export const REVISION = "v1";
+export const GO_VERSION = "go1.27.4";
 export const RELEASE = "v0.2.0-261127-3b71fa5";
 export const KERNEL_SHA256 = "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d";
 export const MAX_OUTPUT = 64 * 1024;

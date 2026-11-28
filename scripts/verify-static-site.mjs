@@ -28,6 +28,7 @@ const manifest=JSON.parse(await readFile(resolve(root,"runtime-assets/manifest.j
 assert.equal(manifest.experiment,"go-errgroup-cancellation");
 assert.equal(manifest.revision,"v1");
 assert.equal(manifest.arch,"linux/arm64");
+assert.equal(manifest.go,"go1.27.4");
 assert.equal(manifest.unkernel,release);
 assert.equal(manifest.kernel_sha256,pinnedKernel);
 assert.equal(manifest.build_mode,"reference","refuse a negative-control deployment");
