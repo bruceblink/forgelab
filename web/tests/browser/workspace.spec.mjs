@@ -12,13 +12,12 @@ test.describe("ForgeLab workspaces",()=>{
     await expect(page.locator("#personal-view")).toBeVisible();
   });
 
-  test("opens and expands the experiment editor",async({page})=>{
+  test("opens the Signal Console detail view",async({page})=>{
     await page.goto("/");
     await page.getByRole("button",{name:"打开详情调试区",exact:true}).click();
-    await expect(page.locator("#editor-panel")).toHaveAttribute("open","");
-    await page.getByRole("button",{name:"展开编辑器",exact:true}).click();
-    await expect(page.getByRole("button",{name:"收起编辑器",exact:true})).toBeVisible();
-    await expect(page.locator("#source")).toBeVisible();
+    await expect(page.locator("#console-view")).toBeVisible();
+    await expect(page.locator("#console-source")).toBeVisible();
+    await expect(page.getByRole("heading",{name:"运行时检查 / Runtime Inspector"})).toBeVisible();
   });
 
   test("keeps the workspace inside a narrow viewport",async({page})=>{
@@ -26,5 +25,24 @@ test.describe("ForgeLab workspaces",()=>{
     await page.goto("/");
     const width=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     expect(width.scroll).toBeLessThanOrEqual(width.client);
+  });
+
+  test("switches the two personal prototype modes",async({page})=>{
+    await page.goto("/");
+    await expect(page.locator("#personal-view")).toHaveAttribute("data-mode","field");
+    await page.getByRole("tab",{name:"Control Room Home",exact:true}).click();
+    await expect(page.locator("#personal-view")).toHaveAttribute("data-mode","control");
+    await expect(page.getByRole("heading",{name:"Welcome back."})).toBeVisible();
+    await page.getByRole("tab",{name:"Field Station",exact:true}).click();
+    await expect(page.locator("#personal-view")).toHaveAttribute("data-mode","field");
+  });
+
+  test("renders all administrator prototype tabs",async({page})=>{
+    await page.goto("/");
+    await page.getByRole("button",{name:"Administrator",exact:true}).click();
+    for(const tab of ["Overview","Catalog","Access","Release"]){
+      await page.getByRole("button",{name:tab,exact:true}).click();
+      await expect(page.locator("#admin-content")).toContainText(tab === "Overview" ? "Catalog Integrity" : tab);
+    }
   });
 });

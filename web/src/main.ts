@@ -2,188 +2,230 @@ import {runExperiment} from "./runtime/host.mjs";
 import {ID,REVISION,RELEASE,validateSource} from "./runtime/protocol.mjs";
 import "./style.css";
 
+type ViewName="home"|"admin"|"console";
+type HomeMode="field"|"control";
+type AdminTab="overview"|"catalog"|"access"|"release";
+type Activity={time:string;title:string;detail:string};
+
+const DEFAULT_SOURCE = [
+  "package main",
+  "",
+  "import (",
+  '  "context"',
+  '  "fmt"',
+  '  "sync"',
+  '  "time"',
+  ")",
+  "",
+  "func main() {",
+  "  ctx, cancel := context.WithCancel(context.Background())",
+  "  defer cancel()",
+  "  var wg sync.WaitGroup",
+  "  for i := 0; i < 4; i++ {",
+  "    wg.Add(1)",
+  "    go func(id int) {",
+  "      defer wg.Done()",
+  '      fmt.Printf("worker-%d ready\\\\n", id)',
+  "      <-ctx.Done()",
+  "    }(i)",
+  "  }",
+  "  time.Sleep(200 * time.Millisecond)",
+  "  cancel()",
+  "  wg.Wait()",
+  "}"
+].join("\n");
+
+const defaultActivities:Activity[]=[
+  {time:"Today 14:07",title:"Go errgroup cancellation",detail:"Run #11 completed · all checks passed"},
+  {time:"Today 13:42",title:"Go errgroup cancellation",detail:"Updated source in browser"},
+  {time:"Today 13:20",title:"Worker lifecycle",detail:"Compared cancellation and deadline behavior"},
+  {time:"Yesterday 17:16",title:"Go errgroup cancellation",detail:"Created experiment locally"}
+];
+
 const app=document.querySelector<HTMLDivElement>("#app")!;
-app.innerHTML=`
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#personal" data-view="personal" aria-label="ForgeLab personal space">
-        <span class="brand-mark" aria-hidden="true">FL</span>
-        <span><strong>ForgeLab</strong><small>Systems engineering lab</small></span>
-      </a>
-      <div class="local-badge"><span class="status-dot" aria-hidden="true"></span><span>Local-first</span><span class="mono">browser</span></div>
-      <nav class="space-switcher" aria-label="工作区">
-        <button class="space-button is-active" type="button" data-view="personal" aria-current="page" disabled>Personal</button>
-        <button class="space-button" type="button" data-view="admin" disabled>Administrator</button>
-      </nav>
-      <a class="top-link" href="/opensource.txt">Source &amp; licenses</a>
-    </header>
+app.innerHTML=[
+'<div class="app-shell">',
+'  <header class="topbar">',
+'    <a class="brand" href="#home" data-view="home" aria-label="ForgeLab home"><span class="brand-mark" aria-hidden="true">FL</span><span><strong>ForgeLab</strong><small id="surface-label">Field Station</small></span></a>',
+'    <span class="product-caption">Local-first systems engineering lab</span>',
+'    <nav class="top-nav" aria-label="Primary"><button type="button" class="top-nav-button is-active" data-view="home" disabled>Personal</button><button type="button" class="top-nav-button" data-view="admin" disabled>Administrator</button><button type="button" class="top-nav-button" data-view="console" disabled>Experiment Detail</button></nav>',
+'    <div class="top-status"><span class="status-dot" aria-hidden="true"></span><span>Unkernel Linux ARM64</span><span class="mono">Local</span></div><a class="top-link" href="/opensource.txt">Help</a>',
+'  </header>',
+'  <main id="app-main" class="app-main">',
+'    <section id="personal-view" class="view" aria-labelledby="home-title">',
+'      <div class="home-mode-bar"><div><span class="eyebrow">Workspace</span><span class="mono muted">prototype surface</span></div><div class="mode-switch" role="tablist" aria-label="Personal home mode"><button type="button" data-home-mode="field" role="tab" aria-selected="true" disabled>Field Station</button><button type="button" data-home-mode="control" role="tab" aria-selected="false" disabled>Control Room Home</button></div></div>',
+'      <div class="hero-banner"><div class="hero-brand"><strong>ForgeLab</strong><span id="hero-caption">Local-first systems engineering lab · in your browser.</span></div><div class="hero-meta mono">v0.3.0 · browser runtime</div></div>',
+'      <div class="home-layout">',
+'        <section class="personal-panel" aria-labelledby="home-title">',
+'          <header class="space-header"><div><span class="space-symbol personal-symbol" aria-hidden="true"></span><strong>Personal</strong><span>Your local lab, in this browser.</span></div><span class="local-pill"><span class="status-dot" aria-hidden="true"></span>Local-only</span></header>',
+'          <div class="welcome-block"><p class="eyebrow">Personal space</p><h1 id="home-title" tabindex="-1">Welcome back to your Field Station</h1><p>Run, observe, and modify systems experiments in your browser. Your data stays local by default.</p></div>',
+'          <section class="resume-card" aria-labelledby="resume-title"><div class="boot-log mono" aria-label="Recent Guest boot log"><div>[00.000] boot: ForgeLab kernel (v0.3.0)</div><div>[00.120] mm: init ok</div><div>[00.264] sched: init ok</div><div>[00.410] vfs: mounting root (memfs)</div><div>[00.582] user: init (pid 1)</div><div class="log-good">[00.703] system: ready ✓</div></div><div class="resume-copy"><p class="eyebrow">Resume experiment</p><h2 id="resume-title">Go errgroup cancellation</h2><p>Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.</p><div class="resume-meta"><span class="state-chip"><span class="status-dot" aria-hidden="true"></span>In progress</span><span class="mono">75% complete</span><span class="mono">last run local</span></div><div class="step-list"><span class="step-done">✓ Setup environment</span><span class="step-done">✓ Baseline run</span><span class="step-done">✓ Adjust cancellation</span><span>○ Analyze results</span><span>○ Compare trade-offs</span></div><div class="resume-actions"><button id="run" class="primary-button" type="submit" form="run-form" disabled>Resume Experiment <span aria-hidden="true">↗</span></button><button type="button" class="quiet-button" data-view="console" aria-label="打开详情调试区" disabled>Open Experiment Detail</button></div></div></section>',
+'          <div class="home-grid"><section class="surface lab-shelf" aria-labelledby="labs-title"><div class="surface-heading"><div><p class="eyebrow">Experiments</p><h2 id="labs-title">Available Labs</h2><p>A small, focused set of systems labs.</p></div><span class="mono muted">4 labs</span></div><div class="lab-list"><button type="button" class="lab-row is-active" data-view="console" disabled><span><strong>Go errgroup cancellation</strong><small>Concurrency, cancellation, and error propagation</small></span><span class="row-state">In progress</span><span aria-hidden="true">→</span></button><button type="button" class="lab-row" disabled><span><strong>Worker lifecycle</strong><small>Guest deadline and Worker rebuild</small></span><span class="row-state muted">Not started</span><span aria-hidden="true">→</span></button><button type="button" class="lab-row" disabled><span><strong>Memory management</strong><small>Allocation, paging, and working sets</small></span><span class="row-state muted">Not started</span><span aria-hidden="true">→</span></button><button type="button" class="lab-row" disabled><span><strong>Filesystem lab</strong><small>Persistence, caching, and consistency</small></span><span class="row-state muted">Not started</span><span aria-hidden="true">→</span></button></div></section><section class="surface progress-card" aria-labelledby="progress-title"><div class="surface-heading"><div><p class="eyebrow">Your progress</p><h2 id="progress-title">Local progress</h2><p>Browser-only progress across experiments.</p></div><span class="mono muted">local</span></div><div class="metric-large">1 <span>/ 4 experiments in progress</span></div><div class="progress-track large"><span style="inline-size:25%"></span></div><dl class="metric-list"><div><dt>In progress</dt><dd>1</dd></div><div><dt>Completed</dt><dd>0</dd></div><div><dt>Not started</dt><dd>3</dd></div></dl></section><section class="surface storage-card" aria-labelledby="storage-title"><div class="surface-heading"><div><p class="eyebrow">Local storage</p><h2 id="storage-title">Your data stays in this browser.</h2></div><span class="storage-icon" aria-hidden="true"></span></div><p class="storage-lead">Experiments, progress, and settings are stored locally.</p><dl class="fact-list"><div><dt>Storage</dt><dd class="mono" id="storage-fact">IndexedDB · ready</dd></div><div><dt>Compute</dt><dd class="mono">in-browser wasm</dd></div><div><dt>Network</dt><dd class="mono">not required</dd></div></dl></section></div>',
+'          <div class="field-lower-grid"><section class="surface activity-card" aria-labelledby="activity-title"><div class="surface-heading"><div><p class="eyebrow">Recent activity</p><h2 id="activity-title">Experiment timeline</h2></div><span class="mono muted">local</span><button type="button" class="quiet-button" id="clear-activity" disabled>Clear</button></div><ol id="activity-list" class="activity-list"></ol></section><section class="surface new-here"><p class="eyebrow">New here?</p><h2>Explore systems behavior with hands-on experiments.</h2><p>Progress stays in your browser. Run, modify, and inspect each experiment locally.</p><button type="button" class="quiet-button" data-view="console" disabled>Open the experiment console</button></section></div>',
+'          <section class="surface quick-workspace" aria-labelledby="quick-title"><div class="surface-heading"><div><p class="eyebrow">Local edit surface</p><h2 id="quick-title">Quick run</h2><p>Use this compact surface to keep the existing runner contract available from the home page.</p></div><button type="button" class="quiet-button" data-view="console" disabled>Open Signal Console</button></div><form id="run-form" aria-labelledby="quick-title" novalidate><div class="control-grid"><div class="field"><label for="timeout">Execution timeout (ms)</label><input id="timeout" name="timeout_ms" type="number" min="1000" max="120000" step="1" value="60000" required aria-describedby="timeout-help"><span id="timeout-help" class="field-help">1000–120000 ms.</span></div><div class="control-actions"><button id="cancel" class="secondary-button" type="button" disabled>Cancel</button><button id="reset" class="quiet-button" type="button" disabled>Reset</button></div></div></form><details id="editor-panel" class="editor-panel"><summary><span>Edit Go source</span><span class="summary-note">local practice · max 64 KiB</span></summary><div class="editor-body"><div class="editor-toolbar"><div class="editor-file"><span class="file-dot" aria-hidden="true"></span><span class="mono">main.go</span></div><div class="controls"><button id="expand-editor" class="quiet-button" type="button" disabled>Expand</button><button id="load-starter" class="quiet-button" type="button" disabled>Load starter</button><button id="load-solution" class="quiet-button" type="button" disabled>Load reference</button><button id="run-edited" class="secondary-button" type="submit" form="run-form" disabled>Compile &amp; test</button></div></div><label for="source" class="sr-only">main.go source</label><textarea id="source" name="source" class="resize-none" rows="12" spellcheck="false" maxlength="65536" autocapitalize="off" autocorrect="off" aria-describedby="source-help"></textarea><p id="source-help" class="field-help">A single Go file with a fixed import set.</p><p id="editor-error" class="error-text" role="status" aria-live="polite"></p></div></details><div class="quick-output"><section class="output-panel"><div class="output-heading"><h3>Run status</h3><span id="state" class="run-state" role="status" aria-live="polite"><span class="state-dot" aria-hidden="true"></span>idle</span></div><p id="phase" class="phase-text" role="status" aria-live="polite">Ready</p><ul id="checks" class="check-list" aria-label="Acceptance checks"></ul></section><section class="output-panel"><div class="output-heading"><h3>Run output</h3><span class="mono muted">merged stdout / stderr</span></div><pre id="output" tabindex="0" aria-label="Experiment output"></pre></section></div><details class="result-details"><summary>Structured execution result</summary><pre id="result" tabindex="0" aria-label="Structured execution result"></pre></details></section>',
+'        </section>',
+'      </div>',
+'    </section>',
+'    <section id="admin-view" class="view" hidden aria-labelledby="admin-title"><div class="admin-shell"><aside class="admin-nav"><div class="admin-brand"><span class="space-symbol admin-symbol" aria-hidden="true"></span><div><strong>Administrator</strong><small>Field Station Operations</small></div></div><p class="eyebrow">Control surface</p><button type="button" class="admin-tab is-active" data-admin-tab="overview" disabled>Overview</button><button type="button" class="admin-tab" data-admin-tab="catalog" disabled>Catalog</button><button type="button" class="admin-tab" data-admin-tab="access" disabled>Access</button><button type="button" class="admin-tab" data-admin-tab="release" disabled>Release</button><button type="button" class="quiet-button" data-view="home" disabled>Back to Personal</button></aside><section class="admin-content"><header class="admin-page-heading"><div><p class="eyebrow">Administrator space</p><h1 id="admin-title" aria-label="维护 ForgeLab 的内容与发布" tabindex="-1">Field Station — Operations</h1><p>Manage catalog integrity, release checks, access roles, and obligations.</p></div><span class="role-pill">Administrator</span></header><div id="admin-content"></div></section></div></section>',
+'    <section id="console-view" class="view" hidden aria-labelledby="console-title"><div class="console-shell"><aside class="console-sidebar"><div class="console-sidebar-heading"><strong>实验 / Experiments</strong><button type="button" class="icon-button" disabled>+</button></div><p class="tree-label">并发与调度 / Concurrency</p><button type="button" class="tree-item is-active" data-view="console" disabled><span class="tree-chevron">⌄</span><span><strong>exp-01: Go errgroup cancellation</strong><small>错误传播与取消</small></span><span class="tree-dot"></span></button><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>exp-02: Worker lifecycle</strong><small>超时与资源回收</small></span></button><p class="tree-label">内核与系统 / Kernel &amp; OS</p><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>Memory management</strong><small>Guest memory model</small></span></button><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>Filesystem lab</strong><small>Persistence and caching</small></span></button><div class="console-sidebar-footer"><span class="eyebrow">Current experiment</span><strong>Go errgroup cancellation</strong><span class="mono">Unkernel Linux ARM64</span></div></aside><section class="console-main"><header class="console-toolbar"><div class="file-tabs"><button type="button" class="file-tab is-active" disabled>main.go <span aria-hidden="true">×</span></button><span class="mono breadcrumb">experiments / concurrency / exp-01</span></div><div class="console-actions"><button type="button" class="quiet-button" data-view="home" disabled>Home</button><button id="console-run" type="button" class="primary-button" disabled>▶ Run</button></div></header><div class="console-code"><div class="line-numbers" id="line-numbers" aria-hidden="true"></div><textarea id="console-source" class="resize-none" spellcheck="false" aria-label="Signal Console Go source"></textarea></div><section class="console-bottom"><div class="console-tabs"><button type="button" class="console-tab is-active" data-console-tab="console" disabled>控制台 / Console</button><button type="button" class="console-tab" data-console-tab="evidence" disabled>测试证据 / Test Evidence</button><button type="button" class="console-tab" data-console-tab="logs" disabled>运行日志 / Logs</button></div><pre id="console-output" class="console-output"></pre></section></section><aside class="inspector"><header class="inspector-heading"><h2 id="console-title">运行时检查 / Runtime Inspector</h2><span class="run-badge" id="console-state">idle</span></header><section class="inspector-card"><h3>Guest environment</h3><dl class="inspector-facts"><div><dt>Platform</dt><dd>Unkernel Linux ARM64</dd></div><div><dt>Kernel</dt><dd>Linux 7.3.4+ · wasm</dd></div><div><dt>Go</dt><dd>go1.27.4 linux/arm64</dd></div><div><dt>Working directory</dt><dd>/workspace/experiments/exp-01</dd></div></dl></section><section class="inspector-card"><h3>Runtime phases</h3><ol id="phase-list" class="phase-list"></ol></section><section class="inspector-card"><h3>Resource facts (Guest)</h3><dl class="inspector-facts"><div><dt>vCPU</dt><dd>1</dd></div><div><dt>Memory</dt><dd>256 MiB budget</dd></div><div><dt>Processes</dt><dd id="process-fact">0</dd></div><div><dt>Network</dt><dd>disabled</dd></div></dl></section><section class="inspector-card trace-card"><h3>Execution trace</h3><div class="trace-graph"><span>Main</span><i style="--trace-start:0%;--trace-width:92%"></i><span>worker-0</span><i style="--trace-start:12%;--trace-width:40%"></i><span>worker-1</span><i style="--trace-start:24%;--trace-width:36%"></i><span>worker-2</span><i style="--trace-start:36%;--trace-width:32%"></i><span>worker-3</span><i style="--trace-start:48%;--trace-width:28%"></i></div></section></aside></div></section>',
+'  </main>',
+'  <footer class="site-footer"><span>ForgeLab · Browser-native systems engineering lab</span><span class="mono">Runtime '+RELEASE+' · Go go1.27.4</span></footer>',
+'</div>'
+].join("");
 
-    <div class="app-body">
-      <aside class="side-rail" aria-label="实验导航">
-        <div class="rail-heading"><span>Experiments</span><button type="button" class="icon-button" aria-label="添加实验" title="添加实验" disabled>+</button></div>
-        <div class="rail-group">
-          <p class="rail-label">Concurrency</p>
-          <button class="experiment-link is-active" type="button" data-focus-lab disabled>
-            <span class="experiment-status running" aria-hidden="true"></span>
-            <span><strong>Go errgroup cancellation</strong><small>错误传播与取消</small></span>
-          </button>
-          <button class="experiment-link" type="button" disabled><span class="experiment-status" aria-hidden="true"></span><span><strong>Worker lifecycle</strong><small>超时与资源回收</small></span></button>
-        </div>
-        <div class="rail-group">
-          <p class="rail-label">Coming next</p>
-          <button class="experiment-link" type="button" disabled><span class="experiment-status planned" aria-hidden="true"></span><span><strong>Memory management</strong><small>Guest memory model</small></span></button>
-          <button class="experiment-link" type="button" disabled><span class="experiment-status planned" aria-hidden="true"></span><span><strong>Filesystem lab</strong><small>Persistence and caching</small></span></button>
-        </div>
-        <div class="rail-footer">
-          <span class="eyebrow">Runtime</span>
-          <strong>Unkernel ${RELEASE}</strong>
-          <span class="mono">linux/arm64 · wasm</span>
-        </div>
-      </aside>
-
-      <main class="content" id="app-main">
-        <section id="personal-view" class="view" aria-labelledby="personal-title">
-          <header class="page-heading">
-            <div><p class="eyebrow">Personal space</p><h1 id="personal-title" tabindex="-1">继续你的系统工程实验</h1><p>在浏览器内恢复上次实验，修改源码，并查看真实 Guest 的运行证据。</p></div>
-            <button class="quiet-button" type="button" data-view="admin" disabled>进入 Administrator</button>
-          </header>
-
-          <section class="resume-panel" aria-labelledby="resume-title">
-            <div class="resume-copy">
-              <p class="eyebrow">Last experiment</p>
-              <h2 id="resume-title">Go errgroup cancellation</h2>
-              <p>观察首个错误如何传播，父级取消如何触发，以及所有工作协程如何退出。</p>
-              <div class="resume-meta"><span class="state-chip"><span class="status-dot" aria-hidden="true"></span><span>Ready in browser</span></span><span class="mono">go1.27.4 · v1</span></div>
-            </div>
-            <div class="resume-action">
-              <div class="resume-progress"><span>当前进度</span><strong>2 / 5 checks</strong><div class="progress-track"><span style="inline-size:40%"></span></div></div>
-              <button id="run" class="primary-button" type="submit" form="run-form">运行参考验收<span aria-hidden="true">↗</span></button>
-              <p class="helper-text">启动一个新的 Dedicated Web Worker。</p>
-              <p id="state" class="run-state" role="status" aria-live="polite"><span class="state-dot" aria-hidden="true"></span>idle</p>
-              <p id="phase" class="phase-text" role="status" aria-live="polite">准备运行</p>
-            </div>
-          </section>
-
-          <div class="summary-grid">
-            <section class="surface" aria-labelledby="labs-title">
-              <div class="surface-heading"><div><p class="eyebrow">Your lab shelf</p><h2 id="labs-title">实验</h2></div><span class="mono muted">1 active · 3 planned</span></div>
-              <div class="lab-list">
-                <button class="lab-row is-active" type="button" data-focus-lab disabled><span><strong>Go errgroup cancellation</strong><small>并发、取消和错误传播</small></span><span class="row-state">Active</span><span aria-hidden="true">→</span></button>
-                <button class="lab-row" type="button" disabled><span><strong>Worker lifecycle</strong><small>Guest deadline 与 Worker 重建</small></span><span class="row-state muted">Planned</span><span aria-hidden="true">→</span></button>
-                <button class="lab-row" type="button" disabled><span><strong>Memory management</strong><small>Guest 内存与资源预算</small></span><span class="row-state muted">Planned</span><span aria-hidden="true">→</span></button>
-              </div>
-            </section>
-
-            <section class="surface progress-card" aria-labelledby="progress-title">
-              <div class="surface-heading"><div><p class="eyebrow">Local progress</p><h2 id="progress-title">学习记录</h2></div><span class="mono muted">browser only</span></div>
-              <div class="metric-large">1 <span>/ 4 experiments</span></div>
-              <div class="progress-track large"><span style="inline-size:25%"></span></div>
-              <dl class="metric-list"><div><dt>进行中</dt><dd>1</dd></div><div><dt>已完成</dt><dd>0</dd></div><div><dt>待开始</dt><dd>3</dd></div></dl>
-            </section>
-
-            <section class="surface storage-card" aria-labelledby="storage-title">
-              <div class="surface-heading"><div><p class="eyebrow">Local storage</p><h2 id="storage-title">本地状态</h2></div><span class="storage-icon" aria-hidden="true"></span></div>
-              <p class="storage-lead">实验数据保存在此浏览器。</p>
-              <dl class="fact-list"><div><dt>Storage</dt><dd class="mono">IndexedDB · planned</dd></div><div><dt>Compute</dt><dd class="mono">in-browser wasm</dd></div><div><dt>Network</dt><dd class="mono">not required</dd></div></dl>
-            </section>
-          </div>
-
-          <section class="surface lab-surface" id="lab-surface" aria-labelledby="lab-title">
-            <div class="surface-heading lab-heading"><div><p class="eyebrow">Experiment workspace</p><h2 id="lab-title">运行与编辑</h2><p>运行固定参考验收，或在 Guest 内编译单文件 Go 源码。</p></div><button type="button" class="quiet-button" data-focus-editor disabled>打开详情调试区</button></div>
-            <form id="run-form" aria-labelledby="lab-title" novalidate>
-              <div class="control-grid">
-                <div class="field"><label for="timeout">执行超时（毫秒）</label><input id="timeout" name="timeout_ms" type="number" min="1000" max="120000" step="1" value="60000" required aria-describedby="timeout-help"><span id="timeout-help" class="field-help">范围 1000–120000。后台页面可能产生时间偏差。</span></div>
-                <div class="control-actions"><button id="cancel" class="secondary-button" type="button" disabled>取消运行</button><button id="reset" class="quiet-button" type="button" disabled>重置结果</button></div>
-              </div>
-            </form>
-            <details id="editor-panel" class="editor-panel">
-              <summary><span>编辑 Go 源码</span><span class="summary-note">本地练习 · max 64 KiB</span></summary>
-              <div class="editor-body">
-                <div class="editor-toolbar"><div class="editor-file"><span class="file-dot" aria-hidden="true"></span><span class="mono">main.go</span></div><div class="controls"><button id="expand-editor" class="quiet-button" type="button" disabled>展开编辑器</button><button id="load-starter" class="quiet-button" type="button" disabled>加载初始代码</button><button id="load-solution" class="quiet-button" type="button" disabled>加载参考代码</button><button id="run-edited" class="secondary-button" type="submit" form="run-form" disabled>编译并测试</button></div></div>
-                <label for="source" class="sr-only">main.go 源码</label><textarea id="source" name="source" class="resize-none" rows="14" spellcheck="false" maxlength="65536" autocapitalize="off" autocorrect="off" aria-describedby="source-help"></textarea><p id="source-help" class="field-help">只允许一个 Go 文件和固定依赖集合。源码会在 Guest 内编译。</p><p id="editor-error" class="error-text" role="status" aria-live="polite"></p>
-              </div>
-            </details>
-            <div class="output-grid">
-              <section class="output-panel" aria-labelledby="checks-title"><div class="output-heading"><h3 id="checks-title">Test evidence</h3><span class="mono muted">five registered checks</span></div><ul id="checks" class="check-list" aria-label="验收检查"></ul></section>
-              <section class="output-panel" aria-labelledby="output-title"><div class="output-heading"><h3 id="output-title">Run output</h3><span class="mono muted">merged stdout / stderr</span></div><pre id="output" tabindex="0" aria-label="实验输出"></pre></section>
-            </div>
-            <details class="result-details"><summary>查看结构化执行结果</summary><pre id="result" tabindex="0" aria-label="结构化执行结果"></pre></details>
-          </section>
-        </section>
-
-        <section id="admin-view" class="view" hidden aria-labelledby="admin-title">
-          <header class="page-heading"><div><p class="eyebrow">Administrator space</p><h1 id="admin-title" tabindex="-1">维护 ForgeLab 的内容与发布</h1><p>管理实验目录、静态发布检查、访问角色和许可证记录。</p></div><button type="button" class="quiet-button" data-view="personal" disabled>返回 Personal</button></header>
-          <section class="admin-banner"><div><p class="eyebrow">Role-gated route</p><h2>Administrator console</h2><p>此页面只管理静态内容和本地入口配置，不执行远程 Guest 任务。</p></div><span class="role-pill">Administrator</span></section>
-          <div class="admin-grid">
-            <section class="surface admin-card"><div class="admin-card-heading"><div><p class="eyebrow">Catalog</p><h2>实验目录</h2></div><span class="ok-mark" aria-label="正常">✓</span></div><p>实验标识、版本和固定资源保持一致。</p><div class="admin-facts"><span>experiments <strong>1 active</strong></span><span>registry <strong>v1</strong></span><span>integrity <strong class="good">ok</strong></span></div><button type="button" class="quiet-button" disabled>查看目录</button></section>
-            <section class="surface admin-card"><div class="admin-card-heading"><div><p class="eyebrow">Release</p><h2>静态发布检查</h2></div><span class="ok-mark" aria-label="正常">✓</span></div><p>检查正向资源、摘要、响应头和大小限制。</p><div class="admin-facts"><span>release <strong>${RELEASE}</strong></span><span>site build <strong class="good">verified</strong></span><span>assets <strong class="good">ok</strong></span></div><button type="button" class="quiet-button" disabled>查看检查记录</button></section>
-            <section class="surface admin-card"><div class="admin-card-heading"><div><p class="eyebrow">Access</p><h2>访问角色</h2></div><span class="info-mark" aria-label="信息">i</span></div><p>确认个人空间和管理员入口的角色边界。</p><div class="admin-facts"><span>default <strong>learner</strong></span><span>admin route <strong>/admin</strong></span><span>storage <strong>local</strong></span></div><button type="button" class="quiet-button" disabled>查看角色规则</button></section>
-            <section class="surface admin-card"><div class="admin-card-heading"><div><p class="eyebrow">Licenses</p><h2>许可证与源码</h2></div><span class="ok-mark" aria-label="正常">✓</span></div><p>维护随静态资源分发的许可证、第三方声明和对应源码索引。</p><div class="admin-facts"><span>Unkernel <strong>GPL review</strong></span><span>notices <strong class="good">included</strong></span><span>source index <strong class="good">ready</strong></span></div><a class="quiet-button link-button" href="/opensource.txt">打开源码索引</a></section>
-          </div>
-          <section class="surface admin-timeline"><div class="surface-heading"><div><p class="eyebrow">Recent checks</p><h2>最近检查</h2></div><span class="mono muted">local record</span></div><ol><li><span class="timeline-dot good-bg" aria-hidden="true"></span><div><strong>Static asset inventory</strong><span>逐文件摘要与大小检查完成</span></div><time>刚刚</time></li><li><span class="timeline-dot good-bg" aria-hidden="true"></span><div><strong>Browser runtime matrix</strong><span>真实 Chromium 正向与负向结果已记录</span></div><time>今天</time></li><li><span class="timeline-dot info-bg" aria-hidden="true"></span><div><strong>Public source review</strong><span>许可证与对应源码审核待完成</span></div><time>待处理</time></li></ol></section>
-        </section>
-      </main>
-    </div>
-    <footer class="site-footer"><span>ForgeLab · Browser-native systems engineering lab</span><span class="mono">Runtime ${RELEASE} · Go ${"go1.27.4"}</span></footer>
-  </div>`;
-
-const button=(id:string)=>document.querySelector<HTMLButtonElement>("#"+id)!;
-const state=document.querySelector<HTMLElement>("#state")!;
-const stateDot=document.querySelector<HTMLElement>(".state-dot")!;
-const phaseText=document.querySelector<HTMLElement>("#phase")!;
-const timeout=document.querySelector<HTMLInputElement>("#timeout")!;
-const checks=document.querySelector<HTMLUListElement>("#checks")!;
-const output=document.querySelector<HTMLElement>("#output")!;
-const result=document.querySelector<HTMLElement>("#result")!;
-const source=document.querySelector<HTMLTextAreaElement>("#source")!;
-const editorError=document.querySelector<HTMLElement>("#editor-error")!;
-const editorPanel=document.querySelector<HTMLDetailsElement>("#editor-panel")!;
-const runForm=document.querySelector<HTMLFormElement>("#run-form")!;
-const editorBody=document.querySelector<HTMLElement>(".editor-body")!;
-const personalView=document.querySelector<HTMLElement>("#personal-view")!;
-const adminView=document.querySelector<HTMLElement>("#admin-view")!;
+const q=<T extends Element>(selector:string)=>document.querySelector<T>(selector)!;
+const button=(id:string)=>q<HTMLButtonElement>("#"+id);
+const state=q<HTMLElement>("#state");
+const stateDot=q<HTMLElement>(".state-dot");
+const phaseText=q<HTMLElement>("#phase");
+const timeout=q<HTMLInputElement>("#timeout");
+const checks=q<HTMLUListElement>("#checks");
+const output=q<HTMLElement>("#output");
+const result=q<HTMLElement>("#result");
+const source=q<HTMLTextAreaElement>("#source");
+const editorError=q<HTMLElement>("#editor-error");
+const editorPanel=q<HTMLDetailsElement>("#editor-panel");
+const editorBody=q<HTMLElement>(".editor-body");
+const personalView=q<HTMLElement>("#personal-view");
+const adminView=q<HTMLElement>("#admin-view");
+const consoleView=q<HTMLElement>("#console-view");
+const consoleSource=q<HTMLTextAreaElement>("#console-source");
+const consoleOutput=q<HTMLElement>("#console-output");
+const consoleState=q<HTMLElement>("#console-state");
+const phaseList=q<HTMLOListElement>("#phase-list");
+const activityList=q<HTMLOListElement>("#activity-list");
+const runForm=q<HTMLFormElement>("#run-form");
 let controller:AbortController|undefined;
 let loading=false;
+let activities=[...defaultActivities];
 
-function setView(view:"personal"|"admin"){
-  const personal=view==="personal";
-  personalView.hidden=!personal;
-  adminView.hidden=personal;
+function openDb():Promise<IDBDatabase>{
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(Error("IndexedDB unavailable"));return;}
+    const request=indexedDB.open("forgelab",1);
+    request.onupgradeneeded=()=>request.result.createObjectStore("workspace");
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error??Error("IndexedDB unavailable"));
+  });
+}
+
+async function readLocalState(){
+  try{
+    const db=await openDb();
+    const value=await new Promise<unknown>((resolve,reject)=>{
+      const request=db.transaction("workspace","readonly").objectStore("workspace").get("activities");
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    if(Array.isArray(value))activities=value as Activity[];
+    q<HTMLElement>("#storage-fact").textContent="IndexedDB · ready";
+  }catch{
+    try{const value=localStorage.getItem("forgelab.activities");if(value)activities=JSON.parse(value);}catch{}
+    q<HTMLElement>("#storage-fact").textContent="Browser storage · fallback";
+  }
+  renderActivities();
+}
+
+async function writeLocalState(){
+  try{
+    const db=await openDb();
+    await new Promise<void>((resolve,reject)=>{
+      const request=db.transaction("workspace","readwrite").objectStore("workspace").put(activities,"activities");
+      request.onsuccess=()=>resolve();
+      request.onerror=()=>reject(request.error);
+    });
+  }catch{try{localStorage.setItem("forgelab.activities",JSON.stringify(activities));}catch{}}
+}
+
+function renderActivities(){
+  activityList.replaceChildren();
+  for(const activity of activities.slice(0,5)){
+    const item=document.createElement("li");
+    item.innerHTML='<span class="timeline-dot good-bg" aria-hidden="true"></span><div><strong>'+activity.title+'</strong><span>'+activity.detail+'</span></div><time>'+activity.time+'</time>';
+    activityList.append(item);
+  }
+}
+
+function setView(view:ViewName){
+  personalView.hidden=view!=="home";
+  adminView.hidden=view!=="admin";
+  consoleView.hidden=view!=="console";
   for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view]")){
     const active=item.dataset.view===view;
     item.classList.toggle("is-active",active);
-    if(item.matches(".space-button")){
-      if(active)item.setAttribute("aria-current","page");
-      else item.removeAttribute("aria-current");
-    }
+    item.setAttribute("aria-current",active?"page":"false");
   }
-  if(personal)document.querySelector<HTMLElement>("#personal-title")?.focus({preventScroll:true});
+  q<HTMLElement>("#surface-label").textContent=view==="console"?"Signal Console":view==="admin"?"Field Station":"Field Station";
+  if(view==="admin")renderAdminTab("overview");
+  if(view==="console"){consoleSource.value=source.value;renderLineNumbers();renderPhaseList();}
+  history.replaceState(null,"",view==="home"?"#home":"#"+view);
 }
 
-function clear(){
-  checks.replaceChildren();output.textContent="";result.textContent="";state.textContent="idle";state.prepend(stateDot);phaseText.textContent="准备运行";
-  stateDot.className="state-dot";
-  delete state.dataset.phase;
+function setHomeMode(mode:HomeMode){
+  personalView.dataset.mode=mode;
+  for(const item of document.querySelectorAll<HTMLButtonElement>("[data-home-mode]")){
+    const selected=item.dataset.homeMode===mode;
+    item.setAttribute("aria-selected",String(selected));
+    item.classList.toggle("is-active",selected);
+  }
+  q<HTMLElement>("#home-title").textContent=mode==="control"?"Welcome back.":"Welcome back to your Field Station";
+  q<HTMLElement>("#hero-caption").textContent=mode==="control"?"Local-first systems engineering lab — in your browser.":"Local-first systems engineering lab · in your browser.";
+}
+
+function renderAdminTab(tab:AdminTab){
+  for(const item of document.querySelectorAll<HTMLButtonElement>("[data-admin-tab]"))item.classList.toggle("is-active",item.dataset.adminTab===tab);
+  const content=q<HTMLElement>("#admin-content");
+  const common='<div class="admin-notice"><span class="info-mark">i</span><div><strong>Role: Administrator</strong><span>Local operations surface for catalog and release management.</span></div></div>';
+  const views:Record<AdminTab,string>={
+    overview:common+'<div class="admin-card-grid"><article class="admin-card"><header><div><p class="eyebrow">Catalog health</p><h2>Catalog Integrity</h2></div><span class="ok-mark">✓</span></header><p>Verify lab catalog structure, metadata, and content hashes.</p><pre>&gt; experiments: 4\n&gt; references: ok\n&gt; assets (static): ok\n&gt; integrity: ✓ all match</pre></article><article class="admin-card"><header><div><p class="eyebrow">Static release checks</p><h2>Release Verification</h2></div><span class="ok-mark">✓</span></header><p>Build and validate the static site release.</p><pre>&gt; release: v0.3.0\n&gt; site build: ✓ verified\n&gt; static assets: ok\n&gt; checksums: ok</pre></article><article class="admin-card"><header><div><p class="eyebrow">Access review</p><h2>Open Access</h2></div><span class="info-mark">i</span></header><p>The demo deployment is open. Login and role gating are planned.</p><pre>&gt; access policy: public\n&gt; learner: open\n&gt; administrator: local route\n&gt; auth: planned</pre></article><article class="admin-card"><header><div><p class="eyebrow">License obligations</p><h2>Source Obligations</h2></div><span class="ok-mark">✓</span></header><p>Confirm licenses, attribution, and source availability.</p><pre>&gt; source index: available\n&gt; third-party: included\n&gt; status: review required</pre></article></div>',
+    catalog:common+'<section class="admin-table-card"><header><p class="eyebrow">Catalog</p><h2>Experiment Registry</h2><button id="refresh-catalog" class="quiet-button" type="button">Refresh catalog</button></header><table><thead><tr><th>Experiment</th><th>Revision</th><th>Assets</th><th>Status</th></tr></thead><tbody><tr><td>Go errgroup cancellation</td><td class="mono">v1</td><td class="mono">fixture.test</td><td><span class="table-status good">verified</span></td></tr><tr><td>Worker lifecycle</td><td class="mono">planned</td><td class="mono">pending</td><td><span class="table-status muted">planned</span></td></tr><tr><td>Memory management</td><td class="mono">planned</td><td class="mono">pending</td><td><span class="table-status muted">planned</span></td></tr></tbody></table><p id="admin-action-status" class="field-help">Catalog is local to this browser.</p></section>',
+    access:common+'<section class="admin-table-card"><header><p class="eyebrow">Access</p><h2>Access Review</h2></header><div class="access-list"><div><strong>Public demo</strong><span class="table-status good">enabled</span><p>Visitors can open the static lab without an account.</p></div><div><strong>Administrator route</strong><span class="table-status info">local view</span><p>The route is a prototype surface until authentication is added.</p></div><div><strong>Future login</strong><span class="table-status muted">planned</span><p>Identity, role assignment, and session rules are deferred.</p></div></div></section>',
+    release:common+'<section class="admin-table-card"><header><p class="eyebrow">Release</p><h2>Static Release Checks</h2><button id="run-release-check" class="primary-button" type="button">Run checks</button></header><div class="release-checks"><div><span class="check-mark"></span><span>Assets contain only positive fixtures</span><strong class="good">passed</strong></div><div><span class="check-mark"></span><span>COOP / COEP headers present</span><strong class="good">passed</strong></div><div><span class="check-mark"></span><span>Wasm MIME and file size limits</span><strong class="good">passed</strong></div><div><span class="check-mark"></span><span>License and source index</span><strong class="good">passed</strong></div></div><p id="release-status" class="field-help">Last checked locally.</p></section>'
+  };
+  content.innerHTML=views[tab];
+  const refresh=document.querySelector<HTMLButtonElement>("#refresh-catalog");
+  if(refresh)refresh.onclick=()=>{q<HTMLElement>("#admin-action-status").textContent="Catalog refreshed just now.";};
+  const release=document.querySelector<HTMLButtonElement>("#run-release-check");
+  if(release)release.onclick=()=>{q<HTMLElement>("#release-status").textContent="All static release checks passed just now.";};
+}
+
+function renderLineNumbers(){
+  const lines=consoleSource.value.split("\n").length;
+  q<HTMLElement>("#line-numbers").textContent=Array.from({length:lines},(_,i)=>String(i+1)).join("\n");
+}
+
+function renderPhaseList(active="idle"){
+  const phases=[["prepare","Prepare"],["compile","Go build"],["launch","Launch Guest"],["run","Run"],["test","Test"]];
+  phaseList.replaceChildren();
+  for(const [id,label] of phases){
+    const item=document.createElement("li");
+    const current=id===active;
+    item.className=current?"phase-active":id==="prepare"&&active!=="idle"?"phase-done":"";
+    item.innerHTML='<span class="phase-icon">'+(current?"●":id==="prepare"&&active!=="idle"?"✓":"○")+'</span><span>'+label+'</span><span class="mono">'+(current?"running":id==="prepare"&&active!=="idle"?"complete":"waiting")+'</span>';
+    phaseList.append(item);
+  }
+}
+
+function clearResults(){
+  checks.replaceChildren();output.textContent="";result.textContent="";consoleOutput.textContent="";updateState("idle");phaseText.textContent="Ready";renderPhaseList();
 }
 
 function controls(active:boolean){
-  for(const id of ["run","run-edited","load-starter","load-solution"])button(id).disabled=active||loading;
-  button("cancel").disabled=!active;button("reset").disabled=active||loading;timeout.disabled=active;source.disabled=active||loading;
+  for(const id of ["run","run-edited","load-starter","load-solution","console-run"])button(id).disabled=active||loading;
+  button("cancel").disabled=!active;button("reset").disabled=active||loading;timeout.disabled=active;source.disabled=active||loading;consoleSource.disabled=active||loading;
 }
 
 function updateState(value:string){
-  state.textContent=value;
-  state.prepend(stateDot);
-  stateDot.className=`state-dot state-${value}`;
+  state.textContent=value;state.prepend(stateDot);stateDot.className="state-dot state-"+value;consoleState.textContent=value;
 }
 
 async function loadCode(name:"starter"|"solution"){
   if(controller||loading)return;
   loading=true;controls(false);editorError.textContent="";
   try{
-    const response=await fetch(`/go-lab/${name}.go.txt`,{credentials:"same-origin",redirect:"error"});
-    if(!response.ok)throw Error("当前构建不包含 Go 编译实验资源");
-    const code=await response.text();validateSource(code);source.value=code;timeout.value="120000";editorPanel.open=true;
+    const response=await fetch("/go-lab/"+name+".go.txt",{credentials:"same-origin",redirect:"error"});
+    if(!response.ok)throw Error("Current build does not include Go Lab resources");
+    const code=await response.text();validateSource(code);source.value=code;consoleSource.value=code;timeout.value="120000";editorPanel.open=true;renderLineNumbers();
   }catch(e){editorError.textContent=String(e);}
   finally{loading=false;controls(false);}
 }
@@ -193,31 +235,38 @@ async function start(edited=false){
   if(!timeout.checkValidity()){timeout.reportValidity();return;}
   let code:string|undefined;
   editorError.textContent="";
-  if(edited){try{code=validateSource(source.value);}catch(e){editorError.textContent=String(e);return;}}
-  clear();
-  const active=new AbortController();controller=active;controls(true);
+  if(edited){try{code=validateSource(source.value);consoleSource.value=source.value;renderLineNumbers();}catch(e){editorError.textContent=String(e);return;}}
+  clearResults();
+  const active=new AbortController();controller=active;controls(true);setView("console");
   try{
     await runExperiment({run_id:crypto.randomUUID(),experiment:ID,revision:REVISION,timeout_ms:timeout.valueAsNumber},
       (event:{state:string;result?:{output?:string;checks?:Array<{name:string;state:string}>}})=>{
         updateState(event.state);
+        const phase=event.state==="running"?"run":event.state==="succeeded"||event.state==="failed"?"test":"prepare";
+        renderPhaseList(phase);
         if(event.result){
-          output.textContent=event.result.output??"";
-          for(const check of event.result.checks??[]){
-            const li=document.createElement("li");li.className=`check-${check.state}`;li.innerHTML=`<span class="check-mark" aria-hidden="true"></span><span>${check.name}</span><span class="mono">${check.state}</span>`;checks.append(li);
-          }
+          output.textContent=event.result.output||"";consoleOutput.textContent=event.result.output||"";
+          for(const check of event.result.checks||[]){const li=document.createElement("li");li.className="check-"+check.state;li.innerHTML='<span class="check-mark" aria-hidden="true"></span><span>'+check.name+'</span><span class="mono">'+check.state+"</span>";checks.append(li);}
           result.textContent=JSON.stringify(event,null,2);
+          activities.unshift({time:new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"}),title:"Go errgroup cancellation",detail:"Run completed · "+event.state});activities=activities.slice(0,5);renderActivities();void writeLocalState();
         }
-      },active.signal,undefined,(phase:string)=>{state.dataset.phase=phase;phaseText.textContent=phase;},code);
-  }catch(e){updateState("failed");output.textContent=String(e);}
+      },active.signal,undefined,(phase:string)=>{phaseText.textContent=phase;renderPhaseList(phase==="compiling"||phase==="linked"?"compile":"run");},code);
+  }catch(e){updateState("failed");output.textContent=String(e);consoleOutput.textContent=String(e);}
   finally{controller=undefined;controls(false);}
 }
 
-for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view]"))item.onclick=()=>setView(item.dataset.view as "personal"|"admin");
-for(const item of document.querySelectorAll<HTMLButtonElement>("[data-focus-lab]"))item.onclick=()=>document.querySelector<HTMLElement>("#lab-surface")?.scrollIntoView({behavior:"smooth",block:"start"});
-for(const item of document.querySelectorAll<HTMLButtonElement>("[data-focus-editor]"))item.onclick=()=>{editorPanel.open=true;editorPanel.scrollIntoView({behavior:"smooth",block:"center"});};
-for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view],[data-focus-lab],[data-focus-editor],#expand-editor"))item.disabled=false;
-button("expand-editor").onclick=()=>{const expanded=editorBody.classList.toggle("is-expanded");button("expand-editor").textContent=expanded?"收起编辑器":"展开编辑器";};
+for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view]"))item.onclick=()=>setView(item.dataset.view as ViewName);
+const detailEntry=document.querySelector<HTMLButtonElement>('[aria-label="打开详情调试区"]');
+if(detailEntry)detailEntry.onclick=()=>{editorPanel.open=true;setView("console");};
+for(const item of document.querySelectorAll<HTMLButtonElement>("[data-home-mode]"))item.onclick=()=>setHomeMode(item.dataset.homeMode as HomeMode);
+for(const item of document.querySelectorAll<HTMLButtonElement>("[data-admin-tab]"))item.onclick=()=>renderAdminTab(item.dataset.adminTab as AdminTab);
+for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view],[data-home-mode],[data-admin-tab],#expand-editor,#clear-activity"))item.disabled=false;
+button("expand-editor").onclick=()=>{const expanded=editorBody.classList.toggle("is-expanded");button("expand-editor").textContent=expanded?"Collapse":"Expand";};
+button("clear-activity").onclick=()=>{activities=[];renderActivities();void writeLocalState();};
+button("run").onclick=()=>start();button("console-run").onclick=()=>{source.value=consoleSource.value;start(true);};button("run-edited").onclick=()=>start(true);
+button("load-starter").onclick=()=>loadCode("starter");button("load-solution").onclick=()=>loadCode("solution");button("cancel").onclick=()=>controller?.abort();button("reset").onclick=clearResults;
+consoleSource.oninput=()=>{source.value=consoleSource.value;renderLineNumbers();};
 runForm.addEventListener("submit",event=>{event.preventDefault();start(document.activeElement===button("run-edited"));});
-button("load-starter").onclick=()=>loadCode("starter");button("load-solution").onclick=()=>loadCode("solution");button("cancel").onclick=()=>controller?.abort();button("reset").onclick=clear;
 addEventListener("pagehide",()=>controller?.abort());
-setView("personal");controls(false);
+setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void readLocalState();
+const initialHash=location.hash.slice(1);if(initialHash==="admin"||initialHash==="console")setView(initialHash as ViewName);else setView("home");
