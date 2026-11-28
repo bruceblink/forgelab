@@ -67,7 +67,7 @@ pnpm run dev
 
 构建脚本会核对 Unkernel 发布包、内核和 Go 工具链摘要。静态发布只包含 `web/dist`，不包含负向测试资源。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
-最近一次生产部署为 Cloudflare Pages 部署 `cfd54788`，对应提交 `e388511`。站点受 Cloudflare Access 账户邮箱策略保护。
+最近一次生产部署为 Cloudflare Pages 部署 `bb447805`，对应提交 `7cb7e44`。当前主域和预览域开放访问。登录鉴权列入后续阶段。
 
 ## 贡献流程
 
