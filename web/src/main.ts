@@ -112,12 +112,19 @@ function openDb():Promise<IDBDatabase>{
 async function readLocalState(){
   try{
     const db=await openDb();
-    const value=await new Promise<unknown>((resolve,reject)=>{
-      const request=db.transaction("workspace","readonly").objectStore("workspace").get("activities");
+    const transaction=db.transaction("workspace","readonly");
+    const activitiesValue=await new Promise<unknown>((resolve,reject)=>{
+      const request=transaction.objectStore("workspace").get("activities");
       request.onsuccess=()=>resolve(request.result);
       request.onerror=()=>reject(request.error);
     });
-    if(Array.isArray(value))activities=value as Activity[];
+    const sourceValue=await new Promise<unknown>((resolve,reject)=>{
+      const request=transaction.objectStore("workspace").get("source");
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    if(Array.isArray(activitiesValue))activities=activitiesValue as Activity[];
+    if(typeof sourceValue==="string" && sourceValue.trim()){source.value=sourceValue;consoleSource.value=sourceValue;}
     q<HTMLElement>("#storage-fact").textContent="IndexedDB · ready";
   }catch{
     try{const value=localStorage.getItem("forgelab.activities");if(value)activities=JSON.parse(value);}catch{}
@@ -130,9 +137,12 @@ async function writeLocalState(){
   try{
     const db=await openDb();
     await new Promise<void>((resolve,reject)=>{
-      const request=db.transaction("workspace","readwrite").objectStore("workspace").put(activities,"activities");
-      request.onsuccess=()=>resolve();
-      request.onerror=()=>reject(request.error);
+      const transaction=db.transaction("workspace","readwrite");
+      const store=transaction.objectStore("workspace");
+      store.put(activities,"activities");
+      store.put(source.value,"source");
+      transaction.oncomplete=()=>resolve();
+      transaction.onerror=()=>reject(transaction.error);
     });
   }catch{try{localStorage.setItem("forgelab.activities",JSON.stringify(activities));}catch{}}
 }
@@ -268,5 +278,5 @@ button("load-starter").onclick=()=>loadCode("starter");button("load-solution").o
 consoleSource.oninput=()=>{source.value=consoleSource.value;renderLineNumbers();};
 runForm.addEventListener("submit",event=>{event.preventDefault();start(document.activeElement===button("run-edited"));});
 addEventListener("pagehide",()=>controller?.abort());
-setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void readLocalState();
+source.value=DEFAULT_SOURCE;consoleSource.value=DEFAULT_SOURCE;setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void readLocalState();
 const initialHash=location.hash.slice(1);if(initialHash==="admin"||initialHash==="console")setView(initialHash as ViewName);else setView("home");
