@@ -18,6 +18,7 @@ cd web
 npm install
 npm test
 npm run build
+bash ../scripts/build-lifecycle-fixtures.sh
 npx playwright install chromium
 npm run test:browser
 npm run dev

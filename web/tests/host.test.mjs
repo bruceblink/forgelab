@@ -41,3 +41,14 @@ test("worker loss and malformed result fail closed",async()=>{
 test("invalid request never creates worker",async()=>{
   const result=await runExperiment({...req,revision:"no"},()=>{},undefined,()=>assert.fail("worker created"));assert.equal(result.state,"failed");
 });
+
+test("guest output progress does not emit extra lifecycle states",async()=>{
+  const events=[],phases=[];
+  const w=worker(w=>queueMicrotask(()=>{
+    w.onmessage({data:{kind:"progress",phase:"guest_output"}});
+    w.onmessage({data:{kind:"result",result:good}});
+  }));
+  const result=await runExperiment(req,e=>events.push(e.state),undefined,()=>w,p=>phases.push(p));
+  assert.deepEqual(events,["queued","running","succeeded"]);
+  assert.deepEqual(phases,["guest_output"]);assert.equal(result.state,"succeeded");assert.equal(w.terminated,true);
+});
