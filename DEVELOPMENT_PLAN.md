@@ -1,6 +1,18 @@
 # ForgeLab 开发计划：Unkernel Browser Runtime
 
-架构决定（2026-11-28）：纯浏览器、静态托管、Local-first。Unkernel 是唯一用户实验执行后端；不部署 Go API、Node Runner、容器执行池、数据库或 Wisp 代理。Go 原生 test/race 仅作为开发参考。P0 固定 fixture 已真实通过浏览器验收。历史服务端实现通过 P1a 清理，Git 历史保留，无自动 fallback。
+架构决定（2026-11-28）：纯浏览器、静态托管、Local-first。Unkernel 是唯一用户实验执行引擎；不部署 Go API、Node Runner、容器执行池、数据库或 Wisp 代理。Go 原生 test/race 仅作为开发参考。P0 固定 fixture 已真实通过浏览器验收。历史服务端实现通过 P1a 清理，Git 历史保留，无自动 fallback。
+
+## UI 原型基线（2026-11-29）
+
+三张演示原型定义初版产品的界面边界。实现必须保持深色系统工具视觉、细分隔线、单色状态信号、等宽诊断文本和 Local-first 说明。
+
+| 原型 | 实现区域 | 初版验收条件 | 状态 |
+|---|---|---|---|
+| Control Room Home | Personal 个人入口 | 恢复最近实验、展示本地进度、显示浏览器本地存储状态、进入实验详情 | 已完成 |
+| Field Station | Personal 与 Administrator 工作区 | 切换个人和管理员空间、展示实验目录、静态发布检查、访问角色、许可证记录 | 已完成 |
+| Signal Console | 实验详情与调试区 | 源码编辑、运行控制、Guest 阶段、验收检查、输出和结构化结果 | 已完成 |
+
+三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，实验调试区保持现有 Runner Contract 和元素 ID。后续增加 IndexedDB 后，进度、源码和运行记录接入本地数据层。登录鉴权单独规划，接入前保持开放部署。
 
 ## PR 纪律
 
@@ -11,7 +23,7 @@
 | P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
 | P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
 | P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
-| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、预览和生产部署已验证；公共匿名开放前仍需完成对应源码审核 |
+| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、预览和生产部署已验证；当前主域和预览域开放访问 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
@@ -24,7 +36,7 @@
 
 ## 发布与回滚
 
-Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 已保留主域和预览部署，访问控制仍限于账户邮箱。
+Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 已保留主域和预览部署，当前主域和预览域开放访问。登录鉴权在后续阶段实现。
 
 ## P0 验收记录
 
