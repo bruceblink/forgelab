@@ -1,11 +1,36 @@
-const app = document.querySelector<HTMLDivElement>("#app")!;
-app.innerHTML = [
-  "<main style=\"max-width:760px;margin:4rem auto;font-family:system-ui;color:#172033\">",
-  "<p style=\"letter-spacing:.08em;text-transform:uppercase;color:#52627a\">ForgeLab / Interactive Systems Lab</p>",
-  "<h1>把系统工程变成可运行的实验。</h1>",
-  "<p>通过故障注入、指标和复盘，训练 Go、Rust、Java 与 Elixir/OTP 的工程判断。</p>",
-  "<section style=\"display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:2rem\">",
-  "<article><strong>并发与取消</strong><p>观察 goroutine 泄漏和取消传播。</p></article>",
-  "<article><strong>消息可靠性</strong><p>验证重试、幂等与提交时机。</p></article>",
-  "<article><strong>故障恢复</strong><p>用可重复实验理解恢复边界。</p></article></section></main>"
-].join("");
+import {runExperiment} from "./runtime/host.mjs";
+import {ID,REVISION,RELEASE} from "./runtime/protocol.mjs";
+import "./style.css";
+const app=document.querySelector<HTMLDivElement>("#app")!;
+app.innerHTML = '<main><header><span>FORGELAB / SYSTEMS ENGINEERING LAB</span><h1>浏览器内的 Linux 实验室</h1><p>Unkernel · ARM64 Linux · 本地执行 · 无服务端 Runner</p></header><section class="panel"><div class="eyebrow">CONCURRENCY / 001</div><h2>Go errgroup 取消传播</h2><p>观察首个错误、父级取消与所有工作协程退出。当前仅执行固定参考实现；可编辑编译尚未实现。</p><div class="controls"><button id="run">运行验收</button><button id="cancel" disabled>取消</button><button id="reset" disabled>重置</button></div><p id="state" role="status">idle</p><ul id="checks"></ul><pre id="output" aria-label="实验输出"></pre><details><summary>结构化执行结果</summary><pre id="result"></pre></details></section><footer>结果仅用于本地学习，不是可信服务端证明。<span id="version"></span></footer></main>';
+const button=(id:string)=>document.querySelector<HTMLButtonElement>("#"+id)!;
+const state=document.querySelector<HTMLElement>("#state")!;
+const checks=document.querySelector<HTMLUListElement>("#checks")!;
+const output=document.querySelector<HTMLElement>("#output")!;
+const result=document.querySelector<HTMLElement>("#result")!;
+document.querySelector("#version")!.textContent=" Runtime: "+RELEASE;
+let controller:AbortController|undefined;
+function clear(){checks.replaceChildren();output.textContent="";result.textContent="";state.textContent="idle";}
+button("run").onclick=async()=>{
+  if(controller)return;
+  clear();
+  const active=new AbortController();controller=active;
+  button("run").disabled=true;button("cancel").disabled=false;button("reset").disabled=true;
+  try{
+    await runExperiment({run_id:crypto.randomUUID(),experiment:ID,revision:REVISION,timeout_ms:60000},
+      (event: {state:string;result?:{output?:string;checks?:Array<{name:string;state:string}>}})=>{
+        state.textContent=event.state;
+        if(event.result){
+          output.textContent=event.result.output??"";
+          for(const check of event.result.checks??[]){
+            const li=document.createElement("li");li.textContent=check.name+" · "+check.state;checks.append(li);
+          }
+          result.textContent=JSON.stringify(event,null,2);
+        }
+      },active.signal);
+  }catch(e){state.textContent="failed";output.textContent=String(e);}
+  finally{controller=undefined;button("run").disabled=false;button("cancel").disabled=true;button("reset").disabled=false;}
+};
+button("cancel").onclick=()=>controller?.abort();
+button("reset").onclick=clear;
+addEventListener("pagehide",()=>controller?.abort());

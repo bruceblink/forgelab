@@ -1,0 +1,25 @@
+# ForgeLab 开发计划：Unkernel Browser Runtime
+
+架构决定（2026-11-28）：纯浏览器、静态托管、Local-first。Unkernel 是唯一用户实验执行后端；不部署 Go API、Node Runner、容器执行池、数据库或 Wisp 代理。Go 原生 test/race 仅作为开发参考。历史实现待真实验收后另 PR 清理，无自动 fallback。
+
+## PR 纪律
+
+每阶段独立分支、单一主题、可复现测试、PR 审查；不直接修改 main。实际验收通过后才合并，失败保留证据。记录 commit、依赖版本、测试命令及结果。未经确认不启用付费或修改域名/其他项目。
+
+| 阶段 | 目标 | 验收门槛 | 状态 |
+|---|---|---|---|
+| P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 适配草案，待 CI |
+| P1 | 完善生命周期与静态发布 | 实测超时/取消、浏览器崩溃与资源回收、Cloudflare 预览 smoke test；真实测试后清理旧服务目录 | 待完成 |
+| P2 | 源码编辑→Guest Go 编译→测试 | 预装或按需工具链、离线依赖、starter 失败→修改→成功；不以固定 fixture 冒充编译 | 待完成 |
+| P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
+| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
+| P5 | Zig/Rust 与 Linux 实验 | 固定工具链、实际兼容性和资源测量 | 待完成 |
+| P6 | SMP/多 Guest/虚拟网络/快照 | 按机制逐项验证，原生性能对照不作为用户后端 | 待研究 |
+
+## P0 约束
+
+上游 release v0.2.0-261127-3b71fa5，固定下载摘要和内核摘要。基础 initramfs 不需要下载发行版，256 MiB Guest 内存，一次运行一独立外层 Web Worker；单 CPU，关闭 Guest 外部网络，不提供宿主命令和主机目录，9p 仅暴露已校验 fixture。固定路径参数，64 KiB 合并输出，沿用 Runner Contract v1 状态及结果。取消/超时终止外层 Worker，不依赖 Guest 响应；浏览器没有 Worker join API，不能声称已独立验证 OS 资源全部回收。后台页节流会影响 timeout 精度。客户端数据不能作为服务端可信证明。禁止任意宿主执行。SDK 及内核许可证和第三方声明随分发，公开发布前核验 GPL 对应源码与许可证义务。
+
+## 发布与回滚
+
+Cloudflare Pages Direct Upload 或 Workers Static Assets，不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。当前未实际部署。

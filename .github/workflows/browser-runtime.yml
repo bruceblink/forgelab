@@ -1,0 +1,35 @@
+name: Browser Runtime
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        negative: ["0", "1"]
+    env:
+      FORGELAB_NEGATIVE_CONTROL: ${{ matrix.negative }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.2"
+          cache-dependency-path: experiments/go-errgroup-cancellation/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: bash scripts/build-browser-assets.sh
+      - run: npm install
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run test:browser
+        working-directory: web

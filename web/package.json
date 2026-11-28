@@ -1,1 +1,16 @@
-{"name":"@forgelab/web","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build"},"devDependencies":{"typescript":"^5.6.3","vite":"^6.0.0"}}
+{
+  "name": "@forgelab/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/host.test.mjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "@playwright/test": "1.56.1"
+  }
+}
