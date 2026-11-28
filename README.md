@@ -6,7 +6,7 @@ Browser-native、Local-first 的系统工程实验室，使用 Unkernel 作为�
 
 ## 当前开发阶段
 
-浏览器固定 errgroup v1 参考实现已经通过真实 Chromium 正向与负向验收（[PR #2](https://github.com/bruceblink/forgelab/pull/2)）。还没有完成可编辑编译、生产发布、离线缓存或多语言工具链。
+浏览器固定 errgroup v1 参考实现已经通过真实 Chromium 正向与负向验收（[PR #2](https://github.com/bruceblink/forgelab/pull/2)）。固定实验已通过真实浏览器验收；P2 新增受限 Go 编辑编译，真实浏览器验收仍待 CI。尚未生产发布、离线缓存或支持其他语言。
 
 ## 开发
 
@@ -14,6 +14,7 @@ Browser-native、Local-first 的系统工程实验室，使用 Unkernel 作为�
 
 ```sh
 bash scripts/build-browser-assets.sh
+bash scripts/build-go-lab.sh
 cd web
 npm install
 npm test

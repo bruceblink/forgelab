@@ -1,9 +1,11 @@
-import {validate,emptyResult,fromGuest} from "./protocol.mjs";
-/** Each run owns exactly one dedicated Worker. No nested workers in P0. */
+import {validate,validateSource,emptyResult,fromGuest} from "./protocol.mjs";
+/** Each run owns exactly one dedicated Worker. No nested workers.
+ * @param {string | undefined} [source] editable mode; otherwise fixed reference.
+ */
 export function runExperiment(request, emit, signal, createWorker = () =>
   new Worker(new URL("./guest.mjs", import.meta.url), {type:"module"}),
-  onPhase = (_phase) => {}) {
-  try { validate(request); } catch (e) {
+  onPhase = (_phase) => {}, source = undefined) {
+  try { validate(request); if(source!==undefined)validateSource(source); } catch (e) {
     const event = {run_id:typeof request?.run_id === "string" ? request.run_id : "",state:"failed",message:e.message};
     emit(event); return Promise.resolve(event);
   }
@@ -48,12 +50,13 @@ export function runExperiment(request, emit, signal, createWorker = () =>
       worker = createWorker();
       worker.onmessage = ({data}) => {
         if (finished || interrupted()) return;
-        if (data?.kind === "progress" && data.phase === "guest_output") {
+        if (data?.kind === "progress" && ["guest_output","loading_toolchain","compiling","linked"].includes(data.phase)) {
           // Not a contract state/terminal event. Only evidence that bytes arrived from the guest.
           try { onPhase(data.phase); } catch { finish("failed",emptyResult("process_error")); }
           return;
         }
-        const result = data?.kind === "result" ? fromGuest(data.result) : emptyResult("process_error");
+        let result = data?.kind === "result" ? fromGuest(data.result) : emptyResult("process_error");
+        if(result.reason==="accepted" && source!==undefined && !result.source_sha256)result=emptyResult("artifact_error");
         finish(result.reason === "accepted" ? "succeeded":"failed",result);
       };
       const lost = () => {
@@ -61,7 +64,7 @@ export function runExperiment(request, emit, signal, createWorker = () =>
       };
       worker.onerror = e => { e.preventDefault?.(); lost(); };
       worker.onmessageerror = lost;
-      worker.postMessage(request);
+      worker.postMessage(source===undefined?request:{request,source});
     } catch {
       if (!interrupted()) finish("failed",emptyResult("start_error"));
     }
