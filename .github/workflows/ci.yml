@@ -3,23 +3,32 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
-  api:
-    runs-on: ubuntu-latest
+  native-reference:
+    runs-on: ubuntu-24.04
     defaults:
-      run: { working-directory: api }
+      run:
+        working-directory: experiments/go-errgroup-cancellation
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
-        with: { go-version: "1.22" }
-      - run: go test ./...
+        with:
+          go-version: "1.23.2"
+          cache-dependency-path: experiments/go-errgroup-cancellation/go.sum
+      - run: go vet -mod=vendor ./...
+      - run: go test -mod=vendor -race -count=100 ./solution
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
-      run: { working-directory: web }
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: web/package.json }
+        with:
+          node-version: "24"
       - run: npm install
+      - run: npm test
       - run: npm run build

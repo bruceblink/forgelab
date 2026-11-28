@@ -1,10 +1,17 @@
-.PHONY: test api web
+.PHONY: test assets build browser-test web
 
 test:
-	cd api && go test ./...
+	cd experiments/go-errgroup-cancellation && go test -mod=vendor -race -count=100 ./solution
+	cd web && npm test
 
-api:
-	cd api && go run ./cmd/server
+assets:
+	bash scripts/build-browser-assets.sh
 
-web:
-	cd web && npm install && npm run dev
+build: assets
+	cd web && npm run build
+
+browser-test: build
+	cd web && npm run test:browser
+
+web: assets
+	cd web && npm run dev

@@ -1,12 +1,12 @@
 # ForgeLab
 
-Browser-native、Local-first 的系统工程实验室，使用 Unkernel 作为唯一目标实验执行引擎。
+Browser-native、Local-first 的系统工程实验室，使用 Unkernel 作为唯一实验执行引擎。
 
-目标是一个静态 Web 页面：阅读实验、运行真实 Linux 程序、观察行为、修改代码并验证。初期无需 VPS、PaaS、服务端 API、远程 Runner 或数据库。历史 Go API/可信本地 Runner 暂保留在仓库作为迁移基线，不进入浏览器应用或部署产物，不做运行时 fallback。
+目标是一个静态 Web 页面：阅读实验、运行真实 Linux 程序、观察行为、修改代码并验证。初期无需 VPS、PaaS、服务端 API、远程 Runner 或数据库。历史 Go API 与 Native Runner 已从本阶段工作树清理，旧实现可从 Git 历史查阅。不提供运行时 fallback。原生 Go test/race 仅用于开发期行为对照。
 
 ## 当前开发阶段
 
-浏览器固定 errgroup v1 参考实现的执行适配（待真实浏览器 CI 验收）。还没有完成可编辑编译、生产发布、离线缓存或多语言工具链。
+浏览器固定 errgroup v1 参考实现已经通过真实 Chromium 正向与负向验收（[PR #2](https://github.com/bruceblink/forgelab/pull/2)）。还没有完成可编辑编译、生产发布、离线缓存或多语言工具链。
 
 ## 开发
 
@@ -24,3 +24,7 @@ npm run dev
 ````
 
 上游版本固定为 v0.2.0-261127-3b71fa5。部署仅包含 web/dist（Cloudflare Pages 或 Workers Static Assets）；不要发布负向测试资源。使用支持 JSPI 的浏览器。浏览器结果是本地学习证据，不是可信服务端认证。参考 [开发计划](DEVELOPMENT_PLAN.md)、[设计](docs/design.md)、[MVP](docs/mvp.md) 和 [Runner Contract](runner/contract/v1/contract.md)。
+
+## 贡献流程
+
+从最新 main 创建独立分支，经 PR 审查和 CI 验收后使用 Rebase and Merge。提交允许使用 GitHub noreply 邮箱，不直接修改 main。浏览器真实验收是执行层改动的合并前提。
