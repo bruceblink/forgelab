@@ -17,7 +17,12 @@ test.describe("ForgeLab workspaces",()=>{
     await page.getByRole("button",{name:"打开详情调试区",exact:true}).click();
     await expect(page.locator("#console-view")).toBeVisible();
     await expect(page.locator("#console-source")).toBeVisible();
+    await expect(page.locator("#console-source")).toHaveValue(/package main/);
     await expect(page.getByRole("heading",{name:"运行时检查 / Runtime Inspector"})).toBeVisible();
+    await page.getByRole("button",{name:"测试证据 / Test Evidence",exact:true}).click();
+    await expect(page.locator('[data-console-panel="evidence"]')).toBeVisible();
+    await page.getByRole("button",{name:"运行日志 / Logs",exact:true}).click();
+    await expect(page.locator('[data-console-panel="logs"]')).toBeVisible();
   });
 
   test("keeps the workspace inside a narrow viewport",async({page})=>{
