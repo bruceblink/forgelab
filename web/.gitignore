@@ -1,0 +1,7 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+public/vendor/unkernel/
+public/runtime-assets/
+.cache/

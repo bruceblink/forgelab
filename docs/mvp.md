@@ -1,23 +1,10 @@
-# MVP 任务清单
+# Browser-native MVP
 
-## P0：验证学习价值
+- [ ] 单 Worker 中真实启动 Unkernel，执行固定 errgroup v1 并通过五项检查
+- [ ] 真实负向测试、资源损坏、取消、超时和重置
+- [ ] 静态预览部署、浏览器兼容性和文件大小验收
+- [ ] Go starter 修改→Guest 编译→测试的完整闭环
+- [ ] IndexedDB 保存结果、导入导出、离线资源
+- [ ] 增加 Zig/Rust、Linux IPC 和并发实验
 
-- [ ] 完成用户访谈提纲，招募 10 名 Go/Java/Rust 开发者
-- [ ] 编写 3 个实验：errgroup 取消传播、消息消费重试、HTTP 压测与 pprof
-- [ ] 每个实验提供目标、初始代码、自动测试、指标和复盘
-- [ ] 用静态 Demo 验证至少 5 名用户完成实验
-
-## P1：可运行 MVP
-
-- [ ] 登录、课程目录、实验详情、进度记录
-- [ ] Go 实验执行器：资源限制、超时、网络隔离、日志采集
-- [ ] PostgreSQL 数据模型和幂等提交
-- [ ] React 编辑器、运行按钮、测试结果和指标图表
-- [ ] 免费 3 个实验，付费解锁完整路线
-
-## P2：跨语言路线
-
-- [ ] Rust Tokio/网络实验
-- [ ] Java Spring/Quarkus/JVM 观测实验
-- [ ] Elixir OTP 监督树实验
-- [ ] 同一问题的多语言对照实验
+不部署 API、远程 Runner、数据库或商业化服务。历史本地 Runner 仅在新后端验收后清理。执行进度、证据与后续研究见 DEVELOPMENT_PLAN.md。

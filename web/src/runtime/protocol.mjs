@@ -1,0 +1,64 @@
+// Browser adaptation of runner/contract/v1; no arbitrary commands.
+export const ID = "go-errgroup-cancellation";
+export const REVISION = "v1";
+export const RELEASE = "v0.2.0-261127-3b71fa5";
+export const KERNEL_SHA256 = "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d";
+export const MAX_OUTPUT = 64 * 1024;
+export const CHECKS = Object.freeze(["TestCancellationPropagates","TestFirstErrorReturned","TestAllWorkersExit","TestParentCancellation","TestSuccess"]);
+export function validate(request) {
+  const keys = ["run_id","experiment","revision","timeout_ms"];
+  if (!request || typeof request !== "object" || Array.isArray(request) ||
+      Object.keys(request).length !== keys.length || !keys.every(k => Object.hasOwn(request,k)) ||
+      typeof request.run_id !== "string" || !request.run_id.trim() ||
+      new TextEncoder().encode(request.run_id).length > 128 ||
+      request.experiment !== ID || request.revision !== REVISION ||
+      !Number.isInteger(request.timeout_ms) || request.timeout_ms < 1000 || request.timeout_ms > 120000)
+    throw new Error("invalid fixed experiment request");
+  return request;
+}
+export function parseChecks(output) {
+  const records = new Map(CHECKS.map(name => [name, []]));
+  for (const line of output.split(/\r?\n/)) {
+    const m = /^--- (PASS|FAIL|SKIP): (Test[A-Za-z0-9_]+) \([^)]*\)$/.exec(line);
+    if (m && records.has(m[2])) records.get(m[2]).push(m[1]);
+  }
+  return CHECKS.map(name => {
+    const found = records.get(name);
+    return {name,state: found.length > 1 ? "invalid" : !found.length ? "not_run" :
+      ({PASS:"passed",FAIL:"failed",SKIP:"skipped"})[found[0]]};
+  });
+}
+export function emptyResult(reason) {
+  return {reason,duration_ms:0,exit_code:null,checks:parseChecks(""),output:"",output_truncated:false};
+}
+export function fromGuest(g) {
+  if (!g || typeof g.output !== "string" || typeof g.output_truncated !== "boolean" ||
+      !(g.exit_code === null || Number.isInteger(g.exit_code)) ||
+      (g.artifact_sha256 !== undefined && !/^[a-f0-9]{64}$/.test(g.artifact_sha256)) ||
+      typeof g.reason !== "string") return emptyResult("process_error");
+  if (new TextEncoder().encode(g.output).length > MAX_OUTPUT * 3)
+    return {...emptyResult("incomplete_acceptance"),output_truncated:true};
+  const checks = parseChecks(g.output);
+  let reason = g.reason;
+  if (reason === "executed") {
+    reason = !g.artifact_sha256 ? "artifact_error" : g.exit_code !== 0 ? "process_error" :
+      g.output_truncated || !checks.every(c => c.state === "passed") ? "incomplete_acceptance" : "accepted";
+  } else if (!["artifact_error","start_error","process_error","incomplete_acceptance","cleanup_error"].includes(reason)) {
+    reason = "process_error";
+  }
+  return {...emptyResult(reason),exit_code:g.exit_code,checks,output:g.output,
+    output_truncated:g.output_truncated,...(g.artifact_sha256 ? {artifact_sha256:g.artifact_sha256}: {})};
+}
+// Preserve the first 64 KiB of merged raw bytes; drain both pipes even when capped.
+export class BoundedOutput {
+  #bytes = new Uint8Array(MAX_OUTPUT);
+  #size = 0;
+  truncated = false;
+  write(chunk) {
+    const n = Math.min(chunk.byteLength,MAX_OUTPUT-this.#size);
+    this.#bytes.set(chunk.subarray(0,n),this.#size);
+    this.#size += n;
+    if (n < chunk.byteLength) this.truncated = true;
+  }
+  text() { return new TextDecoder().decode(this.#bytes.subarray(0,this.#size)); }
+}
