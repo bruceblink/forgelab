@@ -9,8 +9,8 @@
 | 阶段 | 目标 | 验收门槛 | 状态 |
 |---|---|---|---|
 | P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
-| P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 本 PR，待验收 |
-| P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、浏览器崩溃与资源回收边界 | 待完成 |
+| P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
+| P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 本 PR，待 CI |
 | P1c | Cloudflare 静态预览 | 验证静态产物、跨源隔离、Wasm MIME、真实实验及许可证分发义务 | 待完成 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 预装或按需工具链、离线依赖、starter 失败→修改→成功；不以固定 fixture 冒充编译 | 待完成 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
@@ -29,3 +29,9 @@ Cloudflare Pages Direct Upload 或 Workers Static Assets，不引入计算 Worke
 ## P0 验收记录
 
 [PR #2](https://github.com/bruceblink/forgelab/pull/2) 已合并，主线提交 `39bedea`。 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46133016432) 的参考实现和负向控制各通过 8 项宿主测试、3 项 Chromium 测试；[常规 CI](https://github.com/bruceblink/forgelab/actions/runs/46133016444) 通过。实际参考 fixture 退出 0、五项验收通过；负向 fixture 非零退出且存在失败检查。已验证取消按钮和缺失 manifest，尚未覆盖实际计算中的强制终止或完整浏览器资源回收，也未部署 Cloudflare。
+
+## P1a 验收记录
+
+[PR #3](https://github.com/bruceblink/forgelab/pull/3) 已使用 Rebase Merge 合并，主线 `edb258c`。 [CI](https://github.com/bruceblink/forgelab/actions/runs/46133367785) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46133367884) 均通过，原生 race 重复 100 次、浏览器正负向真实执行均通过。旧 API 与 Native Runner 已删除。
+
+P1b 的 CI-only ARM64 fixture 位于 web/tests/browser/fixtures，不进入 public 或 dist。测试在浏览器用路由替换 fixture 和对应 digest，实际 Guest 输出出现后才取消或触发 deadline，并检查 Worker 不再可见及随后新实例成功；不等同于测量宿主 OS 内存立即回收。真实浏览器崩溃、后台冻结和资源预算实测仍未覆盖。

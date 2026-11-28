@@ -1,7 +1,8 @@
 import {validate,emptyResult,fromGuest} from "./protocol.mjs";
 /** Each run owns exactly one dedicated Worker. No nested workers in P0. */
 export function runExperiment(request, emit, signal, createWorker = () =>
-  new Worker(new URL("./guest.mjs", import.meta.url), {type:"module"})) {
+  new Worker(new URL("./guest.mjs", import.meta.url), {type:"module"}),
+  onPhase = (_phase) => {}) {
   try { validate(request); } catch (e) {
     const event = {run_id:typeof request?.run_id === "string" ? request.run_id : "",state:"failed",message:e.message};
     emit(event); return Promise.resolve(event);
@@ -47,6 +48,11 @@ export function runExperiment(request, emit, signal, createWorker = () =>
       worker = createWorker();
       worker.onmessage = ({data}) => {
         if (finished || interrupted()) return;
+        if (data?.kind === "progress" && data.phase === "guest_output") {
+          // Not a contract state/terminal event. Only evidence that bytes arrived from the guest.
+          try { onPhase(data.phase); } catch { finish("failed",emptyResult("process_error")); }
+          return;
+        }
         const result = data?.kind === "result" ? fromGuest(data.result) : emptyResult("process_error");
         finish(result.reason === "accepted" ? "succeeded":"failed",result);
       };

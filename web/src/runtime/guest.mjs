@@ -64,9 +64,20 @@ async function run(request) {
       {pty:false,cwd:"/tmp",env:{LANG:"C",LC_ALL:"C",TZ:"UTC",GOMAXPROCS:"2"}});
     const stdin=proc.stdin.getWriter();
     try {await stdin.close();} finally {stdin.releaseLock();}
+    let announcedOutput=false;
     async function drain(stream) {
       const reader=stream.getReader();
-      try {while(true){const {done,value}=await reader.read();if(done)return;out.write(value);}}
+      try {
+        while(true){
+          const {done,value}=await reader.read();
+          if(done)return;
+          out.write(value);
+          if(value.byteLength && !announcedOutput){
+            announcedOutput=true;
+            self.postMessage({kind:"progress",phase:"guest_output"});
+          }
+        }
+      }
       finally {reader.releaseLock();}
     }
     const [end] = await Promise.all([proc.ended,drain(proc.stdout),drain(proc.stderr)]);

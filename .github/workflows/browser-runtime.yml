@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: "24"
       - run: bash scripts/build-browser-assets.sh
+      - run: bash scripts/build-lifecycle-fixtures.sh
+        if: matrix.negative == '0'
       - run: npm install
         working-directory: web
       - run: npm test
