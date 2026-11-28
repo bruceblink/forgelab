@@ -1,13 +1,10 @@
-# 项目骨架
+# 项目结构
 
-日期：2026-11-27
+- `web/`：唯一的用户应用与浏览器 Runtime。
+- `experiments/`：实验源码、行为契约、测试与 vendor 依赖。
+- `runner/contract/v1/`：独立于宿主实现的请求与结果契约。
+- `scripts/`：构建固定的 ARM64 fixture 和静态分发资源。
+- `.github/workflows/`：开发期原生对照及真实 Chromium 验收。
+- `docs/`：架构与开发、发布约束。
 
-本次提交建立 ForgeLab 的最小可运行边界：
-
-- api/：Go 1.22 API，提供 /healthz、课程目录和排队运行接口。
-- web/：Vite + TypeScript 静态实验目录首页。
-- experiments/：实验内容契约和首个实验目录约定。
-- .github/workflows/ci.yml：API 单元测试与 Web 构建检查。
-- Makefile：本地启动和测试入口。
-
-当前 API 使用内存响应，仅用于骨架验收，不代表生产架构。下一步先实现首个 errgroup 实验和真实 runner contract，再引入数据库、队列与身份认证。
+不部署 Go API、Native Runner、容器执行池、数据库或网络代理。

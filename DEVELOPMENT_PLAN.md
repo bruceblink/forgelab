@@ -1,15 +1,17 @@
 # ForgeLab 开发计划：Unkernel Browser Runtime
 
-架构决定（2026-11-28）：纯浏览器、静态托管、Local-first。Unkernel 是唯一用户实验执行后端；不部署 Go API、Node Runner、容器执行池、数据库或 Wisp 代理。Go 原生 test/race 仅作为开发参考。历史实现待真实验收后另 PR 清理，无自动 fallback。
+架构决定（2026-11-28）：纯浏览器、静态托管、Local-first。Unkernel 是唯一用户实验执行后端；不部署 Go API、Node Runner、容器执行池、数据库或 Wisp 代理。Go 原生 test/race 仅作为开发参考。P0 固定 fixture 已真实通过浏览器验收。历史服务端实现通过 P1a 清理，Git 历史保留，无自动 fallback。
 
 ## PR 纪律
 
-每阶段独立分支、单一主题、可复现测试、PR 审查；不直接修改 main。实际验收通过后才合并，失败保留证据。记录 commit、依赖版本、测试命令及结果。未经确认不启用付费或修改域名/其他项目。
+每阶段独立分支、单一主题、可复现测试、PR 审查；不直接修改 main。实际验收通过后才合并，失败保留证据。统一采用 GitHub Rebase and Merge（rebase），保留审查后的独立提交；不使用 squash 或 merge commit。提交作者使用 bruceblink 的 GitHub noreply 邮箱。已有历史提交不改写。记录 commit、依赖版本、测试命令及结果。未经确认不启用付费或修改域名/其他项目。
 
 | 阶段 | 目标 | 验收门槛 | 状态 |
 |---|---|---|---|
-| P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 适配草案，待 CI |
-| P1 | 完善生命周期与静态发布 | 实测超时/取消、浏览器崩溃与资源回收、Cloudflare 预览 smoke test；真实测试后清理旧服务目录 | 待完成 |
+| P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
+| P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 本 PR，待验收 |
+| P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、浏览器崩溃与资源回收边界 | 待完成 |
+| P1c | Cloudflare 静态预览 | 验证静态产物、跨源隔离、Wasm MIME、真实实验及许可证分发义务 | 待完成 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 预装或按需工具链、离线依赖、starter 失败→修改→成功；不以固定 fixture 冒充编译 | 待完成 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
@@ -23,3 +25,7 @@
 ## 发布与回滚
 
 Cloudflare Pages Direct Upload 或 Workers Static Assets，不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。当前未实际部署。
+
+## P0 验收记录
+
+[PR #2](https://github.com/bruceblink/forgelab/pull/2) 已合并，主线提交 `39bedea`。 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46133016432) 的参考实现和负向控制各通过 8 项宿主测试、3 项 Chromium 测试；[常规 CI](https://github.com/bruceblink/forgelab/actions/runs/46133016444) 通过。实际参考 fixture 退出 0、五项验收通过；负向 fixture 非零退出且存在失败检查。已验证取消按钮和缺失 manifest，尚未覆盖实际计算中的强制终止或完整浏览器资源回收，也未部署 Cloudflare。

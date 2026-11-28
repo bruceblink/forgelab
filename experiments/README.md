@@ -1,5 +1,5 @@
 # Experiments
 
-每个实验按设计方案固定为 problem.md、starter/、contract/、tests/、observe/、hints/、solution/ 和 rubric.yaml。
+实验定义行为契约、starter、solution 与可执行验收测试。ForgeLab 用户侧仅由浏览器中的 Unkernel 执行实验，不使用本地 Docker 或远程 Runner。
 
-首个实验将实现 Go errgroup 取消传播与 goroutine 泄漏对照，先使用本地 Docker 验证，不开放任意代码执行。
+首个 `go-errgroup-cancellation/v1` 已通过 Chromium 正负向验收。开发期可运行原生 Go test/race 进行行为对照。用户修改代码后的 Guest 内编译属于 P2，未完成前不声称支持。

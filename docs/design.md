@@ -1,4 +1,4 @@
-# ForgeLab 架构 v0.2（提案，待验收）
+# ForgeLab 架构 v0.2（固定 fixture 已验证）
 
 ## 产品边界
 
@@ -6,7 +6,7 @@
 
 ## 运行架构
 
-静态托管 → Browser SPA → Experiment Registry → Host Supervisor → Dedicated Web Worker → Unkernel（base Linux ARM64）→ 固定实验。用户侧无 Native/Container fallback。每次运行新建 Worker，正常先停止 Guest 再终止 Worker，异常直接终止 Worker。旧 Go API 和 Runner 仅作为待清理历史基线。保留 v1 请求、终态及结果字段语义；浏览器传递结构化事件而非 stdout JSONL。没有持久任务队列，关闭页面任务中止。Guest 网络未配置，不挂载主机目录、不传入凭据或宿主执行回调。
+静态托管 → Browser SPA → Experiment Registry → Host Supervisor → Dedicated Web Worker → Unkernel（base Linux ARM64）→ 固定实验。用户侧无 Native/Container fallback。每次运行新建 Worker，正常先停止 Guest 再终止 Worker，异常直接终止 Worker。旧 Go API 和 Native Runner 已从工作树清理，历史实现保留在 Git 历史。保留 v1 请求、终态及结果字段语义；浏览器传递结构化事件而非 stdout JSONL。没有持久任务队列，关闭页面任务中止。Guest 网络未配置，不挂载主机目录、不传入凭据或宿主执行回调。
 
 ## 资源与信任
 
@@ -14,7 +14,7 @@
 
 ## 生命周期
 
-queued → running → succeeded / failed / timeout / cancelled；invalid request 仅 failed。退出码为 0、五项通过且恰好一次、摘要有效、日志未截断和 Guest 停止均是成功前提。异常销毁 Worker，不将丢失出口视为通过。协议见 runner/contract/v1/contract.md；具体浏览器行为需 CI 证明。
+queued → running → succeeded / failed / timeout / cancelled；invalid request 仅 failed。退出码为 0、五项通过且恰好一次、摘要有效、日志未截断和 Guest 停止均是成功前提。异常销毁 Worker，不将丢失出口视为通过。协议见 runner/contract/v1/contract.md；固定 fixture 的基础行为已由 PR #2 的 Chromium CI 证明；运行中超时、资源回收和编辑编译仍需扩展验证。
 
 ## 数据与发布
 

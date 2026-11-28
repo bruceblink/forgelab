@@ -25,4 +25,4 @@ go test -mod=vendor -tags=negative_control -v ./starter
 
 验收测试通过 Channel 握手与本地原子计数同步 worker，watchdog 只用于失败边界。具体名称：`TestCancellationPropagates`、`TestFirstErrorReturned`、`TestAllWorkersExit`、`TestParentCancellation`、`TestSuccess`。
 
-真实 Runner 验收见 [本地执行文档](../../docs/runner-local.md)。当前只运行可信预编译的固定实验，不执行任意用户代码。
+真实浏览器执行见 [开发计划](../../DEVELOPMENT_PLAN.md) 与 [Runner Contract](../../runner/contract/v1/contract.md)。当前仅运行可信预编译的固定实验。上述原生 Go 命令用于开发期对照，不作为 ForgeLab 用户执行后端。
