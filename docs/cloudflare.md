@@ -1,5 +1,33 @@
-# 静态托管（待验证）
+# Cloudflare 静态托管
 
-初期仅部署 web/dist。推荐 Cloudflare Pages Direct Upload 或 Workers Static Assets，禁止服务端业务 Worker。先执行正向构建（FORGELAB_NEGATIVE_CONTROL=0）、真实浏览器测试；负向构建绝不能发布。检查 dist 中所有文件不超过 25 MiB，确认 _headers 与 Wasm 文件存在。使用同源资源，不依赖 HTTP Range 或 Wisp。
+当前选择 Pages Direct Upload（静态文件托管，不引入计算实例）。Workers Static Assets 仍可作为同等备选。当前仓库没有已确认的 ForgeLab Cloudflare 项目；不创建付费服务，不自动部署生产。
 
-预览 URL 必须验证 HTTPS、COOP=same-origin、COEP=require-corp、Wasm Content-Type application/wasm、crossOriginIsolated、JSPI、正向实验、取消与重置。预览成功前不替换正式站点。本 PR 不创建云资源、不修改域名、不产生付费。生产发布还需核验 GPL 对应源代码及许可证分发义务。
+## 构建与交付
+
+在可信 Linux 构建环境：
+
+```sh
+FORGELAB_NEGATIVE_CONTROL=0 bash scripts/build-browser-assets.sh
+bash scripts/build-lifecycle-fixtures.sh
+cd web
+npm install
+npm run build
+npx playwright install chromium
+npm run test:browser
+cd ..
+node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
+```
+
+Browser Runtime 的正向矩阵在真实 Chromium 测试后生成 `forgelab-static-reference-<commit>` CI artifact，内含 dist 和逐文件 SHA-256 inventory。负向矩阵不生成发布包。预检拒绝负向 fixture、损坏或超限文件、缺失响应头和测试产物。上传时只选择 dist 目录，不上传 inventory 或源码工作区。每个静态文件不超过 25 MiB。
+
+## 公共发布门槛
+
+1. 确认提交、正向 Browser Runtime 和 inventory 对应同一构建，禁止发布负向测试包。
+2. 核查 Unkernel SDK、Linux、BusyBox、Guest 工具、其他随包分发组件的许可证与完整对应源码分发义务。站点携带 upstream LICENSE、LICENSE-MIT、THIRD-PARTY.md 与固定版本源码索引，但这不等同于对应源码审核已经完成。未完成审核前不做公共部署。
+3. 在获准的 Cloudflare 账户创建免费 Pages Direct Upload 项目（不启用 Functions），先上传预览分支；不修改其他项目或自定义域名。
+4. 预览 URL 验证 HTTPS、COOP/COEP、Wasm MIME、crossOriginIsolated、JSPI、正向实验及取消重置。检查静态资源版本一致，Guest 无外部网络，不依赖 Wisp 或 HTTP Range。
+5. 预览合格后再发布正式分支，保留上一个经验证部署和 inventory。失败不切换生产。
+
+参考：[Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)、[Pages Headers](https://developers.cloudflare.com/pages/configuration/headers/)、[Pages Limits](https://developers.cloudflare.com/pages/platform/limits/)。
+
+CI artifact 不是 Cloudflare 部署。当前 PR 只准备和验证静态发布包，不创建云资源、修改域名或开通付费服务。

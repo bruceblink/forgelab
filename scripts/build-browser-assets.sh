@@ -17,12 +17,12 @@ mkdir -p "$tmp/runtime-assets"
 export GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOFLAGS= CGO_ENABLED=0 GOOS=linux GOARCH=arm64
 cd "$root/experiments/go-errgroup-cancellation"
 case "${FORGELAB_NEGATIVE_CONTROL:-0}" in
-  0) go test -mod=vendor -trimpath -c -o "$tmp/runtime-assets/fixture.test" ./solution ;;
-  1) go test -mod=vendor -tags=negative_control -trimpath -c -o "$tmp/runtime-assets/fixture.test" ./starter ;;
+  0) mode=reference; go test -mod=vendor -trimpath -c -o "$tmp/runtime-assets/fixture.test" ./solution ;;
+  1) mode=negative_control; go test -mod=vendor -tags=negative_control -trimpath -c -o "$tmp/runtime-assets/fixture.test" ./starter ;;
   *) echo "invalid test build mode" >&2; exit 1 ;;
 esac
 digest=$(sha256sum "$tmp/runtime-assets/fixture.test" | cut -d ' ' -f 1)
-printf '{"experiment":"go-errgroup-cancellation","revision":"v1","arch":"linux/arm64","unkernel":"%s","kernel_sha256":"%s","artifact_sha256":"%s"}\n' "$release" "$kernel_sha" "$digest" > "$tmp/runtime-assets/manifest.json"
+printf '{"experiment":"go-errgroup-cancellation","revision":"v1","arch":"linux/arm64","unkernel":"%s","kernel_sha256":"%s","artifact_sha256":"%s","build_mode":"%s"}\n' "$release" "$kernel_sha" "$digest" "$mode" > "$tmp/runtime-assets/manifest.json"
 mkdir -p "$root/web/public/vendor"
 rm -rf "$root/web/public/vendor/unkernel" "$root/web/public/runtime-assets"
 cp -a "$tmp/package/dist" "$root/web/public/vendor/unkernel"

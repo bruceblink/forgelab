@@ -24,7 +24,7 @@ npm run test:browser
 npm run dev
 ````
 
-上游版本固定为 v0.2.0-261127-3b71fa5。部署仅包含 web/dist（Cloudflare Pages 或 Workers Static Assets）；不要发布负向测试资源。使用支持 JSPI 的浏览器。浏览器结果是本地学习证据，不是可信服务端认证。参考 [开发计划](DEVELOPMENT_PLAN.md)、[设计](docs/design.md)、[MVP](docs/mvp.md) 和 [Runner Contract](runner/contract/v1/contract.md)。
+上游版本固定为 v0.2.0-261127-3b71fa5。部署仅包含 web/dist（Cloudflare Pages 或 Workers Static Assets）；不要发布负向测试资源。正向 Browser Runtime CI 生成静态发布包和逐文件摘要，公开发布前须完成 [Cloudflare 发布门槛](docs/cloudflare.md)。使用支持 JSPI 的浏览器。浏览器结果是本地学习证据，不是可信服务端认证。参考 [开发计划](DEVELOPMENT_PLAN.md)、[设计](docs/design.md)、[MVP](docs/mvp.md) 和 [Runner Contract](runner/contract/v1/contract.md)。
 
 ## 贡献流程
 
