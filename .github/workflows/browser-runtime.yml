@@ -37,3 +37,16 @@ jobs:
         working-directory: web
       - run: npm run test:browser
         working-directory: web
+      - name: Verify and inventory reference static site
+        if: matrix.negative == '0'
+        run: node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
+      - name: Archive verified static site (not deployed)
+        if: matrix.negative == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: forgelab-static-reference-${{ github.sha }}
+          path: |
+            web/dist/
+            static-site-inventory.json
+          retention-days: 7
+          if-no-files-found: error

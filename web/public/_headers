@@ -6,3 +6,6 @@
   Content-Type: application/wasm
 /runtime-assets/*
   Cache-Control: no-cache
+
+/opensource.txt
+  Content-Type: text/plain; charset=utf-8

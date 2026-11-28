@@ -10,8 +10,8 @@
 |---|---|---|---|
 | P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
 | P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
-| P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 本 PR，待 CI |
-| P1c | Cloudflare 静态预览 | 验证静态产物、跨源隔离、Wasm MIME、真实实验及许可证分发义务 | 待完成 |
+| P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
+| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包准备中；公共部署待审核 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 预装或按需工具链、离线依赖、starter 失败→修改→成功；不以固定 fixture 冒充编译 | 待完成 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
@@ -35,3 +35,9 @@ Cloudflare Pages Direct Upload 或 Workers Static Assets，不引入计算 Worke
 [PR #3](https://github.com/bruceblink/forgelab/pull/3) 已使用 Rebase Merge 合并，主线 `edb258c`。 [CI](https://github.com/bruceblink/forgelab/actions/runs/46133367785) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46133367884) 均通过，原生 race 重复 100 次、浏览器正负向真实执行均通过。旧 API 与 Native Runner 已删除。
 
 P1b 的 CI-only ARM64 fixture 位于 web/tests/browser/fixtures，不进入 public 或 dist。测试在浏览器用路由替换 fixture 和对应 digest，实际 Guest 输出出现后才取消或触发 deadline，并检查 Worker 不再可见及随后新实例成功；不等同于测量宿主 OS 内存立即回收。真实浏览器崩溃、后台冻结和资源预算实测仍未覆盖。
+
+## P1b 验收记录
+
+[PR #4](https://github.com/bruceblink/forgelab/pull/4) 经 Rebase Merge 合并，主线 `3ecc7d2`。[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46133627549) 正向 7/7、负向 4/4（3 个压力用例按设计跳过），每组宿主测试 9/9；[CI](https://github.com/bruceblink/forgelab/actions/runs/46133627558) 通过。实际 ARM64 忙循环、取消、超时、Worker 重建、日志溢出和资源损坏均通过。没有将 Worker 消失等同于宿主 RSS 回收，也未测试浏览器崩溃或后台冻结。
+
+P1c 仅在正向真实浏览器测试通过后生成静态交付包和 SHA-256 inventory。公共部署、完整对应源码合规审核及真实 Cloudflare 预览尚未完成，见 docs/cloudflare.md。
