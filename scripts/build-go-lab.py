@@ -72,7 +72,7 @@ with archive.open("wb") as raw:
 if output.exists():
     shutil.rmtree(output)
 output.mkdir(parents=True)
-manifest = {"format":1,"experiment":"go-errgroup-cancellation","revision":"v1","go":"go1.23.2","arch":"linux/arm64","bytes":archive.stat().st_size,"sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),"chunks":[]}
+manifest = {"format":1,"experiment":"go-errgroup-cancellation","revision":"v1","go":"go1.27.4","arch":"linux/arm64","bytes":archive.stat().st_size,"sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),"chunks":[]}
 if not 0 < manifest["bytes"] <= 96*1024*1024:
     raise RuntimeError("compiler bundle exceeds 96 MiB")
 with archive.open("rb") as f:

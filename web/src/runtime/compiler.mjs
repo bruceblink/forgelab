@@ -1,11 +1,11 @@
-import {ID,REVISION,MAX_OUTPUT} from "./protocol.mjs";
+import {ID,REVISION,MAX_OUTPUT,GO_VERSION} from "./protocol.mjs";
 const DIR="/go-lab/";
 const MAX_BUNDLE=96*1024*1024, MAX_CHUNK=8*1024*1024;
 const hex=/^[a-f0-9]{64}$/;
 const pkg="github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/starter";
 export async function loadCompiler(readBounded,sha256) {
   const m=JSON.parse(new TextDecoder().decode(await readBounded(DIR+"manifest.json",8192)));
-  if(m.format!==1||m.experiment!==ID||m.revision!==REVISION||m.go!=="go1.23.2"||m.arch!=="linux/arm64"||
+  if(m.format!==1||m.experiment!==ID||m.revision!==REVISION||m.go!==GO_VERSION||m.arch!=="linux/arm64"||
       !Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>MAX_BUNDLE||!hex.test(m.sha256)||
       !Array.isArray(m.chunks)||m.chunks.length<1||m.chunks.length>12)throw Error("invalid compiler manifest");
   let total=0;
@@ -25,7 +25,7 @@ export async function loadCompiler(readBounded,sha256) {
   return bundle;
 }
 export async function compileGuest(vm,sourceDigest,out,setup) {
-  const path="/tmp/lab", env={LANG:"C",LC_ALL:"C",TZ:"UTC",GOMAXPROCS:"1",GOROOT:path};
+  const path="/tmp/lab", env={LANG:"C",LC_ALL:"C",TZ:"UTC",GOMAXPROCS:"1",GOROOT:path,GOOS:"linux",GOARCH:"arm64",GOARM64:"v8.0"};
   await setup(["mkdir","-p",path]);
   await setup(["tar","-xzf","/mnt/lab/lab.tar.gz","-C",path]);
   await setup(["cp","/mnt/lab/user.go",path+"/user.go"]);
@@ -37,6 +37,13 @@ export async function compileGuest(vm,sourceDigest,out,setup) {
       out.write(r.stdout);out.write(r.stderr);
       if(r.exitCode!==0)throw Error(file+" returned "+String(r.exitCode));
     }catch(e){if(e?.code==="ENOBUFS")out.truncated=true;throw e;}
+  }
+  // Verify the actual guest executables before using their object format.
+  for(const tool of ["compile","link"]){
+    const version=await vm.exec(path+"/bin/"+tool,["-V=full"],{cwd:path,env,maxBuffer:4096});
+    const expected=tool+" version "+GO_VERSION;
+    if(version.exitCode!==0||!(version.stdout.trim()===expected||version.stdout.trim().startsWith(expected+" ")))throw Error("Guest "+tool+" version mismatch");
+    out.write(new TextEncoder().encode(version.stdout.trim()+"\n"));
   }
   await cmd("compile",["-p",pkg,"-lang=go1.22","-complete","-pack","-importcfg",path+"/user.cfg","-o",path+"/starter.a",path+"/user.go",path+"/acceptance_test.go"]);
   await cmd("compile",["-p","main","-lang=go1.22","-complete","-pack","-importcfg",path+"/testmain.cfg","-o",path+"/testmain.a",path+"/testmain.go"]);

@@ -10,7 +10,7 @@ Browser-native、Local-first 的系统工程实验室，使用 Unkernel 作为�
 
 ## 开发
 
-要求 Linux 构建环境、Go 1.23.2、Node 24、curl/sha256sum，以及能够下载已固定摘要的 Unkernel 发布包。
+要求 Linux 构建环境、Go 1.27.4、Node 24、curl/sha256sum，以及能够下载已固定摘要的 Unkernel 发布包。
 
 ```sh
 bash scripts/build-browser-assets.sh
@@ -30,3 +30,5 @@ npm run dev
 ## 贡献流程
 
 从最新 main 创建独立分支，经 PR 审查和 CI 验收后使用 Rebase and Merge。提交允许使用 GitHub noreply 邮箱，不直接修改 main。浏览器真实验收是执行层改动的合并前提。
+
+Go Lab 与参考 fixture 的构建工具链统一固定 Go 1.27.4；现有实验 v1 的 go.mod 最低语言版本及 Guest -lang=go1.22 保持不变。CI 必须重新验证实际 Guest 编译、链接与验收。

@@ -19,6 +19,9 @@ test.describe("editable Go lab in real Guest",()=>{
     await expect(page.locator("#state")).toHaveText(state,{timeout:125000});
     const result=JSON.parse(await page.locator("#result").textContent()).result;
     expect(result.source_sha256).toBe(sha(source));
+    // These lines are captured from actual Guest compiler/linker version commands.
+    expect(result.output).toMatch(/(?:^|\n)compile version go1\.27\.4(?:\s|$)/);
+    expect(result.output).toMatch(/(?:^|\n)link version go1\.27\.4(?:\s|$)/);
     await expect.poll(()=>page.workers().length).toBe(0);
     console.log("editable",result.reason,result.duration_ms,"ms");
     return result;

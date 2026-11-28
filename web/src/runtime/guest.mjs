@@ -1,4 +1,4 @@
-import {validate,validateSource,ID,REVISION,RELEASE,KERNEL_SHA256,CHECKS,BoundedOutput} from "./protocol.mjs";
+import {validate,validateSource,ID,REVISION,RELEASE,KERNEL_SHA256,CHECKS,BoundedOutput,GO_VERSION} from "./protocol.mjs";
 import {loadCompiler,compileGuest} from "./compiler.mjs";
 const ASSETS = "/runtime-assets/";
 const SDK = "/vendor/unkernel/web.mjs";
@@ -38,7 +38,7 @@ async function run(data) {
     validate(request);
     const manifest = JSON.parse(new TextDecoder().decode(await readBounded(ASSETS+"manifest.json",4096)));
     if (manifest.experiment !== ID || manifest.revision !== REVISION || manifest.unkernel !== RELEASE ||
-        manifest.arch !== "linux/arm64" || manifest.kernel_sha256 !== KERNEL_SHA256 ||
+        manifest.arch !== "linux/arm64" || manifest.go !== GO_VERSION || manifest.kernel_sha256 !== KERNEL_SHA256 ||
         !/^[a-f0-9]{64}$/.test(manifest.artifact_sha256)) throw new Error("manifest mismatch");
     if(editable)self.postMessage({kind:"progress",phase:"loading_toolchain"});
     const [kernel,payload] = await Promise.all([
