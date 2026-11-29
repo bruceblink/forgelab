@@ -1,8 +1,8 @@
 # Cloudflare 静态托管
 
-当前使用 Cloudflare Pages 静态托管，不引入计算实例。项目名称为 `forgelab`，生产域名为 `forgelab-11q.pages.dev`。GitHub 仓库 `bruceblink/forgelab` 的 `main` 分支已启用生产自动部署，主域和预览域当前开放访问。不创建付费服务，不启用 Functions。登录鉴权列入后续阶段。
+当前使用 Cloudflare Pages 静态托管，不引入计算实例。项目名称为 `forgelab`，正式入口为 `https://lab.likanug.top`，Pages 默认域名为 `forgelab-11q.pages.dev`。GitHub 仓库 `bruceblink/forgelab` 的 `main` 分支已启用生产自动部署，主域和预览域当前开放访问。不创建付费服务，不启用 Functions。登录由 Keystone Phoenix 的 `https://dash.likanug.top` session bridge 提供。
 
-最近一次成功部署为 `4def1894`，对应提交 `cc71e6d9ff242ac6f1eaf17c516478e0fa1b3cde`。部署 URL 为 `https://4def1894.forgelab-11q.pages.dev`，主域和预览域当前开放访问。
+当前生产资源对应 ForgeLab `main` 提交 `2b160d7`。部署 URL 由 Pages 自动生成，正式入口使用 `https://lab.likanug.top`。主域和预览域当前开放访问。
 
 ## 构建与交付
 
@@ -32,4 +32,4 @@ Browser Runtime 的正向矩阵在真实 Chromium 测试后生成 `forgelab-stat
 
 参考：[Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)、[Pages Headers](https://developers.cloudflare.com/pages/configuration/headers/)、[Pages Limits](https://developers.cloudflare.com/pages/platform/limits/)。
 
-CI artifact 不是 Cloudflare 部署。合并到 `main` 后由 Pages 自动构建和发布。生产部署完成后检查提交摘要、构建阶段、响应头、Wasm MIME、`crossOriginIsolated`、JSPI、正向实验和取消重置。公共匿名开放前仍需完成 Unkernel GPL 对应源码审核。
+CI artifact 不是 Cloudflare 部署。合并到 `main` 后由 Pages 自动构建和发布。生产部署完成后检查提交摘要、构建阶段、响应头、Wasm MIME、`crossOriginIsolated`、JSPI、正向实验和取消重置。Browser Runtime 工作流的负向矩阵必须先安装 pnpm，再执行完整浏览器矩阵。公共匿名开放前仍需完成 Unkernel GPL 对应源码审核。

@@ -12,7 +12,7 @@
 | Field Station | Personal 与 Administrator 工作区 | 切换个人和管理员空间、展示实验目录、静态发布检查、访问角色、许可证记录 | 已完成 |
 | Signal Console | 实验详情与调试区 | 源码编辑、运行控制、Guest 阶段、验收检查、输出和结构化结果 | 已完成 |
 
-三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，Signal Console 保持现有 Runner Contract 和元素 ID。Personal 活动记录写入 IndexedDB，并保留本地存储回退。实现提交为 `cc71e6d`，生产部署为 `4def1894`。登录鉴权单独规划，接入前保持开放部署。
+三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，Signal Console 保持现有 Runner Contract 和元素 ID。Personal 活动记录写入 IndexedDB，并保留本地存储回退。当前 UI 主线提交为 `2b160d7`，正式入口为 `https://lab.likanug.top`。Keystone session bridge 已进入主线接入。
 
 2026-11-29 界面修复将 Personal 内容、hero、实验卡片和响应式窄屏统一到同一宽度轨道。Signal Console 工具栏按钮统一高度并允许在窄屏换行。默认编辑源码改为可运行的 Go errgroup solution，Guest Run 已通过真实浏览器编译、链接和五项验收。
 
@@ -27,11 +27,25 @@
 | P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
 | P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、预览和生产部署已验证；当前主域和预览域开放访问 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
-| P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
-| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
+| P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 已完成 `f1bfb8d`，保留本地存储回退和版本校验 |
+| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中，Pages 部署已自动发布；离线重启、缓存版本切换和旧资源清理待完成 |
 | P4a | 应用鉴权 | Guest/登录用户/付费用户/管理员角色、Keystone 会话、权限接口、API Token 校验、管理员页面门控 | 已完成 Keystone session bridge、内存 access token、能力接口和管理员门控；Keystone 侧 CORS 已写入 Fly 配置；支付权益同步和生产端到端登录验收待完成 |
 | P5 | Zig/Rust 与 Linux 实验 | 固定工具链、实际兼容性和资源测量 | 待完成 |
 | P6 | SMP/多 Guest/虚拟网络/快照 | 按机制逐项验证，原生性能对照不作为用户后端 | 待研究 |
+
+## 当前路线（2026-11-29）
+
+| 顺序 | 目标 | 具体工作 | 验收条件 | 状态 |
+|---|---|---|---|---|
+| F1 | 发布一致性 | 使用固定正向构建包、inventory 和 Pages 自动部署，核对提交、资源摘要、COOP/COEP、Wasm MIME 和 `crossOriginIsolated` | `https://lab.likanug.top` 与提交资源一致，生产回滚点可识别 | 当前线上资源已对应 `2b160d7`。下一次发布前需修复 Browser Runtime 负向矩阵的 `pnpm` 环境缺失 |
+| F2 | Keystone 生产鉴权 | 使用 `dash.likanug.top` session bridge 完成登录、刷新、注销、能力读取和管理员页面门控 | 真实浏览器完成 Guest、登录用户、管理员路径，服务端能力和前端状态一致 | 代码已完成，生产端到端登录待复核 |
+| F3 | 离线与更新 | 增加静态缓存策略、版本清单、断网重启检查和旧资源清理 | 首次加载、断网重启、更新切换和失败恢复均可重复验证 | 下一阶段 |
+| F4 | 付费权益 | 在 Keystone 或独立支付服务确定权益记录、同步、撤销和 webhook 幂等处理 | 付费能力由服务端计算，撤销后页面和受保护接口及时拒绝 | 等待支付系统接入 |
+| F5 | 实验扩展 | 设计 Zig、Rust、Linux 机制实验的固定工具链、资源预算和验收契约 | 每种语言都有固定 pack、Guest 资源限制、真实浏览器验收和许可证记录 | 后续研究 |
+
+当前开发优先级为 F2、F3、F4、F5。Local-first 执行边界继续由 Unkernel Web Worker 承担，新增计划不能引入远程执行服务。
+
+当前验收边界记录如下。ForgeLab 本地 Host 测试、编辑器测试、正常 Guest Run、取消重置、超时和输出溢出已通过。GitHub Actions Browser Runtime 的负向矩阵在 `2b160d7` 失败，失败步骤是 `pnpm exec vite preview` 找不到 `pnpm`。后续应先在工作流中固定启用 pnpm，再重新执行正向和负向矩阵，随后更新静态 inventory 和发布记录。
 
 ## P0 约束
 
@@ -39,7 +53,7 @@
 
 ## 发布与回滚
 
-Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 的正式入口为 `https://lab.likanug.top`。登录鉴权已进入接入阶段，Keystone Phoenix 负责受保护接口的权限计算。
+Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 的正式入口为 `https://lab.likanug.top`。登录鉴权由 Keystone Phoenix session bridge 和能力接口提供，生产登录复核与付费权益同步仍待完成。
 
 ## P0 验收记录
 

@@ -23,15 +23,16 @@ flowchart LR
 
 ## 当前状态
 
-当前 `main` 为 `cc71e6d9ff242ac6f1eaf17c516478e0fa1b3cde`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
+当前 `main` 为 `2b160d7`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
 
 - P0 浏览器内固定实验、真实 Guest 退出、验收检查、负向控制和输出限制已完成。
 - P1a 已移除旧 API 与 Native Runner。
 - P1b 已完成运行中取消、超时、Worker 重建、资源损坏和日志溢出处理。
 - P1c 已生成正向静态发布包和逐文件摘要。
 - P2 已支持在 Guest 内编译、链接和测试受限的单文件 Go 实验。
-- P3 计划增加 IndexedDB 本地持久化、版本绑定、导入导出和存储错误提示。
-- P4 计划增加完整离线缓存和版本更新保护。
+- P3 已完成 IndexedDB 本地持久化、版本绑定、导入导出、重置和存储错误提示。
+- P4 正在增加完整离线缓存和版本更新保护。
+- P4a 已接入 Keystone Phoenix session bridge、能力接口和管理员页面门控，生产登录复核和付费权益同步待完成。
 - P5 计划增加 Zig、Rust 和更多 Linux 系统工程实验。
 
 浏览器结果用于本地学习和复盘。结果不能作为可信服务端证明。公共发布前仍需完成 Unkernel 及随包组件的许可证和对应源码审核。
@@ -67,7 +68,7 @@ pnpm run dev
 
 构建脚本会核对 Unkernel 发布包、内核和 Go 工具链摘要。静态发布只包含 `web/dist`，不包含负向测试资源。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
-最近一次生产部署为 Cloudflare Pages 部署 `4def1894`，对应提交 `cc71e6d`。当前主域和预览域开放访问。登录鉴权列入后续阶段。
+最近一次生产部署已包含 `main` 提交 `2b160d7`，正式入口为 `https://lab.likanug.top`。当前主域和预览域开放访问，登录通过 Keystone Phoenix 的 `https://dash.likanug.top` session bridge 接入。下一次发布前需要修复 Browser Runtime 负向矩阵的 pnpm 环境配置。
 
 ## 贡献流程
 
