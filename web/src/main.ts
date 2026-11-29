@@ -13,26 +13,16 @@ const DEFAULT_SOURCE = [
   "",
   "import (",
   '  "context"',
-  '  "fmt"',
-  '  "sync"',
-  '  "time"',
+  '  "golang.org/x/sync/errgroup"',
   ")",
   "",
-  "func main() {",
-  "  ctx, cancel := context.WithCancel(context.Background())",
-  "  defer cancel()",
-  "  var wg sync.WaitGroup",
-  "  for i := 0; i < 4; i++ {",
-  "    wg.Add(1)",
-  "    go func(id int) {",
-  "      defer wg.Done()",
-  '      fmt.Printf("worker-%d ready\\\\n", id)',
-  "      <-ctx.Done()",
-  "    }(i)",
+  "func run(ctx context.Context, tasks []func(context.Context) error) error {",
+  "  group, groupCtx := errgroup.WithContext(ctx)",
+  "  for _, task := range tasks {",
+  "    task := task",
+  "    group.Go(func() error { return task(groupCtx) })",
   "  }",
-  "  time.Sleep(200 * time.Millisecond)",
-  "  cancel()",
-  "  wg.Wait()",
+  "  return group.Wait()",
   "}"
 ].join("\n");
 
@@ -132,13 +122,17 @@ async function readLocalState(){
       request.onerror=()=>reject(request.error);
     });
     if(Array.isArray(activitiesValue))activities=activitiesValue as Activity[];
-    if(typeof sourceValue==="string" && sourceValue.trim()){source.value=sourceValue;consoleSource.value=sourceValue;}
+    if(typeof sourceValue==="string" && sourceValue.trim() && !isLegacySource(sourceValue)){source.value=sourceValue;consoleSource.value=sourceValue;}
     q<HTMLElement>("#storage-fact").textContent="IndexedDB · ready";storageStatus.textContent="Local workspace is ready.";
   }catch{
     try{const value=localStorage.getItem("forgelab.activities");if(value)activities=JSON.parse(value);}catch{}
     q<HTMLElement>("#storage-fact").textContent="Browser storage · fallback";storageStatus.textContent="IndexedDB unavailable. Browser fallback is active.";
   }
   renderActivities();
+}
+
+function isLegacySource(value:string){
+  return value.includes("func main()")&&!value.includes("func run(");
 }
 
 async function writeLocalState(){
@@ -227,14 +221,19 @@ function renderLineNumbers(){
   q<HTMLElement>("#line-numbers").textContent=Array.from({length:lines},(_,i)=>String(i+1)).join("\n");
 }
 
-function renderPhaseList(active="idle"){
+function renderPhaseList(active="idle",terminalState=""){
   const phases=[["prepare","Prepare"],["compile","Go build"],["launch","Launch Guest"],["run","Run"],["test","Test"]];
+  const activeIndex=phases.findIndex(([id])=>id===active);
+  const terminal=terminalState==="succeeded"||terminalState==="failed";
   phaseList.replaceChildren();
   for(const [id,label] of phases){
     const item=document.createElement("li");
     const current=id===active;
-    item.className=current?"phase-active":id==="prepare"&&active!=="idle"?"phase-done":"";
-    item.innerHTML='<span class="phase-icon">'+(current?"●":id==="prepare"&&active!=="idle"?"✓":"○")+'</span><span>'+label+'</span><span class="mono">'+(current?"running":id==="prepare"&&active!=="idle"?"complete":"waiting")+'</span>';
+    const complete=activeIndex>=0&&phases.findIndex(([phase])=>phase===id)<activeIndex;
+    const terminalCurrent=terminal&&current;
+    const failed=terminalCurrent&&terminalState==="failed";
+    item.className=failed?"phase-failed":current&&!terminal?"phase-active":current||complete?"phase-done":"";
+    item.innerHTML='<span class="phase-icon">'+(failed?"×":current&&terminal?"✓":current?"●":complete?"✓":"○")+'</span><span>'+label+'</span><span class="mono">'+(failed?"failed":current&&terminal?"complete":current?"running":complete?"complete":"waiting")+'</span>';
     phaseList.append(item);
   }
 }
@@ -283,7 +282,7 @@ async function start(edited=false){
       (event:{state:string;result?:{output?:string;checks?:Array<{name:string;state:string}>}})=>{
         updateState(event.state);
         const phase=event.state==="running"?"run":event.state==="succeeded"||event.state==="failed"?"test":"prepare";
-        renderPhaseList(phase);
+        renderPhaseList(phase,event.state==="succeeded"||event.state==="failed"?event.state:"");
         if(event.result){
           output.textContent=event.result.output||"";consoleOutput.textContent=event.result.output||"";consoleLogs.textContent=event.result.output||"";
           for(const check of event.result.checks||[]){const li=document.createElement("li");li.className="check-"+check.state;li.innerHTML='<span class="check-mark" aria-hidden="true"></span><span>'+check.name+'</span><span class="mono">'+check.state+"</span>";checks.append(li);}

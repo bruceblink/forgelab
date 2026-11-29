@@ -14,6 +14,8 @@
 
 三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，Signal Console 保持现有 Runner Contract 和元素 ID。Personal 活动记录写入 IndexedDB，并保留本地存储回退。实现提交为 `cc71e6d`，生产部署为 `4def1894`。登录鉴权单独规划，接入前保持开放部署。
 
+2026-11-29 界面修复将 Personal 内容、hero、实验卡片和响应式窄屏统一到同一宽度轨道。Signal Console 工具栏按钮统一高度并允许在窄屏换行。默认编辑源码改为可运行的 Go errgroup solution，Guest Run 已通过真实浏览器编译、链接和五项验收。
+
 ## PR 纪律
 
 每阶段独立分支、单一主题、可复现测试、PR 审查；不直接修改 main。实际验收通过后才合并，失败保留证据。统一采用 GitHub Rebase and Merge（rebase），保留审查后的独立提交；不使用 squash 或 merge commit。提交作者使用 bruceblink 的 GitHub noreply 邮箱。已有历史提交不改写。记录 commit、依赖版本、测试命令及结果。未经确认不启用付费或修改域名/其他项目。

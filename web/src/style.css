@@ -40,7 +40,7 @@ a{text-decoration:none}
 .local-badge{display:flex;align-items:center;gap:.45rem;margin-inline-start:auto;color:var(--muted);font-size:.8rem;white-space:nowrap}
 .status-dot,.state-dot{display:inline-block;inline-size:.45rem;block-size:.45rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 .2rem rgb(109 219 208 / 10%)}
 .space-switcher{display:flex;gap:.25rem;padding:.2rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface-soft)}
-.space-button,.quiet-button,.secondary-button,.primary-button,.icon-button{border:1px solid transparent;border-radius:.35rem;background:transparent;color:var(--muted);padding:.55rem .8rem;font-size:.86rem}
+.space-button,.quiet-button,.secondary-button,.primary-button,.icon-button{border:1px solid transparent;border-radius:.35rem;background:transparent;color:var(--muted);padding:.55rem .8rem;font-size:.86rem;line-height:1.25}
 .space-button.is-active{background:var(--surface-raised);border-color:var(--line-strong);color:var(--text)}
 .space-button:hover,.quiet-button:hover{border-color:var(--line-strong);color:var(--text)}
 .top-link{color:var(--muted);font-size:.8rem;border-inline-start:1px solid var(--line);padding-inline-start:1.1rem}
@@ -48,6 +48,7 @@ a{text-decoration:none}
 .auth-state{color:var(--muted);font:11px "IBM Plex Mono",monospace;white-space:nowrap}
 .auth-button{border:1px solid var(--line-strong);border-radius:.35rem;background:var(--surface-raised);color:var(--text);padding:.45rem .7rem;font-size:.76rem}
 .auth-button:hover{border-color:var(--accent-strong);color:var(--accent-strong)}
+.top-status{display:flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.8rem;white-space:nowrap}
 
 .app-body{display:grid;grid-template-columns:16rem minmax(0,1fr);min-block-size:0}
 .side-rail{display:flex;flex-direction:column;gap:1.4rem;padding:1.25rem .95rem;border-inline-end:1px solid var(--line);background:#0c131d}
@@ -70,7 +71,7 @@ a{text-decoration:none}
 .rail-footer .mono{color:var(--faint);font-size:.68rem}
 
 .content{min-inline-size:0;overflow:auto;padding:2rem clamp(1rem,4vw,3.5rem) 3rem;scrollbar-gutter:stable}
-.view{max-inline-size:1180px;margin-inline:auto}
+.view{inline-size:calc(100% - 2rem);max-inline-size:1180px;margin-inline:auto}
 .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin-block-end:1.5rem}
 .page-heading h1{max-inline-size:38rem;margin:.45rem 0 .4rem;font-size:clamp(1.8rem,3.5vw,2.85rem);line-height:1.1;letter-spacing:-.035em}
 .page-heading p:not(.eyebrow){max-inline-size:42rem;margin:0;color:var(--muted)}
@@ -261,7 +262,7 @@ pre{margin:0;min-block-size:6rem;max-block-size:20rem;overflow:auto;scrollbar-gu
 .welcome-block{padding:1.1rem .7rem .65rem}
 .welcome-block h1{margin:.35rem 0 .35rem;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.04em}
 .welcome-block>p:last-child{margin:0;color:var(--muted)}
-.home-layout{display:grid;grid-template-columns:minmax(0,1fr) 24rem;gap:1rem}
+.home-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
 .resume-card{display:grid;grid-template-columns:minmax(14rem,.8fr) minmax(0,1.2fr);gap:1.25rem;margin:0 .7rem 1rem;padding:1rem;border:1px solid var(--line-strong);border-radius:.35rem;background:#101823}
 .boot-log{align-self:stretch;padding:.9rem;border:1px solid var(--line);border-radius:.35rem;background:#080d14;color:#a7b8c7;font-size:.7rem;line-height:1.75}
 .log-good{color:var(--accent)}
@@ -335,8 +336,10 @@ pre{margin:0;min-block-size:6rem;max-block-size:20rem;overflow:auto;scrollbar-gu
 .console-sidebar-footer{display:grid;gap:.3rem;margin-block-start:auto;padding:.75rem;border:1px solid var(--line);font-size:.72rem}
 .console-sidebar-footer .mono{color:var(--faint);font-size:.65rem}
 .console-main{display:grid;grid-template-rows:auto minmax(0,1fr) 12rem;min-inline-size:0}
-.console-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.7rem;border-block-end:1px solid var(--line);background:#0e151f}
-.file-tabs,.console-actions{display:flex;align-items:center;gap:.45rem;min-inline-size:0}
+.console-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;padding:.7rem;border-block-end:1px solid var(--line);background:#0e151f}
+.file-tabs{display:flex;align-items:center;gap:.45rem;flex:1 1 12rem;min-inline-size:0}
+.console-actions{display:flex;align-items:center;flex:0 1 auto;flex-wrap:wrap;gap:.45rem;min-inline-size:0}
+.console-actions>button,.resume-actions>button,.control-actions>button,.controls>button{flex:0 0 auto;min-block-size:2.5rem;white-space:nowrap}
 .file-tab{border:1px solid var(--line-strong);border-radius:.3rem;background:var(--surface-raised);color:var(--text);padding:.45rem .7rem}
 .breadcrumb{overflow:hidden;color:var(--faint);font-size:.65rem;text-overflow:ellipsis;white-space:nowrap}
 .console-code{display:grid;grid-template-columns:3rem minmax(0,1fr);min-block-size:0;background:#090f17}
@@ -367,11 +370,12 @@ pre{margin:0;min-block-size:6rem;max-block-size:20rem;overflow:auto;scrollbar-gu
 .trace-graph i::after{content:"";position:absolute;left:var(--trace-start);inline-size:var(--trace-width);block-size:100%;border-radius:99px;background:var(--amber)}
 @media (max-width:72rem){.home-layout{grid-template-columns:1fr}.admin-preview{display:none}.console-shell{grid-template-columns:13rem minmax(0,1fr) 18rem}}
 @media (max-width:58rem){.home-grid{grid-template-columns:1fr 1fr}.storage-card{grid-column:1 / -1}.field-lower-grid{grid-template-columns:1fr}.console-shell{grid-template-columns:11rem minmax(0,1fr)}.inspector{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.inspector-heading{grid-column:1 / -1}.trace-card{grid-column:1 / -1}}
-@media (max-width:40rem){.product-caption,.top-status,.top-link{display:none}.top-nav{margin-inline-start:auto}.home-grid,.quick-output,.home-layout{grid-template-columns:1fr}.hero-banner{align-items:flex-start;flex-direction:column;gap:1rem}.resume-card{grid-template-columns:1fr}.home-mode-bar{align-items:flex-start;flex-direction:column}.admin-shell{grid-template-columns:1fr}.admin-nav{border-inline-end:0;border-block-end:1px solid var(--line)}.admin-card-grid{grid-template-columns:1fr}.admin-content{padding:1rem}.console-shell{grid-template-columns:1fr;grid-template-rows:auto auto auto;min-block-size:auto}.console-sidebar{border-inline-end:0;border-block-end:1px solid var(--line);max-block-size:16rem;overflow:auto}.console-main{min-block-size:35rem}.inspector{grid-column:auto;display:block;border-inline-start:0;border-block-start:1px solid var(--line)}.console-toolbar{align-items:flex-start;flex-direction:column}.console-actions{inline-size:100%}.console-actions button{flex:1}}
+@media (max-width:40rem){.product-caption,.top-status,.top-link{display:none}.top-nav{margin-inline-start:auto}.view{inline-size:100%}.home-grid,.quick-output,.home-layout{grid-template-columns:1fr}.hero-banner{align-items:flex-start;flex-direction:column;gap:1rem}.resume-card{grid-template-columns:1fr}.home-mode-bar{align-items:flex-start;flex-direction:column}.admin-shell{grid-template-columns:1fr}.admin-nav{border-inline-end:0;border-block-end:1px solid var(--line)}.admin-card-grid{grid-template-columns:1fr}.admin-content{padding:1rem}.console-shell{grid-template-columns:1fr;grid-template-rows:auto auto auto;min-block-size:auto}.console-sidebar{border-inline-end:0;border-block-end:1px solid var(--line);max-block-size:16rem;overflow:auto}.console-main{min-block-size:35rem}.inspector{grid-column:auto;display:block;border-inline-start:0;border-block-start:1px solid var(--line)}.console-toolbar{align-items:flex-start;flex-direction:column}.console-actions{inline-size:100%}.console-actions>button{flex:1 1 auto}}
 @media (max-width:52rem){.auth-state{order:4}.auth-button{order:4}}
 .console-panel{min-block-size:0;block-size:calc(100% - 2.4rem);padding:.7rem;overflow:auto}
 .console-panel[hidden]{display:none!important}
 .console-panel>.check-list{max-block-size:100%;overflow:auto}
+.phase-list .phase-failed{color:var(--danger)}
 .storage-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-block-start:1rem}
 .storage-actions .quiet-button{font-size:.7rem;padding:.4rem .55rem}
 .file-import{cursor:pointer}
