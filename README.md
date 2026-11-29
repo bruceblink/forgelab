@@ -23,7 +23,7 @@ flowchart LR
 
 ## 当前状态
 
-当前 `main` 为 `2b160d7`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
+当前 `main` 为 `99711f6`，功能代码基线为 `2b160d7`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
 
 - P0 浏览器内固定实验、真实 Guest 退出、验收检查、负向控制和输出限制已完成。
 - P1a 已移除旧 API 与 Native Runner。
