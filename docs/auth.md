@@ -1,26 +1,28 @@
 # ForgeLab 鉴权设计
 
-ForgeLab 的页面运行在 Cloudflare Pages。当前主域 `lab.likanug.top` 开放访问。应用鉴权使用 Auth0 SPA JS。Auth0 配置存在时，页面启用登录和角色门控。没有配置 Auth0 时，页面保持 Guest 本地模式，便于继续开发和本地实验。
+ForgeLab 的页面运行在 Cloudflare Pages，主域为 `https://lab.likanug.top`。Guest 页面和公开本地实验保持开放。生产登录使用 Keystone Phoenix 的现有会话和权限体系，Auth0 SPA JS 作为可选回退入口。未配置身份服务时，页面保持 Guest 本地模式，便于继续开发和本地实验。
 
 ## 角色模型
 
 | 角色 | 判断条件 | 可用功能 |
 |---|---|---|
-| Guest | 没有有效 Auth0 会话 | 查看公开实验、运行免费本地实验、编辑本地源码、导入导出本地数据 |
-| 登录用户 | Auth0 会话有效，邮箱可选验证 | 保存本地身份关联信息、访问登录用户内容和后续同步功能 |
-| 付费用户 | Auth0 Claim `https://forgelab.likanug.top/entitlements` 包含 `pro`，或 `plan` 为 `pro` | 访问付费实验、扩展工具链和受限内容 |
-| 管理员 | Auth0 Claim `https://forgelab.likanug.top/roles` 包含 `admin` | 进入 Administrator 页面，管理目录、发布检查、角色和许可证记录 |
+| Guest | 没有有效 Keystone bridge 会话或 Auth0 会话 | 查看公开实验、运行免费本地实验、编辑本地源码、导入导出本地数据 |
+| 登录用户 | Keystone bridge 返回有效 Bearer 会话，或 Auth0 会话有效 | 保存本地身份关联信息、访问登录用户内容和后续同步功能 |
+| 付费用户 | Keystone 当前权限包含 `forgelab:premium` | 访问付费实验、扩展工具链和受限内容 |
+| 管理员 | Keystone 当前权限包含 `permission:manage` 或 `forgelab:admin` | 进入 Administrator 页面，管理目录、发布检查、角色和许可证记录 |
 
 角色默认拒绝。管理员和付费功能在没有对应 Claim 时不可见或返回拒绝状态。前端状态只用于界面体验。真正需要保护的 API、付费内容和管理写操作必须由服务端验证 Token、签名、issuer、audience、过期时间和权限。
 
 ## 登录流程
 
 1. 用户点击 `Sign in`。
-2. SPA 使用 Auth0 Universal Login 跳转登录。
-3. Auth0 通过 Authorization Code + PKCE 返回 `code` 和 `state`。
-4. SPA 调用 `handleRedirectCallback()`，清理回调参数并恢复会话。
-5. SDK 使用内存 Token Cache 和 Refresh Token Rotation。浏览器代码不保存 Client Secret，也不使用 `localStorage` 保存 Token。
-6. 用户点击 `Sign out` 后，Auth0 清理会话并跳回当前站点。
+2. ForgeLab 打开 `https://dash.likanug.top/login`，并附带已登记的 `forgelab_origin`。
+3. Keystone 登录成功后回到 `/forgelab/session`。bridge 只向原始窗口发送目标来源匹配的 `postMessage`。
+4. ForgeLab 将 access token 保存在当前页面内存，并调用 `/api/v1/forgelab/access` 获取服务端计算的角色和能力。
+5. 页面刷新时通过 Keystone 的加密 LiveView 会话刷新 token。浏览器不保存 refresh token、Client Secret 或 JWT 私钥。
+6. 用户点击 `Sign out` 后，bridge 撤销当前 Keystone 会话并清除页面内存状态。
+
+Auth0 仅在配置 `VITE_AUTH0_DOMAIN` 和 `VITE_AUTH0_CLIENT_ID` 时作为可选回退。Auth0 回退使用 Authorization Code + PKCE、内存缓存和 Refresh Token Rotation。
 
 Auth0 SPA 配置由 `VITE_AUTH0_DOMAIN`、`VITE_AUTH0_CLIENT_ID` 和可选的 `VITE_AUTH0_AUDIENCE` 提供。示例见 `web/.env.example`。实际值不得提交到 Git。
 
@@ -46,21 +48,23 @@ exports.onExecutePostLogin = async (event, api) => {
 ## 页面门控
 
 - Personal 页面对 Guest 开放。
-- Administrator 入口在 Auth0 配置存在时要求 `roles` 包含 `admin`。
-- 付费实验在 Auth0 配置存在时要求 `entitlements` 包含 `pro`。
+- Administrator 入口要求 Keystone `capabilities.admin=true`，或 Auth0 回退 Claim 中包含 `admin`。
+- 付费实验要求 Keystone `capabilities.premium=true`，或 Auth0 回退 Claim 中包含 `pro`。
 - Signal Console 的本地免费实验允许 Guest 运行。付费实验的资源和运行接口必须由服务端或签名资源清单保护。
 - 登出后清除 UI 中的用户信息、角色状态和受保护内容缓存。IndexedDB 只保存本地实验数据，不保存 Token。
 
 ## API 信任边界
 
-当前 Unkernel 实验在浏览器本地执行。它不能证明用户身份，也不能提供可信的付费或管理员结果。后续 API 应部署为 Cloudflare Worker 或其他独立服务，并执行以下检查。
+当前 Unkernel 实验在浏览器本地执行。它不能证明用户身份，也不能提供可信的付费或管理员结果。需要登录的 ForgeLab 服务接口由 Keystone Phoenix 提供，并执行以下检查。
 
 1. 读取 `Authorization: Bearer <token>`。
-2. 使用 Auth0 issuer 的 JWKS 验证签名。
-3. 核对 `iss`、`aud`、`exp` 和 `sub`。
-4. 使用 `permissions` 或命名空间 Claim 检查 `admin`、`pro` 权限。
-5. 重新从服务端记录读取订阅状态，不能只依赖前端传入的 plan。
+2. 使用 Keystone JWK Set 验证签名和 `kid`。
+3. 核对 `iss`、`aud`、`exp`、`sub`、会话状态和权限版本。
+4. 调用或复用 Keystone 的 `forgelab:read`、`forgelab:run`、`forgelab:premium` 和 `forgelab:admin` 判定。
+5. 重新从 Keystone 服务端记录读取付费状态，不能只依赖前端传入的 plan。
 6. 记录用户 ID、动作、资源和拒绝原因，避免记录 Token 内容。
+
+Keystone 能力接口为 `GET https://dash.likanug.top/api/v1/forgelab/access`。该接口只接受人类 Bearer 会话，不接受 API Key。接口返回的 `plan`、`entitlements` 和 `capabilities` 是当前权限表计算结果，页面不能自行提升这些字段。生产环境必须将 `https://lab.likanug.top` 加入 `CORS_ALLOWED_ORIGINS`。
 
 ## Auth0 Dashboard 配置
 
@@ -82,4 +86,4 @@ Auth0 应用不能配置 Client Secret。登录、角色 Claim、付费权益和
 
 ## 当前实现边界
 
-`web/src/auth.ts` 已提供 Auth0 SPA 初始化、回调处理、登录、登出、角色 Claim 和权益 Claim 读取。未配置 Auth0 时显示 Guest 状态。Administrator 页面会在 Auth0 已配置且用户没有 `admin` 角色时拒绝进入。真实 API 权限和支付 Webhook 属于后续鉴权阶段。
+`web/src/auth.ts` 已提供 Keystone bridge 登录、注销、页面刷新后的会话恢复、能力接口读取，以及 Auth0 可选回退。未配置身份服务时显示 Guest 状态。Administrator 页面使用 Keystone `capabilities.admin` 门控。Keystone Phoenix 已提供服务端权限目录、session bridge 和 `/api/v1/forgelab/access` 能力接口。生产 CORS 配置和支付权益同步仍需部署和外部支付系统接入。

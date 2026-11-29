@@ -27,7 +27,7 @@
 | P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 待完成 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 待完成 |
-| P4a | 应用鉴权 | Auth0 SPA PKCE、Guest/登录用户/付费用户/管理员角色、Claim、API Token 校验、管理员页面门控 | 已完成 SPA 鉴权入口和 Claim 读取；Auth0 配置与服务端 API 校验待接入 |
+| P4a | 应用鉴权 | Guest/登录用户/付费用户/管理员角色、Keystone 会话、权限接口、API Token 校验、管理员页面门控 | 已完成 Keystone session bridge、内存 access token、能力接口和管理员门控；Keystone 侧 CORS 已写入 Fly 配置；支付权益同步和生产端到端登录验收待完成 |
 | P5 | Zig/Rust 与 Linux 实验 | 固定工具链、实际兼容性和资源测量 | 待完成 |
 | P6 | SMP/多 Guest/虚拟网络/快照 | 按机制逐项验证，原生性能对照不作为用户后端 | 待研究 |
 
@@ -37,7 +37,7 @@
 
 ## 发布与回滚
 
-Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 已保留主域和预览部署，当前主域和预览域开放访问。登录鉴权在后续阶段实现。
+Cloudflare Pages 静态托管不引入计算 Worker。COOP/COEP、application/wasm、同源资源。单文件不超过 25 MiB；大镜像和 R2 后置。预览验证失败不切换生产。使用固定构建产物，保留上一个已验证部署。ForgeLab 项目 `forgelab` 的正式入口为 `https://lab.likanug.top`。登录鉴权已进入接入阶段，Keystone Phoenix 负责受保护接口的权限计算。
 
 ## P0 验收记录
 
