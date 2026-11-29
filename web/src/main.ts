@@ -1,5 +1,6 @@
 import {runExperiment} from "./runtime/host.mjs";
 import {ID,REVISION,RELEASE,validateSource} from "./runtime/protocol.mjs";
+import {getAuthSnapshot,initializeAuth,isAuthConfigured,hasRole,login,logout} from "./auth";
 import "./style.css";
 
 type ViewName="home"|"admin"|"console";
@@ -49,7 +50,7 @@ app.innerHTML=[
 '    <a class="brand" href="#home" data-view="home" aria-label="ForgeLab home"><span class="brand-mark" aria-hidden="true">FL</span><span><strong>ForgeLab</strong><small id="surface-label">Field Station</small></span></a>',
 '    <span class="product-caption">Local-first systems engineering lab</span>',
 '    <nav class="top-nav" aria-label="Primary"><button type="button" class="top-nav-button is-active" data-view="home" disabled>Personal</button><button type="button" class="top-nav-button" data-view="admin" disabled>Administrator</button><button type="button" class="top-nav-button" data-view="console" disabled>Experiment Detail</button></nav>',
-'    <div class="top-status"><span class="status-dot" aria-hidden="true"></span><span>Unkernel Linux ARM64</span><span class="mono">Local</span></div><a class="top-link" href="/opensource.txt">Help</a>',
+'    <div class="top-status"><span class="status-dot" aria-hidden="true"></span><span>Unkernel Linux ARM64</span><span class="mono">Local</span></div><span id="auth-state" class="auth-state">Guest · local only</span><button id="auth-action" type="button" class="auth-button" disabled>Sign in</button><a class="top-link" href="/opensource.txt">Help</a>',
 '  </header>',
 '  <main id="app-main" class="app-main">',
 '    <section id="personal-view" class="view" aria-labelledby="home-title">',
@@ -96,6 +97,8 @@ const consoleLogs=q<HTMLElement>("#console-logs");
 const consoleState=q<HTMLElement>("#console-state");
 const phaseList=q<HTMLOListElement>("#phase-list");
 const activityList=q<HTMLOListElement>("#activity-list");
+const authState=q<HTMLElement>("#auth-state");
+const authAction=q<HTMLButtonElement>("#auth-action");
 const storageStatus=q<HTMLElement>("#storage-status");
 const importInput=q<HTMLInputElement>("#import-data");
 const runForm=q<HTMLFormElement>("#run-form");
@@ -166,7 +169,17 @@ function renderActivities(){
   }
 }
 
+function renderAuth(){
+  const auth=getAuthSnapshot();
+  if(!auth.configured){authState.textContent="Guest · local only";authAction.textContent="Sign in";authAction.onclick=()=>{authState.textContent="Auth0 configuration required";};}
+  else if(auth.authenticated){authState.textContent=(auth.user?.name||auth.user?.email||"Member")+" · "+auth.plan;authAction.textContent="Sign out";authAction.onclick=()=>logout();}
+  else{authState.textContent="Guest · sign in available";authAction.textContent="Sign in";authAction.onclick=()=>void login();}
+  authAction.disabled=false;
+  for(const item of document.querySelectorAll<HTMLButtonElement>('[data-view="admin"]'))item.disabled=auth.configured&&!hasRole("admin");
+}
+
 function setView(view:ViewName){
+  if(view==="admin"&&isAuthConfigured()&&!hasRole("admin")){authState.textContent="Administrator role required";view="home";}
   personalView.hidden=view!=="home";
   adminView.hidden=view!=="admin";
   consoleView.hidden=view!=="console";
@@ -287,7 +300,7 @@ const detailEntry=document.querySelector<HTMLButtonElement>('[aria-label="打开
 if(detailEntry)detailEntry.onclick=()=>{editorPanel.open=true;setView("console");};
 for(const item of document.querySelectorAll<HTMLButtonElement>("[data-home-mode]"))item.onclick=()=>setHomeMode(item.dataset.homeMode as HomeMode);
 for(const item of document.querySelectorAll<HTMLButtonElement>("[data-admin-tab]"))item.onclick=()=>renderAdminTab(item.dataset.adminTab as AdminTab);
-for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view],[data-home-mode],[data-admin-tab],#expand-editor,#clear-activity,#export-data,#reset-local,[data-console-tab]"))item.disabled=false;
+for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view],[data-home-mode],[data-admin-tab],#expand-editor,#clear-activity,#export-data,#reset-local,#auth-action,[data-console-tab]"))item.disabled=false;
 button("expand-editor").onclick=()=>{const expanded=editorBody.classList.toggle("is-expanded");button("expand-editor").textContent=expanded?"Collapse":"Expand";};
 button("clear-activity").onclick=()=>{activities=[];renderActivities();void writeLocalState();};
 button("export-data").onclick=exportWorkspace;button("reset-local").onclick=()=>void resetLocalWorkspace();importInput.onchange=()=>{const file=importInput.files?.[0];if(file)void importWorkspace(file);importInput.value="";};
@@ -296,5 +309,5 @@ button("load-starter").onclick=()=>loadCode("starter");button("load-solution").o
 consoleSource.oninput=()=>{source.value=consoleSource.value;renderLineNumbers();};
 runForm.addEventListener("submit",event=>{event.preventDefault();start(document.activeElement===button("run-edited"));});
 addEventListener("pagehide",()=>controller?.abort());
-source.value=DEFAULT_SOURCE;consoleSource.value=DEFAULT_SOURCE;setConsoleTab("console");setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void readLocalState();
+source.value=DEFAULT_SOURCE;consoleSource.value=DEFAULT_SOURCE;renderAuth();void initializeAuth().then(renderAuth);setConsoleTab("console");setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void readLocalState();
 const initialHash=location.hash.slice(1);if(initialHash==="admin"||initialHash==="console")setView(initialHash as ViewName);else setView("home");
