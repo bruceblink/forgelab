@@ -24,6 +24,7 @@ export type AuthSnapshot={
 
 let client:Auth0Client|undefined;
 let accessToken:string|undefined;
+let accessTokenExpiresAt=0;
 let bridgeListenerInstalled=false;
 const emptyCapabilities:Capabilities={read:false,run:false,premium:false,admin:false};
 let snapshot:AuthSnapshot={
@@ -74,6 +75,20 @@ function applyKeystoneAccess(access:KeystoneAccess){
   };
 }
 
+function setKeystoneToken(token:string|undefined){
+  accessToken=token;
+  accessTokenExpiresAt=0;
+
+  if(!token)return;
+
+  try{
+    const payload=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))) as {exp?:number};
+    accessTokenExpiresAt=typeof payload.exp==="number"?payload.exp*1000:0;
+  }catch{
+    accessTokenExpiresAt=0;
+  }
+}
+
 type BridgeMessage={type:string;authenticated?:boolean;status?:string;accessToken?:string;access?:KeystoneAccess;targetOrigin?:string};
 const bridgeWaiters:Array<(message:BridgeMessage)=>void>=[];
 
@@ -116,7 +131,7 @@ async function loadKeystoneAccess(){
 
 async function initializeKeystone(){
   const message=await requestBridge();
-  accessToken=message.accessToken;
+  setKeystoneToken(message.accessToken);
   if(message.authenticated&&message.access){
     applyKeystoneAccess(message.access);
     try{await loadKeystoneAccess();}catch(error){snapshot={...snapshot,error:String(error)};}
@@ -158,7 +173,7 @@ export async function login(){
     const popup=window.open(`${keystoneOrigin}/login?${new URLSearchParams({forgelab_origin:window.location.origin})}`,"keystone-forgelab-login","popup,width=520,height=760");
     if(!popup)throw new Error("The browser blocked the Keystone login window");
     const message=await new Promise<BridgeMessage>(resolve=>bridgeWaiters.push(resolve));
-    accessToken=message.accessToken;
+    setKeystoneToken(message.accessToken);
     if(message.authenticated&&message.access){applyKeystoneAccess(message.access);await loadKeystoneAccess();}
     return;
   }
@@ -168,7 +183,7 @@ export async function login(){
 
 export function logout(){
   if(keystoneOrigin){
-    void requestBridge("logout").finally(()=>{accessToken=undefined;snapshot={...snapshot,authenticated:false,username:undefined,roles:[],entitlements:[],plan:"guest",capabilities:emptyCapabilities,error:undefined};});
+    void requestBridge("logout").finally(()=>{setKeystoneToken(undefined);snapshot={...snapshot,authenticated:false,username:undefined,roles:[],entitlements:[],plan:"guest",capabilities:emptyCapabilities,error:undefined};});
     return;
   }
   if(!client)return;
@@ -177,6 +192,11 @@ export function logout(){
 
 export async function getAccessToken(){
   if(keystoneOrigin){
+    if(!accessToken||accessTokenExpiresAt>0&&accessTokenExpiresAt-Date.now()<30_000){
+      const message=await requestBridge();
+      setKeystoneToken(message.accessToken);
+      if(message.authenticated&&message.access){applyKeystoneAccess(message.access);await loadKeystoneAccess();}
+    }
     if(!accessToken)throw Error("Keystone session is not authenticated");
     return accessToken;
   }
