@@ -23,9 +23,10 @@ test("real Unkernel fixture, not mocked",async({page})=>{
 });
 test("cancel and reset remain responsive",async({page})=>{
   await page.goto("/");
-  await page.evaluate(()=>{document.querySelector("#run").click();document.querySelector("#cancel").click();});
+  await page.locator("#run").click();
+  await page.locator("#console-cancel").click();
   await expect(page.locator("#state")).toHaveText("cancelled");
-  await page.locator("#reset").click();
+  await page.locator("#console-reset").click();
   await expect(page.locator("#state")).toHaveText("idle");
 });
 test("missing manifest fails closed",async({page,context})=>{
@@ -68,9 +69,8 @@ async function rerunReference(page,context) {
   await context.unroute("**/runtime-assets/manifest.json");
   await context.unroute("**/runtime-assets/fixture.test");
   await expect.poll(()=>page.workers().length).toBe(0);
-  await page.locator("#reset").click();
-  await page.locator("#timeout").fill("60000");
-  await page.locator("#run").click();
+  await page.locator("#console-reset").click();
+  await page.locator("#console-run").click();
   await expect(page.locator("#state")).toHaveText("succeeded",{timeout:65000});
   await expect.poll(()=>page.workers().length).toBe(0);
 }

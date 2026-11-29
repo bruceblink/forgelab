@@ -289,7 +289,7 @@ async function start(edited=false){
           result.textContent=JSON.stringify(event,null,2);
           activities.unshift({time:new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"}),title:"Go errgroup cancellation",detail:"Run completed · "+event.state});activities=activities.slice(0,5);renderActivities();void writeLocalState();
         }
-      },active.signal,undefined,(phase:string)=>{phaseText.textContent=phase;renderPhaseList(phase==="compiling"||phase==="linked"?"compile":"run");},code);
+      },active.signal,undefined,(phase:string)=>{state.dataset.phase=phase;phaseText.textContent=phase;renderPhaseList(phase==="compiling"||phase==="linked"?"compile":"run");},code);
   }catch(e){updateState("failed");output.textContent=String(e);consoleOutput.textContent=String(e);}
   finally{controller=undefined;controls(false);}
 }

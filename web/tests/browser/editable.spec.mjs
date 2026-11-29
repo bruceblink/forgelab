@@ -12,10 +12,10 @@ test.describe("editable Go lab in real Guest",()=>{
     await expect(page.locator("#source")).not.toHaveValue("");
     await expect(page.locator("#run-edited")).toBeEnabled();
   }
-  async function run(page,source,state){
-    await page.locator("#source").fill(source);
-    await page.locator("#timeout").fill("120000");
-    await page.locator("#run-edited").click();
+  async function run(page,source,state,consoleMode=false){
+    await page.locator(consoleMode?"#console-source":"#source").fill(source);
+    if(!consoleMode)await page.locator("#timeout").fill("120000");
+    await page.locator(consoleMode?"#console-run":"#run-edited").click();
     await expect(page.locator("#state")).toHaveText(state,{timeout:125000});
     const result=JSON.parse(await page.locator("#result").textContent()).result;
     expect(result.source_sha256).toBe(sha(source));
@@ -35,9 +35,9 @@ test.describe("editable Go lab in real Guest",()=>{
     expect(bad.artifact_sha256).toMatch(/^[a-f0-9]{64}$/);
     expect(bad.exit_code).not.toBe(0);
     expect(bad.checks.some(c=>c.state==="failed")).toBe(true);
-    await page.locator("#reset").click();
+    await page.locator("#console-reset").click();
     const solution=await readFile(new URL("../../public/go-lab/solution.go.txt",import.meta.url),"utf8");
-    const good=await run(page,solution,"succeeded");
+    const good=await run(page,solution,"succeeded",true);
     expect(good.exit_code).toBe(0);expect(good.checks).toHaveLength(5);
     expect(good.checks.every(c=>c.state==="passed")).toBe(true);
     expect(good.artifact_sha256).toMatch(/^[a-f0-9]{64}$/);
