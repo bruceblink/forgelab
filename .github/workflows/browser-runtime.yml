@@ -24,20 +24,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: web/package.json
       - run: bash scripts/build-browser-assets.sh
       - run: bash scripts/build-lifecycle-fixtures.sh
         if: matrix.negative == '0'
       - run: bash scripts/build-go-lab.sh
         if: matrix.negative == '0'
-      - run: npm install
+      - run: pnpm install --frozen-lockfile
         working-directory: web
-      - run: npm test
+      - run: pnpm test
         working-directory: web
-      - run: npm run build
+      - run: pnpm run build
         working-directory: web
-      - run: npx playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium
         working-directory: web
-      - run: npm run test:browser
+      - run: pnpm run test:browser
         working-directory: web
       - name: Verify and inventory reference static site
         if: matrix.negative == '0'

@@ -78,7 +78,7 @@ test.describe("actual running Guest lifecycle",()=>{
   test.skip(negative,"CI-only stress fixtures run in the positive matrix job");
   test("cancel a running ARM64 busy loop and rebuild a fresh Worker",async({page,context})=>{
     await startBusy(page,context,60000);
-    await page.locator("#cancel").click();
+    await page.locator("#console-cancel").click();
     await expect(page.locator("#state")).toHaveText("cancelled");
     const event=JSON.parse(await page.locator("#result").textContent());
     expect(event.result.reason).toBe("cancelled");
