@@ -34,3 +34,6 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 
 
 F3.6 PR head 1940e99 passed both GitHub workflows. F3.7 rechecked the current production deployment a1d1d08 and existing deny-everyone Pages Access policies; no change was made. Direct production downloads of unkernel.wasm, virgl.wasm and kwvk-naga.wasm match the pinned upstream bytes. F3.7's source release preflight remains BLOCKED. No approved source delivery location or recipient test exists; see [source release gate](source-release-gate.md).
+
+
+Public GitHub visibility update: the owner made ForgeLab public and anonymous clone at the exact production commit passed. This does not alter the Cloudflare production domain or deny-everyone Pages Access policies, and does not enable offline mode. The separate corresponding-source package and release approval remain outstanding. F3.7 remote Browser Runtime run 46370442614 failed at the multi-tab Worker observation race; the test-only follow-up passed isolated full HTTP and HTTPS regressions; new CI verification remains pending.

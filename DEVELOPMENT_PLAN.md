@@ -45,7 +45,7 @@
 
 当前开发优先级：完成 F3 对应源码闭包与合法预览验收，结合 F2 真实鉴权边界，再推进 F4 和 F5。Local-first 执行边界继续由 Unkernel Web Worker 承担，新增计划不能引入远程执行服务。
 
-当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 提交 `1940e99` 的常规 CI 与 Browser Runtime CI 均已通过；F3.7 新提交的检查以其实际记录为准。
+当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 提交 `1940e99` 的常规 CI 与 Browser Runtime CI 均已通过；F3.7 提交 `6ee872b` 的常规 CI 通过，但 Browser Runtime 正向离线回归在多标签页用例中失败：running 状态先于 Playwright Worker 创建通知，立即读取 page.workers 的断言存在竞态；负向矩阵通过。后续提交改为点击前订阅实际 Guest Worker 创建事件，并保留 Worker 存活、版本标记和终止检查。
 
 ## P0 约束
 
@@ -98,3 +98,9 @@ F3.6 的远端 CI 与 Browser Runtime 均通过（run 46366978107 / 46366978242�
 新增独立只读发布预检：真实 F3.6 的 35 分块候选完整性再次通过，发布状态 BLOCKED。证据绑定索引与 Runtime 摘要，人工修改状态不能提升部分候选为批准发布。详见 [源码闭包与发布门禁](docs/source-release-gate.md)。
 
 剩余阻塞：BusyBox APK 的精确静态链接构建来源及完整对应源码/许可审核；所有者批准的持久源码交付与独立备份、真实接收者下载校验；合法 Access 预览、Keystone 权益端到端验收。保持 PR #12 草稿、生产在线构建及现有访问控制；不将本地预检或可复现性证据视为法律合规或正式发布批准。
+
+## Public 仓库状态及 F3.7 CI 修复（2026-11-30）
+
+所有者已将 bruceblink/forgelab 设为 Public。通过无 GitHub 认证的公开 clone 验证生产提交 a1d1d08 可读；记录全部 16 个实验文件及两个构建脚本 SHA-256，见 docs/audits/public-source-access-20261130.json。GitHub 未检测到仓库级许可证，不擅自新增许可证。既有 F3.6 源码候选仍是 PARTIAL，不能把 ForgeLab Git 源码可达性等同于完整第三方对应源码发布。长期源码交付首选复用现有公开仓库的独立、版本化 GitHub Release 资产，需先完成审核并取得发布授权；无需默认创建新仓库。
+
+F3.7 CI 失败记录 run 46370442614 保留。隔离环境实际 HTTP 与 HTTPS 全量回归各通过一次；每次观察 5 个真实 Guest Worker 创建事件、5 次真实 Go 1.27.4 Guest 执行、25/25 验收检查，多标签页、故障恢复、配额及回退均通过。运行时代码未修改；opensource.txt 固定到已公开的生产提交实验源码，导致静态版本摘要变化，旧 F3.6 候选不重新绑定。当前 PR #12 仍保持草稿，最新提交的 CI 按实际结果核对；未开放 Pages 预览或启用生产离线模式。
