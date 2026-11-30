@@ -113,7 +113,7 @@ flowchart TD
 
 ## 后续边界
 
-P3 已完成 IndexedDB 持久化、版本绑定、导入导出、重置与存储错误提示。P4 的 F3.1–F3.3 已合并：版本清单、独立 Cache Storage、Service Worker waiting/activate、故障恢复及真实隔离浏览器验收。F3.4–F3.6 在草稿 PR #12，生产构建仍在线优先；只有受保护的 `preview/initial` Pages 构建启用离线包装。源码候选分发与运行时缓存分离。实际预览鉴权、Keystone 权限和对应源码审核仍是发布门槛。P5 再评估 Zig、Rust 和其他 Linux 实验。除非单独完成机制验证，不引入虚拟网络、多 Guest、快照或远程执行服务。
+P3 已完成 IndexedDB 持久化、版本绑定、导入导出、重置与存储错误提示。P4 的 F3.1–F3.3 已合并：版本清单、独立 Cache Storage、Service Worker waiting/activate、故障恢复及真实隔离浏览器验收。F3.4–F3.7 在草稿 PR #12，生产构建仍在线优先；只有受保护的 `preview/initial` Pages 构建启用离线包装。源码候选分发与运行时缓存分离。实际预览鉴权、Keystone 权限和对应源码审核仍是发布门槛。P5 再评估 Zig、Rust 和其他 Linux 实验。除非单独完成机制验证，不引入虚拟网络、多 Guest、快照或远程执行服务。
 
 ## 离线与源码分发边界（F3）
 

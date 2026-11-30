@@ -79,3 +79,6 @@ Source-distribution audit remains open. See [F3.4 provenance and release gates](
 ## Current delivery state (2026-11-30)
 
 F3.1–F3.3 are merged at main a1d1d08; main CI and Browser Runtime passed. Production is online-only. F3.4 and F3.5 are draft PR #12; F3.5 head 819e455 passed both GitHub checks. The successful protected preview deployment c3d31fb is recorded in [Cloudflare](cloudflare.md). F3.6 adds an independent source candidate packager and explicitly rejects its index/parts in the runtime static verifier. The actual partial candidate is bound to the local offline manifest generated from F3.5 CI artifact 15351094589 (PR synthetic merge tree 0915ce8, identical to head 819e455). It is not the live production release or the earlier protected preview release. See [source distribution](source-distribution.md). No source chunks enter runtime Cache Storage, and no source candidate is public. Keep actual Pages/Access, live Keystone and corresponding-source release gates open.
+
+
+F3.7 extends source audit evidence without changing runtime behavior: byte-identical initramfs/virgl rebuilds, offline Naga rebuild and non-GPU tests, and a fail-closed read-only release preflight. The F3.6 candidate remains partial and no production promotion path is implemented. See [source release gate](source-release-gate.md).

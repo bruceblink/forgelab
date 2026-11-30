@@ -23,7 +23,7 @@ flowchart LR
 
 ## 当前状态
 
-状态快照：2026-11-30。已合并并部署的 `main` 为 `a1d1d08`；F3.4–F3.6 在 [草稿 PR #12](https://github.com/bruceblink/forgelab/pull/12) 的 `preview/initial` 分支验收。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`，ForgeLab 包管理器固定为 pnpm `12.24.0`。详细阶段状态以 [开发计划](DEVELOPMENT_PLAN.md) 为准。
+状态快照：2026-11-30。已合并并部署的 `main` 为 `a1d1d08`；F3.4–F3.7 在 [草稿 PR #12](https://github.com/bruceblink/forgelab/pull/12) 的 `preview/initial` 分支验收。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`，ForgeLab 包管理器固定为 pnpm `12.24.0`。详细阶段状态以 [开发计划](DEVELOPMENT_PLAN.md) 为准。
 
 - P0 浏览器内固定实验、真实 Guest 退出、验收检查、负向控制和输出限制已完成。
 - P1a 已移除旧 API 与 Native Runner。
@@ -31,7 +31,7 @@ flowchart LR
 - P1c 已生成正向静态发布包和逐文件摘要。
 - P2 已支持在 Guest 内编译、链接和测试受限的单文件 Go 实验。
 - P3 已完成 IndexedDB 本地持久化、版本绑定、导入导出、重置和存储错误提示。
-- P4：F3.1–F3.3 已合并并通过真实隔离浏览器验收；F3.4 的受保护 Pages 预览已构建成功，真实预览浏览器验收受 Access 限制。F3.5 已完成部分源码审计和许可证声明生成；F3.6 已验证独立源码候选分发包。对应源码闭包、持久分发和真实鉴权仍未完成，生产离线模式未启用。
+- P4：F3.1–F3.3 已合并并通过真实隔离浏览器验收；F3.4 的受保护 Pages 预览已构建成功，真实预览浏览器验收受 Access 限制。F3.5 已完成部分源码审计和许可证声明生成；F3.6 已验证独立源码候选分发包；F3.7 已完成 Guest initramfs 与 virgl 字节级重建、Naga 离线重编译和发布预检（BLOCKED）。对应源码闭包、持久分发和真实鉴权仍未完成，生产离线模式未启用。
 - P4a 已接入 Keystone Phoenix session bridge、能力接口和管理员页面门控，生产登录复核和付费权益同步待完成。
 - P5 计划增加 Zig、Rust 和更多 Linux 系统工程实验。
 

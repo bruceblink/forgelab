@@ -1,0 +1,82 @@
+{
+  "binding": {
+    "archive_sha256": "93569f0c12d33787fd6a58213878eb78fbea8c10f12aea3ee7ef30ac1818acfa",
+    "closure_evidence_sha256": "c169a401aac0d911624a66da3ddfdb39cbfc24e11e39ddffa25307fc22c8301e",
+    "index_sha256": "ae3e678898c6d85d36424265d218e45879ae848502e3fb1eaa1c4c3e85c51ef7",
+    "release_id": "db02adaa34e9bd7739ba5a60acf34c5b9c6048367f105c115fe19787417013c2",
+    "runtime_inventory_sha256": "b3b18fd27008ce1425a9b2559da030a7c17e36a95b9cad1e5e18d4b215c4a640"
+  },
+  "checks": {
+    "candidate_archive_integrity": {
+      "evidence": [
+        "docs/audits/f36-source-candidate.index.json",
+        "docs/source-distribution.md"
+      ],
+      "reason": "F3.6 actual 35-part candidate and full archive verified, including repeated deterministic build.",
+      "status": "passed"
+    },
+    "candidate_runtime_identity": {
+      "evidence": [
+        "docs/audits/f36-source-candidate.index.json",
+        "docs/source-distribution.md"
+      ],
+      "reason": "Exact local F3.5-derived offline generation is bound; not live Pages production or prior preview.",
+      "status": "passed"
+    },
+    "corresponding_source_review": {
+      "evidence": [
+        "docs/audits/source-closure-f37-20261130.json",
+        "docs/offline-preview.md"
+      ],
+      "reason": "Guest base and virgl reproduced byte-identically, Naga rebuilt and passed 130 checks, but BusyBox static-link provenance and complete corresponding-source review remain open.",
+      "status": "blocked"
+    },
+    "durable_recipient_download": {
+      "evidence": [
+        "docs/source-distribution.md"
+      ],
+      "reason": "No reviewed source archive has been published; recipient download and digest verification have not been performed.",
+      "status": "not_run"
+    },
+    "keystone_entitlement_e2e": {
+      "evidence": [
+        "docs/auth.md"
+      ],
+      "reason": "Live authenticated session, refresh, logout and entitlement revocation acceptance not performed.",
+      "status": "not_run"
+    },
+    "license_notice_review": {
+      "evidence": [
+        "docs/audits/source-closure-f37-20261130.json",
+        "docs/source-distribution.md"
+      ],
+      "reason": "Browser notices generated; the complete redistributed runtime/library notice and license compatibility review is not approved.",
+      "status": "blocked"
+    },
+    "owner_release_approval": {
+      "evidence": [
+        "docs/source-distribution.md"
+      ],
+      "reason": "No approval to publish source candidates, create public storage or enable production offline mode.",
+      "status": "blocked"
+    },
+    "pages_preview_e2e": {
+      "evidence": [
+        "docs/cloudflare.md",
+        "docs/auth.md"
+      ],
+      "reason": "Existing Pages default/preview Access policies deny everyone; only isolated HTTPS and successful protected build have been verified.",
+      "status": "blocked"
+    },
+    "retention_and_recovery": {
+      "evidence": [
+        "docs/source-distribution.md"
+      ],
+      "reason": "Dedicated source-only release storage and an independent backup are proposed, not provisioned or approved.",
+      "status": "blocked"
+    }
+  },
+  "date": "2026-11-30",
+  "format": 1,
+  "purpose": "OFFLINE_RELEASE_PREFLIGHT"
+}
