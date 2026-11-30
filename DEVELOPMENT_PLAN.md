@@ -80,3 +80,7 @@ P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，�
 ## F3.4 后续验收（2026-11-30）
 
 主线 a1d1d08 的 CI 与 Browser Runtime 已通过。实际 Pages HTTP 探测发现 /index.html 308 至 /；F3.4 仅映射 HTML 网络请求，保留清单键与严格摘要校验。仅既有 preview/initial 分支的 Pages 构建生成离线产物，main 构建不启用。隔离 HTTPS 回归通过。现有 pages.dev 根域和所有预览域均有拒绝所有访问的 Access 策略，禁止自行解除；真实预览浏览器验收及完整对应源码分发审核仍是发布门槛，见 docs/offline-preview.md。
+
+## F3.5 分发审计（2026-11-30）
+
+已检查真实 Wasm 内嵌文件、固定 Alpine APK、147 项源码输入（146 项摘要匹配、virglrenderer 精确提交归档）、Linux/virglrenderer/BusyBox 补丁应用与前端依赖声明。新增构建期浏览器许可证声明及独立源码候选摘要检查。对应源码闭包、持久分发方式、实际预览鉴权与 Keystone 边界仍未完成；PR #12 保持草稿，不启用生产离线模式。见 docs/offline-preview.md。
