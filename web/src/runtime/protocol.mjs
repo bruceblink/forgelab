@@ -2,8 +2,8 @@
 export const ID = "go-errgroup-cancellation";
 export const REVISION = "v1";
 export const GO_VERSION = "go1.27.4";
-export const RELEASE = "v0.2.0-261127-3b71fa5";
-export const KERNEL_SHA256 = "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d";
+export const RELEASE = "v0.3.0-261129-61519ce";
+export const KERNEL_SHA256 = "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9";
 export const MAX_OUTPUT = 64 * 1024;
 export const CHECKS = Object.freeze(["TestCancellationPropagates","TestFirstErrorReturned","TestAllWorkersExit","TestParentCancellation","TestSuccess"]);
 export function validate(request) {

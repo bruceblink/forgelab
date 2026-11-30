@@ -14,7 +14,7 @@ async function fixture(t){
   const data={"index.html":Buffer.from("html"),"_headers":Buffer.from("headers"),"runtime-assets/manifest.json":Buffer.from("{}"),"runtime-assets/fixture.test":Buffer.from("fixture"),"vendor/unkernel/web.mjs":Buffer.from("sdk"),"vendor/unkernel/unkernel.wasm":Buffer.from("wasm"),"go-lab/starter.go.txt":Buffer.from("starter"),"go-lab/solution.go.txt":Buffer.from("solution"),"go-lab/manifest.json":m,"go-lab/part-00.bin":chunk};
   await writeFile(join(root,"go-lab/manifest.json"),m);await writeFile(join(root,"go-lab/part-00.bin"),chunk);
   const files=Object.entries(data).map(([path,b])=>({path,size:b.length,sha256:digest(b)}));
-  const inv={format:1,release:"v0.2.0-261127-3b71fa5",build_mode:"reference",file_count:files.length,total_bytes:files.reduce((s,f)=>s+f.size,0),files};
+  const inv={format:1,release:"v0.3.0-261129-61519ce",build_mode:"reference",file_count:files.length,total_bytes:files.reduce((s,f)=>s+f.size,0),files};
   return {root,inv};
 }
 test("deterministic browser manifest, deployment metadata excluded, template bound",async t=>{

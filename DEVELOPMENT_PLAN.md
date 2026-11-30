@@ -49,7 +49,7 @@
 
 ## P0 约束
 
-上游 release v0.2.0-261127-3b71fa5，固定下载摘要和内核摘要。基础 initramfs 不需要下载发行版，256 MiB Guest 内存，一次运行一独立外层 Web Worker；单 CPU，关闭 Guest 外部网络，不提供宿主命令和主机目录，9p 仅暴露已校验 fixture。固定路径参数，64 KiB 合并输出，沿用 Runner Contract v1 状态及结果。取消/超时终止外层 Worker，不依赖 Guest 响应；浏览器没有 Worker join API，不能声称已独立验证 OS 资源全部回收。后台页节流会影响 timeout 精度。客户端数据不能作为服务端可信证明。禁止任意宿主执行。SDK 及内核许可证和第三方声明随分发，公开发布前核验 GPL 对应源码与许可证义务。
+上游 release v0.3.0-261129-61519ce，固定下载摘要和内核摘要。基础 initramfs 不需要下载发行版，256 MiB Guest 内存，一次运行一独立外层 Web Worker；单 CPU，关闭 Guest 外部网络，不提供宿主命令和主机目录，9p 仅暴露已校验 fixture。固定路径参数，64 KiB 合并输出，沿用 Runner Contract v1 状态及结果。取消/超时终止外层 Worker，不依赖 Guest 响应；浏览器没有 Worker join API，不能声称已独立验证 OS 资源全部回收。后台页节流会影响 timeout 精度。客户端数据不能作为服务端可信证明。禁止任意宿主执行。SDK 及内核许可证和第三方声明随分发，公开发布前核验 GPL 对应源码与许可证义务。
 
 ## 发布与回滚
 

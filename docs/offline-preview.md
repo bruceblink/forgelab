@@ -2,6 +2,14 @@
 
 Date: 2026-11-30. This is a preliminary technical provenance review, not a legal determination. The ForgeLab repository was private at the initial audit; the owner has since made it public (verified 2026-11-30). Do not interpret a public source URL in opensource.txt as proof of complete corresponding source distribution.
 
+## Unkernel 0.3.0 upgrade (2026-11-30)
+
+ForgeLab now pins upstream Unkernel `v0.3.0-261129-61519ce`, commit `61519ce4e5ce3a34fe06d72844a40dbe188673da`. The release tarball SHA-256 is `bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c`; the embedded `unkernel.wasm` SHA-256 is `041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9`.
+
+The build script, runtime protocol, static verifier, offline manifest assertions, source index and current development documentation were updated together. A local reference build generated the new runtime assets and passed TypeScript compilation, static-site verification, browser-notice checks, offline manifest checks, Pages preview-hook checks and host tests.
+
+The full Playwright browser matrix was not counted as passed in this isolated environment: the downloaded Chrome process aborts because the managed sandbox denies its required process-singleton socket. No production deployment, Pages configuration, Access policy or external repository was changed.
+
 ## Verified inputs
 
 - The positive main CI artifact 15349499073 for a1d1d08d7c289453b82a6b9221b1c86a330bd35c was downloaded and checked against its ZIP digest and every SHA-256 inventory entry. It contains the unmodified pinned Unkernel distribution, including JavaScript SDK, kernel bundle, virgl.mjs/virgl.wasm and kwvk-naga.wasm, as well as the distributed LICENSE, LICENSE-MIT and THIRD-PARTY.md.
