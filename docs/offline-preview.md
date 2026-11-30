@@ -1,0 +1,18 @@
+# F3.4 source provenance and preview release gates
+
+Date: 2026-11-30. This is a preliminary technical provenance review, not a legal determination. The ForgeLab repository is private. Do not interpret a public source URL in opensource.txt as proof of complete corresponding source distribution.
+
+## Verified inputs
+
+- The positive main CI artifact 15349499073 for a1d1d08d7c289453b82a6b9221b1c86a330bd35c was downloaded and checked against its ZIP digest and every SHA-256 inventory entry. It contains the unmodified pinned Unkernel distribution, including JavaScript SDK, kernel bundle, virgl.mjs/virgl.wasm and kwvk-naga.wasm, as well as the distributed LICENSE, LICENSE-MIT and THIRD-PARTY.md.
+- Upstream tag v0.2.0-261127-3b71fa5 resolves to 3b71fa5637821e8db851a5cd63a7899c9eefe0c3. Release metadata gives the same pinned npm tarball and kernel SHA-256 as scripts/build-browser-assets.sh. [Release](https://github.com/pithings/unkernel/releases/tag/v0.2.0-261127-3b71fa5), [immutable source](https://github.com/pithings/unkernel/tree/3b71fa5637821e8db851a5cd63a7899c9eefe0c3).
+- The upstream third-party notices identify Linux and BusyBox (GPL-2.0), the GPL-2.0-or-later virgl glue/module and Naga translator, and their third-party dependencies. The SDK is MIT. The [kernel instructions](https://github.com/pithings/unkernel/blob/3b71fa5637821e8db851a5cd63a7899c9eefe0c3/kernel/README.md) identify Linux v7.3.4, patch series and build tools. The [base pins](https://github.com/pithings/unkernel/blob/3b71fa5637821e8db851a5cd63a7899c9eefe0c3/guest/base/pins.sh) identify Alpine v3.24 busybox-static-1.37.0-r31.apk and its SHA-256. The [release workflow](https://github.com/pithings/unkernel/blob/3b71fa5637821e8db851a5cd63a7899c9eefe0c3/.github/workflows/release.yml), [virgl build script](https://github.com/pithings/unkernel/blob/3b71fa5637821e8db851a5cd63a7899c9eefe0c3/gl/wasm/build.sh) and [Naga Cargo.lock](https://github.com/pithings/unkernel/blob/3b71fa5637821e8db851a5cd63a7899c9eefe0c3/vk/naga/Cargo.lock) are available.
+- The Go pack uses Go 1.27.4 and vendored x/sync; Go and x/sync license and patent notices are shipped. [Go source tag](https://github.com/golang/go/tree/go1.27.4).
+
+## Open gates before public offline distribution
+
+1. Establish complete corresponding source for each GPL-covered distributed object, including exact Linux base/patches/configuration and initramfs tools, Alpine BusyBox package source and exact packaging patches/config, the GL/Naga components and dependency source. Verify the availability and completeness of the exact sources and scripts, and choose a compliant distribution method with the owner. The current upstream URLs and notices are provenance only. A reproducible rebuild was not performed.
+2. Confirm source availability to binary recipients, including the vendored dependency and ForgeLab experiment source currently referenced in the private repository. Review whether all notices for the bundled browser dependencies are shipped. Do not publish a source archive or claim GPL compliance without completing this review.
+3. Preserve current deny-everyone Pages Access policies. The existing production custom domain remains online; the preview build is for protected validation only. A browser authorization path, including the worker's credentials:omit behavior, remains a separate gate. Live Keystone sessions/privileged access and production offline activation are not authorized by this preview work.
+4. A real Pages preview requires a legitimate authorized browser session and HTTPS checks against the actual deployed bytes; local HTTPS tests are evidence of compatibility, not of CDN or Access acceptance.
+

@@ -13,7 +13,9 @@ async function bounded(response,max){
   finally{r.releaseLock();}
   const bytes=new Uint8Array(len);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}return bytes;
 }
-const fetchStatic=(p,signal)=>fetch(url(p),{cache:'no-store',credentials:'omit',redirect:'error',signal});
+// Pages redirects /index.html to /. Fetch the canonical route, but keep the
+// manifest/cache key /index.html and verify the exact bytes. No redirect is followed.
+const fetchStatic=(p,signal)=>fetch(url(p==='/index.html'?'/':p),{cache:'no-store',credentials:'omit',redirect:'error',signal});
 async function manifestFrom(response){
   const b=await bounded(response,MAX_MANIFEST);assert(await sha(b)===ID,'manifest digest mismatch');
   const m=JSON.parse(new TextDecoder().decode(b));

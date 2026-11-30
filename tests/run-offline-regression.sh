@@ -7,6 +7,7 @@ BASE="$(mktemp -d)"
 trap 'rm -rf "$BASE"' EXIT
 cd "$ROOT"
 node --test scripts/tests/offline-manifest.test.mjs
+FORGELAB_REFERENCE_DIST="$DIST" node --test scripts/tests/pages-preview.test.mjs
 node scripts/tests/prepare-offline-fixtures.mjs "$DIST" "$BASE/versions"
 PY="${FORGELAB_TEST_PYTHON:-}"
 if [[ -z "$PY" ]]; then
@@ -19,4 +20,27 @@ if [[ -z "$CHROME" ]]; then
   "$PY" -m playwright install chromium
   CHROME="$("$PY" -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
 fi
-"$PY" -u tests/offline-browser.py --versions "$BASE/versions" --chromium "$CHROME"
+TLS_ARGS=()
+if [[ "${FORGELAB_TEST_HTTPS:-0}" == "1" ]]; then
+  command -v openssl >/dev/null
+  command -v certutil >/dev/null
+  TLS="$BASE/tls"
+  mkdir -m 700 "$TLS"
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -sha256 -subj '/CN=ForgeLab isolated test CA' \
+    -keyout "$TLS/ca.key" -out "$TLS/ca.crt" -addext 'basicConstraints=critical,CA:TRUE' \
+    -addext 'keyUsage=critical,keyCertSign,cRLSign' >/dev/null 2>&1
+  openssl req -new -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' \
+    -keyout "$TLS/server.key" -out "$TLS/server.csr" >/dev/null 2>&1
+  printf 'subjectAltName=IP:127.0.0.1\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n' >"$TLS/ext"
+  openssl x509 -req -in "$TLS/server.csr" -CA "$TLS/ca.crt" -CAkey "$TLS/ca.key" \
+    -CAcreateserial -days 1 -sha256 -extfile "$TLS/ext" -out "$TLS/server.crt" >/dev/null 2>&1
+  # Trust only in a disposable browser HOME; never change the user's trust store.
+  export HOME="$TLS/home"
+  mkdir -p "$HOME/.pki/nssdb" "$HOME/.local/share/pki/nssdb"
+  for DB in "$HOME/.pki/nssdb" "$HOME/.local/share/pki/nssdb"; do
+    certutil -N -d "sql:$DB" --empty-password
+    certutil -A -d "sql:$DB" -n 'ForgeLab test CA' -t 'C,,' -i "$TLS/ca.crt"
+  done
+  TLS_ARGS=(--tls-cert "$TLS/server.crt" --tls-key "$TLS/server.key")
+fi
+"$PY" -u tests/offline-browser.py --versions "$BASE/versions" --chromium "$CHROME" "${TLS_ARGS[@]}"
