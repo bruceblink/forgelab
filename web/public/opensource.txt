@@ -5,7 +5,7 @@ v0.2.0-261127-3b71fa5, with its SDK and embedded Linux kernel/base system.
 Upstream release:
 https://github.com/pithings/unkernel/releases/tag/v0.2.0-261127-3b71fa5
 Pinned upstream source (including build scripts, Linux patches and guest tools):
-https://github.com/pithings/unkernel/tree/v0.2.0-261127-3b71fa5
+https://github.com/pithings/unkernel/tree/3b71fa5637821e8db851a5cd63a7899c9eefe0c3
 Upstream third-party notices:
 https://github.com/pithings/unkernel/blob/v0.2.0-261127-3b71fa5/THIRD-PARTY.md
 Kernel sources and build instructions:
@@ -34,3 +34,9 @@ https://github.com/golang/go/tree/go1.27.4
 /go-lab/GO-PATENTS
 /go-lab/SYNC-LICENSE
 /go-lab/SYNC-PATENTS
+
+Browser dependency notices (generated from the frozen installed packages):
+/THIRD-PARTY-BROWSER.md
+
+This notice supplements the upstream notices; it does not establish that
+the complete corresponding source of GPL-covered binaries is available.

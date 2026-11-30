@@ -1,0 +1,659 @@
+{
+  "format": 1,
+  "date": "2026-11-30",
+  "state": "PARTIAL_SOURCE_CANDIDATE_NOT_PUBLICATION_APPROVAL",
+  "forgelab_reference_commit": "a1d1d08d7c289453b82a6b9221b1c86a330bd35c",
+  "ci_artifact_id": 15349499073,
+  "ci_zip_sha256": "327afbfc9d45ec9916eba460611b32f0eead7812dbe22e26a2e1fdf3a6da2aa0",
+  "unkernel": {
+    "tag": "v0.2.0-261127-3b71fa5",
+    "commit": "3b71fa5637821e8db851a5cd63a7899c9eefe0c3",
+    "package_sha256": "eaab8bab3bd359b0e77865e187f2fa7b89ebc71d831f766f69886ec8f17bef42",
+    "kernel_sha256": "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d",
+    "archive_sha256": "1d7ca76f60ec91ba98ea652dd804ad61bbdd6bec21ff325a0d1eb09ab4886c80",
+    "vendor_files_compared": 19
+  },
+  "checks": {
+    "linux_patches_applied": 56,
+    "virgl_patches_applied": 20,
+    "busybox_patches_applied": 44,
+    "full_rebuild": false,
+    "linux_checksum_signature_verified": false,
+    "busybox_apk_commit": "c3ef5d10e6ef6528852c51f0564963e2f8c1be19",
+    "busybox_embedded_matches_apk": true,
+    "wland_wrapper_matches_stripped_pinned_source": true,
+    "browser_notice_sha256": "910375881080fcd31552c3f7aeb3cfa45297298713b1ecc79775f1bce6cc9f00"
+  },
+  "initramfs_regular_files": {
+    "init": [
+      7060,
+      "4ee48bef981285e5ef5af608df4e12c9c9d7895a1384fcc4d2452f4ac4c81ebe"
+    ],
+    "bin/busybox": [
+      1116408,
+      "999cb969d09093a71716cfc747bb53cdada3f332c05eb5046c56e0f66a4d6d22"
+    ],
+    "etc/group": [
+      19,
+      "a9a579ce3fc0bf6fb139edb2b2ca9153a8b32343b5ecd852adb9501ffb847472"
+    ],
+    "etc/inittab": [
+      193,
+      "a8b2cec8e5b89d8b4532668c459f40d0552df7983614eef045f019157fb9896d"
+    ],
+    "etc/passwd": [
+      30,
+      "79492b90d473e2387338ef1518dfbceb9e3392ae5740235a6696621e42218efa"
+    ],
+    "etc/profile": [
+      208,
+      "d6ad41a04c5048b655ef5eb1dd5129e845d2fa5f377e266cae3ee8412718c7d9"
+    ],
+    "etc/securetty": [
+      5,
+      "8470318f708b5c8efea410da1eb3d1fba69289a910dee05b147a46ae50d0bae2"
+    ],
+    "kw/layer/etc/X11/kw-kms.conf": [
+      285,
+      "c0058bef214401a1973353f06fca7098a8aa5ea2e2c75759748e5ca7a08ed2bc"
+    ],
+    "kw/layer/etc/X11/xorg.conf.d/10-kw-fb.conf": [
+      129,
+      "9a101acc57ac731f7174492206b8e57eabd9dd9a21b1c2b6f92e6c758bf274b6"
+    ],
+    "kw/layer/etc/X11/xorg.conf.d/20-kw-input.conf": [
+      448,
+      "d88978cbb2d2782a521a3760b45731c115f753b38cbebfe8427e589723d73077"
+    ],
+    "kw/layer/etc/chromium.d/kw-wayland": [
+      666,
+      "5faf44c56bd4d5dd8aca7154793f1583527df27327ae3047f7eced6079e66034"
+    ],
+    "kw/layer/etc/gtk-3.0/settings.ini": [
+      47,
+      "ce67c56911f9a6dcda96379e3b79202ca7311e6166a6871ec961382bf46cf205"
+    ],
+    "kw/layer/etc/gtk-4.0/settings.ini": [
+      47,
+      "ce67c56911f9a6dcda96379e3b79202ca7311e6166a6871ec961382bf46cf205"
+    ],
+    "kw/layer/etc/profile.d/kw-gl.sh": [
+      329,
+      "c683de64cb9c7504156b89c421a69d04814e21a2c8a08a1c39dac19fd5d56621"
+    ],
+    "kw/layer/etc/profile.d/kw-path.sh": [
+      353,
+      "dee4a5c549de333a76b1825b5ded79efade0f9592b86ad3057f25f81b984011a"
+    ],
+    "kw/layer/etc/profile.d/kw-term.sh": [
+      65,
+      "7af7c66cae8bb285759ab864049f3fb9acca31b4187d88fe61477288a3596050"
+    ],
+    "kw/layer/etc/profile.d/kw-wayland.sh": [
+      2120,
+      "552b2edca7a49f6705ab5a84fc2572919b7173160cd25f619c821175b46e3fd6"
+    ],
+    "kw/layer/usr/bin/kwbox": [
+      146240,
+      "6f5604f7f94390287c958bebb6f62f3887334cc970bf47a2829005ec913f93bc"
+    ],
+    "kw/layer/usr/lib/kw-base": [
+      22,
+      "b7d93506720288bb17f15570cb571e9338def11d32250b4998534dcb7f0f5f3a"
+    ],
+    "kw/layer/usr/lib/aarch64-linux-gnu/dri/kw_drv_video.so": [
+      54840,
+      "672cf97130755e1e43a7198bea61ead3d4ecfc4e8e73a55a3fadc17ee4a6609f"
+    ],
+    "kw/layer/usr/lib/kw/data-stop": [
+      553,
+      "2372f9a44b0b2884b5a2c8167c34aca04c1e7a6351c16c086808212de6177be4"
+    ],
+    "kw/layer/usr/lib/kw/libvulkan_kw.so": [
+      139920,
+      "8fff4dd94a85983ddea6ece4b62a2fda50332af8f902b2ee042500037d6a46df"
+    ],
+    "kw/layer/usr/lib/kw/net": [
+      639,
+      "eedba0bd3d09d8af3eee0208f7cd485f1f6a801441a3d627fb84ff7e4273066f"
+    ],
+    "kw/layer/usr/lib/kw/rc": [
+      1434,
+      "0ef01f6f987e49e89f89600a5bcd38a55c92eb1e956ef0c9d50cdc6f39625a81"
+    ],
+    "kw/layer/usr/lib/kw/shim": [
+      17222,
+      "8845a87dca26db0a0a473726fecebc0fce0b83437f2dd6a4a0a0a7e23584e065"
+    ],
+    "kw/layer/usr/lib/kw/shrc": [
+      176,
+      "025360773df6b80ef907e5fab7b55d6ff3280abfe8c63ed7a2333bd499a3e8c8"
+    ],
+    "kw/layer/usr/lib/kw/shutdown": [
+      390,
+      "4bd6e9e473c98897a460a4c64faeb8001cf186dbeca0cc0f75e54f6f9469f416"
+    ],
+    "kw/layer/usr/lib/kw/udhcpc": [
+      583,
+      "a94e7f6cd41d8e2d565707d8cf181cd0bc64535041b1ecba7c2c860e58238bdd"
+    ],
+    "kw/layer/usr/lib/kw/welcome": [
+      482,
+      "d0dbcb78899ed0af434c4cb2db06ca5992cb17597d06eb792cc11cf9fd12d1fe"
+    ],
+    "kw/layer/usr/lib/kw/bin/wland": [
+      12116,
+      "744556e6b2e92ee187d430ea0cc3166b9544d4264e2e8a2da681010930d8cfbc"
+    ],
+    "kw/layer/usr/local/bin/Xwayland": [
+      1781,
+      "f059cdd2808f08466fc198f99c31cea934474731f4a40836923a87aec68d3af1"
+    ],
+    "kw/layer/usr/sbin/kw-overlay": [
+      3361,
+      "746015c60195653f2f7ecc074da0ac772065ddf45112accf5958c03de317d958"
+    ],
+    "kw/layer/usr/share/licenses/unkernel": [
+      1577,
+      "69987cc4c050372654abd6da708b8cfa2b090a19e60c1e957f9d465e29f716a3"
+    ],
+    "kw/layer/usr/share/vulkan/icd.d/kw_icd.json": [
+      147,
+      "e16448da5305f08751435c3ea069e104b3d668fe66f7d80da950b0de7c0ab4b7"
+    ],
+    "kw/lib/sysinit": [
+      337,
+      "e2851ba345f565a91f62fc54190dbc4192d02dc46b25e0731c6f82843c374334"
+    ]
+  },
+  "rust_packages": [
+    {
+      "name": "arrayvec",
+      "version": "0.7.8",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "autocfg",
+      "version": "1.5.1",
+      "license": "Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bit-set",
+      "version": "0.10.0",
+      "license": "Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bit-vec",
+      "version": "0.9.1",
+      "license": "Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "cfg_aliases",
+      "version": "0.2.2",
+      "license": "MIT",
+      "notice_files": [
+        "LICENSE",
+        "NOTICES.md"
+      ]
+    },
+    {
+      "name": "codespan-reporting",
+      "version": "0.13.1",
+      "license": "Apache-2.0",
+      "notice_files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "crunchy",
+      "version": "0.2.4",
+      "license": "MIT",
+      "notice_files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.3",
+      "license": "Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "fixedbitset",
+      "version": "0.5.9",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "foldhash",
+      "version": "0.1.5",
+      "license": "Zlib",
+      "notice_files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "foldhash",
+      "version": "0.2.0",
+      "license": "Zlib",
+      "notice_files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "half",
+      "version": "2.7.1",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.5",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.2",
+      "license": "Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "libm",
+      "version": "0.2.16",
+      "license": "MIT",
+      "notice_files": [
+        "LICENSE.txt"
+      ]
+    },
+    {
+      "name": "log",
+      "version": "0.4.35",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "naga",
+      "version": "30.0.2",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE.APACHE",
+        "LICENSE.MIT"
+      ]
+    },
+    {
+      "name": "naga-types",
+      "version": "30.0.2",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE.APACHE",
+        "LICENSE.MIT"
+      ]
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "petgraph",
+      "version": "0.8.3",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rustc-hash",
+      "version": "1.1.0",
+      "license": "Apache-2.0/MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "spirv",
+      "version": "0.4.0+sdk-1.4.341.0",
+      "license": "Apache-2.0",
+      "notice_files": []
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "3.0.10",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.21",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.21",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT",
+        "LICENSE-UNICODE"
+      ]
+    },
+    {
+      "name": "unicode-width",
+      "version": "0.2.3",
+      "license": "MIT OR Apache-2.0",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.64",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-BSD",
+        "LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "zerocopy-derive",
+      "version": "0.8.64",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-BSD",
+        "LICENSE-MIT"
+      ]
+    }
+  ],
+  "supplemental": {
+    "spirv_license": {
+      "commit": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+      "url": "https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "emscripten_deps": {
+      "url": "https://chromium.googlesource.com/emscripten-releases/+/eb132757325583b787fe9414b09afea9442b72ad/DEPS?format=TEXT",
+      "decoded_sha256": "7547b03c84f8e6bfa5d5c7bf3a0bf7a0b484bb03a50d54ccec6f8519e7694a52",
+      "emscripten_commit": "5f63ff2e370da7e6fffd8f54379860bdd18118f9",
+      "llvm_commit": "5f47feeedda059f88c30ca6f11109faa5ce5428c",
+      "binaryen_commit": "a631c1445ced72a905b3303b26f148fc706647dd"
+    },
+    "go_x_sync": {
+      "version": "v0.7.0",
+      "url": "https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip",
+      "sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22",
+      "shipped_license_patents_match": true
+    }
+  },
+  "inputs": [
+    {"path":"busybox/busybox-1.37.0.tar.bz2","url":"https://busybox.net/downloads/busybox-1.37.0.tar.bz2","status":"verified","bytes":2565764,"sha256":"3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4","expected":"ad8fd06f082699774f990a53d7a73b189ed404fe0a2166aff13eae4d9d8ee5c9239493befe949c98801fe7897520dbff3ed0224faa7205854ce4fa975e18467e","algorithm":"sha512"},
+    {"path":"busybox/0001-wget-add-header-Accept.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-wget-add-header-Accept.patch","status":"verified","bytes":3158,"sha256":"0edc53c34e0b7f82efb4010ac417c42c182890088f83944f1fb557ba5826968b","expected":"b148e37fc23d65ac011fa85142fcd645a55171593e889a86743b1557d9be05b6c39e8d0a798a536dfa29d17f71d6fb0b422f031128415b07ddec3c209ce93814","algorithm":"sha512"},
+    {"path":"busybox/0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch","status":"verified","bytes":789,"sha256":"1f7d95849b0cda0a75d608afca994d782f0a67fe0f1cb47578424ebadeb266c7","expected":"c725043253cae924b989cfba739d024b172b20a300de63acd26d4ec0624a13b5ea4b07f53cf991c4991cb611454c70ebe5bdb8e1a8e62d5d5d7e2e3823bed2bf","algorithm":"sha512"},
+    {"path":"busybox/0003-ash-add-built-in-BB_ASH_VERSION-variable.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0003-ash-add-built-in-BB_ASH_VERSION-variable.patch","status":"verified","bytes":3423,"sha256":"9059fe07e7a872ed16e66f9cb711dbfcf4d5d28308f20dd9a6c36956326911c9","expected":"e9ba4f56bd0841f6b998f79aaf73a09c4096fec0f817594be294c12a03ba712f1103fb8b0716fcf2fb04f5dc9efa04aa6dc9b61150b3df00b302ab6f9608d313","algorithm":"sha512"},
+    {"path":"busybox/0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch","status":"verified","bytes":3226,"sha256":"8ac54787fe6bfeb42a6c13e49b39ac7c61e839c4cea243d273c71ba10f1b4a2c","expected":"c6acd1a4cbbc8b7b6c66b20c4cb958c12e887a43edbea35c0c4db3b4139afc5b4246058f503a5aaac0d05badffee93e6bf91111ad0cc856d9f5074baa7194df8","algorithm":"sha512"},
+    {"path":"busybox/0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch","status":"verified","bytes":1313,"sha256":"3d16e43c11fa3afeb441c64129071168ce9a7a9e584fc78ccc18bbae99feda87","expected":"0c4eba3a6690b4989ced7f40a2f2369fe8ca97caa226838bde6412031290722d380a27203c67f8a2bfb3319590c67a0a108f8d8a04cff9add54085bdea520c25","algorithm":"sha512"},
+    {"path":"busybox/0006-modinfo-add-k-option-for-kernel-version.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0006-modinfo-add-k-option-for-kernel-version.patch","status":"verified","bytes":4906,"sha256":"6832669fa413d9a236a22bb4d0519e6cc89771a0ef24abd723afd99ce52e900f","expected":"68637265f28f73e1538045bb23f6a585248a73d60eb81b1fb75a67e9946b9f3928ebb6d8794976f724a6f0e0324748e3eafbf1dff5e1c78254200cb3acbc51cd","algorithm":"sha512"},
+    {"path":"busybox/0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch","status":"verified","bytes":1064,"sha256":"3bf06e5cdd1a0d4a0ad541c8a838004fd0c4e46e44ad3af6d146ad2f69967d3b","expected":"6a0714d051dc29e39d62271c317455bb7d1b28117f60cdc3e887dddbb38df28ae5c17da8033b4250c1bed76f1e8e29b2c013e87f9d547a5bdf75c4b9433fc2bd","algorithm":"sha512"},
+    {"path":"busybox/0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch","status":"verified","bytes":4704,"sha256":"c43b6ede059656adb473481aff2aa29239d232b998f735302e97a324650e77a3","expected":"220da5e908ae3c6f836faf8549f5c610e74a76563103152f9d20e2b2ca1663ba7baf803067286684753a2c737427c5fcf317d7da60293412f601b4ca17e77e00","algorithm":"sha512"},
+    {"path":"busybox/0009-properly-fix-wget-https-support.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0009-properly-fix-wget-https-support.patch","status":"verified","bytes":2560,"sha256":"4be0a9d28acaa4c117c694a4816fad4a2d3f78e224676dfc2d1407d3ad0dc17a","expected":"b4697696c2c44f5c2c2be167774784b87f45d7d1433db8ed040ae37a99d01275a2a0b79db7e6314636f76db0f7b69288f1f7d2fb96c097929524d49832ea0913","algorithm":"sha512"},
+    {"path":"busybox/0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch","status":"verified","bytes":1986,"sha256":"f45615c7a985b30465da5d93a3535404636f45a83cbeefafbd0bcb6b0c86371f","expected":"16e490902496cfe199551432dd3cce480d20d79b98056b6fd5086a5b5a16ace0cda8357d8fb7bdc3e758273c3ec91e416f926c3e54dbeb54136c6853ce23bc7e","algorithm":"sha512"},
+    {"path":"busybox/0011-nslookup-sanitize-all-printed-strings-with-printable.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0011-nslookup-sanitize-all-printed-strings-with-printable.patch","status":"verified","bytes":2412,"sha256":"a1f28268047e9e268f9760f3f3c9bf53f41eb5a712e0922f105dd23b96c00dc7","expected":"6671165e7dc3546b42edc7cf3304ddb755c707a7c7976bc544f7da6ad974c09bfa5e7cc2e83a98ece8e919808ae73199b19930d390c8ac34527f58f28ba836b6","algorithm":"sha512"},
+    {"path":"busybox/0012-ash-exec-busybox.static.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0012-ash-exec-busybox.static.patch","status":"verified","bytes":841,"sha256":"813555bb69bc9b97ff3d7ec14569eb2763ec16bfd9650bba5f1f08ba5cd4226c","expected":"f2a44cf6903d6ecac3bd226b2abb2fbd692f883dc0d296df0a8d2c34350673c51f18d68bc9819d7badbab0541839f4e91361d85f014159af8e0fab82e324f84e","algorithm":"sha512"},
+    {"path":"busybox/0013-app-location-for-cpio-vi-and-lspci.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0013-app-location-for-cpio-vi-and-lspci.patch","status":"verified","bytes":1730,"sha256":"7f083b5705dac1cfa80953e32e83aaa65e4234c41a59f1578bfc403a1abf4eed","expected":"9788eed96fc490ea393e760657b8d8d7a09696e24515e30099dffe8c3d534a6018ca2cf17e689e8740438b2fdcc0c3ed67dc841e6c03f39322d12b60edc66a97","algorithm":"sha512"},
+    {"path":"busybox/0014-udhcpc-set-default-discover-retries-to-5.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0014-udhcpc-set-default-discover-retries-to-5.patch","status":"verified","bytes":2459,"sha256":"3e306b052a2df4134de61012de907893aebeb9cd107e9410e81770d60608c41d","expected":"52094fb50723d924feeb31b86d8b71143505b8d66f6b881c43859c1a346d5a52ef8fb5aa7806f1f1892cbd083b03fc294d1181761eef01ffb564717e121a2300","algorithm":"sha512"},
+    {"path":"busybox/0015-ping-make-ping-work-without-root-privileges.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0015-ping-make-ping-work-without-root-privileges.patch","status":"verified","bytes":6389,"sha256":"802827589eb1c04f634ba8f69158cf0ba87e41061935ba5047ccc8322bf20f41","expected":"dae2f3a137edcbf31e0afb8565f372a549ba67997c391e755a9f29b4c986219a9516b1e1be589fddf81f136d6c7700c91fb83c46aed74c018a58ab06ea2d0567","algorithm":"sha512"},
+    {"path":"busybox/0016-fbsplash-support-console-switching.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0016-fbsplash-support-console-switching.patch","status":"verified","bytes":5465,"sha256":"4db1b0fe9178c1a04f8ea63a9915db86159120398e8bd619c0231afa303472d4","expected":"6ede756c01ce7fdcd02a38188a86f4cacff4066eb5032bbb716edf8d4eb3e437de767f04cd0ed8a3e915ee10270465be59248f72d2e7a15abc3d865feba0a361","algorithm":"sha512"},
+    {"path":"busybox/0017-fbsplash-support-image-and-bar-alignment-and-positio.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0017-fbsplash-support-image-and-bar-alignment-and-positio.patch","status":"verified","bytes":5655,"sha256":"d128fa633cfad0845d6bd5f0aee634ab9971b2edd6001ad91d99b3c1be8aee91","expected":"85209a0fb5368dfbb831095d381ec135313c26030f3eb4c5df8a40051fa6932e6b49a91965ea745b670efbc7a8e32707a08bfde36c923912f5e67fe2d6bbb1a5","algorithm":"sha512"},
+    {"path":"busybox/0018-depmod-support-generating-kmod-binary-index-files.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0018-depmod-support-generating-kmod-binary-index-files.patch","status":"verified","bytes":14161,"sha256":"6817e14f68dae612a91aa7d75e76b1212a5bba8e9cfdff11336e606bdeed98eb","expected":"67a21b4754534b5faceee3da1c24e037e8e259924fd415cdfd5aabfff6c2bea3d15d58cd32c29359bf5b311e666ad1ff01a1ec043be1051ba359c52921449c18","algorithm":"sha512"},
+    {"path":"busybox/0019-Add-flag-for-not-following-symlinks-when-recursing.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0019-Add-flag-for-not-following-symlinks-when-recursing.patch","status":"verified","bytes":2471,"sha256":"a4f0e598874e0229071c6fe59380cd6c739d68ecbc74e1eef2de76e60ea49030","expected":"b74cb8d9c635432f7a2205a91debf023cc4e5fcf5cf8b25e690711afaf24956f772aa70782f266a9b997e16069b828f993a015e93248842808a721e00a8530b7","algorithm":"sha512"},
+    {"path":"busybox/0020-udhcpc-Don-t-background-if-n-is-given.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0020-udhcpc-Don-t-background-if-n-is-given.patch","status":"verified","bytes":3578,"sha256":"3cc2b21429514b57d75e66a48b6e4c2068c931f91e993e8625a8f22d04daad4b","expected":"95b82ac5cd0367c15008dd3568ffb68f6489065618fe3f5d04c30650a5492d1314374a3d83b5aeea078b003b43c1b856a0a1b52434fdfe0e3eb299fd44d16a59","algorithm":"sha512"},
+    {"path":"busybox/0021-tests-fix-tarball-creation.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0021-tests-fix-tarball-creation.patch","status":"verified","bytes":1012,"sha256":"dd4c10e0d2a1479d2367cf116e05bda09f0f2921636f65af99428d0cff542412","expected":"65a62f6013d2ee55e0ba32836adf48fd572fe7f931b50bb56bf778673a5ea6883d85c08bda0df4b87f5181433a3663bd15d805f75cdef3974e355a05f5b13c70","algorithm":"sha512"},
+    {"path":"busybox/0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch","status":"verified","bytes":1258,"sha256":"ab1f225416915acf048a2cce3571dbbe942ecd7b114492401b9e0634567e633a","expected":"99f3469a057040b38f4a66053109fb874bac7b4ec0481c515fe675c24ed8f99a89b756fce977ad122edff43aedf722ebdd7e7e475adb5edbae207fdcc4429b5d","algorithm":"sha512"},
+    {"path":"busybox/0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch","status":"verified","bytes":1731,"sha256":"bb9858725f62c1aec9baeeace4a217a4a216ae8488a4a04e92fc225ef4f063c5","expected":"d82c99af216d8f4a90cf7dae78ca73ad348fa1c70cd50a65376a768a6426e87071e1036cc9c3ab3606986cc99886b4a4f53685d4f26f3aec20c0cb07df5a936a","algorithm":"sha512"},
+    {"path":"busybox/0024-umount-Implement-O-option-to-unmount-by-mount-option.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0024-umount-Implement-O-option-to-unmount-by-mount-option.patch","status":"verified","bytes":6560,"sha256":"fe1b1ed4983c26960bf9d88062e52f6f1f2735a54d15234361d2b2c53eef14ce","expected":"a67640383d0b02c1a1eb177543270776922c09bdf8ac442d5dfa16ba63b99cf31f105b8db4f5ca21413be1057e55cc4a42314143bea505027d3a36e7e7e786a9","algorithm":"sha512"},
+    {"path":"busybox/0025-find-fix-xdev-depth-and-delete.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0025-find-fix-xdev-depth-and-delete.patch","status":"verified","bytes":8172,"sha256":"d88146dbec6996345b825805408a8c855e616decb4ad25555012b37d605c6b62","expected":"e6aaa90843082ee01d4a0e14756399bbed386e6ff30ed853bb1420bc351a8a15b773be60d5f86f9a3ddbe5106e08e2b185b44e64a6ef210eb26b270dc32b211f","algorithm":"sha512"},
+    {"path":"busybox/0026-awk.c-fix-CVE-2023-42366-bug-15874.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0026-awk.c-fix-CVE-2023-42366-bug-15874.patch","status":"verified","bytes":926,"sha256":"34a52455ba3866c43d53558047fa40edba5118218930a3f860d1d343dc7d09a8","expected":"e2c6367162b886654d64a1988e383c05e2792183265c3542d68e535daa5a9509c3e6a42b9aad0367a872fd494089a7b3911e8a438c47db16fbf21b656b030382","algorithm":"sha512"},
+    {"path":"busybox/0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch","status":"verified","bytes":1572,"sha256":"f478b2c38a12fad318b43839f4aa97c6116087d4c986ed6ce11320e19b8409c1","expected":"82b203472b8cdb790c15dbdb5374de45dbe2fcf926c16910b890540278d4ff6bb843fed3a8840a0eb6d340e0eac27ced0c2a4103d37848b51c61e94a3f0436da","algorithm":"sha512"},
+    {"path":"busybox/0028-od-Skip-od-B-on-big-endian.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0028-od-Skip-od-B-on-big-endian.patch","status":"verified","bytes":785,"sha256":"83483a14589224a6f7e7c03883abd8b54d68dc46f00628be59a61ecc68d79067","expected":"711c92902f4d99863c0433e0670999a456c588cf8a1a4729678244d61607aa82269c1944942617650902ce242fbfe3f9d68593ae0a21e4c17bfc04470f4253ba","algorithm":"sha512"},
+    {"path":"busybox/0029-ash-reject-unknown-long-options.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0029-ash-reject-unknown-long-options.patch","status":"verified","bytes":1500,"sha256":"4ed1b9592b75abb740878804dc8cc48cffc5e6da6cd6d4319a8c35082b6b1a77","expected":"d9625580bdfe7036e0a3e01c33ddffcc8c70737dfa031c9f97a5a45635910dbd5cf3ebb8d28256a10ee7a13efa1e396a93404099db7a5143adf924a953d4cbe7","algorithm":"sha512"},
+    {"path":"busybox/0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch","status":"verified","bytes":1101,"sha256":"a03e66c5768d4fa5acb2778943019c1ccc96c9f7f5b8b56206df917c9d28967c","expected":"3b9542d3ec24d9d3fd12b69f60ca1014b49240b92d8517e4467f62b0e266102a73cdac784766a5548a909e08a497c577b1e880604d1859eee18ac455d8bc56b2","algorithm":"sha512"},
+    {"path":"busybox/0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch","status":"verified","bytes":1225,"sha256":"a4b8e95aefd53ac360bfc898f0f08ca7d86ef5178058a3499783a99e37247412","expected":"4c2b7d7c623b318087f20b0bef9140cfa3f83111bfc922bba50ddd16edb8844c848c8b93c5d31303b7f253673fbff8ccf3d4ab4b9dad52fde3e04744b0782170","algorithm":"sha512"},
+    {"path":"busybox/0032-lineedit-fix-some-tab-completions-written-to-stdout.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0032-lineedit-fix-some-tab-completions-written-to-stdout.patch","status":"verified","bytes":1551,"sha256":"032a2e416980a21a6dca1b702543b29b675a8ef843998d9c24d31eacb7fc27cb","expected":"ac56a170a31f4329d00155a2a7d3950c4fe365e69e2e6b773a28fe3faa214a1330f0dd910bf0712453f033abc9e8465f9cec80f4e3e820a5d6ffafbf36e503e7","algorithm":"sha512"},
+    {"path":"busybox/0033-lineedit-use-stdout-for-shell-history-builtin.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0033-lineedit-use-stdout-for-shell-history-builtin.patch","status":"verified","bytes":1499,"sha256":"61265873d32d0d0b12c429a736de6c949f0dbcd434e1ead1765bf3fd19cfc084","expected":"82c328921c4034b561f31fe5da77fd1a03033911bb6f50383b59885b184e010bbf66065ce0d90e0bc138a7608a4a5b51cab5d3598f974ee600d06eb161d5b0c3","algorithm":"sha512"},
+    {"path":"busybox/0034-adduser-remove-preconfigured-GECOS-full-name-field.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0034-adduser-remove-preconfigured-GECOS-full-name-field.patch","status":"verified","bytes":1602,"sha256":"b1b62318d5b4550c2a4ae6cad74330bbb9159dacdd8f0617759311d9d977dbbf","expected":"04ed80099092bf6cafa293d13039184307197d5b71e2052a7b5650eed4364845cca3910e701e01c67a23dff7c9552506b682d553d6bdd7dfcbc7724e98595c4d","algorithm":"sha512"},
+    {"path":"busybox/0035-cpio-map-F-to-file-long-option.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0035-cpio-map-F-to-file-long-option.patch","status":"verified","bytes":998,"sha256":"6a65af49b8497220eb8ef502167d76bf12a30f7cf1a12eb620041e1efd0747b5","expected":"8ea1f59ad19c4dc42d95af3a1e590180483689536dbd6932fd500e1f6bcbc1eb12b50e81b6ea26ea93297ce527d1aa850fbe0b23210a3db79039409392935242","algorithm":"sha512"},
+    {"path":"busybox/0001-hexdump-fix-regression-with-n4-e-u.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-hexdump-fix-regression-with-n4-e-u.patch","status":"verified","bytes":1619,"sha256":"c289b3ed7096557846069f6814e063226b2552e6d26a959c9e35116469dddf35","expected":"ac026f8b289d1431c46d51a8c512eb0184aa81de1c41971a87c99bcdc5c63c2d9abed412cad20d3032b480d87a52ee2602411149eb5f271fa9d051165a7b8188","algorithm":"sha512"},
+    {"path":"busybox/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch","status":"verified","bytes":2187,"sha256":"522e48b25b320b854885419f3ee3a092bd58ad2ed111da87a57cafbc8420feae","expected":"7165661f3972f1800faf8d263126e3f238bb26bb7891230dbaad2d085e49e2ababc555294ecefed9d8ff00d93c8c3963e786db796cf3d03d68bf9e0492305d0c","algorithm":"sha512"},
+    {"path":"busybox/0001-tunctl-fix-segfault-on-ioctl-failure.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-tunctl-fix-segfault-on-ioctl-failure.patch","status":"verified","bytes":1387,"sha256":"d8488651d7af4450310dce234bc62cf5737a473478f67e298a1ad50c6205a78c","expected":"9548603cbadf690ab31354642ab3f7bef1b9f696df6b661ea644548fb831b2f78a47a9b09b5489aa43da7061dcc6808864d130d053906f44090983f5cb3dc169","algorithm":"sha512"},
+    {"path":"busybox/0001-init-add-support-for-separate-reboot-action.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-init-add-support-for-separate-reboot-action.patch","status":"verified","bytes":7263,"sha256":"df5b272582ebf19de062341469ade926b1c747278871190855ac0d16c079f519","expected":"211d8a70b7e40d885e2961bb1a1143af3666901dd81c79d1a5b1ddb1d3c069bd1083417188e35513f9a678791d9cd2a08373c6151596a5162904131e489baf46","algorithm":"sha512"},
+    {"path":"busybox/0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch","status":"verified","bytes":1100,"sha256":"f490ce643412a33dfd3c92aaaeff501a10c0f78662172d1cf55e5d632b7f8033","expected":"b8b408974dbcf803889786500d37970c3c3fc3ff7b651998616301691c29287e786ecca07a5b959ed31cf22b0c54b9da82385650c3961afb9f7c09233f46f864","algorithm":"sha512"},
+    {"path":"busybox/0001-tar-fix-TOCTOU-symlink-race-condition.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-tar-fix-TOCTOU-symlink-race-condition.patch","status":"verified","bytes":1103,"sha256":"1a65d0870075fc83d58d75e91a2e518d1bee1898083086fb950281eb79b7d3a8","expected":"906d6c9ff1a9b911997f8ca9debfc07c48c7f5ac8eac51860b076e8483979ea175028f7207cbe878769e58213e8293ada155b03c9691077ce2f6a91820ab319a","algorithm":"sha512"},
+    {"path":"busybox/0001-netstat-sanitize-process-names.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-netstat-sanitize-process-names.patch","status":"verified","bytes":970,"sha256":"daf4282120acbc4eb1d90721565d2e01c9ddc3eeeabed4c5f5faa04fe3d33dd3","expected":"bc6dcd9651f02da3d848e8c848b536fe412311f7bdc66ff65912a1aa175c96c8d5336e5a4e21f8a73b76438c9d1bae444736994ec460d5645917fa46273fff88","algorithm":"sha512"},
+    {"path":"busybox/0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch","status":"verified","bytes":3442,"sha256":"8b4262ffbaaa721d3c1d6a2b1deb84a794a99252b1b15e974ec76ccb9eb3c517","expected":"fa200c556a8b79506aa398e0d81eb2690726860ab15e48ba80c1680abab2a48e9093bf3c5a67dc5d8eef90a3e15e5a873a9eef1047cef0c031b233f8a211ee68","algorithm":"sha512"},
+    {"path":"busybox/0001-mount-fix-parsing-proc-mounts-with-long-lines.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-mount-fix-parsing-proc-mounts-with-long-lines.patch","status":"verified","bytes":2098,"sha256":"5971026ad9e4b252370bf4be615f7da6ab146cccc58a7e5cb3f21b92c32ae50d","expected":"626078b2d05c5821e5d23e8cb35c7bb5ea8bd76b54aa49a00844ab698d4b88b7084381b30fe5ce2e3796aa5f3559db16f0cc6a949d70a8725b153f2090999889","algorithm":"sha512"},
+    {"path":"busybox/acpid.logrotate","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/acpid.logrotate","status":"verified","bytes":140,"sha256":"d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031","expected":"aa93095e20de88730f526c6f463cef711b290b9582cdbd8c1ba2bd290019150cbeaa7007c2e15f0362d5b9315dd63f60511878f0ea05e893f4fdfb4a54af3fb1","algorithm":"sha512"},
+    {"path":"busybox/busyboxconfig","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/busyboxconfig","status":"verified","bytes":31637,"sha256":"65b29f6085cd79ab5f032d7e4299534a86c3efad240e78c16186a19bf847fcca","expected":"b45b8a3e3433cb271035135904aa0376d70c397f291c63cd2d4fdf4848998a1e172b21eacbddbb6edf1d2207172318fa18e90646408b2562453d3f80a55c3274","algorithm":"sha512"},
+    {"path":"busybox/busyboxconfig-extras","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/busyboxconfig-extras","status":"verified","bytes":37893,"sha256":"1d539797a78b17e815acb6afb97e8883fe65d0c094801395c014ac5f7b3a7e98","expected":"2f6efba02078647137f0518284c60004bf28d29a77146d488f813c4db6971ccf6ec5157734c521516e6f3aa570c804fe3ed2c69c46a3ef8636c5f88758948eb7","algorithm":"sha512"},
+    {"path":"busybox/bbsuid.c","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/bbsuid.c","status":"verified","bytes":2182,"sha256":"99f6275a53a4005d8f03d87e5361699419b33a52b2b2e2fe1c45e90ab6d51f58","expected":"0becc2186d6c32fb0c401cf7bc0e46268b38ce8892db33be1daf40273024c1c02d518283f44086a313a2ccef34230a1d945ec148cc173f26e6aa9d88a7426e54","algorithm":"sha512"},
+    {"path":"busybox/dad.if-up","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/dad.if-up","status":"verified","bytes":285,"sha256":"2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7","expected":"afc27da5f95bec3e3ccb5b1fcb5bd80a8317d8753e6c70cc0750d0875313e44bf2e487472c8499d7bbe5afba3e583c75548ccdcff4dcadc94bb791f53fb77ba3","algorithm":"sha512"},
+    {"path":"busybox/ssl_client.c","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/ssl_client.c","status":"verified","bytes":3418,"sha256":"f36fb83637a12fe0706f828a3e9a4181ac6ed452b59d5d30fcf4dbe1884b8aed","expected":"1c7c78afb274d1316725b22585452efd7de9a80ad326f099f25e34d0877c5d81ced579e2dc795314221e316f58071374f61ee22c6ffd34072266525f65d3614c","algorithm":"sha512"},
+    {"path":"busybox/default.script","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/default.script","status":"verified","bytes":4010,"sha256":"c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2","expected":"6a34185447d48537317379181abc703f47f93f6a5399d8dcb33fcb0d9247c8659ef739b011ec9e16052505d9a5e4950d557d7f5a8236f5744be0b206390e9a10","algorithm":"sha512"},
+    {"path":"busybox/udhcpc.conf","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/udhcpc.conf","status":"verified","bytes":287,"sha256":"5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a","expected":"5f9ff70f99a970e88460c0de81a6637d8a82252fba6715e259833f16ed8cbfc3440972b1fa454eb77dbbcd1e244774c96b4eef96f71a2b67a9039a0dd5e6fc1e","algorithm":"sha512"},
+    {"path":"busybox/securetty","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/securetty","status":"verified","bytes":156,"sha256":"713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d","expected":"38d6ce0dfff65ce7ec644f5d7aca70de943f4d5fb8820c772f5d945926b678de280f19831d3f3d0dc0dcda16812841748b57eaa745b784a5e216a59657afbd71","algorithm":"sha512"},
+    {"path":"busybox/acpid-poweroff.sh","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/acpid-poweroff.sh","status":"verified","bytes":19,"sha256":"745a5f25dd586f7574f5867fdb3d9b0f7cda97224cadc7a178fc72e26b51b7e7","expected":"95187d7f4f91a1be353d9c5922238da6ff1f688a1a7366678c10163c683ba7fd82b3fecc71e86e04197aa322322e0152a3cf86b4ceca19dd04e9a9c763fede2f","algorithm":"sha512"},
+    {"path":"busybox/acpid.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/acpid.initd","status":"verified","bytes":267,"sha256":"e9a57d04084733e20b57c4f17e94e8d277ef42f2836f33d96be1250e9672b2a8","expected":"fcb532233fd7ba8cad302d037b88cff00ee8b96b37c90b34fc823479208cf7cdda48818c972ce2c4703b7283fd58e99ba8a724818f884f3b09eaa7e2d6ffad21","algorithm":"sha512"},
+    {"path":"busybox/crond.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/crond.confd","status":"verified","bytes":54,"sha256":"d058d9ed0824f877b4e88158fe25d71ad76fca4b71542c4c6d7991ee2ecd20f8","expected":"34c6f3197064bb91619b899b28a201bd4d920b18bded3845440b2cb36dc6f16cabf447c96878349b16e46c30184cbe48bac00a01c5f7cf1be038c0b7136064c5","algorithm":"sha512"},
+    {"path":"busybox/crond.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/crond.initd","status":"verified","bytes":204,"sha256":"9c7955d5227326ea4a1e55c225606e34d148a831cca3e05b23ad5c58f525c8e0","expected":"0e8266b1bf1d533de7531f32b27c815db00378df6e9ee98232ba3b9cb4f3e1770db65290d338ac0745aca52dd99c3c128dde3fa81ed110dd02c4a298a2f62b1b","algorithm":"sha512"},
+    {"path":"busybox/klogd.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/klogd.confd","status":"verified","bytes":14,"sha256":"f6cd63d6e5f384dcb01a4906c9a0b6c5923794380235dfe0d79b48a686b03c5d","expected":"f9bf43b72142bbb4c0665c1268a3d91586ef8a057dfe64c53b6923815d2db1f669b8080a38311ad89cda0b783a8628700fc5414d834a21d8e48515760bb910f7","algorithm":"sha512"},
+    {"path":"busybox/klogd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/klogd.initd","status":"verified","bytes":280,"sha256":"855bf399d4c689dcb8c67a1062e02f1f925297eb18e7ac6942219ab84330a547","expected":"50b975ac94722e8584249a73b7f36134cb954ad19716b7f3437a6e2cde2a81465ef153b04a0b8e734fc7971320df71cd8c75e669bb4da86233c1991bc516260f","algorithm":"sha512"},
+    {"path":"busybox/ntpd.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/ntpd.confd","status":"verified","bytes":106,"sha256":"4224e5c6b5ffeb815c15f3e9f17ddaa169d4e6b7da169dbd0939fe06dbe8914d","expected":"b0ba67585f39d83320ed6de183d7463a0e163807b9f3dc6f0baa212236056f22aeb2c5399dfdcd54929eb5ae06a15714c2fed133b5888869ed9d9cf589cef843","algorithm":"sha512"},
+    {"path":"busybox/ntpd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/ntpd.initd","status":"verified","bytes":305,"sha256":"7c64ee24b972bee7397407955198d3d336c71deb83a784c7e2656709802c0040","expected":"49d3b84e7f3fde1fe4f8d38e74fa175c55e6edd1c82e3e41c5ea368abdeea359207c984c644550bc6f96949e09cd4a8da6a473c495287a163a0248a9bb452411","algorithm":"sha512"},
+    {"path":"busybox/rdate.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/rdate.confd","status":"verified","bytes":48,"sha256":"521f5171e20a353e68155620ce7c847c53dcfb7c45ab02d7566efd99cff2dbf2","expected":"11b2a71c38c87d95cd19307481b5f05d9aa980f1ee8348a90b14d698a78b5d0109974fef782ae6538177bcf8bb9fc9cd6f8e4a368ff6b6266276745f1394c2e0","algorithm":"sha512"},
+    {"path":"busybox/rdate.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/rdate.initd","status":"verified","bytes":253,"sha256":"0c6eb4dc269386472f475cf9c549ba53b73aa33f044fbfb3b6bc6dd2574bb341","expected":"a95d03564712803fc58c48534f2fbbf23dd8418ffd3a6a06f840e969627892eea518b4fe17f059850665fc056cedf972c26aee52c309805987fb5c59a710bd30","algorithm":"sha512"},
+    {"path":"busybox/syslog.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/syslog.confd","status":"verified","bytes":18,"sha256":"47b6e2ae625578903f8cf78410a981ab3103cb6de156a853034c57363bf39e0a","expected":"bf8173ee33a5d2b61cbdbc1b070e599a17a21e5433a0d8aa9beef71e4ac831304076af8e7e58dc594cdee61562329793afdc57af91e5496bf5fffb9b734a3d9c","algorithm":"sha512"},
+    {"path":"busybox/syslog.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/syslog.initd","status":"verified","bytes":292,"sha256":"f5e471c5bf96a706655b043516403f7aabe2c893f9597e345aa625b6a6375a7f","expected":"a13a6add6f7fb10a3a2563391b6f8b68161249147e9f50e6d857c5689123f6d974368ce4f13b8d93312fa38d05f604d67c4c976d8a7eef301af50a3a6ad50c23","algorithm":"sha512"},
+    {"path":"busybox/loadkmap.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/loadkmap.confd","status":"verified","bytes":111,"sha256":"85de66e8a23c60061d8ddf20075ce89ae3cab368a4b995aa863a6e9ec552a0d0","expected":"acbba3385fb2c416362eb9176f24146b617a2e394ee0e00b9eff89350f82468a5ab8396f4f52b0aaf03d341ac6150c73182e808fa3f29a2dc71c69271cdfb811","algorithm":"sha512"},
+    {"path":"busybox/loadkmap.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/loadkmap.initd","status":"verified","bytes":293,"sha256":"99f679902e7addf649a54a5cea0cf9aec63922aa886100419c11184339eed22d","expected":"d01dcfcf721cd6cd7ec13c53108745f55c9d3427a6d5b394dd047d2327f48fd145c8364deaff24005723b168b5a33b6528abbcd5d1d8d2e61b37de78133ee4d7","algorithm":"sha512"},
+    {"path":"busybox/watchdog.confd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/watchdog.confd","status":"verified","bytes":40,"sha256":"77f6f9069afdbb477a7e822aa2c7265d64fd22fdd9338bb3beb0cee901d202ce","expected":"359af0a4a1841dd6557eaf3e71d39f0d7a2687bad6a8fc6ef436eccf72a40f85c6400a3b7880c7f64d8e460b6af8a0ff3dd5ffc3a4b1aa8eb0d8f7eaf99ee3e4","algorithm":"sha512"},
+    {"path":"busybox/watchdog.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/watchdog.initd","status":"verified","bytes":315,"sha256":"8bf9f4caa14f2e0a1ded5f76130bfec07c325e89045e5ba6fc10f890270b5752","expected":"53d19009e571dcd3920890c88da815709bfadfffc6946e2dec347d80291622475381a61e9b5cccc15f69f15c0778c192c0112a9f70f379205490b1924ad44a20","algorithm":"sha512"},
+    {"path":"busybox/mdev.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/mdev.initd","status":"verified","bytes":745,"sha256":"754d37775157f138ed8834e041765ee6aed3a14915a783be480d1f34a6d5783d","expected":"6ce0b2a8fe69cc7ea657c5b9076aba51c8f0beeaafa4a887d8673bcc9f9cf8ee40f4b07d2d901ec7a1a1e4f29c150c496559559e803595d0bd487dec56b530a2","algorithm":"sha512"},
+    {"path":"busybox/dnsd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/dnsd.initd","status":"verified","bytes":198,"sha256":"4a2b86475c9a3e06729265093cfc71711575089472b68671fe59158999f829c3","expected":"8af4a5652c418274c3f9ea2698d5026ebea78cd6cbd78e7779125d039aa5807fe92a44e70062b53fe6b830c3fe479f0e6d6ee4a61f37cf4814e895cf1b6ea215","algorithm":"sha512"},
+    {"path":"busybox/httpd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/httpd.initd","status":"verified","bytes":210,"sha256":"834284a025ef92049ffb6b67264591de2da0e61b85226eb48bd2eead52dce860","expected":"b8ffad8394dee7c2613a047cc34d6b7d650b576c6c9c8427c1ecf9148ca57e4cb3ea9fbc13525f104dde8e30bc78fe3ad4747d534b55750f5c76e8f98368cd33","algorithm":"sha512"},
+    {"path":"busybox/inetd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/inetd.initd","status":"verified","bytes":216,"sha256":"bc35f55a9cb9930f5ffbde4cd93037b29a384b155a45a9bd1e1c7ea0a9139138","expected":"7b286eaba66a4c86366eec38cd94d8547a15bff72923456edf8c683d4e02bf55d85628adbdb7c1c44f3b16b545ea0ca238afa14a73fc1ade0c33ed7e9fcf2b49","algorithm":"sha512"},
+    {"path":"busybox/udhcpd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/udhcpd.initd","status":"verified","bytes":202,"sha256":"5c2d05f2cb2a47847c345881ea41de15afe7d1c10f76f8e3cbbadeb0cba4dc50","expected":"4a8d1e924284fca730a262fedc3cb76b4f4689a6c650b0c5544b65eeab6cfd9e8eb91f448d9ebbba6efbb056695428c1b26e5eaeb7233bae090676d1789954cc","algorithm":"sha512"},
+    {"path":"rust/arrayvec-0.7.8.crate","url":"https://static.crates.io/crates/arrayvec/arrayvec-0.7.8.crate","status":"verified","bytes":33260,"sha256":"d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56","expected":"d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56","algorithm":"sha256"},
+    {"path":"rust/autocfg-1.5.1.crate","url":"https://static.crates.io/crates/autocfg/autocfg-1.5.1.crate","status":"verified","bytes":18911,"sha256":"f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53","expected":"f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53","algorithm":"sha256"},
+    {"path":"rust/bit-set-0.10.0.crate","url":"https://static.crates.io/crates/bit-set/bit-set-0.10.0.crate","status":"verified","bytes":20439,"sha256":"09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d","expected":"09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d","algorithm":"sha256"},
+    {"path":"rust/bit-vec-0.9.1.crate","url":"https://static.crates.io/crates/bit-vec/bit-vec-0.9.1.crate","status":"verified","bytes":29177,"sha256":"b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51","expected":"b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51","algorithm":"sha256"},
+    {"path":"rust/bitflags-2.13.2.crate","url":"https://static.crates.io/crates/bitflags/bitflags-2.13.2.crate","status":"verified","bytes":51678,"sha256":"3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06","expected":"3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06","algorithm":"sha256"},
+    {"path":"rust/cfg-if-1.0.5.crate","url":"https://static.crates.io/crates/cfg-if/cfg-if-1.0.5.crate","status":"verified","bytes":9578,"sha256":"4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600","expected":"4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600","algorithm":"sha256"},
+    {"path":"rust/cfg_aliases-0.2.2.crate","url":"https://static.crates.io/crates/cfg_aliases/cfg_aliases-0.2.2.crate","status":"verified","bytes":6527,"sha256":"f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527","expected":"f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527","algorithm":"sha256"},
+    {"path":"rust/codespan-reporting-0.13.1.crate","url":"https://static.crates.io/crates/codespan-reporting/codespan-reporting-0.13.1.crate","status":"verified","bytes":57424,"sha256":"af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681","expected":"af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681","algorithm":"sha256"},
+    {"path":"rust/crunchy-0.2.4.crate","url":"https://static.crates.io/crates/crunchy/crunchy-0.2.4.crate","status":"verified","bytes":3887,"sha256":"460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5","expected":"460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5","algorithm":"sha256"},
+    {"path":"rust/equivalent-1.0.3.crate","url":"https://static.crates.io/crates/equivalent/equivalent-1.0.3.crate","status":"verified","bytes":7495,"sha256":"00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826","expected":"00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826","algorithm":"sha256"},
+    {"path":"rust/fixedbitset-0.5.9.crate","url":"https://static.crates.io/crates/fixedbitset/fixedbitset-0.5.9.crate","status":"verified","bytes":28591,"sha256":"5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175","expected":"5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175","algorithm":"sha256"},
+    {"path":"rust/foldhash-0.1.5.crate","url":"https://static.crates.io/crates/foldhash/foldhash-0.1.5.crate","status":"verified","bytes":21901,"sha256":"d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2","expected":"d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2","algorithm":"sha256"},
+    {"path":"rust/foldhash-0.2.0.crate","url":"https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate","status":"verified","bytes":23329,"sha256":"77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb","expected":"77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb","algorithm":"sha256"},
+    {"path":"rust/half-2.7.1.crate","url":"https://static.crates.io/crates/half/half-2.7.1.crate","status":"verified","bytes":61040,"sha256":"6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b","expected":"6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b","algorithm":"sha256"},
+    {"path":"rust/hashbrown-0.15.5.crate","url":"https://static.crates.io/crates/hashbrown/hashbrown-0.15.5.crate","status":"verified","bytes":140908,"sha256":"9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1","expected":"9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1","algorithm":"sha256"},
+    {"path":"rust/hashbrown-0.17.2.crate","url":"https://static.crates.io/crates/hashbrown/hashbrown-0.17.2.crate","status":"verified","bytes":156299,"sha256":"735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc","expected":"735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc","algorithm":"sha256"},
+    {"path":"rust/indexmap-2.14.2.crate","url":"https://static.crates.io/crates/indexmap/indexmap-2.14.2.crate","status":"verified","bytes":103014,"sha256":"cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855","expected":"cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855","algorithm":"sha256"},
+    {"path":"rust/libm-0.2.16.crate","url":"https://static.crates.io/crates/libm/libm-0.2.16.crate","status":"verified","bytes":164243,"sha256":"b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981","expected":"b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981","algorithm":"sha256"},
+    {"path":"rust/log-0.4.35.crate","url":"https://static.crates.io/crates/log/log-0.4.35.crate","status":"verified","bytes":54093,"sha256":"5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c","expected":"5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c","algorithm":"sha256"},
+    {"path":"rust/naga-30.0.2.crate","url":"https://static.crates.io/crates/naga/naga-30.0.2.crate","status":"verified","bytes":871207,"sha256":"fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163","expected":"fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163","algorithm":"sha256"},
+    {"path":"rust/naga-types-30.0.2.crate","url":"https://static.crates.io/crates/naga-types/naga-types-30.0.2.crate","status":"verified","bytes":12025,"sha256":"14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d","expected":"14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d","algorithm":"sha256"},
+    {"path":"rust/num-traits-0.2.19.crate","url":"https://static.crates.io/crates/num-traits/num-traits-0.2.19.crate","status":"verified","bytes":51631,"sha256":"071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841","expected":"071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841","algorithm":"sha256"},
+    {"path":"rust/once_cell-1.21.4.crate","url":"https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate","status":"verified","bytes":35010,"sha256":"9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50","expected":"9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50","algorithm":"sha256"},
+    {"path":"rust/petgraph-0.8.3.crate","url":"https://static.crates.io/crates/petgraph/petgraph-0.8.3.crate","status":"verified","bytes":807555,"sha256":"8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455","expected":"8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455","algorithm":"sha256"},
+    {"path":"rust/proc-macro2-1.0.107.crate","url":"https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate","status":"verified","bytes":59588,"sha256":"985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9","expected":"985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9","algorithm":"sha256"},
+    {"path":"rust/quote-1.0.47.crate","url":"https://static.crates.io/crates/quote/quote-1.0.47.crate","status":"verified","bytes":31622,"sha256":"1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001","expected":"1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001","algorithm":"sha256"},
+    {"path":"rust/rustc-hash-1.1.0.crate","url":"https://static.crates.io/crates/rustc-hash/rustc-hash-1.1.0.crate","status":"verified","bytes":9331,"sha256":"08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2","expected":"08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2","algorithm":"sha256"},
+    {"path":"rust/spirv-0.4.0+sdk-1.4.341.0.crate","url":"https://static.crates.io/crates/spirv/spirv-0.4.0+sdk-1.4.341.0.crate","status":"verified","bytes":41285,"sha256":"d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f","expected":"d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f","algorithm":"sha256"},
+    {"path":"rust/syn-2.0.119.crate","url":"https://static.crates.io/crates/syn/syn-2.0.119.crate","status":"verified","bytes":307407,"sha256":"872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297","expected":"872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297","algorithm":"sha256"},
+    {"path":"rust/syn-3.0.10.crate","url":"https://static.crates.io/crates/syn/syn-3.0.10.crate","status":"verified","bytes":314214,"sha256":"4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79","expected":"4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79","algorithm":"sha256"},
+    {"path":"rust/thiserror-2.0.21.crate","url":"https://static.crates.io/crates/thiserror/thiserror-2.0.21.crate","status":"verified","bytes":29021,"sha256":"09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e","expected":"09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e","algorithm":"sha256"},
+    {"path":"rust/thiserror-impl-2.0.21.crate","url":"https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.21.crate","status":"verified","bytes":21637,"sha256":"fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524","expected":"fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524","algorithm":"sha256"},
+    {"path":"rust/unicode-ident-1.0.27.crate","url":"https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate","status":"verified","bytes":48807,"sha256":"a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563","expected":"a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563","algorithm":"sha256"},
+    {"path":"rust/unicode-width-0.2.3.crate","url":"https://static.crates.io/crates/unicode-width/unicode-width-0.2.3.crate","status":"verified","bytes":209503,"sha256":"ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557","expected":"ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557","algorithm":"sha256"},
+    {"path":"rust/zerocopy-0.8.64.crate","url":"https://static.crates.io/crates/zerocopy/zerocopy-0.8.64.crate","status":"verified","bytes":338655,"sha256":"ed43f3060383c64b000f3c630550aebdfa9d3b76d48de32390483dd2cc7e0865","expected":"ed43f3060383c64b000f3c630550aebdfa9d3b76d48de32390483dd2cc7e0865","algorithm":"sha256"},
+    {"path":"rust/zerocopy-derive-0.8.64.crate","url":"https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.64.crate","status":"verified","bytes":136813,"sha256":"a5cbd820fe3e35fb38c83b6dc7e6b1618bc46e0cd10073ae94e8d52dc468d8b9","expected":"a5cbd820fe3e35fb38c83b6dc7e6b1618bc46e0cd10073ae94e8d52dc468d8b9","algorithm":"sha256"},
+    {"path":"headers/Vulkan-Headers-1.4.309.tar.gz","url":"https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz","status":"verified","bytes":2572820,"sha256":"437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10","expected":"437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10","algorithm":"sha256"},
+    {"path":"headers/libva-2.22.0.tar.gz","url":"https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz","status":"verified","bytes":301705,"sha256":"467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735","expected":"467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735","algorithm":"sha256"},
+    {"path":"kernel/linux-7.3.4.tar.xz","url":"https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.4.tar.xz","status":"verified-published-checksum","bytes":162439264,"sha256":"b11b6df8295e8e991ff040b71aaa4994a8b55caa23b6b092907f195b5840fd1f","expected":"b11b6df8295e8e991ff040b71aaa4994a8b55caa23b6b092907f195b5840fd1f","algorithm":"sha256","checksum_source":"https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc","signature_verified":false},
+    {"path":"gl/virglrenderer-ca50e008.tar.gz","url":"https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/ca50e008863837e094747a69974dde3ae148aeaa/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa.tar.gz","status":"downloaded-exact-commit-archive","bytes":1256765,"sha256":"e7c512469a207444103ead88a8992a7077173e21771623845d4567f8128b5dc1","expected":null,"algorithm":"sha256","actual":"e7c512469a207444103ead88a8992a7077173e21771623845d4567f8128b5dc1","git_commit":"ca50e008863837e094747a69974dde3ae148aeaa"},
+    {"path":"go/go1.27.4.src.tar.gz","url":"https://go.dev/dl/go1.27.4.src.tar.gz","status":"verified-published-checksum","bytes":35153471,"sha256":"73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099","expected":"73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099","algorithm":"sha256","checksum_source":"https://go.dev/dl/?mode=json&include=all"},
+    {"path":"alpine/musl/musl-1.2.5.tar.gz","url":"https://musl.libc.org/releases/musl-1.2.5.tar.gz","status":"verified","bytes":1080786,"sha256":"a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4","expected":"7bb7f7833923cd69c7a1a9b8a5f1784bfd5289663eb6061dcd43d583e45987df8a68a1be05d75cc1c88a3f5b610653d1a70f4a9cff4d8f7fd41ae73ee058c17c","algorithm":"sha512"},
+    {"path":"alpine/musl/handle-aux-at_base.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/handle-aux-at_base.patch","status":"verified","bytes":1214,"sha256":"2a65e03b94217063d72fe998e5fb2e25cd01716078a3ba1b0ab574ab205111e6","expected":"a76f79b801497ad994746cf82bb6eaf86f9e1ae646e6819fbae8532a7f4eee53a96ac1d4e789ec8f66aea2a68027b0597f7a579b3369e01258da8accfce41370","algorithm":"sha512"},
+    {"path":"alpine/musl/isatty-glibc-align.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/isatty-glibc-align.patch","status":"verified","bytes":456,"sha256":"1321d542b40921a4c248bb2d15dbd03fcbbf008c8725eb2043d3cab62faeba48","expected":"4fe4309d9e5eb12f3aaf9dac300c7bf1a9e104d9b0e7754353314f4b6507de68d8d5bf0ac45164d7e2ab4d71728b5ef8b302f8ee7a6b548f54e022218031e2cf","algorithm":"sha512"},
+    {"path":"alpine/musl/ldso-fix-non-functional-fix-to-early-dynamic-PAGE_SI.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/ldso-fix-non-functional-fix-to-early-dynamic-PAGE_SI.patch","status":"verified","bytes":1486,"sha256":"7f5806124d4a89536e53a07bfe95fcd0a8f1b7a27fc0dfc89c78c724dea1c924","expected":"1b85079c706b017106ecbf4afbc65b4a2171297a673035645e4c3ddb7e2aae0549b04932df83778323b7329ae8d32160a89e0c1b2534c278708c61b1f40a1ed8","algorithm":"sha512"},
+    {"path":"alpine/musl/loongarch64-Add-lsx-and-lasx-vector-structure-defini.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-Add-lsx-and-lasx-vector-structure-defini.patch","status":"verified","bytes":907,"sha256":"28efacd507c01b89e1725ed33723f3f9fdfe6cb83eb78ffea1e2acb7fda8a52c","expected":"b4d95231944fd236827a62343bbce74b20a56739e2b8937bda69bfc7b53f2ce5bd709459ee61615bd10d2839f43311eced9344ee8185701fd38ec0de0d43c6ae","algorithm":"sha512"},
+    {"path":"alpine/musl/loongarch64-add-TLSDESC-support.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-add-TLSDESC-support.patch","status":"verified","bytes":2527,"sha256":"1efb4604e0b28b84e10faf37d17bad448510e73f6a3db89c8be47d38b9e85138","expected":"363d0cbfe11f024b120b6d54e909c038cd5b37f1f195048ddb29591191a1288ff50842ccd14e0cab80359e5b46c0e02d2b5af3016bd1507c1d269e590690a3fe","algorithm":"sha512"},
+    {"path":"alpine/musl/loongarch64-add-fpu-and-simd-context-to-signal.h.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-add-fpu-and-simd-context-to-signal.h.patch","status":"verified","bytes":2142,"sha256":"d73f85a90fe52930dd8b5d16cb7f3369a994918c0e41ae3c3dc9a25df4b45099","expected":"b0f93f8868caf15d436ebe81088f4914cac3e21cc5b86cb0d5f40092edc6e29909188a14cde0c69ab86b51631aa34a4b8136a515f2a1b53c424c8b251c5ea689","algorithm":"sha512"},
+    {"path":"alpine/musl/loongarch64-add-bits-hwcap.h.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-add-bits-hwcap.h.patch","status":"verified","bytes":1406,"sha256":"8849080b49dff046b1f29db24e54ffe6262b5884078091994db77efdafca2505","expected":"70003d89e31b1c83274d1e850f86d8a54f30c1d5e22f769ae229d30d2bbdc095dbf4c262fb55079aaf8bfdf9a213f9468150b50c000b6596b051729a0d25f913","algorithm":"sha512"},
+    {"path":"alpine/musl/LoongArch64-add-new-reloc-types-and-NT_LOONGARCH_HW_.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/LoongArch64-add-new-reloc-types-and-NT_LOONGARCH_HW_.patch","status":"verified","bytes":2569,"sha256":"8a9b516a62b5d7f2fd739ac4f67080a6a9137a1074429e23be5d5b69e5cc4280","expected":"546fa317b532c3a63a592b6613e9a2136ee7750113ab048b261acf94e33a34732f3f26d6f734879c025d944f0b8e5307656c485bd32ce8f2364ee537ab236c95","algorithm":"sha512"},
+    {"path":"alpine/musl/CVE-2025-26519.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/CVE-2025-26519.patch","status":"verified","bytes":2832,"sha256":"ab382da2bb5e1cc32d8904be28fb13f8ad3ce813967bd4bf7f5b1c6baee33e17","expected":"7a6a9836d2de91afc1115868e68f347bd2365fa48188e65938cfa654ae9bafdbb3a56bf12d3185a96800a85198378c8dbf9c25d977ca0e318220529fa4458123","algorithm":"sha512"},
+    {"path":"alpine/musl/stdio-skip-empty-iovec-when-buffering-is-disabled.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/stdio-skip-empty-iovec-when-buffering-is-disabled.patch","status":"verified","bytes":1157,"sha256":"7b405d6faf271cf13b415bc9688c1fbd728510fdef25d134fbd4a1b93db83e18","expected":"a70068d2a16b64188f04fccd180585b025aa8bccd4e823d8fdea0be1a80ee8b74cb485ecd22e72b5ce3f141526aca563b6c69e1389c0340fad15c9b9bee6885c","algorithm":"sha512"},
+    {"path":"alpine/musl/backport-posix_getdents.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/backport-posix_getdents.patch","status":"verified","bytes":3587,"sha256":"b49cee4c3c095a30855d788cccb84436868e5c568f821967437c73004f330025","expected":"703982a7624a377037c28cfd572cf22b64ee57e362a60975c91caa9c85fd1edde1f82933e91fb44425976178c59f50f5ebb651216f96c05c0f755e205e578eb0","algorithm":"sha512"},
+    {"path":"alpine/musl/0001-add-stub-for-pthread_mutexattr_setprioceiling.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/0001-add-stub-for-pthread_mutexattr_setprioceiling.patch","status":"verified","bytes":896,"sha256":"b2067680c66af9eb9f4fdc1fa5d9337a9fd62bdab2c437b416aa97d79eb884ee","expected":"83ec0f774dbb5d4f4d4b917d149ea0ef609d028d18ae7624e90fedda6e3174c91ade93751bfd376adfa2848155110fc4dd02b6790363b98e5395c4787e8731e8","algorithm":"sha512"},
+    {"path":"alpine/musl/s390x-dont-allow-br-r0-in-crtjmp.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/s390x-dont-allow-br-r0-in-crtjmp.patch","status":"verified","bytes":1031,"sha256":"3568d09f086e1d8957542d195e7a5f14d17ae8805e4d793fd30a3b331eafe537","expected":"711ff7eb53e1cb1f5d21d821346dca4ff24e8273a978cba10f3e9901875ced96b7a693e128fa6f92492e5c18f1fc2b4079ca445cc67d14081baff22297e2d375","algorithm":"sha512"},
+    {"path":"alpine/musl/fix-loongarch64-zero-len-extcontext.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/fix-loongarch64-zero-len-extcontext.patch","status":"verified","bytes":738,"sha256":"92c8e965798ed516c15cb2a4e7c4ac45ec1eb68b6abff16c73adff2a3bae1b14","expected":"6eae45aa82db69bc96386aedf3d1bfe83dfa0a7b4b824326c1c7e1bab31100d635ed0e8930c26a1694697fad59167a42e2b5f3a2ac51b07e36d85f047e268cff","algorithm":"sha512"},
+    {"path":"alpine/musl/__NR_riscv_hwprobe.patch","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/__NR_riscv_hwprobe.patch","status":"verified","bytes":984,"sha256":"8dc4d0771e915149a3b75205e4611f0093a57f1fe0f8365362c697dbec83655c","expected":"284ace5c9587fe8379bfbec12b3dc5c157b540f1873c183d82f7c5f086710d402f4813ad2244bb9bef6c3838c37a2c19337f7a1275d54024568eb42368ec5e4b","algorithm":"sha512"},
+    {"path":"alpine/musl/ldconfig","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/ldconfig","status":"verified","bytes":393,"sha256":"7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c","expected":"29da5e89358103846a42987c2a5ff26ec131e29a6a7a714cd0e2941baf1f1e5cd9b1ee66f488c8e222135031bf2de507d7d05b037ab65c30482147dba63d2e52","algorithm":"sha512"},
+    {"path":"alpine/musl/__stack_chk_fail_local.c","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/__stack_chk_fail_local.c","status":"verified","bytes":133,"sha256":"299a7d75a09de3e2e11e7fb4acc3182e4a14e868093d2f30938fce9bfcff13da","expected":"062bb49fa54839010acd4af113e20f7263dde1c8a2ca359b5fb2661ef9ed9d84a0f7c3bc10c25dcfa10bb3c5a4874588dff636ac43d5dbb3d748d75400756d0b","algorithm":"sha512"},
+    {"path":"alpine/musl/getconf.c","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/getconf.c","status":"verified","bytes":11614,"sha256":"d87d0cbb3690ae2c5d8cc218349fd8278b93855dd625deaf7ae50e320aad247c","expected":"0d80f37b34a35e3d14b012257c50862dfeb9d2c81139ea2dfa101d981d093b009b9fa450ba27a708ac59377a48626971dfc58e20a3799084a65777a0c32cbc7d","algorithm":"sha512"},
+    {"path":"alpine/musl/getent.c","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/getent.c","status":"verified","bytes":11656,"sha256":"a6171c2db641cdd99c164169d3c5c6ca323617483cedec4cbbe3eb39c5834df0","expected":"246e029350d4295147fe311108dcfb991ef130271b856040c1fb6a9955414f263d2a51f978b8ae91f52ff49705e8e4572b8f0e6939801fa854e3f095a67d3d64","algorithm":"sha512"},
+    {"path":"alpine/musl/iconv.c","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/iconv.c","status":"verified","bytes":2577,"sha256":"f79a2930a2e5bb0624321589edf8b889d1e9b603e01e6b7ae214616605b3fdd7","expected":"9d42d66fb1facce2b85dad919be5be819ee290bd26ca2db00982b2f8e055a0196290a008711cbe2b18ec9eee8d2270e3b3a4692c5a1b807013baa5c2b70a2bbf","algorithm":"sha512"},
+    {"path":"alpine/utmps/utmps-0.1.3.2.tar.gz","url":"https://skarnet.org/software/utmps/utmps-0.1.3.2.tar.gz","status":"verified","bytes":35140,"sha256":"b114d56aecac89c05cb4c0ed33c6388a02114b09de9cce384ab9b8a934698668","expected":"2fbb3b26f58ea7b0d732a4d0f9e1638f510693a43599846b58bc2cf68ce491833c33b7afe15a28a47acfac9a907b02792e0d435a24cc14f0ac33219f873a5042","algorithm":"sha512"},
+    {"path":"alpine/utmps/utmp-prepare.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/utmp-prepare.initd","status":"verified","bytes":674,"sha256":"810272fa8649a943fb873b7e2da2cb43d525dd6cc3caaca06663bf2049acb4f0","expected":"05d730a7ac770e91617a9db2b250c818f7733a3cbba3e539dbea23efeea71f65b059ec7778648bbedc2a6ac3b7907ac49d786cdadcfb716b29d8e9ce514d0f3a","algorithm":"sha512"},
+    {"path":"alpine/utmps/utmpd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/utmpd.initd","status":"verified","bytes":491,"sha256":"f71d782481a9ff677b927effb19c293484248357f2a3356f051cd6aa758fb34d","expected":"9c38e3fa6cac5d94eaa284adf21f47c01aa166c694a013c11c072727a3558b197a0de4c64e96e2f53991e3a485a68fd866fafd21e551ae00c3efbc6eed715f93","algorithm":"sha512"},
+    {"path":"alpine/utmps/wtmpd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/wtmpd.initd","status":"verified","bytes":559,"sha256":"856eb9f7ea94a1e6d9b34ca3a65cd002ea9d53118feccdd94ce3749342c72062","expected":"98473acb96cb647867c2c09779cfea15629d1f5baab3b122298a57c061a044746c514b883bb012065aeab217c856fb8713e0baad1c0f708973a9a4980de1d461","algorithm":"sha512"},
+    {"path":"alpine/utmps/btmpd.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/btmpd.initd","status":"verified","bytes":559,"sha256":"3b477a5d8e96f4412edd297c03a17f56dcf136ebd1b54a0a3af414a94e5a1155","expected":"974a21693f811cc7ad284e73644040cf43ffbedfaa77c91e4c822b5f8f184cf59b2a5ec15263880157bf7334bbf61a746b85bb5f2fa5c983b00a983f831c90dc","algorithm":"sha512"},
+    {"path":"alpine/utmps/utmp-init.initd","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/utmp-init.initd","status":"verified","bytes":627,"sha256":"137f25ee4bef1b45664ec85aabd2e500d69747d425f58b5b24d9565fca1da6fb","expected":"d817c43b47893777b88f8e7c20fa6294a096cfa060f22f6355add4202c86c420fe2a8be83982786c05410add5268e5d8e558105ef4105f40b83e0ce00dcc46f1","algorithm":"sha512"},
+    {"path":"alpine/utmps/setup-utmp","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/setup-utmp","status":"verified","bytes":1827,"sha256":"fcc0cb6edf1ae6a121da1257a2a7ce764b995fbf7fa00dec1df12510312bb372","expected":"b6249ae817641b93aaa37842efe4fe6f9055f1fe4581edbc94f037e5d63b01ebd31136fb3cbf563c887ecd8f4764a5a92d351ca6f63e24e8e6bb423a2d5196ff","algorithm":"sha512"},
+    {"path":"alpine/utmps/wtmpd.logrotate","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/wtmpd.logrotate","status":"verified","bytes":89,"sha256":"267f3f47ea67c069caf353e9e533d08347216ae666e71200acfb467168c60543","expected":"5ade986bbed30ea82b8806a3d7a0ab09a7203fb8e4c9b8785e2d549973b33644a51c522cc8891a09d5016d4b47bf848224d10d0b9834a4c77929e68c7b95d293","algorithm":"sha512"},
+    {"path":"alpine/utmps/btmpd.logrotate","url":"https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/btmpd.logrotate","status":"verified","bytes":89,"sha256":"63d3aa8a3ea6a37876466319a9120bd98deb30794151649287c65ba7db49e5da","expected":"e085ca6d4ad3817dccb7de7f7feafad586ef567b7f81fcb7ffaf1cec75a0bc18a2023cfe0761f125d4a21975e4754d235e9bd54ed2246f9c1f17607fc0cb00de","algorithm":"sha512"},
+    {"path":"alpine/skalibs/skalibs-2.14.5.0.tar.gz","url":"https://skarnet.org/software/skalibs/skalibs-2.14.5.0.tar.gz","status":"verified","bytes":258973,"sha256":"d8d9ec756b112ab6d4a9896ba0f53aca92559bc90aeaccd53ed8177e6e159764","expected":"a14801ec44cfc302b17265184f82f06032b429d82adac7f7e870cf740ff3712d33cd47802ca0bf803b151719a86130976da331e514bc446ad81ffad1af37c49a","algorithm":"sha512"}
+  ]
+}
