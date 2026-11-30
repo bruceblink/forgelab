@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Linux isolated Chromium tests. Never use a production URL or browser profile."""
 import argparse, hashlib, http.server, json, mimetypes, pathlib, socket, tempfile, threading, time, os, signal, subprocess, ssl
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 p=argparse.ArgumentParser()
 p.add_argument('--versions',required=True)
@@ -80,16 +81,29 @@ def start_run(page):
     page.locator('#console-view').wait_for(state='attached')
     if not page.locator('#console-view').is_visible():page.get_by_role('button',name='打开详情调试区',exact=True).click()
     expect(page.locator('#console-view')).to_be_visible()
-    page.locator('#console-source').fill(source);page.locator('#console-run').click()
-    return v,source
+    page.locator('#console-source').fill(source)
+    assert not page.workers, 'previous Guest Worker still visible'
+    # Subscribe before the click: running is emitted before createWorker(), and
+    # the browser's worker event is delivered asynchronously to Playwright.
+    expected_path='/assets/'+guests[v].name
+    with page.expect_event('worker',predicate=lambda w:urlsplit(w.url).path==expected_path,timeout=30000) as created:
+        page.locator('#console-run').click()
+    worker=created.value
+    log('guest_worker_observed',version=v,path=expected_path)
+    return v,source,worker
 def finish_run(page,run):
-    v,source=run
+    v,source,worker=run
     try:expect(page.locator('#state')).to_have_text('succeeded',timeout=125000)
     except Exception:
         log('GUEST_FAILURE',state=page.locator('#state').text_content(),result=page.locator('#result').text_content());raise
     r=json.loads(page.locator('#result').text_content())['result']
     assert r['exit_code']==0 and len(r['checks'])==5 and all(c['state']=='passed' for c in r['checks'])
-    assert len(page.workers)==0
+    # Worker.terminate() and the DevTools removal notification are distinct.
+    # Allow bounded event delivery, but still require actual worker disappearance.
+    deadline=time.monotonic()+5
+    while page.workers and time.monotonic()<deadline:
+        page.wait_for_timeout(20)
+    assert worker not in page.workers and not page.workers, 'Guest Worker did not disappear'
     assert r['source_sha256']==hashlib.sha256(source.encode()).hexdigest()
     assert 'compile version go1.27.4' in r['output'] and 'link version go1.27.4' in r['output']
     assert 'F3_WORKER_VERSION='+v+'\n' in r['output'],r['output']
@@ -198,7 +212,7 @@ with sync_playwright() as pw:
         state.update(version='v1',fault=None)
         tab=ctx.new_page();tab.goto(base+'/');assert ready(tab)=='v1';check_worker(tab,'v1')
         r=start_run(page);page.wait_for_function('document.querySelector("#state").textContent==="running"')
-        assert len(page.workers)>0
+        assert r[2] in page.workers, 'observed Guest Worker is not live before update'
         update(tab,'v2',None,'installed')
         assert tag(page)==tag(tab)=='v1';check_worker(tab,'v1');finish_run(page,r)
         page.close()

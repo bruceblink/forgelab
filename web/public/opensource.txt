@@ -24,7 +24,12 @@ deployment must pass the separate license/source-distribution review
 described in docs/cloudflare.md.
 
 ForgeLab experiment source:
-https://github.com/bruceblink/forgelab/tree/main/experiments/go-errgroup-cancellation
+https://github.com/bruceblink/forgelab/tree/a1d1d08d7c289453b82a6b9221b1c86a330bd35c/experiments/go-errgroup-cancellation
+ForgeLab repository (public):
+https://github.com/bruceblink/forgelab
+The immutable experiment source reference above identifies the currently
+shipped experiment source; update it when that source changes. Repository
+visibility alone is not a license or a complete corresponding-source offer.
 
 Go lab: Go 1.27.4 compiler, linker and compiled packages from the official
 Go distribution and this repository's vendored x/sync dependency.

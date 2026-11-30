@@ -23,7 +23,7 @@ flowchart LR
 
 ## 当前状态
 
-状态快照：2026-11-30。已合并并部署的 `main` 为 `a1d1d08`；F3.4–F3.7 在 [草稿 PR #12](https://github.com/bruceblink/forgelab/pull/12) 的 `preview/initial` 分支验收。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`，ForgeLab 包管理器固定为 pnpm `12.24.0`。详细阶段状态以 [开发计划](DEVELOPMENT_PLAN.md) 为准。
+状态快照：2026-11-30。已合并并部署的 `main` 为 `a1d1d08`；F3.4–F3.7 在 [草稿 PR #12](https://github.com/bruceblink/forgelab/pull/12) 的 `preview/initial` 分支验收。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`，ForgeLab 包管理器固定为 pnpm `12.24.0`。详细阶段状态以 [开发计划](DEVELOPMENT_PLAN.md) 为准。仓库现为 Public；已验证固定生产提交的匿名源码获取。仓库级许可证尚未明确，第三方完整对应源码发布仍待审核。
 
 - P0 浏览器内固定实验、真实 Guest 退出、验收检查、负向控制和输出限制已完成。
 - P1a 已移除旧 API 与 Native Runner。

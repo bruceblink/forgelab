@@ -1,0 +1,103 @@
+{
+  "anonymous_clone": true,
+  "date": "2026-11-30",
+  "files": [
+    {
+      "bytes": 1799,
+      "path": "experiments/go-errgroup-cancellation/README.md",
+      "sha256": "c6ce07617a46f5b36c0d828f9d75122422ce6413f93f8f2d11d8d1b160d45bfb"
+    },
+    {
+      "bytes": 472,
+      "path": "experiments/go-errgroup-cancellation/contract.md",
+      "sha256": "0ab91eca9b7ae9e55ad4f82337e52f18c713dbc9efcdca4026f44d3f2ad4b7a3"
+    },
+    {
+      "bytes": 118,
+      "path": "experiments/go-errgroup-cancellation/go.mod",
+      "sha256": "179a4f583569eac19a3c7df3be0220172b2283bb43a634faf606e59820e11866"
+    },
+    {
+      "bytes": 153,
+      "path": "experiments/go-errgroup-cancellation/go.sum",
+      "sha256": "d753f67d3737286da0373b5429deb8bbcaab2ead77ada27dabb04fa06229d93d"
+    },
+    {
+      "bytes": 4377,
+      "path": "experiments/go-errgroup-cancellation/internal/acceptance/acceptance.go",
+      "sha256": "d7b9b68fd47e71e29ec1e1fb8b1838627d54311bf0b814fcb84f91a8422bc2f5"
+    },
+    {
+      "bytes": 597,
+      "path": "experiments/go-errgroup-cancellation/problem.md",
+      "sha256": "58aa107ca2b53e5fd6277663e1eeb9fc1666998c0e65c4aef37772a978b9239d"
+    },
+    {
+      "bytes": 310,
+      "path": "experiments/go-errgroup-cancellation/solution/main.go",
+      "sha256": "fc68d8d352f1f65a6a34e8b33c3d16181c37926e33fea46610aec881b27f5f79"
+    },
+    {
+      "bytes": 557,
+      "path": "experiments/go-errgroup-cancellation/solution/main_test.go",
+      "sha256": "430a98328c5a3e9c8e40c9b3a9dc0879b7b573a1211eb430ff29a7228a084103"
+    },
+    {
+      "bytes": 305,
+      "path": "experiments/go-errgroup-cancellation/starter/main.go",
+      "sha256": "0c94604a3c5a745bc2e293acc475bbbca16ea40ad81e91d1224ad4c3b1af31b9"
+    },
+    {
+      "bytes": 586,
+      "path": "experiments/go-errgroup-cancellation/starter/main_test.go",
+      "sha256": "a8ffc2f5ec25526ace6047a42d8c24a10f771376b0e78bdab1872ae1b7fc58bb"
+    },
+    {
+      "bytes": 1479,
+      "path": "experiments/go-errgroup-cancellation/vendor/golang.org/x/sync/LICENSE",
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    {
+      "bytes": 1303,
+      "path": "experiments/go-errgroup-cancellation/vendor/golang.org/x/sync/PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "bytes": 3328,
+      "path": "experiments/go-errgroup-cancellation/vendor/golang.org/x/sync/errgroup/errgroup.go",
+      "sha256": "2ca56b22d5cc2a3a6f1157a2317e28dc60b31a56dd60a4f88244b8b12e6813f2"
+    },
+    {
+      "bytes": 335,
+      "path": "experiments/go-errgroup-cancellation/vendor/golang.org/x/sync/errgroup/go120.go",
+      "sha256": "55e4414a328b990e04a502c967416cfa90bc1a8f015936c730e9eb4fc908b178"
+    },
+    {
+      "bytes": 377,
+      "path": "experiments/go-errgroup-cancellation/vendor/golang.org/x/sync/errgroup/pre_go120.go",
+      "sha256": "504e4c1ba3440409371050259dfa6630f17882ed78eda881ef05da4234f610e4"
+    },
+    {
+      "bytes": 75,
+      "path": "experiments/go-errgroup-cancellation/vendor/modules.txt",
+      "sha256": "d80de5596000c685fef0d623df727dcc2f6650f993b5ec34a6dc34269c1300e4"
+    },
+    {
+      "bytes": 2342,
+      "path": "scripts/build-browser-assets.sh",
+      "sha256": "8c2f4fc9b4784524162065afb62fe3241c6028091d440643acc835ae3a94851e"
+    },
+    {
+      "bytes": 1058,
+      "path": "scripts/build-go-lab.sh",
+      "sha256": "a06182138fbe985d8060d96caabf634e428c75b781ae20f4aeaff632562e18af"
+    }
+  ],
+  "format": 1,
+  "production_commit": "a1d1d08d7c289453b82a6b9221b1c86a330bd35c",
+  "project_license_detected": false,
+  "repository": "https://github.com/bruceblink/forgelab",
+  "scope": "Public Git tracked experiment sources and selected build scripts at exact production commit. Not third-party corresponding-source archive download or licensing approval.",
+  "state": "PROJECT_SOURCE_PUBLIC_ACCESS_VERIFIED_NOT_DISTRIBUTION_APPROVAL",
+  "visibility": "public"
+}
