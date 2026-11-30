@@ -24,6 +24,7 @@ await walk(root);
 const names = new Set(files.map(f=>f.path));
 for (const f of ["index.html","_headers","opensource.txt","runtime-assets/manifest.json","runtime-assets/fixture.test","vendor/unkernel/web.mjs","vendor/unkernel/unkernel.wasm","vendor/unkernel/LICENSE","vendor/unkernel/LICENSE-MIT","vendor/unkernel/THIRD-PARTY.md"]) assert(names.has(f),"missing "+f);
 assert(!files.some(f=>/^(api\/|runner\/|tests\/|node_modules\/)|(?:^|\/)(busy|overflow)\.test$|\.tgz$/.test(f.path)),"non-production files present");
+assert(!files.some(f=>/(?:^|\/)(?:source-candidate\.index\.json|source-part-\d{5}\.bin)$/.test(f.path)),"source candidate must stay outside runtime distribution");
 const manifest=JSON.parse(await readFile(resolve(root,"runtime-assets/manifest.json"),"utf8"));
 assert.equal(manifest.experiment,"go-errgroup-cancellation");
 assert.equal(manifest.revision,"v1");

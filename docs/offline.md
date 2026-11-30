@@ -1,6 +1,6 @@
 # F3 — Offline artifact protocol
 
-F3.1 introduces a build-time manifest generator only. It does not register a Service Worker, alter the default Vite build, change production settings, or publish an offline site.
+Historical F3.1 introduced a build-time manifest generator only. It does not register a Service Worker, alter the default Vite build, change production settings, or publish an offline site.
 
 After a successful reference build using the pinned Unkernel, Go 1.27.4 and pnpm 12.24.0:
 
@@ -10,7 +10,7 @@ node scripts/offline-manifest.mjs web/dist > offline-manifest.json
 node --test scripts/tests/offline-manifest.test.mjs
 ```
 
-Keep both outputs outside dist in F3.1. The second command invokes the existing verifier, checks the Go lab manifest and exact ordered chunk closure (including the whole pack digest), then deterministically projects the inventory to browser resources. The SHA-256 of its exact JSON bytes is the release ID. It excludes deployment metadata (_headers), the manifest itself and the generated worker. F3.2 will bind the worker template digest, generate the worker and externally inventory the final distribution; there is no self-referential hash. The manifest is not a signature. Maximum file 25 MiB, aggregate 256 MiB, manifest 256 KiB.
+Keep both outputs outside dist in F3.1. The second command invokes the existing verifier, checks the Go lab manifest and exact ordered chunk closure (including the whole pack digest), then deterministically projects the inventory to browser resources. The SHA-256 of its exact JSON bytes is the release ID. It excludes deployment metadata (_headers), the manifest itself and the generated worker. F3.2 binds the worker template digest, generate the worker and externally inventory the final distribution; there is no self-referential hash. The manifest is not a signature. Maximum file 25 MiB, aggregate 256 MiB, manifest 256 KiB.
 
 Baseline: 327162520cea945689928b519213deb7de8aaaf9; positive CI run 46283528680, artifact 15318913503. The offline prototype previously demonstrated real Guest execution after browser shutdown/offline restart and failed updates; these results are not a claim that this PR enables offline mode.
 
@@ -75,3 +75,7 @@ This uses a short-lived CA trusted only by the disposable test browser HOME, wit
 Access boundary: Cloudflare currently has deny-everyone Access policies for both *.forgelab-11q.pages.dev and forgelab-11q.pages.dev; a real preview probe returned an Access login redirect. Preserve those policies. A protected Pages build can be stored, but browser acceptance at that URL is blocked. Do not enable the production Service Worker until the preview authentication/credentials path and live Keystone entitlement boundary have been verified. The static staging fetch uses credentials:omit; compatibility with a future authenticated Access preview must be evaluated explicitly, rather than assuming an authenticated top-level navigation suffices.
 
 Source-distribution audit remains open. See [F3.4 provenance and release gates](offline-preview.md). A protected build and a local TLS PASS do not establish public distribution compliance.
+
+## Current delivery state (2026-11-30)
+
+F3.1–F3.3 are merged at main a1d1d08; main CI and Browser Runtime passed. Production is online-only. F3.4 and F3.5 are draft PR #12; F3.5 head 819e455 passed both GitHub checks. The successful protected preview deployment c3d31fb is recorded in [Cloudflare](cloudflare.md). F3.6 adds an independent source candidate packager and explicitly rejects its index/parts in the runtime static verifier. The actual partial candidate is bound to the local offline manifest generated from F3.5 CI artifact 15351094589 (PR synthetic merge tree 0915ce8, identical to head 819e455). It is not the live production release or the earlier protected preview release. See [source distribution](source-distribution.md). No source chunks enter runtime Cache Storage, and no source candidate is public. Keep actual Pages/Access, live Keystone and corresponding-source release gates open.

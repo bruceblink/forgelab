@@ -6,6 +6,7 @@ DIST="$(realpath "${1:-$ROOT/web/dist}")"
 BASE="$(mktemp -d)"
 trap 'rm -rf "$BASE"' EXIT
 cd "$ROOT"
+python3 tests/source-candidate.test.py
 node --test scripts/tests/offline-manifest.test.mjs scripts/tests/browser-notices.test.mjs
 FORGELAB_REFERENCE_DIST="$DIST" node --test scripts/tests/pages-preview.test.mjs
 node scripts/tests/prepare-offline-fixtures.mjs "$DIST" "$BASE/versions"

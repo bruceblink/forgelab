@@ -86,4 +86,8 @@ Auth0 应用不能配置 Client Secret。登录、角色 Claim、付费权益和
 
 ## 当前实现边界
 
-`web/src/auth.ts` 已提供 Keystone bridge 登录、注销、页面刷新后的会话恢复、能力接口读取，以及 Auth0 可选回退。未配置身份服务时显示 Guest 状态。Administrator 页面使用 Keystone `capabilities.admin` 门控。Keystone Phoenix 已提供服务端权限目录、session bridge 和 `/api/v1/forgelab/access` 能力接口。生产 CORS 配置和支付权益同步仍需部署和外部支付系统接入。
+`web/src/auth.ts` 已提供 Keystone bridge 登录、注销、页面刷新后的会话恢复、能力接口读取，以及 Auth0 可选回退。未配置身份服务时显示 Guest 状态。Administrator 页面使用 Keystone `capabilities.admin` 门控。Keystone Phoenix 已提供服务端权限目录、session bridge 和 `/api/v1/forgelab/access` 能力接口。开发计划记录 Keystone 侧生产 CORS 配置已写入 Fly 配置；真实生产登录、刷新、注销、角色/能力与支付权益同步仍待实际验收。不得将配置记录等同于生产验证。
+
+## F3 离线与 Cloudflare Access 边界
+
+截至 2026-11-30，生产主域 `lab.likanug.top` 使用在线构建，无 Service Worker 注册。受保护 Pages 预览的默认域和通配预览域均拒绝所有访问，Cloudflare Access 不等同于 Keystone 应用鉴权。隔离环境仅验证了回调查询保留和同源 API 不缓存；未验证真实 Keystone 会话、管理员/付费权限撤销或 Access 登录。离线资源安装使用 credentials:omit；受保护预览的合法认证路径及其资源请求兼容性待设计和验收。不得把 Token、能力响应或付费资源当作可公开预缓存数据。不要为测试绕过或擅自更改 Access 策略。
