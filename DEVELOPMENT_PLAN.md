@@ -25,27 +25,27 @@
 | P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
 | P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
 | P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
-| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、预览和生产部署已验证；当前主域和预览域开放访问 |
+| P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、在线生产部署已验证；离线预览构建成功，真实预览访问受 Access 限制；对应源码审核未关闭 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 已完成 `f1bfb8d`，保留本地存储回退和版本校验 |
-| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中；F3.1/F3.2 已合入，F3.3 隔离可靠性验收通过；生产 Pages 预览、真实鉴权与分发门槛待完成，默认构建未启用离线模式 |
+| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中；F3.1–F3.3 已合入；F3.4–F3.6 在草稿 PR #12，受保护预览已构建、隔离 HTTPS 与源码候选分块验证通过；真实预览、鉴权和完整源码分发未完成，生产离线未启用 |
 | P4a | 应用鉴权 | Guest/登录用户/付费用户/管理员角色、Keystone 会话、权限接口、API Token 校验、管理员页面门控 | 已完成 Keystone session bridge、内存 access token、能力接口和管理员门控；Keystone 侧 CORS 已写入 Fly 配置；支付权益同步和生产端到端登录验收待完成 |
 | P5 | Zig/Rust 与 Linux 实验 | 固定工具链、实际兼容性和资源测量 | 待完成 |
 | P6 | SMP/多 Guest/虚拟网络/快照 | 按机制逐项验证，原生性能对照不作为用户后端 | 待研究 |
 
-## 当前路线（2026-11-29）
+## 当前路线（2026-11-30 状态快照）
 
 | 顺序 | 目标 | 具体工作 | 验收条件 | 状态 |
 |---|---|---|---|---|
-| F1 | 发布一致性 | 使用固定正向构建包、inventory 和 Pages 自动部署，核对提交、资源摘要、COOP/COEP、Wasm MIME 和 `crossOriginIsolated` | `https://lab.likanug.top` 与提交资源一致，生产回滚点可识别 | 当前线上资源已对应 `2b160d7`。下一次发布前需修复 Browser Runtime 负向矩阵的 `pnpm` 环境缺失 |
+| F1 | 发布一致性 | 使用固定正向构建包、inventory 和 Pages 自动部署，核对提交、资源摘要、COOP/COEP、Wasm MIME 和 `crossOriginIsolated` | `https://lab.likanug.top` 与提交资源一致，生产回滚点可识别 | pnpm CI 与 Cloudflare 构建修复已验证；生产 `a1d1d08` 已部署并通过真实 Guest；源码分发门槛仍开放 |
 | F2 | Keystone 生产鉴权 | 使用 `dash.likanug.top` session bridge 完成登录、刷新、注销、能力读取和管理员页面门控 | 真实浏览器完成 Guest、登录用户、管理员路径，服务端能力和前端状态一致 | 代码已完成，生产端到端登录待复核 |
-| F3 | 离线与更新 | 增加静态缓存策略、版本清单、断网重启检查和旧资源清理 | 首次加载、断网重启、更新切换和失败恢复均可重复验证 | F3.1/F3.2 已合入；F3.3 隔离真实 Guest、故障恢复、多标签页、配额与进程中断验证通过；生产预览及真实鉴权待完成 |
+| F3 | 离线与更新 | 增加静态缓存策略、版本清单、断网重启检查和旧资源清理 | 首次加载、断网重启、更新切换和失败恢复均可重复验证 | F3.1–F3.3 已合入；F3.4–F3.6 在草稿 PR #12，真实 Pages 预览浏览器、Keystone 权限和源码分发待完成 |
 | F4 | 付费权益 | 在 Keystone 或独立支付服务确定权益记录、同步、撤销和 webhook 幂等处理 | 付费能力由服务端计算，撤销后页面和受保护接口及时拒绝 | 等待支付系统接入 |
 | F5 | 实验扩展 | 设计 Zig、Rust、Linux 机制实验的固定工具链、资源预算和验收契约 | 每种语言都有固定 pack、Guest 资源限制、真实浏览器验收和许可证记录 | 后续研究 |
 
-当前开发优先级为 F2、F3、F4、F5。Local-first 执行边界继续由 Unkernel Web Worker 承担，新增计划不能引入远程执行服务。
+当前开发优先级：完成 F3 对应源码闭包与合法预览验收，结合 F2 真实鉴权边界，再推进 F4 和 F5。Local-first 执行边界继续由 Unkernel Web Worker 承担，新增计划不能引入远程执行服务。
 
-当前验收边界记录如下。ForgeLab 本地 Host 测试、编辑器测试、正常 Guest Run、取消重置、超时和输出溢出已通过。GitHub Actions Browser Runtime 的负向矩阵在 `2b160d7` 失败，失败步骤是 `pnpm exec vite preview` 找不到 `pnpm`。后续应先在工作流中固定启用 pnpm，再重新执行正向和负向矩阵，随后更新静态 inventory 和发布记录。
+当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 新提交的远端 CI 结果须按实际记录更新。
 
 ## P0 约束
 
@@ -84,3 +84,9 @@ P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，�
 ## F3.5 分发审计（2026-11-30）
 
 已检查真实 Wasm 内嵌文件、固定 Alpine APK、147 项源码输入（146 项摘要匹配、virglrenderer 精确提交归档）、Linux/virglrenderer/BusyBox 补丁应用与前端依赖声明。新增构建期浏览器许可证声明及独立源码候选摘要检查。对应源码闭包、持久分发方式、实际预览鉴权与 Keystone 边界仍未完成；PR #12 保持草稿，不启用生产离线模式。见 docs/offline-preview.md。
+
+## F3.6 对应源码分发候选（2026-11-30）
+
+已补充固定 Emscripten、LLVM、Binaryen 与 Zig 归档和溯源文件。真实候选共 162 项源码输入，856217600 字节 tar，35 个 <=24 MiB 分块；完整重组、162 条内容复核、确定性重建、7 项分发测试、6 项 Node 测试、运行目录拒绝测试及完整隔离 HTTPS 回归通过（真实 Guest 5 次，25/25 检查）。绑定 PR #12 F3.5 正向 CI artifact 15351094589 的实际离线 Runtime 摘要。分发候选仅保存在隔离环境，未上传或发布。详见 [源码分发](docs/source-distribution.md)。
+
+下一步（F3.7）：核实 BusyBox 实际静态链接来源、剩余工具链/许可证闭包和完整对应源码审查；确认持久交付位置与保留策略。获得授权的 Access 预览浏览器验收与 Keystone 权限验证仍须完成。未通过前保持 PR 草稿、生产在线模式及既有 Access 策略。

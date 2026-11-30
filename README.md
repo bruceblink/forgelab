@@ -15,7 +15,7 @@ flowchart LR
     W --> K[Unkernel WASM<br/>Linux ARM64 Guest]
     K --> G[Guest 程序<br/>固定实验或 Go 编译结果]
     A[同源固定资源<br/>SDK、内核、manifest、Lab Pack] --> W
-    B -. P3 计划 .-> D[(IndexedDB)]
+    B --> D[(IndexedDB)]
     X[不在范围<br/>API、Node Runner、数据库、远程执行] -.-> B
 ```
 
@@ -23,7 +23,7 @@ flowchart LR
 
 ## 当前状态
 
-当前 `main` 为 `99711f6`，功能代码基线为 `2b160d7`。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`。
+状态快照：2026-11-30。已合并并部署的 `main` 为 `a1d1d08`；F3.4–F3.6 在 [草稿 PR #12](https://github.com/bruceblink/forgelab/pull/12) 的 `preview/initial` 分支验收。Unkernel 固定为 `v0.2.0-261127-3b71fa5`，构建和 Guest 工具链固定为 Go `1.27.4`，ForgeLab 包管理器固定为 pnpm `12.24.0`。详细阶段状态以 [开发计划](DEVELOPMENT_PLAN.md) 为准。
 
 - P0 浏览器内固定实验、真实 Guest 退出、验收检查、负向控制和输出限制已完成。
 - P1a 已移除旧 API 与 Native Runner。
@@ -31,11 +31,11 @@ flowchart LR
 - P1c 已生成正向静态发布包和逐文件摘要。
 - P2 已支持在 Guest 内编译、链接和测试受限的单文件 Go 实验。
 - P3 已完成 IndexedDB 本地持久化、版本绑定、导入导出、重置和存储错误提示。
-- P4 正在增加完整离线缓存和版本更新保护。
+- P4：F3.1–F3.3 已合并并通过真实隔离浏览器验收；F3.4 的受保护 Pages 预览已构建成功，真实预览浏览器验收受 Access 限制。F3.5 已完成部分源码审计和许可证声明生成；F3.6 已验证独立源码候选分发包。对应源码闭包、持久分发和真实鉴权仍未完成，生产离线模式未启用。
 - P4a 已接入 Keystone Phoenix session bridge、能力接口和管理员页面门控，生产登录复核和付费权益同步待完成。
 - P5 计划增加 Zig、Rust 和更多 Linux 系统工程实验。
 
-浏览器结果用于本地学习和复盘。结果不能作为可信服务端证明。公共发布前仍需完成 Unkernel 及随包组件的许可证和对应源码审核。
+浏览器结果用于本地学习和复盘。结果不能作为可信服务端证明。现有公开生产站点也需要完成 Unkernel 及随包组件的许可证和对应源码审核；在此之前不得扩大公开分发或宣称合规。见 [源码分发](docs/source-distribution.md)。
 
 ## 专业工程工作台方向
 
@@ -57,7 +57,7 @@ flowchart LR
 bash scripts/build-browser-assets.sh
 bash scripts/build-go-lab.sh
 cd web
-pnpm install
+corepack pnpm@12.24.0 install --frozen-lockfile
 pnpm test
 pnpm run build
 bash ../scripts/build-lifecycle-fixtures.sh
@@ -68,7 +68,7 @@ pnpm run dev
 
 构建脚本会核对 Unkernel 发布包、内核和 Go 工具链摘要。静态发布只包含 `web/dist`，不包含负向测试资源。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
-最近一次生产部署已包含 `main` 提交 `2b160d7`，正式入口为 `https://lab.likanug.top`。当前主域和预览域开放访问，登录通过 Keystone Phoenix 的 `https://dash.likanug.top` session bridge 接入。下一次发布前需要修复 Browser Runtime 负向矩阵的 pnpm 环境配置。
+当前生产部署为 `a1d1d08`，正式入口为 `https://lab.likanug.top`；Cloudflare 默认 Pages 域和所有预览子域均由 Access 拒绝所有访问。生产登录代码接入 Keystone Phoenix `https://dash.likanug.top`，真实登录和权益验收仍待完成。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
 
 ## 贡献流程
 

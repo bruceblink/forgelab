@@ -28,7 +28,7 @@ flowchart LR
     WORKER --> ENGINE[Unkernel<br/>浏览器内 Linux ARM64]
     ENGINE --> GUEST[Guest<br/>只读 9p + 临时内存文件系统]
     GUEST --> PROGRAM[固定 fixture<br/>或 Guest 内 Go compile/link]
-    SPA -. P3 计划：源码、结果、笔记 .-> IDB[(IndexedDB)]
+    SPA --> IDB[(IndexedDB：源码、结果、进度)]
     SPA -. 不连接 .-> OUT[排除范围<br/>Go API、Node Runner、容器池、数据库、Wisp]
 ```
 
@@ -113,4 +113,8 @@ flowchart TD
 
 ## 后续边界
 
-P3 增加 IndexedDB 以保存实验版本、源码、结果和笔记，并提供导入、导出、重置和配额错误提示。P4 增加离线缓存和版本协商。P5 再评估 Zig、Rust 和其他 Linux 实验。除非单独完成机制验证，不引入虚拟网络、多 Guest、快照或远程执行服务。
+P3 已完成 IndexedDB 持久化、版本绑定、导入导出、重置与存储错误提示。P4 的 F3.1–F3.3 已合并：版本清单、独立 Cache Storage、Service Worker waiting/activate、故障恢复及真实隔离浏览器验收。F3.4–F3.6 在草稿 PR #12，生产构建仍在线优先；只有受保护的 `preview/initial` Pages 构建启用离线包装。源码候选分发与运行时缓存分离。实际预览鉴权、Keystone 权限和对应源码审核仍是发布门槛。P5 再评估 Zig、Rust 和其他 Linux 实验。除非单独完成机制验证，不引入虚拟网络、多 Guest、快照或远程执行服务。
+
+## 离线与源码分发边界（F3）
+
+Service Worker 只交付经摘要验证的静态运行资源，不执行 Guest。它使用每个发布清单的 SHA-256 作为缓存代际标识，等待旧页面退出后切换版本，不混用资源。IndexedDB 用户数据与资源版本分开。源码候选包在构建隔离环境生成，单独分块、绑定 Runtime 摘要，不放入 web/dist，也不参加离线预缓存。预览构建已验证，真实 Access 会话与公开对应源码分发尚未通过。详见 [离线协议](offline.md) 和 [源码分发](source-distribution.md)。

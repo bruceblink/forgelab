@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "date": "2026-11-30",
+  "state": "PARTIAL_SOURCE_CANDIDATE_NOT_PUBLICATION_APPROVAL",
+  "base_catalog": "source-provenance-20261130.json",
+  "inputs": [
+    {
+      "path": "toolchains/emscripten-5f63ff2.tar.gz",
+      "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/5f63ff2e370da7e6fffd8f54379860bdd18118f9",
+      "git_commit": "5f63ff2e370da7e6fffd8f54379860bdd18118f9",
+      "status": "downloaded-exact-commit-archive",
+      "bytes": 32863414,
+      "sha256": "4d1819e3b296f20204197bb42d79597941f06b195925333979550e4e3f8b084b"
+    },
+    {
+      "path": "toolchains/llvm-5f47fee.tar.gz",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/5f47feeedda059f88c30ca6f11109faa5ce5428c",
+      "git_commit": "5f47feeedda059f88c30ca6f11109faa5ce5428c",
+      "status": "downloaded-exact-commit-archive",
+      "bytes": 321316315,
+      "sha256": "744178fda5dcae4154db63c4f90e81bf5613504e340b4f8dc81ee64e40c12d7a"
+    },
+    {
+      "path": "toolchains/binaryen-a631c14.tar.gz",
+      "url": "https://codeload.github.com/WebAssembly/binaryen/tar.gz/a631c1445ced72a905b3303b26f148fc706647dd",
+      "git_commit": "a631c1445ced72a905b3303b26f148fc706647dd",
+      "status": "downloaded-exact-commit-archive",
+      "bytes": 7233337,
+      "sha256": "f18112c782f2ab4a596afcaf2208a22732a07983bb59d19d391bbb463149c1ca"
+    },
+    {
+      "path": "toolchains/llvm-ca7933e.tar.gz",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1",
+      "git_commit": "ca7933e47d3a3451d81e72ac174dcb5aa28b59d1",
+      "status": "downloaded-exact-commit-archive",
+      "bytes": 258325313,
+      "sha256": "9dd0aba32a0c2b9e8e808e9b67502cc977f22220f67268bbfd937fa07e5ee6ce"
+    },
+    {
+      "path": "toolchains/zig-0.16.0.tar.xz",
+      "url": "https://ziglang.org/download/0.16.0/zig-0.16.0.tar.xz",
+      "git_commit": null,
+      "status": "verified-published-checksum",
+      "bytes": 22503260,
+      "sha256": "43186959edc87d5c7a1be7b7d2a25efffd22ce5807c7af99067f86f99641bfdf",
+      "expected": "43186959edc87d5c7a1be7b7d2a25efffd22ce5807c7af99067f86f99641bfdf",
+      "algorithm": "sha256",
+      "checksum_source": "https://ziglang.org/download/index.json"
+    },
+    {
+      "path": "unkernel-3b71fa5.tar.gz",
+      "url": "https://github.com/pithings/unkernel/tree/3b71fa5637821e8db851a5cd63a7899c9eefe0c3",
+      "status": "git-archive-of-verified-checkout",
+      "bytes": 3304500,
+      "sha256": "1d7ca76f60ec91ba98ea652dd804ad61bbdd6bec21ff325a0d1eb09ab4886c80"
+    },
+    {
+      "path": "go/x-sync-v0.7.0.zip",
+      "url": "https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip",
+      "status": "downloaded-pinned-version",
+      "bytes": 26990,
+      "sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22"
+    },
+    {
+      "path": "provenance/busybox-APKBUILD",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/APKBUILD",
+      "status": "downloaded-exact-commit-file",
+      "bytes": 24569,
+      "sha256": "98f019f62291aff63cb798f046fb59dfd43340885de63ca2f127651fc21d0450"
+    },
+    {
+      "path": "provenance/emscripten-DEPS",
+      "url": "https://chromium.googlesource.com/emscripten-releases/+/eb132757325583b787fe9414b09afea9442b72ad/DEPS?format=TEXT",
+      "status": "downloaded-exact-commit-file-base64-decoded",
+      "bytes": 5123,
+      "sha256": "7547b03c84f8e6bfa5d5c7bf3a0bf7a0b484bb03a50d54ccec6f8519e7694a52"
+    },
+    {
+      "path": "provenance/spirv-LICENSE",
+      "url": "https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+      "status": "downloaded-exact-commit-file",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "provenance/linux-sha256sums.asc",
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc",
+      "status": "published-checksum-list-signature-not-verified",
+      "bytes": 18226,
+      "sha256": "1fb961c974ad3ba80cef174e0354a31716a25c2551e43bda7eaf055c5e4a67fb"
+    },
+    {
+      "path": "provenance/zig-download-index.json",
+      "url": "https://ziglang.org/download/index.json",
+      "status": "observed-published-checksum-index",
+      "bytes": 90290,
+      "sha256": "6be9e1366bfdfacc934d35c56281a80568c8c3139e9af7db689393412099b180"
+    },
+    {
+      "path": "alpine/musl/APKBUILD",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/APKBUILD",
+      "status": "downloaded-exact-commit-file",
+      "bytes": 8440,
+      "sha256": "410dae8403086688d5d60345d49d1ffb88320efac84800599764dce522bb26a7"
+    },
+    {
+      "path": "alpine/utmps/APKBUILD",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/APKBUILD",
+      "status": "downloaded-exact-commit-file",
+      "bytes": 3132,
+      "sha256": "c501271c9eadcef1ba8adc10602c0570caf00c0878c97d9f369f428590e7dd30"
+    },
+    {
+      "path": "alpine/skalibs/APKBUILD",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/skalibs/APKBUILD",
+      "status": "downloaded-exact-commit-file",
+      "bytes": 1173,
+      "sha256": "cef9dbfaa88a043ddca6768e7bdda583b7f0858a6414e5c68e86c1da04f28722"
+    }
+  ],
+  "checks": {
+    "emscripten_runtime_source_and_musl_copyright_present": true,
+    "emscripten_llvm_compiler_rt_source_and_license_present": true,
+    "kernel_llvm_lld_source_and_license_present": true,
+    "zig_bundled_musl_glibc_compiler_rt_source_present": true,
+    "full_rebuild": false,
+    "exact_busybox_static_link_provenance_complete": false,
+    "corresponding_source_review_complete": false
+  }
+}

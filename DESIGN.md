@@ -38,7 +38,7 @@ Interface text uses Instrument Sans with a system fallback. Runtime facts, sourc
 - A valid run exposes `queued`, `running`, and one terminal state through `#state`. Runtime phases are announced through `#phase`.
 - The source editor keeps the entered value after validation failure. Errors are shown below the field and do not replace source text.
 - Output regions scroll independently and reserve scrollbar space. Long logs never widen the page.
-- The Administrator space remains a local static view until an access and persistence design is implemented.
+- The Administrator surface is a static UI gated by current Keystone capabilities (or configured Auth0 fallback claims). This is not server-side authorization; production login, refresh/logout and privileged entitlement tests remain open. Offline preview must not cache authentication or entitlement responses.
 - Spatial motion is opt-in for users without reduced-motion preference. Reduced-motion users receive the same final states without smooth scrolling or spatial transitions.
 
 ## Responsive contract

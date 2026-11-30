@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {cp,mkdir,mkdtemp,readFile,rm,stat} from "node:fs/promises";
+import {cp,mkdir,mkdtemp,readFile,writeFile,rm,stat} from "node:fs/promises";
 import {execFileSync,spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {resolve,join} from "node:path";
@@ -24,6 +24,13 @@ test("Pages preview hook is reference-only, exact branch gated, and audited",asy
   const verify=()=>JSON.parse(execFileSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8",maxBuffer:4*1024*1024}));
   const hook=(branch,pages)=>spawnSync(process.execPath,[join(scripts,"finalize-pages-preview.mjs")],{env:{...process.env,CF_PAGES:pages,CF_PAGES_BRANCH:branch},encoding:"utf8",maxBuffer:4*1024*1024});
   const original=verify();
+  for(const name of ["source-candidate.index.json","source-part-00000.bin"]){
+    const p=join(web,"dist",name);await writeFile(p,"must not be served");
+    const result=spawnSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8"});
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/source candidate must stay outside runtime distribution/);
+    await rm(p);
+  }
   assert.equal(hook("main","1").status,0);
   assert.equal(hook("preview/other","1").status,0);
   assert.notEqual(hook("preview/initial","0").status,0);

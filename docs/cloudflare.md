@@ -1,35 +1,33 @@
 # Cloudflare 静态托管
 
-当前使用 Cloudflare Pages 静态托管，不引入计算实例。项目名称为 `forgelab`，正式入口为 `https://lab.likanug.top`，Pages 默认域名为 `forgelab-11q.pages.dev`。GitHub 仓库 `bruceblink/forgelab` 的 `main` 分支已启用生产自动部署，主域和预览域当前开放访问。不创建付费服务，不启用 Functions。登录由 Keystone Phoenix 的 `https://dash.likanug.top` session bridge 提供。
+## 当前状态（2026-11-30）
 
-当前生产资源对应 ForgeLab `main` 提交 `2b160d7`。部署 URL 由 Pages 自动生成，正式入口使用 `https://lab.likanug.top`。主域和预览域当前开放访问。
+ForgeLab 使用现有 Cloudflare Pages Git 集成项目 `forgelab`，不引入计算实例或 Functions。生产自动部署分支为 `main`；生产地址 https://lab.likanug.top 对应提交 `a1d1d08d7c289453b82a6b9221b1c86a330bd35c`，部署 ID `3870fbfe-dd72-4e53-8159-82b69072b085`。2026-11-30 05:27:57 UTC 部署成功。真实在线 Chromium 验证了 COOP/COEP、crossOriginIsolated、JSPI、Wasm MIME 和 Go 1.27.4 Guest 五项验收（14.488 s，退出码 0）。生产没有注册离线 Service Worker。
+
+Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.pages.dev` 均由 Cloudflare Access 拒绝所有访问。此前文档中的开放预览描述已失效。预览自动部署关闭，手动预览构建只允许既有 `preview/initial` 分支。F3.4 成功的受保护预览：提交 `c3d31fb`，部署 ID `1c6908a2-9303-47ae-b22f-8028993da618`，41 个构建文件，2026-11-30 05:46:35 UTC 成功。固定 URL https://1c6908a2.forgelab-11q.pages.dev 与分支 URL https://preview-initial.forgelab-11q.pages.dev 均返回 Access 登录重定向，真实预览浏览器验收未通过。F3.5 提交 `819e455` 的 GitHub CI 通过，但其自动产生的预览记录仍为 queued/idle，不等于新部署成功。F3.6 仅为隔离分发候选，不部署。
 
 ## 构建与交付
 
-在可信 Linux 构建环境：
+生产项目已保存如下构建命令（pnpm 12.24.0 修复已实际验证）：
 
 ```sh
-FORGELAB_NEGATIVE_CONTROL=0 bash scripts/build-browser-assets.sh
-bash scripts/build-lifecycle-fixtures.sh
-cd web
-pnpm install --frozen-lockfile
-pnpm run build
-pnpm exec playwright install chromium
-pnpm run test:browser
-cd ..
-node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
+(test "$CF_PAGES_BRANCH" = "main" || test "$CF_PAGES_BRANCH" = "preview/initial") \
+&& FORGELAB_NEGATIVE_CONTROL=0 bash scripts/build-browser-assets.sh \
+&& bash scripts/build-go-lab.sh \
+&& corepack pnpm@12.24.0 --dir web install --frozen-lockfile \
+&& corepack pnpm@12.24.0 --dir web run build \
+&& node scripts/verify-static-site.mjs web/dist > /tmp/forgelab-inventory.json
 ```
 
-Browser Runtime 的正向矩阵在真实 Chromium 测试后生成 `forgelab-static-reference-<commit>` CI artifact，内含 dist 和逐文件 SHA-256 inventory。负向矩阵不生成发布包。预检拒绝负向 fixture、损坏或超限文件、缺失响应头和测试产物。上传时只选择 dist 目录，不上传 inventory 或源码工作区。每个静态文件不超过 25 MiB。
+环境固定 Node 24.22.3、Go 1.27.4、SKIP_DEPENDENCY_INSTALL=1，输出目录 `web/dist`。Unkernel 固定 `v0.2.0-261127-3b71fa5`。正向 Browser Runtime CI artifact 包含 dist 与逐文件 SHA-256 inventory；负向矩阵不生成发布包。CI artifact 不是部署。F3.4 的草稿代码只在 CF_PAGES=1、CF_PAGES_BRANCH=preview/initial 时生成离线 dist；main 无操作。F3.5 生成浏览器许可证声明。F3.6 仅生成独立源码候选，不将其加入任何静态目录或缓存。
 
-## 公共发布门槛
+## 发布门槛与回滚
 
-1. 确认提交、正向 Browser Runtime 和 inventory 对应同一构建，禁止发布负向测试包。
-2. 核查 Unkernel SDK、Linux、BusyBox、Guest 工具、其他随包分发组件的许可证与完整对应源码分发义务。站点携带 upstream LICENSE、LICENSE-MIT、THIRD-PARTY.md 与固定版本源码索引，但这不等同于对应源码审核已经完成。未完成审核前不做公共部署。
-3. 在获准的 Cloudflare 账户创建免费 Pages Direct Upload 项目（不启用 Functions），先上传预览分支；不修改其他项目或自定义域名。
-4. 预览 URL 验证 HTTPS、COOP/COEP、Wasm MIME、crossOriginIsolated、JSPI、正向实验及取消重置。检查静态资源版本一致，Guest 无外部网络，不依赖 Wisp 或 HTTP Range。
-5. 预览合格后再发布正式分支，保留上一个经验证部署和 inventory。失败不切换生产。
+- 确认提交、正向测试和最终 inventory 对应同一构建，禁止负向资源、源码候选分块与内部审计目录误入运行包。
+- 公共生产站点已经在线，但完整对应源码与许可证审核仍开放。此状态不是合规确认；不得扩大公开分发或启用生产离线模式。参见 [源码分发](source-distribution.md)。
+- 实际受保护预览须经合法 Access 会话验证 HTTPS、COOP/COEP、Wasm MIME、crossOriginIsolated、JSPI、断网重启、更新失败、回退及权限边界。当前 Access 拒绝所有，不能绕过。
+- 生产登录使用 Keystone Phoenix https://dash.likanug.top session bridge；实际登录、注销、权益刷新和撤销仍待验收。
+- 保留上一经验证生产部署与 inventory，候选失败不切换生产。历史 Pages 部署不是永久存储：官方保留规则为 30 天，例外为最近 100 个部署及当前生产部署。长期源码交付必须单独设计。
+- Pages 单文件上限 25 MiB。源码候选选用 24 MiB 分块；其完整归档未公开分发，未创建 R2 或付费资源，不修改域名、Access 策略或仓库可见性。
 
-参考：[Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)、[Pages Headers](https://developers.cloudflare.com/pages/configuration/headers/)、[Pages Limits](https://developers.cloudflare.com/pages/platform/limits/)。
-
-CI artifact 不是 Cloudflare 部署。合并到 `main` 后由 Pages 自动构建和发布。生产部署完成后检查提交摘要、构建阶段、响应头、Wasm MIME、`crossOriginIsolated`、JSPI、正向实验和取消重置。Browser Runtime 工作流的负向矩阵必须先安装 pnpm，再执行完整浏览器矩阵。公共匿名开放前仍需完成 Unkernel GPL 对应源码审核。
+参考：[Pages 静态资源限制](https://developers.cloudflare.com/pages/platform/limits/)、[Headers](https://developers.cloudflare.com/pages/configuration/headers/)、[Serving Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)。
