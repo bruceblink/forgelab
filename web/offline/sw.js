@@ -94,8 +94,10 @@ async function getRelease(){
 self.addEventListener('message',e=>{
   if(e.data?.type!=='forgelab-offline-status'||!e.ports[0])return;
   e.waitUntil((async()=>{
-    try{const {c,map}=await getRelease();
-      for(const p of map.keys())assert(await c.match(url(p)),'missing '+p);
+    try{const {c}=await getRelease();
+      // Revalidate marker and every asset before advertising readiness.
+      const manifest=await manifestFrom(await c.match(url(MANIFEST)));
+      await verifyCached(c,manifest);
       e.ports[0].postMessage({ready:true,id:ID});
     }catch{e.ports[0].postMessage({ready:false,id:ID});}
   })());
