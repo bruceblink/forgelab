@@ -5,7 +5,8 @@
   const fail=(e)=>{set("Offline preparation failed. Reload online to retry. "+String(e?.message??e));document.documentElement.dataset.offlineState="error";};
   if(!navigator.serviceWorker||!navigator.locks){fail("Service Worker or Web Locks unavailable");return;}
   try{
-    const reg=await navigator.serviceWorker.register("/offline-sw.js",{scope:"/",updateViaCache:"none"});
+    let reg=await navigator.serviceWorker.getRegistration("/");
+    if(!reg||(!reg.active&&!reg.installing&&!reg.waiting))reg=await navigator.serviceWorker.register("/offline-sw.js",{scope:"/",updateViaCache:"none"});
     const waiting=()=>{if(reg.waiting)set("Update verified. Close all ForgeLab tabs and reopen to activate.");};
     reg.addEventListener("updatefound",()=>{
       const w=reg.installing;
@@ -19,15 +20,28 @@
     const controller=navigator.serviceWorker.controller;
     if(!controller){
       set("Downloading and verifying resources. First use requires a network connection.");
-      const ready=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error("Installation not ready")),180000))]);
+      const ready=await new Promise((resolve,reject)=>{
+        let timer;
+        const failed=()=>{clearTimeout(timer);reject(Error("Installation rejected"));};
+        const watch=(w)=>{if(!w)return;if(w.state==="redundant"){failed();return;}w.addEventListener("statechange",()=>{if(w.state==="redundant")failed();});};
+        timer=setTimeout(()=>reject(Error("Installation not ready")),180000);
+        watch(reg.installing);
+        reg.addEventListener("updatefound",()=>watch(reg.installing));
+        if(!reg.active&&!reg.waiting&&!reg.installing){failed();return;}
+        navigator.serviceWorker.ready.then(value=>{clearTimeout(timer);resolve(value);},failed);
+      });
       if(!ready.active)throw Error("No active offline worker");
       set("Verified resources ready. Reopening lab…");
-      location.reload();return;
+      if(sessionStorage.getItem("forgelab-offline-reloading")==="1"){
+        sessionStorage.removeItem("forgelab-offline-reloading");throw Error("Verified worker did not control the next document");
+      }
+      sessionStorage.setItem("forgelab-offline-reloading","1");location.reload();return;
     }
+    sessionStorage.removeItem("forgelab-offline-reloading");
     if(new URL(controller.scriptURL).pathname!=="/offline-sw.js")throw Error("Unexpected service worker");
     const info=await new Promise((resolve,reject)=>{
       const channel=new MessageChannel();
-      const timer=setTimeout(()=>{channel.port1.close();reject(Error("Offline controller status unavailable"));},10000);
+      const timer=setTimeout(()=>{channel.port1.close();reject(Error("Offline controller status unavailable"));},60000);
       channel.port1.onmessage=({data})=>{clearTimeout(timer);channel.port1.close();resolve(data);};
       controller.postMessage({type:"forgelab-offline-status"},[channel.port2]);
     });

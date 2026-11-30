@@ -33,22 +33,27 @@ The worker stages verified bytes under the manifest digest, writes the marker la
 
 ### Real browser reproduction
 
-Use a positive CI dist. Build three independent source copies with distinct HTML test tags (not separate Go/kernel versions), then run the isolated browser test:
+Use the pinned positive reference build (including the compiler pack). In a Linux test environment with Node.js, Python 3, and Chromium system dependencies installed:
 
 ```sh
-BASE=$(mktemp -d)
-for v in v1 v2 v3; do
-  cp -a web/dist "$BASE/source-$v"
-  sed -i "s@</head>@<meta name=\"forgelab-f3-test-tag\" content=\"$v\"></head>@" "$BASE/source-$v/index.html"
-  node scripts/prepare-offline-site.mjs "$BASE/source-$v" "$BASE/$v" > "$BASE/inventory-$v.json"
-done
-python3 -m venv "$BASE/venv"
-"$BASE/venv/bin/pip" install playwright==1.65.2
-"$BASE/venv/bin/python" -m playwright install --with-deps chromium
-CHROME=$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux64/chrome' | head -1)
-"$BASE/venv/bin/python" -u tests/offline-browser.py --versions "$BASE" --chromium "$CHROME"
+bash tests/run-offline-regression.sh web/dist
 ```
 
-Actual isolated Sprite test (Chrome for Testing 159.0.8154.6, Python Playwright 1.65.2, original CI artifact 15318913503): browser cold offline restart, actual editable Guest compile/link + five checks (12.045 s), truncated HTTP response, corrupted compiler chunk, second offline Guest run (12.349 s), waiting/activation, rollback with cached compiler pack, and retired-cache cleanup passed. Three releases differ in HTML and manifests, not runtime bytes. This is not a production Pages verification.
+The runner creates an isolated temporary tree and browser profiles and removes them on exit. Python Playwright is pinned to 1.65.2; use FORGELAB_TEST_PYTHON and FORGELAB_TEST_CHROMIUM to reuse an existing installation. The fixture generator derives three test-only releases with different manifests and different actual Guest Worker JavaScript bytes at the same URL. A marker appended only to real Guest results proves which worker executed. It does not modify the pinned Unkernel binary, Go 1.27.4 compiler pack, or acceptance checks. These fixtures must never be published. The positive Browser Runtime CI matrix invokes the runner after static inventory verification; the negative-control matrix stays unchanged.
 
-Remaining F3.3 gates: multi-tab runs and waiting, actual changed worker/runtime bytes, forced process interruption, quota/eviction, stale CDN resources, auth and production preview. Keep automatic production enablement disabled until those gates and distribution obligations are evaluated.
+## F3.3 — isolated reliability acceptance
+
+The bootstrap now reports a rejected first install and supports retry on reload; it avoids repeated uncontrolled reloads. A controlled-document status request checks the manifest and all cached assets before the application launches. Cache reads still verify the requested bytes, and missing or corrupted entries fail closed rather than mix versions.
+
+Actual Sprite test using the original positive CI artifact 15318913503 (Chrome for Testing 159.0.8154.6, Playwright 1.65.2):
+
+- First-install corruption rejects the candidate and leaves no launched app; a subsequent online reload succeeds.
+- Cold offline browser restart, interrupted download, corrupted compiler chunk, stale manifest and missing isolation header: verified old generation retained.
+- Browser quota override scoped to the loopback origin: candidate rejected with only 1 MiB additional quota and current generation retained. This is a browser quota test, not physical disk exhaustion.
+- Two live V1 tabs while V2 installs: real V1 Guest completes with V1 Worker marker; V2 activates only after both old tabs close. Distinct same-URL Worker bytes and V2 offline execution verified.
+- Real editable Guest runs: five invocations, each Go 1.27.4 compile/link, exit 0, all five acceptance checks passed (12.534, 12.679, 12.762, 13.708, 11.903 seconds). These are one isolated run's observations, not performance targets.
+- Verified cached rollback, retired generation cleanup, preservation of test callback navigation query and no same-origin API cache. No live Keystone authentication or entitlement validation.
+- Direct test corruption/removal of one cached compiler chunk returns 503, with no network fallback; corrupted cached release refuses app launch after reload. Entry deletion simulates eviction; actual browser eviction policy and full storage loss remain outside the test.
+- Actual SIGKILL of a dedicated browser process group while a compiler chunk download is incomplete; offline restart of the same profile runs V1 successfully and online retry activates V2.
+
+The browser test exits nonzero on failed assertions. Its final PASS record includes all release IDs and distinct Worker SHA-256 values. It tests runtime resource version isolation, not different kernel or compiler versions. Real Pages preview, live Keystone auth, browser-specific storage eviction and production distribution/license obligations remain release gates. The default production build and deployment settings remain unchanged; production offline mode is not automatically enabled.

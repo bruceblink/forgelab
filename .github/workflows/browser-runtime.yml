@@ -45,6 +45,13 @@ jobs:
       - name: Verify and inventory reference static site
         if: matrix.negative == '0'
         run: node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
+      - uses: actions/setup-python@v5
+        if: matrix.negative == '0'
+        with:
+          python-version: '3.12'
+      - name: Offline artifact reliability (isolated loopback, not deployed)
+        if: matrix.negative == '0'
+        run: bash tests/run-offline-regression.sh web/dist
       - name: Archive verified static site (not deployed)
         if: matrix.negative == '0'
         uses: actions/upload-artifact@v4
