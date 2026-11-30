@@ -17,7 +17,7 @@ export function inventory(root){
   return JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL("./verify-static-site.mjs",import.meta.url)),root],{encoding:"utf8",maxBuffer:4*1024*1024}));
 }
 export async function makeManifest(root,inv=inventory(root),workerTemplateSha256=null){
-  assert.equal(inv.format,1);assert.equal(inv.release,"v0.2.0-261127-3b71fa5");assert.equal(inv.build_mode,"reference");
+  assert.equal(inv.format,1);assert.equal(inv.release,"v0.3.0-261129-61519ce");assert.equal(inv.build_mode,"reference");
   assert(Array.isArray(inv.files)&&inv.files.length===inv.file_count&&inv.files.length<=4096);
   const all=new Map();let total=0;
   for(const f of inv.files){

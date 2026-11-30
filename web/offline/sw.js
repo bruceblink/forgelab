@@ -19,7 +19,7 @@ const fetchStatic=(p,signal)=>fetch(url(p==='/index.html'?'/':p),{cache:'no-stor
 async function manifestFrom(response){
   const b=await bounded(response,MAX_MANIFEST);assert(await sha(b)===ID,'manifest digest mismatch');
   const m=JSON.parse(new TextDecoder().decode(b));
-  assert(m.format===1&&m.release==='v0.2.0-261127-3b71fa5'&&m.build_mode==='reference'&&hex.test(m.worker_template_sha256),'manifest schema');
+  assert(m.format===1&&m.release==='v0.3.0-261129-61519ce'&&m.build_mode==='reference'&&hex.test(m.worker_template_sha256),'manifest schema');
   assert(Array.isArray(m.files)&&m.files.length>0&&m.files.length<=4096,'manifest count');
   let total=0;const map=new Map();
   for(const f of m.files){

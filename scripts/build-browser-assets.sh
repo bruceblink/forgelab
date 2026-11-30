@@ -3,9 +3,9 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 [ "$(GOTOOLCHAIN=local go env GOVERSION)" = go1.27.4 ] || { echo "Go 1.27.4 required for matching ARM64 fixtures" >&2; exit 1; }
-release=v0.2.0-261127-3b71fa5
-tar_sha=eaab8bab3bd359b0e77865e187f2fa7b89ebc71d831f766f69886ec8f17bef42
-kernel_sha=a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d
+release=v0.3.0-261129-61519ce
+tar_sha=bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c
+kernel_sha=041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 curl --fail --location --retry 3 --proto '=https' \

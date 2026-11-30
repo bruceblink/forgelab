@@ -19,7 +19,7 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 && node scripts/verify-static-site.mjs web/dist > /tmp/forgelab-inventory.json
 ```
 
-环境固定 Node 24.22.3、Go 1.27.4、SKIP_DEPENDENCY_INSTALL=1，输出目录 `web/dist`。Unkernel 固定 `v0.2.0-261127-3b71fa5`。正向 Browser Runtime CI artifact 包含 dist 与逐文件 SHA-256 inventory；负向矩阵不生成发布包。CI artifact 不是部署。F3.4 的草稿代码只在 CF_PAGES=1、CF_PAGES_BRANCH=preview/initial 时生成离线 dist；main 无操作。F3.5 生成浏览器许可证声明。F3.6 仅生成独立源码候选，不将其加入任何静态目录或缓存。
+环境固定 Node 24.22.3、Go 1.27.4、SKIP_DEPENDENCY_INSTALL=1，输出目录 `web/dist`。Unkernel 固定 `v0.3.0-261129-61519ce`。正向 Browser Runtime CI artifact 包含 dist 与逐文件 SHA-256 inventory；负向矩阵不生成发布包。CI artifact 不是部署。F3.4 的草稿代码只在 CF_PAGES=1、CF_PAGES_BRANCH=preview/initial 时生成离线 dist；main 无操作。F3.5 生成浏览器许可证声明。F3.6 仅生成独立源码候选，不将其加入任何静态目录或缓存。
 
 ## 发布门槛与回滚
 

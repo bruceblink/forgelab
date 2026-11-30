@@ -1,17 +1,17 @@
 ForgeLab third-party source and license index
 
 The P0/P1 runtime redistributes the unmodified Unkernel release
-v0.2.0-261127-3b71fa5, with its SDK and embedded Linux kernel/base system.
+v0.3.0-261129-61519ce, with its SDK and embedded Linux kernel/base system.
 Upstream release:
-https://github.com/pithings/unkernel/releases/tag/v0.2.0-261127-3b71fa5
+https://github.com/pithings/unkernel/releases/tag/v0.3.0-261129-61519ce
 Pinned upstream source (including build scripts, Linux patches and guest tools):
-https://github.com/pithings/unkernel/tree/3b71fa5637821e8db851a5cd63a7899c9eefe0c3
+https://github.com/pithings/unkernel/tree/61519ce4e5ce3a34fe06d72844a40dbe188673da
 Upstream third-party notices:
-https://github.com/pithings/unkernel/blob/v0.2.0-261127-3b71fa5/THIRD-PARTY.md
+https://github.com/pithings/unkernel/blob/v0.3.0-261129-61519ce/THIRD-PARTY.md
 Kernel sources and build instructions:
-https://github.com/pithings/unkernel/blob/v0.2.0-261127-3b71fa5/kernel/README.md
+https://github.com/pithings/unkernel/blob/v0.3.0-261129-61519ce/kernel/README.md
 BusyBox package/source pins:
-https://github.com/pithings/unkernel/blob/v0.2.0-261127-3b71fa5/guest/base/pins.sh
+https://github.com/pithings/unkernel/blob/v0.3.0-261129-61519ce/guest/base/pins.sh
 
 Distributed upstream notices (same origin):
 /vendor/unkernel/LICENSE

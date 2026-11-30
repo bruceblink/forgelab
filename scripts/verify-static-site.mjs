@@ -5,8 +5,8 @@ import { resolve, relative, sep } from "node:path";
 import assert from "node:assert/strict";
 const root = resolve(process.argv[2] ?? "web/dist");
 const cap = 25*1024*1024;
-const pinnedKernel = "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d";
-const release = "v0.2.0-261127-3b71fa5";
+const pinnedKernel = "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9";
+const release = "v0.3.0-261129-61519ce";
 const files = [];
 async function walk(dir) {
   for (const name of (await readdir(dir)).sort()) {
