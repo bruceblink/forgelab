@@ -31,3 +31,6 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 - Pages 单文件上限 25 MiB。源码候选选用 24 MiB 分块；其完整归档未公开分发，未创建 R2 或付费资源，不修改域名、Access 策略或仓库可见性。
 
 参考：[Pages 静态资源限制](https://developers.cloudflare.com/pages/platform/limits/)、[Headers](https://developers.cloudflare.com/pages/configuration/headers/)、[Serving Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)。
+
+
+F3.6 PR head 1940e99 passed both GitHub workflows. F3.7 rechecked the current production deployment a1d1d08 and existing deny-everyone Pages Access policies; no change was made. Direct production downloads of unkernel.wasm, virgl.wasm and kwvk-naga.wasm match the pinned upstream bytes. F3.7's source release preflight remains BLOCKED. No approved source delivery location or recipient test exists; see [source release gate](source-release-gate.md).

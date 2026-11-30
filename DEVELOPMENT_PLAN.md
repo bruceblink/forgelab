@@ -28,7 +28,7 @@
 | P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、在线生产部署已验证；离线预览构建成功，真实预览访问受 Access 限制；对应源码审核未关闭 |
 | P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 已完成 `f1bfb8d`，保留本地存储回退和版本校验 |
-| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中；F3.1–F3.3 已合入；F3.4–F3.6 在草稿 PR #12，受保护预览已构建、隔离 HTTPS 与源码候选分块验证通过；真实预览、鉴权和完整源码分发未完成，生产离线未启用 |
+| P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中；F3.1–F3.3 已合入；F3.4–F3.7 在草稿 PR #12，受保护预览已构建、隔离 HTTPS 与源码候选分块验证通过；真实预览、鉴权和完整源码分发未完成，生产离线未启用 |
 | P4a | 应用鉴权 | Guest/登录用户/付费用户/管理员角色、Keystone 会话、权限接口、API Token 校验、管理员页面门控 | 已完成 Keystone session bridge、内存 access token、能力接口和管理员门控；Keystone 侧 CORS 已写入 Fly 配置；支付权益同步和生产端到端登录验收待完成 |
 | P5 | Zig/Rust 与 Linux 实验 | 固定工具链、实际兼容性和资源测量 | 待完成 |
 | P6 | SMP/多 Guest/虚拟网络/快照 | 按机制逐项验证，原生性能对照不作为用户后端 | 待研究 |
@@ -39,13 +39,13 @@
 |---|---|---|---|---|
 | F1 | 发布一致性 | 使用固定正向构建包、inventory 和 Pages 自动部署，核对提交、资源摘要、COOP/COEP、Wasm MIME 和 `crossOriginIsolated` | `https://lab.likanug.top` 与提交资源一致，生产回滚点可识别 | pnpm CI 与 Cloudflare 构建修复已验证；生产 `a1d1d08` 已部署并通过真实 Guest；源码分发门槛仍开放 |
 | F2 | Keystone 生产鉴权 | 使用 `dash.likanug.top` session bridge 完成登录、刷新、注销、能力读取和管理员页面门控 | 真实浏览器完成 Guest、登录用户、管理员路径，服务端能力和前端状态一致 | 代码已完成，生产端到端登录待复核 |
-| F3 | 离线与更新 | 增加静态缓存策略、版本清单、断网重启检查和旧资源清理 | 首次加载、断网重启、更新切换和失败恢复均可重复验证 | F3.1–F3.3 已合入；F3.4–F3.6 在草稿 PR #12，真实 Pages 预览浏览器、Keystone 权限和源码分发待完成 |
+| F3 | 离线与更新 | 增加静态缓存策略、版本清单、断网重启检查和旧资源清理 | 首次加载、断网重启、更新切换和失败恢复均可重复验证 | F3.1–F3.3 已合入；F3.4–F3.7 在草稿 PR #12，真实 Pages 预览浏览器、Keystone 权限和源码分发待完成 |
 | F4 | 付费权益 | 在 Keystone 或独立支付服务确定权益记录、同步、撤销和 webhook 幂等处理 | 付费能力由服务端计算，撤销后页面和受保护接口及时拒绝 | 等待支付系统接入 |
 | F5 | 实验扩展 | 设计 Zig、Rust、Linux 机制实验的固定工具链、资源预算和验收契约 | 每种语言都有固定 pack、Guest 资源限制、真实浏览器验收和许可证记录 | 后续研究 |
 
 当前开发优先级：完成 F3 对应源码闭包与合法预览验收，结合 F2 真实鉴权边界，再推进 F4 和 F5。Local-first 执行边界继续由 Unkernel Web Worker 承担，新增计划不能引入远程执行服务。
 
-当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 新提交的远端 CI 结果须按实际记录更新。
+当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 提交 `1940e99` 的常规 CI 与 Browser Runtime CI 均已通过；F3.7 新提交的检查以其实际记录为准。
 
 ## P0 约束
 
@@ -89,4 +89,12 @@ P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，�
 
 已补充固定 Emscripten、LLVM、Binaryen 与 Zig 归档和溯源文件。真实候选共 162 项源码输入，856217600 字节 tar，35 个 <=24 MiB 分块；完整重组、162 条内容复核、确定性重建、7 项分发测试、6 项 Node 测试、运行目录拒绝测试及完整隔离 HTTPS 回归通过（真实 Guest 5 次，25/25 检查）。绑定 PR #12 F3.5 正向 CI artifact 15351094589 的实际离线 Runtime 摘要。分发候选仅保存在隔离环境，未上传或发布。详见 [源码分发](docs/source-distribution.md)。
 
-下一步（F3.7）：核实 BusyBox 实际静态链接来源、剩余工具链/许可证闭包和完整对应源码审查；确认持久交付位置与保留策略。获得授权的 Access 预览浏览器验收与 Keystone 权限验证仍须完成。未通过前保持 PR 草稿、生产在线模式及既有 Access 策略。
+F3.6 的远端 CI 与 Browser Runtime 均通过（run 46366978107 / 46366978242）。
+
+## F3.7 源码闭包与发布预检（2026-11-30）
+
+已直接下载生产域三个 Wasm 文件，摘要均与固定 Unkernel 发布一致。使用 Zig 0.16.0、固定 APK 和头文件重新构建完整 Guest initramfs，1562712 字节与实际生产内嵌归档逐字节一致；kwbox、Vulkan ICD、VA-API 驱动均重新编译匹配，BusyBox 为原 APK 复用。Emscripten 6.0.13 与 virgl 固定源码补丁重建得到相同 virgl.mjs/virgl.wasm。36 个固定 Rust crate 支持完全离线 Naga 重编译，Wasm 导入导出一致，原版与重建版本各通过上游 130 项非 GPU 检查，二进制摘要不同，GPU 未测。
+
+新增独立只读发布预检：真实 F3.6 的 35 分块候选完整性再次通过，发布状态 BLOCKED。证据绑定索引与 Runtime 摘要，人工修改状态不能提升部分候选为批准发布。详见 [源码闭包与发布门禁](docs/source-release-gate.md)。
+
+剩余阻塞：BusyBox APK 的精确静态链接构建来源及完整对应源码/许可审核；所有者批准的持久源码交付与独立备份、真实接收者下载校验；合法 Access 预览、Keystone 权益端到端验收。保持 PR #12 草稿、生产在线构建及现有访问控制；不将本地预检或可复现性证据视为法律合规或正式发布批准。
