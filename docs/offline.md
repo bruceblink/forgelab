@@ -57,3 +57,21 @@ Actual Sprite test using the original positive CI artifact 15318913503 (Chrome f
 - Actual SIGKILL of a dedicated browser process group while a compiler chunk download is incomplete; offline restart of the same profile runs V1 successfully and online retry activates V2.
 
 The browser test exits nonzero on failed assertions. Its final PASS record includes all release IDs and distinct Worker SHA-256 values. It tests runtime resource version isolation, not different kernel or compiler versions. Real Pages preview, live Keystone auth, browser-specific storage eviction and production distribution/license obligations remain release gates. The default production build and deployment settings remain unchanged; production offline mode is not automatically enabled.
+
+
+## F3.4 — Pages preview compatibility (2026-11-30)
+
+Production main a1d1d08 and its positive Browser Runtime CI run 46359614614 passed; artifact 15349499073 (ZIP SHA-256 327afbfc9d45ec9916eba460611b32f0eead7812dbe22e26a2e1fdf3a6da2aa0) contained 38 verified files, 46,375,024 bytes. Live production HTTP probes showed / returned 200, /index.html returned 308 to /, and the runtime SDK and toolchain manifest returned 200. Pages serving rules also document HTML canonicalization: https://developers.cloudflare.com/pages/configuration/serving-pages/.
+
+The worker maps only the network request for the logical /index.html key to /. All other resources retain their exact paths, strict redirect rejection and SHA-256 verification. The preview hook finalizes the positive reference dist only when CF_PAGES=1 and CF_PAGES_BRANCH=preview/initial (the existing Pages build allowlist). It is a no-op for main and other branches. It audits a separate candidate before swapping the output directory; the final inventory remains outside the deployed resource tree. No test-only fixtures are published. No change to the Cloudflare project's build command, domain, production environment or preview Access policies is required.
+
+Local HTTPS regression:
+```sh
+# Linux with Chromium dependencies, OpenSSL and certutil (libnss3-tools).
+FORGELAB_TEST_HTTPS=1 bash tests/run-offline-regression.sh web/dist
+```
+This uses a short-lived CA trusted only by the disposable test browser HOME, with ordinary TLS certificate validation. The loopback server reproduces the Pages HTML redirect; unexpected redirects, bad headers, stale manifest, interrupted/corrupted downloads, quota exhaustion, multi-tab version pinning, rollback, cached resource corruption and SIGKILL recovery remain covered. It is not a real Cloudflare preview end-to-end test.
+
+Access boundary: Cloudflare currently has deny-everyone Access policies for both *.forgelab-11q.pages.dev and forgelab-11q.pages.dev; a real preview probe returned an Access login redirect. Preserve those policies. A protected Pages build can be stored, but browser acceptance at that URL is blocked. Do not enable the production Service Worker until the preview authentication/credentials path and live Keystone entitlement boundary have been verified. The static staging fetch uses credentials:omit; compatibility with a future authenticated Access preview must be evaluated explicitly, rather than assuming an authenticated top-level navigation suffices.
+
+Source-distribution audit remains open. See [F3.4 provenance and release gates](offline-preview.md). A protected build and a local TLS PASS do not establish public distribution compliance.

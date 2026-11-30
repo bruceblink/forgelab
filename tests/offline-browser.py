@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Linux isolated Chromium tests. Never use a production URL or browser profile."""
-import argparse, hashlib, http.server, json, mimetypes, pathlib, socket, tempfile, threading, time, os, signal, subprocess
+import argparse, hashlib, http.server, json, mimetypes, pathlib, socket, tempfile, threading, time, os, signal, subprocess, ssl
 from playwright.sync_api import sync_playwright, expect
 p=argparse.ArgumentParser()
 p.add_argument('--versions',required=True)
 p.add_argument('--chromium',required=True)
+p.add_argument('--tls-cert')
+p.add_argument('--tls-key')
 args=p.parse_args()
+assert bool(args.tls_cert)==bool(args.tls_key),'TLS certificate and key must be supplied together'
 root=pathlib.Path(args.versions)
 state={'version':'v1','fault':None,'requests':[],'offline':False}
 stall=threading.Event(); release_stall=threading.Event()
@@ -23,6 +26,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         state['requests'].append((v,path,fault))
         if state['offline']:
             self.connection.close();return
+        # Match Pages canonical HTML routing. Never follow redirects while staging.
+        if path=='/index.html':
+            self.send_response(308);self.send_header('Location','/');self.send_header('Content-Length','0');self.end_headers();return
+        if fault=='redirect-asset' and path=='/go-lab/part-01.bin':
+            self.send_response(307);self.send_header('Location','/go-lab/part-00.bin');self.send_header('Content-Length','0');self.end_headers();return
         directory=root/v
         if fault=='stale-manifest' and path=='/offline-manifest.json':directory=root/'v1'
         f=directory/(path.lstrip('/') or 'index.html')
@@ -33,7 +41,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if fault=='corrupt' and path=='/go-lab/part-01.bin':b=bytes([b[0]^1])+b[1:]
         self.send_response(200)
         for k,val in {'Content-Type':typ,'Content-Length':str(len(b)),'Cache-Control':'no-store','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','X-Content-Type-Options':'nosniff'}.items():
-            if fault=='bad-headers' and path=='/index.html' and k=='Cross-Origin-Embedder-Policy':continue
+            if fault=='bad-headers' and path=='/' and k=='Cross-Origin-Embedder-Policy':continue
             self.send_header(k,val)
         self.end_headers()
         try:
@@ -46,8 +54,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b)
         except (BrokenPipeError,ConnectionResetError,OSError):pass
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+if args.tls_cert:
+    tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);tls.load_cert_chain(args.tls_cert,args.tls_key)
+    server.socket=tls.wrap_socket(server.socket,server_side=True)
 threading.Thread(target=server.serve_forever,daemon=True).start()
-base=f'http://127.0.0.1:{server.server_port}'
+base=f'{"https" if args.tls_cert else "http"}://127.0.0.1:{server.server_port}'
 def log(event,**kw):print(json.dumps({'test':event,**kw},ensure_ascii=False),flush=True)
 def caches(page):return page.evaluate('caches.keys()')
 def tag(page):return page.locator('meta[name=forgelab-f3-test-tag]').get_attribute('content')
@@ -101,8 +112,13 @@ def activate(ctx,page,version):
 def offline(ctx,on):
     state['offline']=on;ctx.set_offline(on)
 def init(page):
+    state['requests'].clear()
     page.goto(base+'/');assert ready(page)=='v1'
     assert prefix+ids['v1'] in caches(page);check_worker(page,'v1')
+    assert not any(path=='/index.html' for _,path,_ in state['requests']), 'noncanonical network request'
+    assert page.evaluate('async()=> (await fetch("/index.html")).status')==200
+    assert not any(path=='/index.html' for _,path,_ in state['requests']), 'cache key not served locally'
+    log('canonical_html_route_verified',tls=bool(args.tls_cert))
     log('install_v1',caches=caches(page),isolation=page.evaluate('crossOriginIsolated'))
 def crash_case(pw):
     # A separate browser process group and profile; SIGKILL is confined to this test.
@@ -162,7 +178,7 @@ with sync_playwright() as pw:
         ctx=launch(profile);page=ctx.pages[0];init(page);ctx.close()
         state['offline']=True;ctx=launch(profile);ctx.set_offline(True);page=ctx.pages[0];page.goto(base+'/')
         assert ready(page)=='v1';log('cold_offline_restart',version='v1');run(page);offline(ctx,False)
-        for fault in ('interrupt','corrupt','stale-manifest','bad-headers'):
+        for fault in ('interrupt','corrupt','stale-manifest','bad-headers','redirect-asset'):
             update(page,'v2',fault,'redundant')
             assert tag(page)=='v1' and prefix+ids['v1'] in caches(page) and prefix+ids['v2'] not in caches(page)
             offline(ctx,True);page.reload();assert ready(page)=='v1';check_worker(page,'v1')
@@ -217,5 +233,5 @@ with sync_playwright() as pw:
         log('evicted_entry_fail_closed')
         ctx.close()
     crash_case(pw)
-log('PASS',ids=ids,worker_sha256=guest_hash,chromium=args.chromium)
+log('PASS',ids=ids,worker_sha256=guest_hash,chromium=args.chromium,tls=bool(args.tls_cert))
 server.shutdown()
