@@ -105,6 +105,20 @@ F3.6 的远端 CI 与 Browser Runtime 均通过（run 46366978107 / 46366978242�
 
 F3.7 CI 失败记录 run 46370442614 保留。隔离环境实际 HTTP 与 HTTPS 全量回归各通过一次；每次观察 5 个真实 Guest Worker 创建事件、5 次真实 Go 1.27.4 Guest 执行、25/25 验收检查，多标签页、故障恢复、配额及回退均通过。运行时代码未修改；opensource.txt 固定到已公开的生产提交实验源码，导致静态版本摘要变化，旧 F3.6 候选不重新绑定。当前 PR #12 仍保持草稿，最新提交的 CI 按实际结果核对；未开放 Pages 预览或启用生产离线模式。
 
+## Database Systems Lab（DBL）路线（2026-12-01）
+
+ForgeLab Issue #16 将数据库实验作为独立路线纳入本计划：go-sqldb 是唯一数据库实现与教学事实来源，ForgeLab 是 Local-first、Unkernel-only 的实验与证据工作台。DBL 不复制整库、不维护第二套数据库算法、不改变现有 errgroup 实验及 F1–F5 门禁。详细 DBL-0 审计基线见 [docs/database-systems-lab.md](docs/database-systems-lab.md)。
+
+| 里程碑 | 范围 | 验收状态 |
+|---|---|---|
+| DBL-0 | 固定 go-sqldb Stage 01–05 来源、标签、工具链、Runner Contract、许可证/源码分发证据和实验映射 | 进行中；只完成基线记录，未完成逐 Stage 证据闭包 |
+| DBL-1 | Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的最小 Unkernel ARM64 Guest 试点 | 未开始；必须先通过 DBL-0 门禁 |
+| DBL-2 | 依赖顺序完成 Stage 01–05，覆盖 Guest-local reopen、固定 fixtures、负向和资源/取消验收 | 未开始 |
+| DBL-3 | 受限可编辑实验设计与可行性验证，不扩展为通用 Go module builder | 未开始 |
+| DBL-4 | Stage 06 Secondary Index/Range 及后续阶段逐阶段对齐 | 等待 DBL-2 验收 |
+
+DBL 实验必须使用固定 immutable commit/tree、artifact manifest 与 SHA-256，真实浏览器 Guest 执行和独立 PR/CI/Rebase 工作流。原生 Go 1.27.4 test/race/vet 仅作开发基线，不能替代用户侧 Guest 验收。未运行的测试、未核验的许可证和未完成的源码分发审查不得标记为通过。
+
 ## Unkernel 0.3.0 源码候选包门禁迁移（2026-12-01）
 
 基于主线 0dc7381，在隔离环境真实复现 PR #13 P1 的 `kernel not covered by audit`。显式版本目录注册表绑定完整上游 tag 与内核 SHA-256，新版同时校验 21 个分发文件的完整清单；未审计版本、摘要不符、混用补充目录、缺失源码和负向产物均拒绝。历史 0.2.0 证据保留。使用 Go 1.27.4 构建本地参考产物并生成独立 162 项源码、35 分块候选包，归档成员及完整性验证通过；当前版本完整对应源码、许可证、上游重建及公开发布仍未通过。默认发布预检绑定新版证据，返回 BLOCKED。未推送、合并、发布或部署。详见 [源码分发迁移](docs/source-distribution.md#unkernel-030-source-candidate-migration-2026-12-01)。
