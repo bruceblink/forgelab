@@ -28,6 +28,7 @@ class SourceCandidateTests(unittest.TestCase):
         assets = {"index.html":b"<html/>","vendor/unkernel/unkernel.wasm":b"test kernel",
                   "go-lab/manifest.json":b"{}","runtime-assets/fixture.test":b"fixture",
                   "THIRD-PARTY-BROWSER.md":b"notices"}
+        assets["runtime-assets/manifest.json"] = self.fixture_manifest(assets)
         self.rows = [{"path":k,"size":len(v),"sha256":sc.sha(v)} for k,v in sorted(assets.items())]
         for k,v in assets.items(): self.write(k,v)
         m = sc.canonical({"format":1,"release":"test-release","build_mode":"reference","files":self.rows})
@@ -39,7 +40,10 @@ class SourceCandidateTests(unittest.TestCase):
         self.inv.write_bytes(sc.canonical({"format":1,"release":"test-release","build_mode":"reference",
             "files":rows,"file_count":len(rows),"total_bytes":sum(x["size"] for x in rows)}))
         self.catalog.write_bytes(sc.canonical({"format":1,"state":sc.STATE,"inputs":[self.source_row],
-            "unkernel":{"tag":"test-release","kernel_sha256":sc.sha(assets["vendor/unkernel/unkernel.wasm"])}}))
+            "unkernel":{"tag":"test-release","kernel_sha256":sc.sha(assets["vendor/unkernel/unkernel.wasm"]),
+                        "vendor_files_compared":1,"vendor_files":{"unkernel.wasm":{
+                            "bytes":len(assets["vendor/unkernel/unkernel.wasm"]),
+                            "sha256":sc.sha(assets["vendor/unkernel/unkernel.wasm"])}}}}))
     def write(self,k,v):
         p=self.dist/k; p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(v)
     def build(self,name="out"):
@@ -48,9 +52,16 @@ class SourceCandidateTests(unittest.TestCase):
         return out,r
     def check(self,out,r,archive=None):
         return sc.verify(out,r["index_sha256"],self.release,archive)
-    def write_runtime(self, release="test-release", build_mode="reference", replacements=None):
+    def fixture_manifest(self, assets, release="test-release", build_mode="reference", **overrides):
+        return sc.canonical({"experiment":"go-errgroup-cancellation","revision":"v1",
+            "arch":"linux/arm64","go":"go1.27.4","unkernel":release,"build_mode":build_mode,
+            "kernel_sha256":sc.sha(assets["vendor/unkernel/unkernel.wasm"]),
+            "artifact_sha256":sc.sha(assets["runtime-assets/fixture.test"]),**overrides})
+    def write_runtime(self, release="test-release", build_mode="reference", replacements=None, fixture_overrides=None):
         assets = {r["path"]:(self.dist/r["path"]).read_bytes() for r in self.rows}
         assets.update(replacements or {})
+        overrides = {"release":release,"build_mode":build_mode,**(fixture_overrides or {})}
+        assets["runtime-assets/manifest.json"] = self.fixture_manifest(assets, **overrides)
         for k,v in assets.items(): self.write(k,v)
         self.rows = [{"path":k,"size":len(v),"sha256":sc.sha(v)}
                      for k,v in sorted(assets.items())]
@@ -111,6 +122,39 @@ class SourceCandidateTests(unittest.TestCase):
         self.assertFalse((self.root/"out").exists())
         self.write_runtime(replacements={"vendor/unkernel/web.mjs":b"audited sdk","vendor/unkernel/extra.mjs":b"extra"})
         with self.assertRaisesRegex(ValueError,"vendor files not covered"):self.build()
+    def test_missing_vendor_inventory_fails_closed(self):
+        m=json.loads(self.catalog.read_bytes())
+        m["unkernel"].pop("vendor_files")
+        self.catalog.write_bytes(sc.canonical(m))
+        with self.assertRaisesRegex(ValueError,"invalid audited vendor inventory"):self.build()
+        self.assertFalse((self.root/"out").exists())
+
+    def test_historical_vendor_inventory_blocks_mixed_sdk(self):
+        m=json.loads(self.catalog.read_bytes())
+        upstream=m["unkernel"]
+        upstream["package_sha256"]="1"*64
+        files=upstream.pop("vendor_files")
+        files["web.mjs"]={"bytes":len(b"old sdk"),"sha256":sc.sha(b"old sdk")}
+        upstream["vendor_files_compared"]=len(files)
+        self.catalog.write_bytes(sc.canonical(m))
+        registry=self.root/"registry.json"
+        record={"format":1,"releases":{"test-release":[self.catalog.name]},
+                "historical_vendor_inventories":{"test-release":{
+                    "package_sha256":upstream["package_sha256"],
+                    "kernel_sha256":upstream["kernel_sha256"],"vendor_files":files}}}
+        registry.write_bytes(sc.canonical(record))
+        with patch.object(sc,"AUDITS",self.root),patch.object(sc,"REGISTRY",registry):
+            self.write_runtime(replacements={"vendor/unkernel/web.mjs":b"old sdk"})
+            sc.build(self.src,self.dist,self.inv,self.root/"legacy-good",4096)
+            self.write_runtime(replacements={"vendor/unkernel/web.mjs":b"new sdk"})
+            with self.assertRaisesRegex(ValueError,"vendor files not covered"):
+                sc.build(self.src,self.dist,self.inv,self.root/"legacy-mixed",4096)
+            self.assertFalse((self.root/"legacy-mixed").exists())
+            record["historical_vendor_inventories"]["test-release"]["package_sha256"]="2"*64
+            registry.write_bytes(sc.canonical(record))
+            with self.assertRaisesRegex(ValueError,"historical vendor inventory"):
+                sc.build(self.src,self.dist,self.inv,self.root/"wrong-legacy-binding",4096)
+
     def test_supplement_requires_exact_primary(self):
         supplemental=self.root/"supplemental.json"
         supplemental.write_bytes(sc.canonical({"format":1,"state":sc.STATE,"base_catalog":"other.json","inputs":[]}))
@@ -121,6 +165,23 @@ class SourceCandidateTests(unittest.TestCase):
         self.write_runtime(build_mode="negative_control")
         with self.assertRaisesRegex(ValueError,"not reference build"):self.build()
         self.assertFalse((self.root/"out").exists())
+    def test_outer_reference_cannot_override_negative_fixture(self):
+        self.write_runtime(fixture_overrides={"build_mode":"negative_control"})
+        with self.assertRaisesRegex(ValueError,"not reference fixture"):self.build()
+        self.assertFalse((self.root/"out").exists())
+
+    def test_fixture_manifest_binds_toolchain_and_runtime(self):
+        for overrides, message in [
+            ({"go":"go1.27.3"}, "fixture build identity mismatch"),
+            ({"unkernel":"wrong-release"}, "fixture manifest binding mismatch"),
+            ({"artifact_sha256":"0"*64}, "fixture manifest binding mismatch"),
+            ({"kernel_sha256":"0"*64}, "fixture manifest binding mismatch"),
+        ]:
+            with self.subTest(overrides=overrides):
+                self.write_runtime(fixture_overrides=overrides)
+                with self.assertRaisesRegex(ValueError,message):self.build()
+                self.assertFalse((self.root/"out").exists())
+
     def test_roundtrip_and_determinism(self):
         out,r=self.build();out2,r2=self.build("again")
         self.assertEqual(r,r2)

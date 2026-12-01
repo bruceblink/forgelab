@@ -70,9 +70,14 @@ def checked_file(root, row, size_key="bytes"):
                  "upstream digest mismatch: " + row["path"])
     return p
 
-def select_catalogs(release):
+def read_registry():
     registry = json.loads(REGISTRY.read_bytes())
     need(registry["format"] == 1, "unexpected catalog registry format")
+    return registry
+
+def select_catalogs(release, registry=None):
+    if registry is None:
+        registry = read_registry()
     names = registry["releases"].get(release)
     need(isinstance(names, list) and names, "kernel not covered by audit")
     need(all(valid_path(name) and "/" not in name for name in names),
@@ -135,6 +140,18 @@ def verify_runtime(dist, inventory):
     worker = file_at(dist, "offline-sw.js").read_bytes()
     need(("const ID='"+release+"'").encode() in worker, "worker release mismatch")
     need("THIRD-PARTY-BROWSER.md" in browser, "browser notices missing")
+    # Do not rely on the outer inventories to label a negative-control
+    # fixture as reference or claim a different upstream runtime/toolchain.
+    fixture_manifest = json.loads(file_at(dist, "runtime-assets/manifest.json").read_bytes())
+    need(fixture_manifest.get("build_mode") == "reference", "not reference fixture")
+    need(fixture_manifest.get("experiment") == "go-errgroup-cancellation" and
+         fixture_manifest.get("revision") == "v1" and
+         fixture_manifest.get("arch") == "linux/arm64" and
+         fixture_manifest.get("go") == "go1.27.4", "fixture build identity mismatch")
+    need(fixture_manifest.get("unkernel") == inv["release"] and
+         fixture_manifest.get("kernel_sha256") == rows["vendor/unkernel/unkernel.wasm"]["sha256"] and
+         fixture_manifest.get("artifact_sha256") == rows["runtime-assets/fixture.test"]["sha256"],
+         "fixture manifest binding mismatch")
     return {
         "release_id": release, "runtime_inventory_sha256": sha(inv_bytes),
         "worker_sha256": sha(worker), "unkernel_release": inv["release"],
@@ -212,25 +229,34 @@ def build(source, dist, inventory, out, cap=CAP, catalogs=None):
                                     for x in (source, dist, inventory, out))
     separate(out, source, dist, (ROOT / "web").resolve())
     binding, runtime = verify_runtime(dist, inventory)
+    registry = None
     if catalogs is None:
-        catalogs = select_catalogs(binding["unkernel_release"])
+        registry = read_registry()
+        catalogs = select_catalogs(binding["unkernel_release"], registry)
     rows, evidence = read_catalogs(catalogs)
     # Bind to the audited upstream kernel and release, not merely a plausible manifest.
     upstream = json.loads(evidence[catalogs[0].name])["unkernel"]
     need(binding["unkernel_release"] == upstream["tag"] and
          binding["kernel_sha256"] == upstream["kernel_sha256"], "kernel not covered by audit")
-    # New audits bind every distributed Unkernel object, not only the kernel.
-    # The historical 0.2.0 catalog predates this inventory; retain its exact semantics.
-    if "vendor_files" in upstream:
-        audited = upstream["vendor_files"]
-        need(isinstance(audited, dict) and bool(audited) and
-             upstream["vendor_files_compared"] == len(audited), "invalid audited vendor inventory")
-        actual = {
-            r["path"].removeprefix("vendor/unkernel/"): {"bytes": r["size"], "sha256": r["sha256"]}
-            for r in json.loads(runtime["runtime-inventory.json"])["files"]
-            if r["path"].startswith("vendor/unkernel/")
-        }
-        need(actual == audited, "vendor files not covered by audit")
+    # Every release must bind all distributed objects. The separately
+    # reverified legacy inventory lives in the registry so its original
+    # catalog and deterministic archive bytes do not need to change.
+    audited = upstream.get("vendor_files")
+    if audited is None and registry is not None:
+        historical = registry.get("historical_vendor_inventories", {}).get(upstream["tag"])
+        need(isinstance(historical, dict) and
+             historical["package_sha256"] == upstream["package_sha256"] and
+             historical["kernel_sha256"] == upstream["kernel_sha256"],
+             "missing or mismatched historical vendor inventory")
+        audited = historical["vendor_files"]
+    need(isinstance(audited, dict) and bool(audited) and
+         upstream.get("vendor_files_compared") == len(audited), "invalid audited vendor inventory")
+    actual = {
+        r["path"].removeprefix("vendor/unkernel/"): {"bytes": r["size"], "sha256": r["sha256"]}
+        for r in json.loads(runtime["runtime-inventory.json"])["files"]
+        if r["path"].startswith("vendor/unkernel/")
+    }
+    need(actual == audited, "vendor files not covered by audit")
     for row in rows.values():
         checked_file(source, row)
     staging = pathlib.Path(tempfile.mkdtemp(prefix=".source-candidate-", dir=out.parent))
