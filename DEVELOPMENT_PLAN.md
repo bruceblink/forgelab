@@ -37,7 +37,7 @@
 
 | 顺序 | 目标 | 具体工作 | 验收条件 | 状态 |
 |---|---|---|---|---|
-| F1 | 发布一致性 | 使用固定正向构建包、inventory 和 Pages 自动部署，核对提交、资源摘要、COOP/COEP、Wasm MIME 和 `crossOriginIsolated` | `https://lab.likanug.top` 与提交资源一致，生产回滚点可识别 | pnpm CI 与 Cloudflare 构建修复已验证；生产 `a1d1d08` 已部署并通过真实 Guest；源码分发门槛仍开放 |
+| F1 | 发布一致性 | 使用固定正向构建包、inventory 和 Pages 自动部署，核对提交、资源摘要、COOP/COEP、Wasm MIME 和 `crossOriginIsolated` | `https://lab.likanug.top` 与提交资源一致，生产回滚点可识别 | pnpm CI 与 Cloudflare 构建修复已验证；已合并主线 `8089652` 包含 Unkernel 0.3.0 升级，但当前生产仍部署 `a1d1d08`；源码分发门槛仍开放 |
 | F2 | Keystone 生产鉴权 | 使用 `dash.likanug.top` session bridge 完成登录、刷新、注销、能力读取和管理员页面门控 | 真实浏览器完成 Guest、登录用户、管理员路径，服务端能力和前端状态一致 | 代码已完成，生产端到端登录待复核 |
 | F3 | 离线与更新 | 增加静态缓存策略、版本清单、断网重启检查和旧资源清理 | 首次加载、断网重启、更新切换和失败恢复均可重复验证 | F3.1–F3.3 已合入；F3.4–F3.7 在草稿 PR #12，真实 Pages 预览浏览器、Keystone 权限和源码分发待完成 |
 | F4 | 付费权益 | 在 Keystone 或独立支付服务确定权益记录、同步、撤销和 webhook 幂等处理 | 付费能力由服务端计算，撤销后页面和受保护接口及时拒绝 | 等待支付系统接入 |
@@ -45,7 +45,7 @@
 
 当前开发优先级：完成 F3 对应源码闭包与合法预览验收，结合 F2 真实鉴权边界，再推进 F4 和 F5。Local-first 执行边界继续由 Unkernel Web Worker 承担，新增计划不能引入远程执行服务。
 
-当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 提交 `1940e99` 的常规 CI 与 Browser Runtime CI 均已通过；F3.7 提交 `6ee872b` 的常规 CI 通过，但 Browser Runtime 正向离线回归在多标签页用例中失败：running 状态先于 Playwright Worker 创建通知，立即读取 page.workers 的断言存在竞态；负向矩阵通过。后续提交改为点击前订阅实际 Guest Worker 创建事件，并保留 Worker 存活、版本标记和终止检查。
+当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。已合并主线 `8089652` 的 Unkernel 0.3.0 升级尚未部署到生产；历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 提交 `1940e99` 的常规 CI 与 Browser Runtime CI 均已通过；F3.7 提交 `6ee872b` 的常规 CI 通过，但 Browser Runtime 正向离线回归在多标签页用例中失败：running 状态先于 Playwright Worker 创建通知，立即读取 page.workers 的断言存在竞态；负向矩阵通过。后续提交改为点击前订阅实际 Guest Worker 创建事件，并保留 Worker 存活、版本标记和终止检查。
 
 ## P0 约束
 
