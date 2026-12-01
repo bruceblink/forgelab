@@ -67,6 +67,15 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 5. 现有源码分发、离线和 F2/F3 工作流的冲突清单；DBL 不得替换、放宽或重复这些门禁。
 6. DBL-1 的真实浏览器验收矩阵和资源/时间测量方案，区分 Guest-local reopen、fresh Guest fixture recovery 和宿主物理崩溃耐久性。
 
+## 已完成的 Stage 01–05 远端证据核对
+
+截至 2026-12-01，已对五个冻结 tag 逐项执行 GitHub 内容读取：
+
+- Stage 01–05 的 tag ref 均可解析到 DBL-0 表中的固定 commit SHA；这些 SHA 是当前远端观测值，实验仍需将 commit/tree 写入 artifact manifest，并在执行前重新校验 ref 未漂移。
+- 五个冻结 tag 的 `go.mod` 均声明 Go 1.27 与 `toolchain go1.27.4`；五个冻结 tag 均没有 `go.sum`，当前未发现第三方 Go module 依赖。
+- 五个冻结 tag 的 `LICENSE` 路径均返回 404。项目级 MIT 许可证后来通过 go-sqldb PR #24 合并到主线（`513ba4e`），但不会追溯修改冻结 tag；因此 DBL artifact 必须单独携带许可证 provenance，不能把当前 main 的 LICENSE 当作冻结 tag 内含文件。
+- 上述内容读取是远端静态证据，不等价于 Go 1.27.4 的本地 `test`、`race`、`vet`，也不等价于 Unkernel Guest 验收。
+
 ## 当前未解决问题
 
 - 已通过 git ls-remote 核对 Stage 01–05 标签 SHA；Stage 01–04 仍需逐项补齐不可变 commit/tree provenance、许可证文件和完整依赖闭包。Stage 05 的项目级 MIT 已在 go-sqldb PR #24（合并提交 `513ba4e`）生效；第三方依赖闭包仍需逐项审计。
