@@ -102,9 +102,9 @@ def assess(record_path, index_path, evidence_path, candidate_directory=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--record",type=pathlib.Path,default=AUDITS/"f37-offline-release-gate.json")
-    p.add_argument("--index",type=pathlib.Path,default=AUDITS/"f36-source-candidate.index.json")
-    p.add_argument("--evidence",type=pathlib.Path,default=AUDITS/"source-closure-f37-20261130.json")
+    p.add_argument("--record",type=pathlib.Path,default=AUDITS/"offline-release-gate-unkernel-v0.3.0-261129-61519ce-20261201.json")
+    p.add_argument("--index",type=pathlib.Path,default=AUDITS/"source-candidate-unkernel-v0.3.0-261129-61519ce-20261201.index.json")
+    p.add_argument("--evidence",type=pathlib.Path,default=AUDITS/"source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json")
     p.add_argument("--candidate-directory",type=pathlib.Path)
     a = p.parse_args()
     try:

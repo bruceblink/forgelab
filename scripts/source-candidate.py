@@ -16,10 +16,8 @@ import tarfile
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CATALOGS = (
-    ROOT / "docs/audits/source-provenance-20261130.json",
-    ROOT / "docs/audits/source-provenance-f36-20261130.json",
-)
+AUDITS = ROOT / "docs/audits"
+REGISTRY = AUDITS / "source-provenance-catalogs.json"
 STATE = "PARTIAL_SOURCE_CANDIDATE_NOT_PUBLICATION_APPROVAL"
 INDEX = "source-candidate.index.json"
 CAP = 24 * 1024 * 1024
@@ -72,13 +70,29 @@ def checked_file(root, row, size_key="bytes"):
                  "upstream digest mismatch: " + row["path"])
     return p
 
-def read_catalogs(paths=CATALOGS):
+def select_catalogs(release):
+    registry = json.loads(REGISTRY.read_bytes())
+    need(registry["format"] == 1, "unexpected catalog registry format")
+    names = registry["releases"].get(release)
+    need(isinstance(names, list) and names, "kernel not covered by audit")
+    need(all(valid_path(name) and "/" not in name for name in names),
+         "invalid catalog name")
+    need(len(names) == len(set(names)), "duplicate catalog")
+    return tuple(file_at(AUDITS.resolve(), name) for name in names)
+
+def read_catalogs(paths):
     rows, evidence = {}, {}
-    for path in paths:
+    need(bool(paths), "missing source catalogs")
+    for i, path in enumerate(paths):
         b = path.read_bytes()
         m = json.loads(b)
         need(m["format"] == 1 and m["state"] == STATE, "unexpected catalog state")
         need(valid_path(path.name) and path.name not in evidence, "duplicate catalog")
+        if i == 0:
+            need("unkernel" in m and "base_catalog" not in m, "invalid primary catalog")
+        else:
+            need(m.get("base_catalog") == paths[0].name and "unkernel" not in m,
+                 "supplemental catalog not bound to primary")
         evidence[path.name] = b
         for row in m["inputs"]:
             name = row["path"]
@@ -193,16 +207,30 @@ def separate(out, *roots):
     need(not out.exists() and not out.is_symlink(), "output already exists")
     need(out.parent.is_dir(), "output parent missing")
 
-def build(source, dist, inventory, out, cap=CAP, catalogs=CATALOGS):
+def build(source, dist, inventory, out, cap=CAP, catalogs=None):
     source, dist, inventory, out = (pathlib.Path(x).resolve()
                                     for x in (source, dist, inventory, out))
     separate(out, source, dist, (ROOT / "web").resolve())
-    rows, evidence = read_catalogs(catalogs)
     binding, runtime = verify_runtime(dist, inventory)
+    if catalogs is None:
+        catalogs = select_catalogs(binding["unkernel_release"])
+    rows, evidence = read_catalogs(catalogs)
     # Bind to the audited upstream kernel and release, not merely a plausible manifest.
     upstream = json.loads(evidence[catalogs[0].name])["unkernel"]
     need(binding["unkernel_release"] == upstream["tag"] and
          binding["kernel_sha256"] == upstream["kernel_sha256"], "kernel not covered by audit")
+    # New audits bind every distributed Unkernel object, not only the kernel.
+    # The historical 0.2.0 catalog predates this inventory; retain its exact semantics.
+    if "vendor_files" in upstream:
+        audited = upstream["vendor_files"]
+        need(isinstance(audited, dict) and bool(audited) and
+             upstream["vendor_files_compared"] == len(audited), "invalid audited vendor inventory")
+        actual = {
+            r["path"].removeprefix("vendor/unkernel/"): {"bytes": r["size"], "sha256": r["sha256"]}
+            for r in json.loads(runtime["runtime-inventory.json"])["files"]
+            if r["path"].startswith("vendor/unkernel/")
+        }
+        need(actual == audited, "vendor files not covered by audit")
     for row in rows.values():
         checked_file(source, row)
     staging = pathlib.Path(tempfile.mkdtemp(prefix=".source-candidate-", dir=out.parent))

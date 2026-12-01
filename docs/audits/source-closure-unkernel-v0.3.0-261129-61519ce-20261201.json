@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "format": 1,
+  "limitations": {
+    "busybox_source_rebuild": false,
+    "complete_corresponding_source_review": false,
+    "complete_notice_review": false,
+    "linux_checksum_signature_verified": false,
+    "linux_kernel_full_rebuild": false,
+    "live_keystone_test": false,
+    "live_pages_preview_test": false,
+    "public_source_delivery_verified": false,
+    "publication_approved": false
+  },
+  "main_commit": "0dc738167604fbcf8cf0b0d01bbdb37b1e983fdc",
+  "observations": {
+    "candidate_archive_reassembled_and_members_verified": true,
+    "old_rebuild_evidence_applies_to_new_runtime": false,
+    "source_inputs_reverified": 162,
+    "vendor_files_compared": 21
+  },
+  "provenance_catalog": "source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json",
+  "provenance_catalog_sha256": "2e45fad26c7e3ef7bc0b5537050d6fbb6d720715ea9371df052a175b83ce0edc",
+  "source_candidate_archive_sha256": "d33cd1d31015112948e4f35bd498d674b31906b88c37a71c9397f4d941ff502b",
+  "source_candidate_index_sha256": "67f2dd4b5e6d9c5e194774982d82a0b4db68efe1c73d9e6e7d627ef4aef684eb",
+  "source_candidate_release_id": "502d0b4809c0be9cf47dd4da609014f16224411b68434db060736fe6716321ad",
+  "state": "PARTIAL_SOURCE_CLOSURE",
+  "upstream_commit": "61519ce4e5ce3a34fe06d72844a40dbe188673da",
+  "upstream_tag": "v0.3.0-261129-61519ce"
+}

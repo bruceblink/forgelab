@@ -1,0 +1,1824 @@
+{
+  "checks": {
+    "browser_notice_sha256": "910375881080fcd31552c3f7aeb3cfa45297298713b1ecc79775f1bce6cc9f00",
+    "busybox_embedded_matches_historical_audited_binary": true,
+    "complete_notice_review": false,
+    "corresponding_source_review_complete": false,
+    "exact_busybox_static_link_provenance_complete": false,
+    "full_rebuild": false,
+    "linux_checksum_signature_verified": false,
+    "linux_patches_applied": null,
+    "publication_approved": false,
+    "virgl_patches_applied": null
+  },
+  "comparison": {
+    "build_input_files": {
+      ".github/workflows/release.yml": {
+        "new_sha256": "7d2325cc4f51ca674a1291ef5d83af2cd0dcdb83218fd53547eea2d01dd2f721",
+        "old_sha256": "6d624cb1bf6b145f3294d24b3b9ef346657211ad49850826a083ad7ac96f0437"
+      },
+      "LICENSE": {
+        "new_sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c",
+        "old_sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+      },
+      "LICENSE-MIT": {
+        "new_sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e",
+        "old_sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e"
+      },
+      "THIRD-PARTY.md": {
+        "new_sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4",
+        "old_sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4"
+      },
+      "build.config.ts": {
+        "new_sha256": "a6c850e3136b05674f416aecf06df2c77200ba23efbe5453765bd4019bfef63a",
+        "old_sha256": "4408f09a498dbdcadcc62d667d6b297a846e8e98d167c0c3542bc6d3690793cf"
+      },
+      "build.zig": {
+        "new_sha256": "954a3a6ad7780c2486bb2fc7aef0aad3d85a35190e73d48661db144c92f74d0b",
+        "old_sha256": "954a3a6ad7780c2486bb2fc7aef0aad3d85a35190e73d48661db144c92f74d0b"
+      },
+      "build.zig.zon": {
+        "new_sha256": "a242818abeedd721de6be7d368819f700b55a136003f157b28b05cc2ef2994b5",
+        "old_sha256": "a242818abeedd721de6be7d368819f700b55a136003f157b28b05cc2ef2994b5"
+      },
+      "gl/wasm/build.sh": {
+        "new_sha256": "380b457453ffee3cdfd5327a0b5f01660c9ee371ba99b1fd884b50c02a1ad2d9",
+        "old_sha256": "380b457453ffee3cdfd5327a0b5f01660c9ee371ba99b1fd884b50c02a1ad2d9"
+      },
+      "gl/wasm/pins.sh": {
+        "new_sha256": "870081d8893736ed0c1d267de0a99bced1d7d6fca1ecf5c9b4d11a0a78cbf239",
+        "old_sha256": "870081d8893736ed0c1d267de0a99bced1d7d6fca1ecf5c9b4d11a0a78cbf239"
+      },
+      "guest/base/build.sh": {
+        "new_sha256": "094b7ae677481f86ee5c43c5159c3d5c453097052b2d11782868a724d47102cc",
+        "old_sha256": "fb2e484c68ba7751dee7504597519566667d40a4a718759952ee7774e755106f"
+      },
+      "guest/base/pins.sh": {
+        "new_sha256": "9faf61fcc08ef58a81615c96b6bdfc9425b0938c2608f1b02de5393e815c757e",
+        "old_sha256": "9faf61fcc08ef58a81615c96b6bdfc9425b0938c2608f1b02de5393e815c757e"
+      },
+      "guest/distro/alpine/pins.sh": {
+        "new_sha256": "4aa0acded3317dede2a76b65eaabb0ddcbe726d8b5f6d8bf03df9a6b9a2993e1",
+        "old_sha256": "4aa0acded3317dede2a76b65eaabb0ddcbe726d8b5f6d8bf03df9a6b9a2993e1"
+      },
+      "guest/distro/debian/build.sh": {
+        "new_sha256": "635db23a1ad63092acf0ce8f8f88da8e4fd680809e67077a171f387ab19cb054",
+        "old_sha256": "e3717e919ef1265c3b799a204a15d1aaa2cc757d26ed65065ec4e1163da099ce"
+      },
+      "guest/distro/debian/pins.sh": {
+        "new_sha256": "6238bc5fd9129328368315cd9da7f04cea1c86a8b421bc98903b28de325233c1",
+        "old_sha256": "6238bc5fd9129328368315cd9da7f04cea1c86a8b421bc98903b28de325233c1"
+      },
+      "guest/tools/pins.sh": {
+        "new_sha256": "bd8d3dd162cfe0e46bd3df88b11a5f68f66b5d4bac93ba509c06e8dee6f988f1",
+        "old_sha256": "bd8d3dd162cfe0e46bd3df88b11a5f68f66b5d4bac93ba509c06e8dee6f988f1"
+      },
+      "kernel/build.sh": {
+        "new_sha256": "1779e3ac14289e64c921ea46e0c8da3d9d27e9b54dfd716ac0742c21a7acc6f5",
+        "old_sha256": "0b22c7f1c85320f6bb2aafc7d60c83a99db049eaa0de2f4f7412c25b992b96ac"
+      },
+      "package.json": {
+        "new_sha256": "54e3a62eb911c2c19d86ce37bda30be73e6d435dab74e0c549e68b03b06b970f",
+        "old_sha256": "2c1455c0a90780a140872506a83f3aa7cb109fac29fc5a9b8c8f227967f9b764"
+      },
+      "pnpm-lock.yaml": {
+        "new_sha256": "88eaad485346206547ab78dbd5703bf6d30c2452f2364887d3dfc597f5af1665",
+        "old_sha256": "88eaad485346206547ab78dbd5703bf6d30c2452f2364887d3dfc597f5af1665"
+      },
+      "setup.sh": {
+        "new_sha256": "9d99e352c06b8534ca3cdaa2d7098582980cc61cf26bbc8226bfda553cc3f03c",
+        "old_sha256": "9d99e352c06b8534ca3cdaa2d7098582980cc61cf26bbc8226bfda553cc3f03c"
+      },
+      "va/build.sh": {
+        "new_sha256": "b33971363b72ad6d31f419b49cacac0d54a0ccdb203af2f0c45f5e8d1ec8393f",
+        "old_sha256": "b33971363b72ad6d31f419b49cacac0d54a0ccdb203af2f0c45f5e8d1ec8393f"
+      },
+      "va/pins.sh": {
+        "new_sha256": "216c35ccda59640132e68cffaad469ab4b6f84f342086c84c5bef462ef37c222",
+        "old_sha256": "216c35ccda59640132e68cffaad469ab4b6f84f342086c84c5bef462ef37c222"
+      },
+      "vk/naga/Cargo.lock": {
+        "new_sha256": "e3f817f8c22b47a430385a7cf324665cf72fd30db4024a1cbfbde4224f1e03c4",
+        "old_sha256": "e3f817f8c22b47a430385a7cf324665cf72fd30db4024a1cbfbde4224f1e03c4"
+      },
+      "vk/naga/Cargo.toml": {
+        "new_sha256": "c5d4a984112a80e1656e75ecfac0975a4321394a43344ef8fbd5839366215023",
+        "old_sha256": "c5d4a984112a80e1656e75ecfac0975a4321394a43344ef8fbd5839366215023"
+      },
+      "vk/naga/build.sh": {
+        "new_sha256": "42d50d24cf1e380f2ca6229f6a5d01367c5c3302e546ce3b6631238a5234f360",
+        "old_sha256": "42d50d24cf1e380f2ca6229f6a5d01367c5c3302e546ce3b6631238a5234f360"
+      },
+      "vk/pins.sh": {
+        "new_sha256": "684435d049eb2bb53f05d1b9db9efba7f804d227ca8400d4089dd00f73970936",
+        "old_sha256": "684435d049eb2bb53f05d1b9db9efba7f804d227ca8400d4089dd00f73970936"
+      }
+    },
+    "changed_paths": 440,
+    "initramfs_changed_regular_files": [
+      "kw/layer/etc/profile.d/kw-gl.sh",
+      "kw/layer/usr/bin/kwbox",
+      "kw/layer/usr/lib/aarch64-linux-gnu/dri/kw_drv_video.so",
+      "kw/layer/usr/lib/kw-base",
+      "kw/layer/usr/lib/kw/libvulkan_kw.so",
+      "kw/layer/usr/lib/kw/rc"
+    ],
+    "initramfs_new_sha256": "83437cff093d9c5b0ec245047b5819dbc0bd00babe8ab430243117a8ff1a0d23",
+    "initramfs_old_sha256": "b8d93c20ec55decdae6ce6103d393c9278eb76d75936b95967f3c71a052bef1d",
+    "new_linux_patches": 38,
+    "new_source_archive_members_compared": 1107,
+    "new_virgl_patches": 21,
+    "old_linux_patches": 56,
+    "old_virgl_patches": 20,
+    "previous_commit": "3b71fa5637821e8db851a5cd63a7899c9eefe0c3",
+    "reverified_reused_inputs": 161
+  },
+  "date": "2026-12-01",
+  "forgelab_reference_commit": "0dc738167604fbcf8cf0b0d01bbdb37b1e983fdc",
+  "format": 1,
+  "historical_catalogs": {
+    "source-provenance-20261130.json": "95d4f0734ae22fe11151d8883485035f52c66ac48811c2c372a3ff1f999496d2",
+    "source-provenance-f36-20261130.json": "3140c8c18a0f6dfd4b1f1d0a9c0bc4d7b4a3b10102f8202d87d6d55c0da28236"
+  },
+  "initramfs_regular_files": {
+    "bin/busybox": [
+      1116408,
+      "999cb969d09093a71716cfc747bb53cdada3f332c05eb5046c56e0f66a4d6d22"
+    ],
+    "etc/group": [
+      19,
+      "a9a579ce3fc0bf6fb139edb2b2ca9153a8b32343b5ecd852adb9501ffb847472"
+    ],
+    "etc/inittab": [
+      193,
+      "a8b2cec8e5b89d8b4532668c459f40d0552df7983614eef045f019157fb9896d"
+    ],
+    "etc/passwd": [
+      30,
+      "79492b90d473e2387338ef1518dfbceb9e3392ae5740235a6696621e42218efa"
+    ],
+    "etc/profile": [
+      208,
+      "d6ad41a04c5048b655ef5eb1dd5129e845d2fa5f377e266cae3ee8412718c7d9"
+    ],
+    "etc/securetty": [
+      5,
+      "8470318f708b5c8efea410da1eb3d1fba69289a910dee05b147a46ae50d0bae2"
+    ],
+    "init": [
+      7060,
+      "4ee48bef981285e5ef5af608df4e12c9c9d7895a1384fcc4d2452f4ac4c81ebe"
+    ],
+    "kw/layer/etc/X11/kw-kms.conf": [
+      285,
+      "c0058bef214401a1973353f06fca7098a8aa5ea2e2c75759748e5ca7a08ed2bc"
+    ],
+    "kw/layer/etc/X11/xorg.conf.d/10-kw-fb.conf": [
+      129,
+      "9a101acc57ac731f7174492206b8e57eabd9dd9a21b1c2b6f92e6c758bf274b6"
+    ],
+    "kw/layer/etc/X11/xorg.conf.d/20-kw-input.conf": [
+      448,
+      "d88978cbb2d2782a521a3760b45731c115f753b38cbebfe8427e589723d73077"
+    ],
+    "kw/layer/etc/chromium.d/kw-wayland": [
+      666,
+      "5faf44c56bd4d5dd8aca7154793f1583527df27327ae3047f7eced6079e66034"
+    ],
+    "kw/layer/etc/gtk-3.0/settings.ini": [
+      47,
+      "ce67c56911f9a6dcda96379e3b79202ca7311e6166a6871ec961382bf46cf205"
+    ],
+    "kw/layer/etc/gtk-4.0/settings.ini": [
+      47,
+      "ce67c56911f9a6dcda96379e3b79202ca7311e6166a6871ec961382bf46cf205"
+    ],
+    "kw/layer/etc/profile.d/kw-gl.sh": [
+      360,
+      "43d8486e442a492274bfb18574c891b56a10c2ba064b97408d1f9c2869cdb7de"
+    ],
+    "kw/layer/etc/profile.d/kw-path.sh": [
+      353,
+      "dee4a5c549de333a76b1825b5ded79efade0f9592b86ad3057f25f81b984011a"
+    ],
+    "kw/layer/etc/profile.d/kw-term.sh": [
+      65,
+      "7af7c66cae8bb285759ab864049f3fb9acca31b4187d88fe61477288a3596050"
+    ],
+    "kw/layer/etc/profile.d/kw-wayland.sh": [
+      2120,
+      "552b2edca7a49f6705ab5a84fc2572919b7173160cd25f619c821175b46e3fd6"
+    ],
+    "kw/layer/usr/bin/kwbox": [
+      173056,
+      "8908fcc11d49ef19992dbadcbc5a1c92be744c3af81d85748d2653bbfcfc1f4c"
+    ],
+    "kw/layer/usr/lib/aarch64-linux-gnu/dri/kw_drv_video.so": [
+      61640,
+      "6e8ed3f6bccbf333a4c273ec79a9a1998561ef3f38ac3abf84f05af0e85e8ac3"
+    ],
+    "kw/layer/usr/lib/kw-base": [
+      22,
+      "24b91b3d20cfba7778379f83c8016bb848ce34bee5073c6090b6884a13747183"
+    ],
+    "kw/layer/usr/lib/kw/bin/wland": [
+      12116,
+      "744556e6b2e92ee187d430ea0cc3166b9544d4264e2e8a2da681010930d8cfbc"
+    ],
+    "kw/layer/usr/lib/kw/data-stop": [
+      553,
+      "2372f9a44b0b2884b5a2c8167c34aca04c1e7a6351c16c086808212de6177be4"
+    ],
+    "kw/layer/usr/lib/kw/libvulkan_kw.so": [
+      149144,
+      "1716f2ba9b6b48a7263b1e3c8c8703cf3f0a19dd6501f90d8e1d60a4714102f0"
+    ],
+    "kw/layer/usr/lib/kw/net": [
+      639,
+      "eedba0bd3d09d8af3eee0208f7cd485f1f6a801441a3d627fb84ff7e4273066f"
+    ],
+    "kw/layer/usr/lib/kw/rc": [
+      2182,
+      "7a4b433e2dcae9459a2425889b0ac998f43f7fd3c43ff25c97e3364ae5d31484"
+    ],
+    "kw/layer/usr/lib/kw/shim": [
+      17222,
+      "8845a87dca26db0a0a473726fecebc0fce0b83437f2dd6a4a0a0a7e23584e065"
+    ],
+    "kw/layer/usr/lib/kw/shrc": [
+      176,
+      "025360773df6b80ef907e5fab7b55d6ff3280abfe8c63ed7a2333bd499a3e8c8"
+    ],
+    "kw/layer/usr/lib/kw/shutdown": [
+      390,
+      "4bd6e9e473c98897a460a4c64faeb8001cf186dbeca0cc0f75e54f6f9469f416"
+    ],
+    "kw/layer/usr/lib/kw/udhcpc": [
+      583,
+      "a94e7f6cd41d8e2d565707d8cf181cd0bc64535041b1ecba7c2c860e58238bdd"
+    ],
+    "kw/layer/usr/lib/kw/welcome": [
+      482,
+      "d0dbcb78899ed0af434c4cb2db06ca5992cb17597d06eb792cc11cf9fd12d1fe"
+    ],
+    "kw/layer/usr/local/bin/Xwayland": [
+      1781,
+      "f059cdd2808f08466fc198f99c31cea934474731f4a40836923a87aec68d3af1"
+    ],
+    "kw/layer/usr/sbin/kw-overlay": [
+      3361,
+      "746015c60195653f2f7ecc074da0ac772065ddf45112accf5958c03de317d958"
+    ],
+    "kw/layer/usr/share/licenses/unkernel": [
+      1577,
+      "69987cc4c050372654abd6da708b8cfa2b090a19e60c1e957f9d465e29f716a3"
+    ],
+    "kw/layer/usr/share/vulkan/icd.d/kw_icd.json": [
+      147,
+      "e16448da5305f08751435c3ea069e104b3d668fe66f7d80da950b0de7c0ab4b7"
+    ],
+    "kw/lib/sysinit": [
+      337,
+      "e2851ba345f565a91f62fc54190dbc4192d02dc46b25e0731c6f82843c374334"
+    ]
+  },
+  "inputs": [
+    {
+      "algorithm": "sha512",
+      "bytes": 2565764,
+      "expected": "ad8fd06f082699774f990a53d7a73b189ed404fe0a2166aff13eae4d9d8ee5c9239493befe949c98801fe7897520dbff3ed0224faa7205854ce4fa975e18467e",
+      "path": "busybox/busybox-1.37.0.tar.bz2",
+      "sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+      "status": "verified",
+      "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3158,
+      "expected": "b148e37fc23d65ac011fa85142fcd645a55171593e889a86743b1557d9be05b6c39e8d0a798a536dfa29d17f71d6fb0b422f031128415b07ddec3c209ce93814",
+      "path": "busybox/0001-wget-add-header-Accept.patch",
+      "sha256": "0edc53c34e0b7f82efb4010ac417c42c182890088f83944f1fb557ba5826968b",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-wget-add-header-Accept.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 789,
+      "expected": "c725043253cae924b989cfba739d024b172b20a300de63acd26d4ec0624a13b5ea4b07f53cf991c4991cb611454c70ebe5bdb8e1a8e62d5d5d7e2e3823bed2bf",
+      "path": "busybox/0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch",
+      "sha256": "1f7d95849b0cda0a75d608afca994d782f0a67fe0f1cb47578424ebadeb266c7",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3423,
+      "expected": "e9ba4f56bd0841f6b998f79aaf73a09c4096fec0f817594be294c12a03ba712f1103fb8b0716fcf2fb04f5dc9efa04aa6dc9b61150b3df00b302ab6f9608d313",
+      "path": "busybox/0003-ash-add-built-in-BB_ASH_VERSION-variable.patch",
+      "sha256": "9059fe07e7a872ed16e66f9cb711dbfcf4d5d28308f20dd9a6c36956326911c9",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0003-ash-add-built-in-BB_ASH_VERSION-variable.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3226,
+      "expected": "c6acd1a4cbbc8b7b6c66b20c4cb958c12e887a43edbea35c0c4db3b4139afc5b4246058f503a5aaac0d05badffee93e6bf91111ad0cc856d9f5074baa7194df8",
+      "path": "busybox/0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch",
+      "sha256": "8ac54787fe6bfeb42a6c13e49b39ac7c61e839c4cea243d273c71ba10f1b4a2c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1313,
+      "expected": "0c4eba3a6690b4989ced7f40a2f2369fe8ca97caa226838bde6412031290722d380a27203c67f8a2bfb3319590c67a0a108f8d8a04cff9add54085bdea520c25",
+      "path": "busybox/0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+      "sha256": "3d16e43c11fa3afeb441c64129071168ce9a7a9e584fc78ccc18bbae99feda87",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 4906,
+      "expected": "68637265f28f73e1538045bb23f6a585248a73d60eb81b1fb75a67e9946b9f3928ebb6d8794976f724a6f0e0324748e3eafbf1dff5e1c78254200cb3acbc51cd",
+      "path": "busybox/0006-modinfo-add-k-option-for-kernel-version.patch",
+      "sha256": "6832669fa413d9a236a22bb4d0519e6cc89771a0ef24abd723afd99ce52e900f",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0006-modinfo-add-k-option-for-kernel-version.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1064,
+      "expected": "6a0714d051dc29e39d62271c317455bb7d1b28117f60cdc3e887dddbb38df28ae5c17da8033b4250c1bed76f1e8e29b2c013e87f9d547a5bdf75c4b9433fc2bd",
+      "path": "busybox/0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch",
+      "sha256": "3bf06e5cdd1a0d4a0ad541c8a838004fd0c4e46e44ad3af6d146ad2f69967d3b",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 4704,
+      "expected": "220da5e908ae3c6f836faf8549f5c610e74a76563103152f9d20e2b2ca1663ba7baf803067286684753a2c737427c5fcf317d7da60293412f601b4ca17e77e00",
+      "path": "busybox/0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch",
+      "sha256": "c43b6ede059656adb473481aff2aa29239d232b998f735302e97a324650e77a3",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2560,
+      "expected": "b4697696c2c44f5c2c2be167774784b87f45d7d1433db8ed040ae37a99d01275a2a0b79db7e6314636f76db0f7b69288f1f7d2fb96c097929524d49832ea0913",
+      "path": "busybox/0009-properly-fix-wget-https-support.patch",
+      "sha256": "4be0a9d28acaa4c117c694a4816fad4a2d3f78e224676dfc2d1407d3ad0dc17a",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0009-properly-fix-wget-https-support.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1986,
+      "expected": "16e490902496cfe199551432dd3cce480d20d79b98056b6fd5086a5b5a16ace0cda8357d8fb7bdc3e758273c3ec91e416f926c3e54dbeb54136c6853ce23bc7e",
+      "path": "busybox/0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch",
+      "sha256": "f45615c7a985b30465da5d93a3535404636f45a83cbeefafbd0bcb6b0c86371f",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2412,
+      "expected": "6671165e7dc3546b42edc7cf3304ddb755c707a7c7976bc544f7da6ad974c09bfa5e7cc2e83a98ece8e919808ae73199b19930d390c8ac34527f58f28ba836b6",
+      "path": "busybox/0011-nslookup-sanitize-all-printed-strings-with-printable.patch",
+      "sha256": "a1f28268047e9e268f9760f3f3c9bf53f41eb5a712e0922f105dd23b96c00dc7",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0011-nslookup-sanitize-all-printed-strings-with-printable.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 841,
+      "expected": "f2a44cf6903d6ecac3bd226b2abb2fbd692f883dc0d296df0a8d2c34350673c51f18d68bc9819d7badbab0541839f4e91361d85f014159af8e0fab82e324f84e",
+      "path": "busybox/0012-ash-exec-busybox.static.patch",
+      "sha256": "813555bb69bc9b97ff3d7ec14569eb2763ec16bfd9650bba5f1f08ba5cd4226c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0012-ash-exec-busybox.static.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1730,
+      "expected": "9788eed96fc490ea393e760657b8d8d7a09696e24515e30099dffe8c3d534a6018ca2cf17e689e8740438b2fdcc0c3ed67dc841e6c03f39322d12b60edc66a97",
+      "path": "busybox/0013-app-location-for-cpio-vi-and-lspci.patch",
+      "sha256": "7f083b5705dac1cfa80953e32e83aaa65e4234c41a59f1578bfc403a1abf4eed",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0013-app-location-for-cpio-vi-and-lspci.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2459,
+      "expected": "52094fb50723d924feeb31b86d8b71143505b8d66f6b881c43859c1a346d5a52ef8fb5aa7806f1f1892cbd083b03fc294d1181761eef01ffb564717e121a2300",
+      "path": "busybox/0014-udhcpc-set-default-discover-retries-to-5.patch",
+      "sha256": "3e306b052a2df4134de61012de907893aebeb9cd107e9410e81770d60608c41d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0014-udhcpc-set-default-discover-retries-to-5.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 6389,
+      "expected": "dae2f3a137edcbf31e0afb8565f372a549ba67997c391e755a9f29b4c986219a9516b1e1be589fddf81f136d6c7700c91fb83c46aed74c018a58ab06ea2d0567",
+      "path": "busybox/0015-ping-make-ping-work-without-root-privileges.patch",
+      "sha256": "802827589eb1c04f634ba8f69158cf0ba87e41061935ba5047ccc8322bf20f41",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0015-ping-make-ping-work-without-root-privileges.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 5465,
+      "expected": "6ede756c01ce7fdcd02a38188a86f4cacff4066eb5032bbb716edf8d4eb3e437de767f04cd0ed8a3e915ee10270465be59248f72d2e7a15abc3d865feba0a361",
+      "path": "busybox/0016-fbsplash-support-console-switching.patch",
+      "sha256": "4db1b0fe9178c1a04f8ea63a9915db86159120398e8bd619c0231afa303472d4",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0016-fbsplash-support-console-switching.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 5655,
+      "expected": "85209a0fb5368dfbb831095d381ec135313c26030f3eb4c5df8a40051fa6932e6b49a91965ea745b670efbc7a8e32707a08bfde36c923912f5e67fe2d6bbb1a5",
+      "path": "busybox/0017-fbsplash-support-image-and-bar-alignment-and-positio.patch",
+      "sha256": "d128fa633cfad0845d6bd5f0aee634ab9971b2edd6001ad91d99b3c1be8aee91",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0017-fbsplash-support-image-and-bar-alignment-and-positio.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 14161,
+      "expected": "67a21b4754534b5faceee3da1c24e037e8e259924fd415cdfd5aabfff6c2bea3d15d58cd32c29359bf5b311e666ad1ff01a1ec043be1051ba359c52921449c18",
+      "path": "busybox/0018-depmod-support-generating-kmod-binary-index-files.patch",
+      "sha256": "6817e14f68dae612a91aa7d75e76b1212a5bba8e9cfdff11336e606bdeed98eb",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0018-depmod-support-generating-kmod-binary-index-files.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2471,
+      "expected": "b74cb8d9c635432f7a2205a91debf023cc4e5fcf5cf8b25e690711afaf24956f772aa70782f266a9b997e16069b828f993a015e93248842808a721e00a8530b7",
+      "path": "busybox/0019-Add-flag-for-not-following-symlinks-when-recursing.patch",
+      "sha256": "a4f0e598874e0229071c6fe59380cd6c739d68ecbc74e1eef2de76e60ea49030",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0019-Add-flag-for-not-following-symlinks-when-recursing.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3578,
+      "expected": "95b82ac5cd0367c15008dd3568ffb68f6489065618fe3f5d04c30650a5492d1314374a3d83b5aeea078b003b43c1b856a0a1b52434fdfe0e3eb299fd44d16a59",
+      "path": "busybox/0020-udhcpc-Don-t-background-if-n-is-given.patch",
+      "sha256": "3cc2b21429514b57d75e66a48b6e4c2068c931f91e993e8625a8f22d04daad4b",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0020-udhcpc-Don-t-background-if-n-is-given.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1012,
+      "expected": "65a62f6013d2ee55e0ba32836adf48fd572fe7f931b50bb56bf778673a5ea6883d85c08bda0df4b87f5181433a3663bd15d805f75cdef3974e355a05f5b13c70",
+      "path": "busybox/0021-tests-fix-tarball-creation.patch",
+      "sha256": "dd4c10e0d2a1479d2367cf116e05bda09f0f2921636f65af99428d0cff542412",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0021-tests-fix-tarball-creation.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1258,
+      "expected": "99f3469a057040b38f4a66053109fb874bac7b4ec0481c515fe675c24ed8f99a89b756fce977ad122edff43aedf722ebdd7e7e475adb5edbae207fdcc4429b5d",
+      "path": "busybox/0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch",
+      "sha256": "ab1f225416915acf048a2cce3571dbbe942ecd7b114492401b9e0634567e633a",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1731,
+      "expected": "d82c99af216d8f4a90cf7dae78ca73ad348fa1c70cd50a65376a768a6426e87071e1036cc9c3ab3606986cc99886b4a4f53685d4f26f3aec20c0cb07df5a936a",
+      "path": "busybox/0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch",
+      "sha256": "bb9858725f62c1aec9baeeace4a217a4a216ae8488a4a04e92fc225ef4f063c5",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 6560,
+      "expected": "a67640383d0b02c1a1eb177543270776922c09bdf8ac442d5dfa16ba63b99cf31f105b8db4f5ca21413be1057e55cc4a42314143bea505027d3a36e7e7e786a9",
+      "path": "busybox/0024-umount-Implement-O-option-to-unmount-by-mount-option.patch",
+      "sha256": "fe1b1ed4983c26960bf9d88062e52f6f1f2735a54d15234361d2b2c53eef14ce",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0024-umount-Implement-O-option-to-unmount-by-mount-option.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 8172,
+      "expected": "e6aaa90843082ee01d4a0e14756399bbed386e6ff30ed853bb1420bc351a8a15b773be60d5f86f9a3ddbe5106e08e2b185b44e64a6ef210eb26b270dc32b211f",
+      "path": "busybox/0025-find-fix-xdev-depth-and-delete.patch",
+      "sha256": "d88146dbec6996345b825805408a8c855e616decb4ad25555012b37d605c6b62",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0025-find-fix-xdev-depth-and-delete.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 926,
+      "expected": "e2c6367162b886654d64a1988e383c05e2792183265c3542d68e535daa5a9509c3e6a42b9aad0367a872fd494089a7b3911e8a438c47db16fbf21b656b030382",
+      "path": "busybox/0026-awk.c-fix-CVE-2023-42366-bug-15874.patch",
+      "sha256": "34a52455ba3866c43d53558047fa40edba5118218930a3f860d1d343dc7d09a8",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0026-awk.c-fix-CVE-2023-42366-bug-15874.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1572,
+      "expected": "82b203472b8cdb790c15dbdb5374de45dbe2fcf926c16910b890540278d4ff6bb843fed3a8840a0eb6d340e0eac27ced0c2a4103d37848b51c61e94a3f0436da",
+      "path": "busybox/0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch",
+      "sha256": "f478b2c38a12fad318b43839f4aa97c6116087d4c986ed6ce11320e19b8409c1",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 785,
+      "expected": "711c92902f4d99863c0433e0670999a456c588cf8a1a4729678244d61607aa82269c1944942617650902ce242fbfe3f9d68593ae0a21e4c17bfc04470f4253ba",
+      "path": "busybox/0028-od-Skip-od-B-on-big-endian.patch",
+      "sha256": "83483a14589224a6f7e7c03883abd8b54d68dc46f00628be59a61ecc68d79067",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0028-od-Skip-od-B-on-big-endian.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1500,
+      "expected": "d9625580bdfe7036e0a3e01c33ddffcc8c70737dfa031c9f97a5a45635910dbd5cf3ebb8d28256a10ee7a13efa1e396a93404099db7a5143adf924a953d4cbe7",
+      "path": "busybox/0029-ash-reject-unknown-long-options.patch",
+      "sha256": "4ed1b9592b75abb740878804dc8cc48cffc5e6da6cd6d4319a8c35082b6b1a77",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0029-ash-reject-unknown-long-options.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1101,
+      "expected": "3b9542d3ec24d9d3fd12b69f60ca1014b49240b92d8517e4467f62b0e266102a73cdac784766a5548a909e08a497c577b1e880604d1859eee18ac455d8bc56b2",
+      "path": "busybox/0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch",
+      "sha256": "a03e66c5768d4fa5acb2778943019c1ccc96c9f7f5b8b56206df917c9d28967c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1225,
+      "expected": "4c2b7d7c623b318087f20b0bef9140cfa3f83111bfc922bba50ddd16edb8844c848c8b93c5d31303b7f253673fbff8ccf3d4ab4b9dad52fde3e04744b0782170",
+      "path": "busybox/0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch",
+      "sha256": "a4b8e95aefd53ac360bfc898f0f08ca7d86ef5178058a3499783a99e37247412",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1551,
+      "expected": "ac56a170a31f4329d00155a2a7d3950c4fe365e69e2e6b773a28fe3faa214a1330f0dd910bf0712453f033abc9e8465f9cec80f4e3e820a5d6ffafbf36e503e7",
+      "path": "busybox/0032-lineedit-fix-some-tab-completions-written-to-stdout.patch",
+      "sha256": "032a2e416980a21a6dca1b702543b29b675a8ef843998d9c24d31eacb7fc27cb",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0032-lineedit-fix-some-tab-completions-written-to-stdout.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1499,
+      "expected": "82c328921c4034b561f31fe5da77fd1a03033911bb6f50383b59885b184e010bbf66065ce0d90e0bc138a7608a4a5b51cab5d3598f974ee600d06eb161d5b0c3",
+      "path": "busybox/0033-lineedit-use-stdout-for-shell-history-builtin.patch",
+      "sha256": "61265873d32d0d0b12c429a736de6c949f0dbcd434e1ead1765bf3fd19cfc084",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0033-lineedit-use-stdout-for-shell-history-builtin.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1602,
+      "expected": "04ed80099092bf6cafa293d13039184307197d5b71e2052a7b5650eed4364845cca3910e701e01c67a23dff7c9552506b682d553d6bdd7dfcbc7724e98595c4d",
+      "path": "busybox/0034-adduser-remove-preconfigured-GECOS-full-name-field.patch",
+      "sha256": "b1b62318d5b4550c2a4ae6cad74330bbb9159dacdd8f0617759311d9d977dbbf",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0034-adduser-remove-preconfigured-GECOS-full-name-field.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 998,
+      "expected": "8ea1f59ad19c4dc42d95af3a1e590180483689536dbd6932fd500e1f6bcbc1eb12b50e81b6ea26ea93297ce527d1aa850fbe0b23210a3db79039409392935242",
+      "path": "busybox/0035-cpio-map-F-to-file-long-option.patch",
+      "sha256": "6a65af49b8497220eb8ef502167d76bf12a30f7cf1a12eb620041e1efd0747b5",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0035-cpio-map-F-to-file-long-option.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1619,
+      "expected": "ac026f8b289d1431c46d51a8c512eb0184aa81de1c41971a87c99bcdc5c63c2d9abed412cad20d3032b480d87a52ee2602411149eb5f271fa9d051165a7b8188",
+      "path": "busybox/0001-hexdump-fix-regression-with-n4-e-u.patch",
+      "sha256": "c289b3ed7096557846069f6814e063226b2552e6d26a959c9e35116469dddf35",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-hexdump-fix-regression-with-n4-e-u.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2187,
+      "expected": "7165661f3972f1800faf8d263126e3f238bb26bb7891230dbaad2d085e49e2ababc555294ecefed9d8ff00d93c8c3963e786db796cf3d03d68bf9e0492305d0c",
+      "path": "busybox/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch",
+      "sha256": "522e48b25b320b854885419f3ee3a092bd58ad2ed111da87a57cafbc8420feae",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1387,
+      "expected": "9548603cbadf690ab31354642ab3f7bef1b9f696df6b661ea644548fb831b2f78a47a9b09b5489aa43da7061dcc6808864d130d053906f44090983f5cb3dc169",
+      "path": "busybox/0001-tunctl-fix-segfault-on-ioctl-failure.patch",
+      "sha256": "d8488651d7af4450310dce234bc62cf5737a473478f67e298a1ad50c6205a78c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-tunctl-fix-segfault-on-ioctl-failure.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 7263,
+      "expected": "211d8a70b7e40d885e2961bb1a1143af3666901dd81c79d1a5b1ddb1d3c069bd1083417188e35513f9a678791d9cd2a08373c6151596a5162904131e489baf46",
+      "path": "busybox/0001-init-add-support-for-separate-reboot-action.patch",
+      "sha256": "df5b272582ebf19de062341469ade926b1c747278871190855ac0d16c079f519",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-init-add-support-for-separate-reboot-action.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1100,
+      "expected": "b8b408974dbcf803889786500d37970c3c3fc3ff7b651998616301691c29287e786ecca07a5b959ed31cf22b0c54b9da82385650c3961afb9f7c09233f46f864",
+      "path": "busybox/0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch",
+      "sha256": "f490ce643412a33dfd3c92aaaeff501a10c0f78662172d1cf55e5d632b7f8033",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1103,
+      "expected": "906d6c9ff1a9b911997f8ca9debfc07c48c7f5ac8eac51860b076e8483979ea175028f7207cbe878769e58213e8293ada155b03c9691077ce2f6a91820ab319a",
+      "path": "busybox/0001-tar-fix-TOCTOU-symlink-race-condition.patch",
+      "sha256": "1a65d0870075fc83d58d75e91a2e518d1bee1898083086fb950281eb79b7d3a8",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-tar-fix-TOCTOU-symlink-race-condition.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 970,
+      "expected": "bc6dcd9651f02da3d848e8c848b536fe412311f7bdc66ff65912a1aa175c96c8d5336e5a4e21f8a73b76438c9d1bae444736994ec460d5645917fa46273fff88",
+      "path": "busybox/0001-netstat-sanitize-process-names.patch",
+      "sha256": "daf4282120acbc4eb1d90721565d2e01c9ddc3eeeabed4c5f5faa04fe3d33dd3",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-netstat-sanitize-process-names.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3442,
+      "expected": "fa200c556a8b79506aa398e0d81eb2690726860ab15e48ba80c1680abab2a48e9093bf3c5a67dc5d8eef90a3e15e5a873a9eef1047cef0c031b233f8a211ee68",
+      "path": "busybox/0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch",
+      "sha256": "8b4262ffbaaa721d3c1d6a2b1deb84a794a99252b1b15e974ec76ccb9eb3c517",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2098,
+      "expected": "626078b2d05c5821e5d23e8cb35c7bb5ea8bd76b54aa49a00844ab698d4b88b7084381b30fe5ce2e3796aa5f3559db16f0cc6a949d70a8725b153f2090999889",
+      "path": "busybox/0001-mount-fix-parsing-proc-mounts-with-long-lines.patch",
+      "sha256": "5971026ad9e4b252370bf4be615f7da6ab146cccc58a7e5cb3f21b92c32ae50d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/0001-mount-fix-parsing-proc-mounts-with-long-lines.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 140,
+      "expected": "aa93095e20de88730f526c6f463cef711b290b9582cdbd8c1ba2bd290019150cbeaa7007c2e15f0362d5b9315dd63f60511878f0ea05e893f4fdfb4a54af3fb1",
+      "path": "busybox/acpid.logrotate",
+      "sha256": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/acpid.logrotate"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 31637,
+      "expected": "b45b8a3e3433cb271035135904aa0376d70c397f291c63cd2d4fdf4848998a1e172b21eacbddbb6edf1d2207172318fa18e90646408b2562453d3f80a55c3274",
+      "path": "busybox/busyboxconfig",
+      "sha256": "65b29f6085cd79ab5f032d7e4299534a86c3efad240e78c16186a19bf847fcca",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/busyboxconfig"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 37893,
+      "expected": "2f6efba02078647137f0518284c60004bf28d29a77146d488f813c4db6971ccf6ec5157734c521516e6f3aa570c804fe3ed2c69c46a3ef8636c5f88758948eb7",
+      "path": "busybox/busyboxconfig-extras",
+      "sha256": "1d539797a78b17e815acb6afb97e8883fe65d0c094801395c014ac5f7b3a7e98",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/busyboxconfig-extras"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2182,
+      "expected": "0becc2186d6c32fb0c401cf7bc0e46268b38ce8892db33be1daf40273024c1c02d518283f44086a313a2ccef34230a1d945ec148cc173f26e6aa9d88a7426e54",
+      "path": "busybox/bbsuid.c",
+      "sha256": "99f6275a53a4005d8f03d87e5361699419b33a52b2b2e2fe1c45e90ab6d51f58",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/bbsuid.c"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 285,
+      "expected": "afc27da5f95bec3e3ccb5b1fcb5bd80a8317d8753e6c70cc0750d0875313e44bf2e487472c8499d7bbe5afba3e583c75548ccdcff4dcadc94bb791f53fb77ba3",
+      "path": "busybox/dad.if-up",
+      "sha256": "2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/dad.if-up"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3418,
+      "expected": "1c7c78afb274d1316725b22585452efd7de9a80ad326f099f25e34d0877c5d81ced579e2dc795314221e316f58071374f61ee22c6ffd34072266525f65d3614c",
+      "path": "busybox/ssl_client.c",
+      "sha256": "f36fb83637a12fe0706f828a3e9a4181ac6ed452b59d5d30fcf4dbe1884b8aed",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/ssl_client.c"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 4010,
+      "expected": "6a34185447d48537317379181abc703f47f93f6a5399d8dcb33fcb0d9247c8659ef739b011ec9e16052505d9a5e4950d557d7f5a8236f5744be0b206390e9a10",
+      "path": "busybox/default.script",
+      "sha256": "c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/default.script"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 287,
+      "expected": "5f9ff70f99a970e88460c0de81a6637d8a82252fba6715e259833f16ed8cbfc3440972b1fa454eb77dbbcd1e244774c96b4eef96f71a2b67a9039a0dd5e6fc1e",
+      "path": "busybox/udhcpc.conf",
+      "sha256": "5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/udhcpc.conf"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 156,
+      "expected": "38d6ce0dfff65ce7ec644f5d7aca70de943f4d5fb8820c772f5d945926b678de280f19831d3f3d0dc0dcda16812841748b57eaa745b784a5e216a59657afbd71",
+      "path": "busybox/securetty",
+      "sha256": "713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/securetty"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 19,
+      "expected": "95187d7f4f91a1be353d9c5922238da6ff1f688a1a7366678c10163c683ba7fd82b3fecc71e86e04197aa322322e0152a3cf86b4ceca19dd04e9a9c763fede2f",
+      "path": "busybox/acpid-poweroff.sh",
+      "sha256": "745a5f25dd586f7574f5867fdb3d9b0f7cda97224cadc7a178fc72e26b51b7e7",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/acpid-poweroff.sh"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 267,
+      "expected": "fcb532233fd7ba8cad302d037b88cff00ee8b96b37c90b34fc823479208cf7cdda48818c972ce2c4703b7283fd58e99ba8a724818f884f3b09eaa7e2d6ffad21",
+      "path": "busybox/acpid.initd",
+      "sha256": "e9a57d04084733e20b57c4f17e94e8d277ef42f2836f33d96be1250e9672b2a8",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/acpid.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 54,
+      "expected": "34c6f3197064bb91619b899b28a201bd4d920b18bded3845440b2cb36dc6f16cabf447c96878349b16e46c30184cbe48bac00a01c5f7cf1be038c0b7136064c5",
+      "path": "busybox/crond.confd",
+      "sha256": "d058d9ed0824f877b4e88158fe25d71ad76fca4b71542c4c6d7991ee2ecd20f8",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/crond.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 204,
+      "expected": "0e8266b1bf1d533de7531f32b27c815db00378df6e9ee98232ba3b9cb4f3e1770db65290d338ac0745aca52dd99c3c128dde3fa81ed110dd02c4a298a2f62b1b",
+      "path": "busybox/crond.initd",
+      "sha256": "9c7955d5227326ea4a1e55c225606e34d148a831cca3e05b23ad5c58f525c8e0",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/crond.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 14,
+      "expected": "f9bf43b72142bbb4c0665c1268a3d91586ef8a057dfe64c53b6923815d2db1f669b8080a38311ad89cda0b783a8628700fc5414d834a21d8e48515760bb910f7",
+      "path": "busybox/klogd.confd",
+      "sha256": "f6cd63d6e5f384dcb01a4906c9a0b6c5923794380235dfe0d79b48a686b03c5d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/klogd.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 280,
+      "expected": "50b975ac94722e8584249a73b7f36134cb954ad19716b7f3437a6e2cde2a81465ef153b04a0b8e734fc7971320df71cd8c75e669bb4da86233c1991bc516260f",
+      "path": "busybox/klogd.initd",
+      "sha256": "855bf399d4c689dcb8c67a1062e02f1f925297eb18e7ac6942219ab84330a547",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/klogd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 106,
+      "expected": "b0ba67585f39d83320ed6de183d7463a0e163807b9f3dc6f0baa212236056f22aeb2c5399dfdcd54929eb5ae06a15714c2fed133b5888869ed9d9cf589cef843",
+      "path": "busybox/ntpd.confd",
+      "sha256": "4224e5c6b5ffeb815c15f3e9f17ddaa169d4e6b7da169dbd0939fe06dbe8914d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/ntpd.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 305,
+      "expected": "49d3b84e7f3fde1fe4f8d38e74fa175c55e6edd1c82e3e41c5ea368abdeea359207c984c644550bc6f96949e09cd4a8da6a473c495287a163a0248a9bb452411",
+      "path": "busybox/ntpd.initd",
+      "sha256": "7c64ee24b972bee7397407955198d3d336c71deb83a784c7e2656709802c0040",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/ntpd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 48,
+      "expected": "11b2a71c38c87d95cd19307481b5f05d9aa980f1ee8348a90b14d698a78b5d0109974fef782ae6538177bcf8bb9fc9cd6f8e4a368ff6b6266276745f1394c2e0",
+      "path": "busybox/rdate.confd",
+      "sha256": "521f5171e20a353e68155620ce7c847c53dcfb7c45ab02d7566efd99cff2dbf2",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/rdate.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 253,
+      "expected": "a95d03564712803fc58c48534f2fbbf23dd8418ffd3a6a06f840e969627892eea518b4fe17f059850665fc056cedf972c26aee52c309805987fb5c59a710bd30",
+      "path": "busybox/rdate.initd",
+      "sha256": "0c6eb4dc269386472f475cf9c549ba53b73aa33f044fbfb3b6bc6dd2574bb341",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/rdate.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 18,
+      "expected": "bf8173ee33a5d2b61cbdbc1b070e599a17a21e5433a0d8aa9beef71e4ac831304076af8e7e58dc594cdee61562329793afdc57af91e5496bf5fffb9b734a3d9c",
+      "path": "busybox/syslog.confd",
+      "sha256": "47b6e2ae625578903f8cf78410a981ab3103cb6de156a853034c57363bf39e0a",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/syslog.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 292,
+      "expected": "a13a6add6f7fb10a3a2563391b6f8b68161249147e9f50e6d857c5689123f6d974368ce4f13b8d93312fa38d05f604d67c4c976d8a7eef301af50a3a6ad50c23",
+      "path": "busybox/syslog.initd",
+      "sha256": "f5e471c5bf96a706655b043516403f7aabe2c893f9597e345aa625b6a6375a7f",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/syslog.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 111,
+      "expected": "acbba3385fb2c416362eb9176f24146b617a2e394ee0e00b9eff89350f82468a5ab8396f4f52b0aaf03d341ac6150c73182e808fa3f29a2dc71c69271cdfb811",
+      "path": "busybox/loadkmap.confd",
+      "sha256": "85de66e8a23c60061d8ddf20075ce89ae3cab368a4b995aa863a6e9ec552a0d0",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/loadkmap.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 293,
+      "expected": "d01dcfcf721cd6cd7ec13c53108745f55c9d3427a6d5b394dd047d2327f48fd145c8364deaff24005723b168b5a33b6528abbcd5d1d8d2e61b37de78133ee4d7",
+      "path": "busybox/loadkmap.initd",
+      "sha256": "99f679902e7addf649a54a5cea0cf9aec63922aa886100419c11184339eed22d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/loadkmap.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 40,
+      "expected": "359af0a4a1841dd6557eaf3e71d39f0d7a2687bad6a8fc6ef436eccf72a40f85c6400a3b7880c7f64d8e460b6af8a0ff3dd5ffc3a4b1aa8eb0d8f7eaf99ee3e4",
+      "path": "busybox/watchdog.confd",
+      "sha256": "77f6f9069afdbb477a7e822aa2c7265d64fd22fdd9338bb3beb0cee901d202ce",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/watchdog.confd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 315,
+      "expected": "53d19009e571dcd3920890c88da815709bfadfffc6946e2dec347d80291622475381a61e9b5cccc15f69f15c0778c192c0112a9f70f379205490b1924ad44a20",
+      "path": "busybox/watchdog.initd",
+      "sha256": "8bf9f4caa14f2e0a1ded5f76130bfec07c325e89045e5ba6fc10f890270b5752",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/watchdog.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 745,
+      "expected": "6ce0b2a8fe69cc7ea657c5b9076aba51c8f0beeaafa4a887d8673bcc9f9cf8ee40f4b07d2d901ec7a1a1e4f29c150c496559559e803595d0bd487dec56b530a2",
+      "path": "busybox/mdev.initd",
+      "sha256": "754d37775157f138ed8834e041765ee6aed3a14915a783be480d1f34a6d5783d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/mdev.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 198,
+      "expected": "8af4a5652c418274c3f9ea2698d5026ebea78cd6cbd78e7779125d039aa5807fe92a44e70062b53fe6b830c3fe479f0e6d6ee4a61f37cf4814e895cf1b6ea215",
+      "path": "busybox/dnsd.initd",
+      "sha256": "4a2b86475c9a3e06729265093cfc71711575089472b68671fe59158999f829c3",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/dnsd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 210,
+      "expected": "b8ffad8394dee7c2613a047cc34d6b7d650b576c6c9c8427c1ecf9148ca57e4cb3ea9fbc13525f104dde8e30bc78fe3ad4747d534b55750f5c76e8f98368cd33",
+      "path": "busybox/httpd.initd",
+      "sha256": "834284a025ef92049ffb6b67264591de2da0e61b85226eb48bd2eead52dce860",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/httpd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 216,
+      "expected": "7b286eaba66a4c86366eec38cd94d8547a15bff72923456edf8c683d4e02bf55d85628adbdb7c1c44f3b16b545ea0ca238afa14a73fc1ade0c33ed7e9fcf2b49",
+      "path": "busybox/inetd.initd",
+      "sha256": "bc35f55a9cb9930f5ffbde4cd93037b29a384b155a45a9bd1e1c7ea0a9139138",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/inetd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 202,
+      "expected": "4a8d1e924284fca730a262fedc3cb76b4f4689a6c650b0c5544b65eeab6cfd9e8eb91f448d9ebbba6efbb056695428c1b26e5eaeb7233bae090676d1789954cc",
+      "path": "busybox/udhcpd.initd",
+      "sha256": "5c2d05f2cb2a47847c345881ea41de15afe7d1c10f76f8e3cbbadeb0cba4dc50",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/udhcpd.initd"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 33260,
+      "expected": "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56",
+      "path": "rust/arrayvec-0.7.8.crate",
+      "sha256": "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/arrayvec/arrayvec-0.7.8.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 18911,
+      "expected": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+      "path": "rust/autocfg-1.5.1.crate",
+      "sha256": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/autocfg/autocfg-1.5.1.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 20439,
+      "expected": "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d",
+      "path": "rust/bit-set-0.10.0.crate",
+      "sha256": "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/bit-set/bit-set-0.10.0.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 29177,
+      "expected": "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51",
+      "path": "rust/bit-vec-0.9.1.crate",
+      "sha256": "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/bit-vec/bit-vec-0.9.1.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 51678,
+      "expected": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+      "path": "rust/bitflags-2.13.2.crate",
+      "sha256": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/bitflags/bitflags-2.13.2.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 9578,
+      "expected": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "path": "rust/cfg-if-1.0.5.crate",
+      "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/cfg-if/cfg-if-1.0.5.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 6527,
+      "expected": "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527",
+      "path": "rust/cfg_aliases-0.2.2.crate",
+      "sha256": "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/cfg_aliases/cfg_aliases-0.2.2.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 57424,
+      "expected": "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681",
+      "path": "rust/codespan-reporting-0.13.1.crate",
+      "sha256": "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/codespan-reporting/codespan-reporting-0.13.1.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 3887,
+      "expected": "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5",
+      "path": "rust/crunchy-0.2.4.crate",
+      "sha256": "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/crunchy/crunchy-0.2.4.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 7495,
+      "expected": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+      "path": "rust/equivalent-1.0.3.crate",
+      "sha256": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/equivalent/equivalent-1.0.3.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 28591,
+      "expected": "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175",
+      "path": "rust/fixedbitset-0.5.9.crate",
+      "sha256": "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/fixedbitset/fixedbitset-0.5.9.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 21901,
+      "expected": "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2",
+      "path": "rust/foldhash-0.1.5.crate",
+      "sha256": "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/foldhash/foldhash-0.1.5.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 23329,
+      "expected": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+      "path": "rust/foldhash-0.2.0.crate",
+      "sha256": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 61040,
+      "expected": "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b",
+      "path": "rust/half-2.7.1.crate",
+      "sha256": "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/half/half-2.7.1.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 140908,
+      "expected": "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1",
+      "path": "rust/hashbrown-0.15.5.crate",
+      "sha256": "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/hashbrown/hashbrown-0.15.5.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 156299,
+      "expected": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+      "path": "rust/hashbrown-0.17.2.crate",
+      "sha256": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/hashbrown/hashbrown-0.17.2.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 103014,
+      "expected": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+      "path": "rust/indexmap-2.14.2.crate",
+      "sha256": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/indexmap/indexmap-2.14.2.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 164243,
+      "expected": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+      "path": "rust/libm-0.2.16.crate",
+      "sha256": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/libm/libm-0.2.16.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 54093,
+      "expected": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c",
+      "path": "rust/log-0.4.35.crate",
+      "sha256": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/log/log-0.4.35.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 871207,
+      "expected": "fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163",
+      "path": "rust/naga-30.0.2.crate",
+      "sha256": "fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/naga/naga-30.0.2.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 12025,
+      "expected": "14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d",
+      "path": "rust/naga-types-30.0.2.crate",
+      "sha256": "14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/naga-types/naga-types-30.0.2.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 51631,
+      "expected": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "path": "rust/num-traits-0.2.19.crate",
+      "sha256": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/num-traits/num-traits-0.2.19.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 35010,
+      "expected": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "path": "rust/once_cell-1.21.4.crate",
+      "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 807555,
+      "expected": "8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455",
+      "path": "rust/petgraph-0.8.3.crate",
+      "sha256": "8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/petgraph/petgraph-0.8.3.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 59588,
+      "expected": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "path": "rust/proc-macro2-1.0.107.crate",
+      "sha256": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 31622,
+      "expected": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "path": "rust/quote-1.0.47.crate",
+      "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/quote/quote-1.0.47.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 9331,
+      "expected": "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2",
+      "path": "rust/rustc-hash-1.1.0.crate",
+      "sha256": "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/rustc-hash/rustc-hash-1.1.0.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 41285,
+      "expected": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+      "path": "rust/spirv-0.4.0+sdk-1.4.341.0.crate",
+      "sha256": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/spirv/spirv-0.4.0+sdk-1.4.341.0.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 307407,
+      "expected": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "path": "rust/syn-2.0.119.crate",
+      "sha256": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/syn/syn-2.0.119.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 314214,
+      "expected": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+      "path": "rust/syn-3.0.10.crate",
+      "sha256": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/syn/syn-3.0.10.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 29021,
+      "expected": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+      "path": "rust/thiserror-2.0.21.crate",
+      "sha256": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/thiserror/thiserror-2.0.21.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 21637,
+      "expected": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+      "path": "rust/thiserror-impl-2.0.21.crate",
+      "sha256": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.21.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 48807,
+      "expected": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "path": "rust/unicode-ident-1.0.27.crate",
+      "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 209503,
+      "expected": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "path": "rust/unicode-width-0.2.3.crate",
+      "sha256": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/unicode-width/unicode-width-0.2.3.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 338655,
+      "expected": "ed43f3060383c64b000f3c630550aebdfa9d3b76d48de32390483dd2cc7e0865",
+      "path": "rust/zerocopy-0.8.64.crate",
+      "sha256": "ed43f3060383c64b000f3c630550aebdfa9d3b76d48de32390483dd2cc7e0865",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/zerocopy/zerocopy-0.8.64.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 136813,
+      "expected": "a5cbd820fe3e35fb38c83b6dc7e6b1618bc46e0cd10073ae94e8d52dc468d8b9",
+      "path": "rust/zerocopy-derive-0.8.64.crate",
+      "sha256": "a5cbd820fe3e35fb38c83b6dc7e6b1618bc46e0cd10073ae94e8d52dc468d8b9",
+      "status": "verified",
+      "url": "https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.64.crate"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 2572820,
+      "expected": "437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10",
+      "path": "headers/Vulkan-Headers-1.4.309.tar.gz",
+      "sha256": "437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10",
+      "status": "verified",
+      "url": "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 301705,
+      "expected": "467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735",
+      "path": "headers/libva-2.22.0.tar.gz",
+      "sha256": "467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735",
+      "status": "verified",
+      "url": "https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 162439264,
+      "checksum_source": "https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc",
+      "expected": "b11b6df8295e8e991ff040b71aaa4994a8b55caa23b6b092907f195b5840fd1f",
+      "path": "kernel/linux-7.3.4.tar.xz",
+      "sha256": "b11b6df8295e8e991ff040b71aaa4994a8b55caa23b6b092907f195b5840fd1f",
+      "signature_verified": false,
+      "status": "verified-published-checksum",
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.4.tar.xz"
+    },
+    {
+      "actual": "e7c512469a207444103ead88a8992a7077173e21771623845d4567f8128b5dc1",
+      "algorithm": "sha256",
+      "bytes": 1256765,
+      "expected": null,
+      "git_commit": "ca50e008863837e094747a69974dde3ae148aeaa",
+      "path": "gl/virglrenderer-ca50e008.tar.gz",
+      "sha256": "e7c512469a207444103ead88a8992a7077173e21771623845d4567f8128b5dc1",
+      "status": "downloaded-exact-commit-archive",
+      "url": "https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/ca50e008863837e094747a69974dde3ae148aeaa/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa.tar.gz"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 35153471,
+      "checksum_source": "https://go.dev/dl/?mode=json&include=all",
+      "expected": "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099",
+      "path": "go/go1.27.4.src.tar.gz",
+      "sha256": "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099",
+      "status": "verified-published-checksum",
+      "url": "https://go.dev/dl/go1.27.4.src.tar.gz"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1080786,
+      "expected": "7bb7f7833923cd69c7a1a9b8a5f1784bfd5289663eb6061dcd43d583e45987df8a68a1be05d75cc1c88a3f5b610653d1a70f4a9cff4d8f7fd41ae73ee058c17c",
+      "path": "alpine/musl/musl-1.2.5.tar.gz",
+      "sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
+      "status": "verified",
+      "url": "https://musl.libc.org/releases/musl-1.2.5.tar.gz"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1214,
+      "expected": "a76f79b801497ad994746cf82bb6eaf86f9e1ae646e6819fbae8532a7f4eee53a96ac1d4e789ec8f66aea2a68027b0597f7a579b3369e01258da8accfce41370",
+      "path": "alpine/musl/handle-aux-at_base.patch",
+      "sha256": "2a65e03b94217063d72fe998e5fb2e25cd01716078a3ba1b0ab574ab205111e6",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/handle-aux-at_base.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 456,
+      "expected": "4fe4309d9e5eb12f3aaf9dac300c7bf1a9e104d9b0e7754353314f4b6507de68d8d5bf0ac45164d7e2ab4d71728b5ef8b302f8ee7a6b548f54e022218031e2cf",
+      "path": "alpine/musl/isatty-glibc-align.patch",
+      "sha256": "1321d542b40921a4c248bb2d15dbd03fcbbf008c8725eb2043d3cab62faeba48",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/isatty-glibc-align.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1486,
+      "expected": "1b85079c706b017106ecbf4afbc65b4a2171297a673035645e4c3ddb7e2aae0549b04932df83778323b7329ae8d32160a89e0c1b2534c278708c61b1f40a1ed8",
+      "path": "alpine/musl/ldso-fix-non-functional-fix-to-early-dynamic-PAGE_SI.patch",
+      "sha256": "7f5806124d4a89536e53a07bfe95fcd0a8f1b7a27fc0dfc89c78c724dea1c924",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/ldso-fix-non-functional-fix-to-early-dynamic-PAGE_SI.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 907,
+      "expected": "b4d95231944fd236827a62343bbce74b20a56739e2b8937bda69bfc7b53f2ce5bd709459ee61615bd10d2839f43311eced9344ee8185701fd38ec0de0d43c6ae",
+      "path": "alpine/musl/loongarch64-Add-lsx-and-lasx-vector-structure-defini.patch",
+      "sha256": "28efacd507c01b89e1725ed33723f3f9fdfe6cb83eb78ffea1e2acb7fda8a52c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-Add-lsx-and-lasx-vector-structure-defini.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2527,
+      "expected": "363d0cbfe11f024b120b6d54e909c038cd5b37f1f195048ddb29591191a1288ff50842ccd14e0cab80359e5b46c0e02d2b5af3016bd1507c1d269e590690a3fe",
+      "path": "alpine/musl/loongarch64-add-TLSDESC-support.patch",
+      "sha256": "1efb4604e0b28b84e10faf37d17bad448510e73f6a3db89c8be47d38b9e85138",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-add-TLSDESC-support.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2142,
+      "expected": "b0f93f8868caf15d436ebe81088f4914cac3e21cc5b86cb0d5f40092edc6e29909188a14cde0c69ab86b51631aa34a4b8136a515f2a1b53c424c8b251c5ea689",
+      "path": "alpine/musl/loongarch64-add-fpu-and-simd-context-to-signal.h.patch",
+      "sha256": "d73f85a90fe52930dd8b5d16cb7f3369a994918c0e41ae3c3dc9a25df4b45099",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-add-fpu-and-simd-context-to-signal.h.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1406,
+      "expected": "70003d89e31b1c83274d1e850f86d8a54f30c1d5e22f769ae229d30d2bbdc095dbf4c262fb55079aaf8bfdf9a213f9468150b50c000b6596b051729a0d25f913",
+      "path": "alpine/musl/loongarch64-add-bits-hwcap.h.patch",
+      "sha256": "8849080b49dff046b1f29db24e54ffe6262b5884078091994db77efdafca2505",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/loongarch64-add-bits-hwcap.h.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2569,
+      "expected": "546fa317b532c3a63a592b6613e9a2136ee7750113ab048b261acf94e33a34732f3f26d6f734879c025d944f0b8e5307656c485bd32ce8f2364ee537ab236c95",
+      "path": "alpine/musl/LoongArch64-add-new-reloc-types-and-NT_LOONGARCH_HW_.patch",
+      "sha256": "8a9b516a62b5d7f2fd739ac4f67080a6a9137a1074429e23be5d5b69e5cc4280",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/LoongArch64-add-new-reloc-types-and-NT_LOONGARCH_HW_.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2832,
+      "expected": "7a6a9836d2de91afc1115868e68f347bd2365fa48188e65938cfa654ae9bafdbb3a56bf12d3185a96800a85198378c8dbf9c25d977ca0e318220529fa4458123",
+      "path": "alpine/musl/CVE-2025-26519.patch",
+      "sha256": "ab382da2bb5e1cc32d8904be28fb13f8ad3ce813967bd4bf7f5b1c6baee33e17",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/CVE-2025-26519.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1157,
+      "expected": "a70068d2a16b64188f04fccd180585b025aa8bccd4e823d8fdea0be1a80ee8b74cb485ecd22e72b5ce3f141526aca563b6c69e1389c0340fad15c9b9bee6885c",
+      "path": "alpine/musl/stdio-skip-empty-iovec-when-buffering-is-disabled.patch",
+      "sha256": "7b405d6faf271cf13b415bc9688c1fbd728510fdef25d134fbd4a1b93db83e18",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/stdio-skip-empty-iovec-when-buffering-is-disabled.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 3587,
+      "expected": "703982a7624a377037c28cfd572cf22b64ee57e362a60975c91caa9c85fd1edde1f82933e91fb44425976178c59f50f5ebb651216f96c05c0f755e205e578eb0",
+      "path": "alpine/musl/backport-posix_getdents.patch",
+      "sha256": "b49cee4c3c095a30855d788cccb84436868e5c568f821967437c73004f330025",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/backport-posix_getdents.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 896,
+      "expected": "83ec0f774dbb5d4f4d4b917d149ea0ef609d028d18ae7624e90fedda6e3174c91ade93751bfd376adfa2848155110fc4dd02b6790363b98e5395c4787e8731e8",
+      "path": "alpine/musl/0001-add-stub-for-pthread_mutexattr_setprioceiling.patch",
+      "sha256": "b2067680c66af9eb9f4fdc1fa5d9337a9fd62bdab2c437b416aa97d79eb884ee",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/0001-add-stub-for-pthread_mutexattr_setprioceiling.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1031,
+      "expected": "711ff7eb53e1cb1f5d21d821346dca4ff24e8273a978cba10f3e9901875ced96b7a693e128fa6f92492e5c18f1fc2b4079ca445cc67d14081baff22297e2d375",
+      "path": "alpine/musl/s390x-dont-allow-br-r0-in-crtjmp.patch",
+      "sha256": "3568d09f086e1d8957542d195e7a5f14d17ae8805e4d793fd30a3b331eafe537",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/s390x-dont-allow-br-r0-in-crtjmp.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 738,
+      "expected": "6eae45aa82db69bc96386aedf3d1bfe83dfa0a7b4b824326c1c7e1bab31100d635ed0e8930c26a1694697fad59167a42e2b5f3a2ac51b07e36d85f047e268cff",
+      "path": "alpine/musl/fix-loongarch64-zero-len-extcontext.patch",
+      "sha256": "92c8e965798ed516c15cb2a4e7c4ac45ec1eb68b6abff16c73adff2a3bae1b14",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/fix-loongarch64-zero-len-extcontext.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 984,
+      "expected": "284ace5c9587fe8379bfbec12b3dc5c157b540f1873c183d82f7c5f086710d402f4813ad2244bb9bef6c3838c37a2c19337f7a1275d54024568eb42368ec5e4b",
+      "path": "alpine/musl/__NR_riscv_hwprobe.patch",
+      "sha256": "8dc4d0771e915149a3b75205e4611f0093a57f1fe0f8365362c697dbec83655c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/__NR_riscv_hwprobe.patch"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 393,
+      "expected": "29da5e89358103846a42987c2a5ff26ec131e29a6a7a714cd0e2941baf1f1e5cd9b1ee66f488c8e222135031bf2de507d7d05b037ab65c30482147dba63d2e52",
+      "path": "alpine/musl/ldconfig",
+      "sha256": "7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/ldconfig"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 133,
+      "expected": "062bb49fa54839010acd4af113e20f7263dde1c8a2ca359b5fb2661ef9ed9d84a0f7c3bc10c25dcfa10bb3c5a4874588dff636ac43d5dbb3d748d75400756d0b",
+      "path": "alpine/musl/__stack_chk_fail_local.c",
+      "sha256": "299a7d75a09de3e2e11e7fb4acc3182e4a14e868093d2f30938fce9bfcff13da",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/__stack_chk_fail_local.c"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 11614,
+      "expected": "0d80f37b34a35e3d14b012257c50862dfeb9d2c81139ea2dfa101d981d093b009b9fa450ba27a708ac59377a48626971dfc58e20a3799084a65777a0c32cbc7d",
+      "path": "alpine/musl/getconf.c",
+      "sha256": "d87d0cbb3690ae2c5d8cc218349fd8278b93855dd625deaf7ae50e320aad247c",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/getconf.c"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 11656,
+      "expected": "246e029350d4295147fe311108dcfb991ef130271b856040c1fb6a9955414f263d2a51f978b8ae91f52ff49705e8e4572b8f0e6939801fa854e3f095a67d3d64",
+      "path": "alpine/musl/getent.c",
+      "sha256": "a6171c2db641cdd99c164169d3c5c6ca323617483cedec4cbbe3eb39c5834df0",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/getent.c"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 2577,
+      "expected": "9d42d66fb1facce2b85dad919be5be819ee290bd26ca2db00982b2f8e055a0196290a008711cbe2b18ec9eee8d2270e3b3a4692c5a1b807013baa5c2b70a2bbf",
+      "path": "alpine/musl/iconv.c",
+      "sha256": "f79a2930a2e5bb0624321589edf8b889d1e9b603e01e6b7ae214616605b3fdd7",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/iconv.c"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 35140,
+      "expected": "2fbb3b26f58ea7b0d732a4d0f9e1638f510693a43599846b58bc2cf68ce491833c33b7afe15a28a47acfac9a907b02792e0d435a24cc14f0ac33219f873a5042",
+      "path": "alpine/utmps/utmps-0.1.3.2.tar.gz",
+      "sha256": "b114d56aecac89c05cb4c0ed33c6388a02114b09de9cce384ab9b8a934698668",
+      "status": "verified",
+      "url": "https://skarnet.org/software/utmps/utmps-0.1.3.2.tar.gz"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 674,
+      "expected": "05d730a7ac770e91617a9db2b250c818f7733a3cbba3e539dbea23efeea71f65b059ec7778648bbedc2a6ac3b7907ac49d786cdadcfb716b29d8e9ce514d0f3a",
+      "path": "alpine/utmps/utmp-prepare.initd",
+      "sha256": "810272fa8649a943fb873b7e2da2cb43d525dd6cc3caaca06663bf2049acb4f0",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/utmp-prepare.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 491,
+      "expected": "9c38e3fa6cac5d94eaa284adf21f47c01aa166c694a013c11c072727a3558b197a0de4c64e96e2f53991e3a485a68fd866fafd21e551ae00c3efbc6eed715f93",
+      "path": "alpine/utmps/utmpd.initd",
+      "sha256": "f71d782481a9ff677b927effb19c293484248357f2a3356f051cd6aa758fb34d",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/utmpd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 559,
+      "expected": "98473acb96cb647867c2c09779cfea15629d1f5baab3b122298a57c061a044746c514b883bb012065aeab217c856fb8713e0baad1c0f708973a9a4980de1d461",
+      "path": "alpine/utmps/wtmpd.initd",
+      "sha256": "856eb9f7ea94a1e6d9b34ca3a65cd002ea9d53118feccdd94ce3749342c72062",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/wtmpd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 559,
+      "expected": "974a21693f811cc7ad284e73644040cf43ffbedfaa77c91e4c822b5f8f184cf59b2a5ec15263880157bf7334bbf61a746b85bb5f2fa5c983b00a983f831c90dc",
+      "path": "alpine/utmps/btmpd.initd",
+      "sha256": "3b477a5d8e96f4412edd297c03a17f56dcf136ebd1b54a0a3af414a94e5a1155",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/btmpd.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 627,
+      "expected": "d817c43b47893777b88f8e7c20fa6294a096cfa060f22f6355add4202c86c420fe2a8be83982786c05410add5268e5d8e558105ef4105f40b83e0ce00dcc46f1",
+      "path": "alpine/utmps/utmp-init.initd",
+      "sha256": "137f25ee4bef1b45664ec85aabd2e500d69747d425f58b5b24d9565fca1da6fb",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/utmp-init.initd"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 1827,
+      "expected": "b6249ae817641b93aaa37842efe4fe6f9055f1fe4581edbc94f037e5d63b01ebd31136fb3cbf563c887ecd8f4764a5a92d351ca6f63e24e8e6bb423a2d5196ff",
+      "path": "alpine/utmps/setup-utmp",
+      "sha256": "fcc0cb6edf1ae6a121da1257a2a7ce764b995fbf7fa00dec1df12510312bb372",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/setup-utmp"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 89,
+      "expected": "5ade986bbed30ea82b8806a3d7a0ab09a7203fb8e4c9b8785e2d549973b33644a51c522cc8891a09d5016d4b47bf848224d10d0b9834a4c77929e68c7b95d293",
+      "path": "alpine/utmps/wtmpd.logrotate",
+      "sha256": "267f3f47ea67c069caf353e9e533d08347216ae666e71200acfb467168c60543",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/wtmpd.logrotate"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 89,
+      "expected": "e085ca6d4ad3817dccb7de7f7feafad586ef567b7f81fcb7ffaf1cec75a0bc18a2023cfe0761f125d4a21975e4754d235e9bd54ed2246f9c1f17607fc0cb00de",
+      "path": "alpine/utmps/btmpd.logrotate",
+      "sha256": "63d3aa8a3ea6a37876466319a9120bd98deb30794151649287c65ba7db49e5da",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/btmpd.logrotate"
+    },
+    {
+      "algorithm": "sha512",
+      "bytes": 258973,
+      "expected": "a14801ec44cfc302b17265184f82f06032b429d82adac7f7e870cf740ff3712d33cd47802ca0bf803b151719a86130976da331e514bc446ad81ffad1af37c49a",
+      "path": "alpine/skalibs/skalibs-2.14.5.0.tar.gz",
+      "sha256": "d8d9ec756b112ab6d4a9896ba0f53aca92559bc90aeaccd53ed8177e6e159764",
+      "status": "verified",
+      "url": "https://skarnet.org/software/skalibs/skalibs-2.14.5.0.tar.gz"
+    },
+    {
+      "bytes": 32863414,
+      "git_commit": "5f63ff2e370da7e6fffd8f54379860bdd18118f9",
+      "path": "toolchains/emscripten-5f63ff2.tar.gz",
+      "sha256": "4d1819e3b296f20204197bb42d79597941f06b195925333979550e4e3f8b084b",
+      "status": "downloaded-exact-commit-archive",
+      "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/5f63ff2e370da7e6fffd8f54379860bdd18118f9"
+    },
+    {
+      "bytes": 321316315,
+      "git_commit": "5f47feeedda059f88c30ca6f11109faa5ce5428c",
+      "path": "toolchains/llvm-5f47fee.tar.gz",
+      "sha256": "744178fda5dcae4154db63c4f90e81bf5613504e340b4f8dc81ee64e40c12d7a",
+      "status": "downloaded-exact-commit-archive",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/5f47feeedda059f88c30ca6f11109faa5ce5428c"
+    },
+    {
+      "bytes": 7233337,
+      "git_commit": "a631c1445ced72a905b3303b26f148fc706647dd",
+      "path": "toolchains/binaryen-a631c14.tar.gz",
+      "sha256": "f18112c782f2ab4a596afcaf2208a22732a07983bb59d19d391bbb463149c1ca",
+      "status": "downloaded-exact-commit-archive",
+      "url": "https://codeload.github.com/WebAssembly/binaryen/tar.gz/a631c1445ced72a905b3303b26f148fc706647dd"
+    },
+    {
+      "bytes": 258325313,
+      "git_commit": "ca7933e47d3a3451d81e72ac174dcb5aa28b59d1",
+      "path": "toolchains/llvm-ca7933e.tar.gz",
+      "sha256": "9dd0aba32a0c2b9e8e808e9b67502cc977f22220f67268bbfd937fa07e5ee6ce",
+      "status": "downloaded-exact-commit-archive",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 22503260,
+      "checksum_source": "https://ziglang.org/download/index.json",
+      "expected": "43186959edc87d5c7a1be7b7d2a25efffd22ce5807c7af99067f86f99641bfdf",
+      "git_commit": null,
+      "path": "toolchains/zig-0.16.0.tar.xz",
+      "sha256": "43186959edc87d5c7a1be7b7d2a25efffd22ce5807c7af99067f86f99641bfdf",
+      "status": "verified-published-checksum",
+      "url": "https://ziglang.org/download/0.16.0/zig-0.16.0.tar.xz"
+    },
+    {
+      "bytes": 26990,
+      "path": "go/x-sync-v0.7.0.zip",
+      "sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22",
+      "status": "downloaded-pinned-version",
+      "url": "https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip"
+    },
+    {
+      "bytes": 24569,
+      "path": "provenance/busybox-APKBUILD",
+      "sha256": "98f019f62291aff63cb798f046fb59dfd43340885de63ca2f127651fc21d0450",
+      "status": "downloaded-exact-commit-file",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/APKBUILD"
+    },
+    {
+      "bytes": 5123,
+      "path": "provenance/emscripten-DEPS",
+      "sha256": "7547b03c84f8e6bfa5d5c7bf3a0bf7a0b484bb03a50d54ccec6f8519e7694a52",
+      "status": "downloaded-exact-commit-file-base64-decoded",
+      "url": "https://chromium.googlesource.com/emscripten-releases/+/eb132757325583b787fe9414b09afea9442b72ad/DEPS?format=TEXT"
+    },
+    {
+      "bytes": 11358,
+      "path": "provenance/spirv-LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "status": "downloaded-exact-commit-file",
+      "url": "https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE"
+    },
+    {
+      "bytes": 18226,
+      "path": "provenance/linux-sha256sums.asc",
+      "sha256": "1fb961c974ad3ba80cef174e0354a31716a25c2551e43bda7eaf055c5e4a67fb",
+      "status": "published-checksum-list-signature-not-verified",
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc"
+    },
+    {
+      "bytes": 90290,
+      "path": "provenance/zig-download-index.json",
+      "sha256": "6be9e1366bfdfacc934d35c56281a80568c8c3139e9af7db689393412099b180",
+      "status": "observed-published-checksum-index",
+      "url": "https://ziglang.org/download/index.json"
+    },
+    {
+      "bytes": 8440,
+      "path": "alpine/musl/APKBUILD",
+      "sha256": "410dae8403086688d5d60345d49d1ffb88320efac84800599764dce522bb26a7",
+      "status": "downloaded-exact-commit-file",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/musl/APKBUILD"
+    },
+    {
+      "bytes": 3132,
+      "path": "alpine/utmps/APKBUILD",
+      "sha256": "c501271c9eadcef1ba8adc10602c0570caf00c0878c97d9f369f428590e7dd30",
+      "status": "downloaded-exact-commit-file",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/utmps/APKBUILD"
+    },
+    {
+      "bytes": 1173,
+      "path": "alpine/skalibs/APKBUILD",
+      "sha256": "cef9dbfaa88a043ddca6768e7bdda583b7f0858a6414e5c68e86c1da04f28722",
+      "status": "downloaded-exact-commit-file",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/skalibs/APKBUILD"
+    },
+    {
+      "bytes": 4086063,
+      "git_commit": "61519ce4e5ce3a34fe06d72844a40dbe188673da",
+      "path": "unkernel-61519ce.tar.gz",
+      "sha256": "02c041076068e39cdfe15fae22f561b61b87d9a371badfaba62a4bfe27aa98ca",
+      "status": "downloaded-exact-commit-archive-compared-with-git-tree",
+      "url": "https://codeload.github.com/pithings/unkernel/tar.gz/61519ce4e5ce3a34fe06d72844a40dbe188673da"
+    }
+  ],
+  "state": "PARTIAL_SOURCE_CANDIDATE_NOT_PUBLICATION_APPROVAL",
+  "unkernel": {
+    "archive_sha256": "02c041076068e39cdfe15fae22f561b61b87d9a371badfaba62a4bfe27aa98ca",
+    "commit": "61519ce4e5ce3a34fe06d72844a40dbe188673da",
+    "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+    "package_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+    "tag": "v0.3.0-261129-61519ce",
+    "vendor_files": {
+      "LICENSE": {
+        "bytes": 18002,
+        "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+      },
+      "LICENSE-MIT": {
+        "bytes": 1083,
+        "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e"
+      },
+      "THIRD-PARTY.md": {
+        "bytes": 7117,
+        "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4"
+      },
+      "_chunks/cli-imports.mjs": {
+        "bytes": 1053,
+        "sha256": "36f7f2687a3ef7e3014afc0d5c010f1655a86c9b18e7292a5dc0cf26e34eb460"
+      },
+      "_chunks/client.mjs": {
+        "bytes": 179350,
+        "sha256": "c9cc231ed46a169b6a5dadf040dd5e19ecde25152bb0b09ad1ead1425c44075b"
+      },
+      "_chunks/core.mjs": {
+        "bytes": 1067724,
+        "sha256": "e5c345150e7538a7b06712b0c01ddeaac1cbaf8af93d8be25aec03ed34528fc9"
+      },
+      "_chunks/index.d.mts": {
+        "bytes": 432950,
+        "sha256": "c3f643b658fe0b81453b4b9caf88f896b938aa94675886ee4a91b11b101f4112"
+      },
+      "_chunks/node.mjs": {
+        "bytes": 588703,
+        "sha256": "15f141ddb114dee6284d790a44e96b2864708bd4cbb034439677c570f8b8e1b4"
+      },
+      "_chunks/rolldown-runtime.mjs": {
+        "bytes": 382,
+        "sha256": "4b292861a6f77cc1c93684dd21d7538f51ab2bef9620069486d9869ca39f86d5"
+      },
+      "_chunks/vk-host.mjs": {
+        "bytes": 410,
+        "sha256": "31144191d1f426a40633952cde4cca66d71a5c77cc34a6741b12bc51e058561e"
+      },
+      "_chunks/vk-shader.mjs": {
+        "bytes": 43,
+        "sha256": "10fa58e384c1786282a938145f8f36b36bc9b2e70d73c48134b0c0c018afb4e7"
+      },
+      "cli.d.mts": {
+        "bytes": 9,
+        "sha256": "f4c5cf9bb78e85f15dc27180260637cf24b2a24bc39e0788783a3accc4dde614"
+      },
+      "cli.mjs": {
+        "bytes": 42790,
+        "sha256": "aa035b3903b6f3361c48b3050ef24d66b61ee2232794a872a95ffb7fd0615ab7"
+      },
+      "kwvk-naga.wasm": {
+        "bytes": 1478539,
+        "sha256": "03231fb0ca6ce2214b9152739e6589c7713c6c2dba1f1226d0fb974ca8731f63"
+      },
+      "node.d.mts": {
+        "bytes": 24619,
+        "sha256": "a0872df8ce4e0dd61af6687ca8e13e079416ff2f9b69d09a009ab53bd9d1bec7"
+      },
+      "node.mjs": {
+        "bytes": 8019,
+        "sha256": "56ef41e574c5c77f152b39621298b489dd80cfa99d58d593d1ba35321ab21c36"
+      },
+      "unkernel.wasm": {
+        "bytes": 13481795,
+        "sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9"
+      },
+      "virgl.mjs": {
+        "bytes": 112812,
+        "sha256": "ab244c6bbd34b22a36a3042b01acb92412d109ef7f6ca61c41abc1b2d8276115"
+      },
+      "virgl.wasm": {
+        "bytes": 490165,
+        "sha256": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979"
+      },
+      "web.d.mts": {
+        "bytes": 60127,
+        "sha256": "b200ec61c93378b262eaff4b4fc4e668fad68a40f8cc41a28fa32b4f31ec31e3"
+      },
+      "web.mjs": {
+        "bytes": 680891,
+        "sha256": "561651a4f4669f4ab76a9767cf2d4d8665ce1d1873eb39d8820769435d0147c5"
+      }
+    },
+    "vendor_files_compared": 21
+  }
+}

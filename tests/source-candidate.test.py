@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("source_candidate", ROOT/"scripts/source-candidate.py")
@@ -47,6 +48,79 @@ class SourceCandidateTests(unittest.TestCase):
         return out,r
     def check(self,out,r,archive=None):
         return sc.verify(out,r["index_sha256"],self.release,archive)
+    def write_runtime(self, release="test-release", build_mode="reference", replacements=None):
+        assets = {r["path"]:(self.dist/r["path"]).read_bytes() for r in self.rows}
+        assets.update(replacements or {})
+        for k,v in assets.items(): self.write(k,v)
+        self.rows = [{"path":k,"size":len(v),"sha256":sc.sha(v)}
+                     for k,v in sorted(assets.items())]
+        m = sc.canonical({"format":1,"release":release,"build_mode":build_mode,"files":self.rows})
+        self.release = sc.sha(m)
+        bootstrap = {"_headers":b"headers","offline-manifest.json":m,
+                     "offline-sw.js":("const ID='"+self.release+"'").encode()}
+        for k,v in bootstrap.items(): self.write(k,v)
+        rows = self.rows+[{"path":k,"size":len(v),"sha256":sc.sha(v)} for k,v in bootstrap.items()]
+        self.inv.write_bytes(sc.canonical({"format":1,"release":release,"build_mode":build_mode,
+            "files":rows,"file_count":len(rows),"total_bytes":sum(x["size"] for x in rows)}))
+    def test_checked_in_registry_pins(self):
+        for release,kernel in [
+            ("v0.2.0-261127-3b71fa5","a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d"),
+            ("v0.3.0-261129-61519ce","041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9")]:
+            paths=sc.select_catalogs(release)
+            rows,evidence=sc.read_catalogs(paths)
+            primary=json.loads(evidence[paths[0].name])
+            self.assertEqual(primary["unkernel"]["tag"],release)
+            self.assertEqual(primary["unkernel"]["kernel_sha256"],kernel)
+            self.assertEqual(len(rows),162)
+            self.assertIn("unkernel-"+release.rsplit("-",1)[1]+".tar.gz",rows)
+        with self.assertRaisesRegex(ValueError,"kernel not covered"):sc.select_catalogs("v0.3.0")
+    def test_versioned_default_selection(self):
+        old=self.root/"old.json"
+        catalog=json.loads(self.catalog.read_bytes())
+        old.write_bytes(sc.canonical({**catalog,"unkernel":{"tag":"old-release","kernel_sha256":"0"*64}}))
+        registry=self.root/"registry.json"
+        registry.write_bytes(sc.canonical({"format":1,"releases":{"test-release":[self.catalog.name],"old-release":[old.name]}}))
+        with patch.object(sc,"AUDITS",self.root),patch.object(sc,"REGISTRY",registry):
+            out=self.root/"selected"
+            result=sc.build(self.src,self.dist,self.inv,out,4096)
+            self.assertEqual(set(result["catalog_sha256"]),{self.catalog.name})
+            self.write_runtime(release="unknown")
+            with self.assertRaisesRegex(ValueError,"kernel not covered"):
+                sc.build(self.src,self.dist,self.inv,self.root/"unknown",4096)
+            self.assertFalse((self.root/"unknown").exists())
+            self.write_runtime(release="old-release")
+            with self.assertRaisesRegex(ValueError,"kernel not covered"):
+                sc.build(self.src,self.dist,self.inv,self.root/"stale",4096)
+            self.assertFalse((self.root/"stale").exists())
+    def test_wrong_tag_and_kernel_with_valid_inventory(self):
+        self.write_runtime(release="different-release")
+        with self.assertRaisesRegex(ValueError,"kernel not covered"):self.build()
+        self.write_runtime(replacements={"vendor/unkernel/unkernel.wasm":b"other kernel"})
+        with self.assertRaisesRegex(ValueError,"kernel not covered"):self.build()
+        self.assertFalse((self.root/"out").exists())
+    def test_same_kernel_but_uncovered_vendor_file(self):
+        m=json.loads(self.catalog.read_bytes())
+        m["unkernel"]["vendor_files"]={"unkernel.wasm":{"bytes":len(b"test kernel"),"sha256":sc.sha(b"test kernel")},
+            "web.mjs":{"bytes":len(b"audited sdk"),"sha256":sc.sha(b"audited sdk")}}
+        m["unkernel"]["vendor_files_compared"]=2
+        self.catalog.write_bytes(sc.canonical(m))
+        self.write_runtime(replacements={"vendor/unkernel/web.mjs":b"audited sdk"})
+        self.build("good-vendor")
+        self.write_runtime(replacements={"vendor/unkernel/web.mjs":b"altered sdk"})
+        with self.assertRaisesRegex(ValueError,"vendor files not covered"):self.build()
+        self.assertFalse((self.root/"out").exists())
+        self.write_runtime(replacements={"vendor/unkernel/web.mjs":b"audited sdk","vendor/unkernel/extra.mjs":b"extra"})
+        with self.assertRaisesRegex(ValueError,"vendor files not covered"):self.build()
+    def test_supplement_requires_exact_primary(self):
+        supplemental=self.root/"supplemental.json"
+        supplemental.write_bytes(sc.canonical({"format":1,"state":sc.STATE,"base_catalog":"other.json","inputs":[]}))
+        with self.assertRaisesRegex(ValueError,"supplemental catalog not bound"):
+            sc.build(self.src,self.dist,self.inv,self.root/"out",4096,(self.catalog,supplemental))
+        self.assertFalse((self.root/"out").exists())
+    def test_negative_control_rejected(self):
+        self.write_runtime(build_mode="negative_control")
+        with self.assertRaisesRegex(ValueError,"not reference build"):self.build()
+        self.assertFalse((self.root/"out").exists())
     def test_roundtrip_and_determinism(self):
         out,r=self.build();out2,r2=self.build("again")
         self.assertEqual(r,r2)

@@ -1,0 +1,79 @@
+{
+  "binding": {
+    "archive_sha256": "d33cd1d31015112948e4f35bd498d674b31906b88c37a71c9397f4d941ff502b",
+    "closure_evidence_sha256": "78928a890dc2260f3af579ec7c939bdeb3693c5b5844b14a18a44ad60bb31c4d",
+    "index_sha256": "67f2dd4b5e6d9c5e194774982d82a0b4db68efe1c73d9e6e7d627ef4aef684eb",
+    "release_id": "502d0b4809c0be9cf47dd4da609014f16224411b68434db060736fe6716321ad",
+    "runtime_inventory_sha256": "29a68c829d7104652d484a766226a3526d9607126ad377e6ab0cef4a4f0ac888"
+  },
+  "checks": {
+    "candidate_archive_integrity": {
+      "evidence": [
+        "source-candidate-unkernel-v0.3.0-261129-61519ce-20261201.index.json",
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "All 35 physical parts, reassembled archive, 162 source members and 5 evidence members were verified.",
+      "status": "passed"
+    },
+    "candidate_runtime_identity": {
+      "evidence": [
+        "source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json",
+        "source-candidate-unkernel-v0.3.0-261129-61519ce-20261201.index.json"
+      ],
+      "reason": "Bound to the exact locally built reference runtime with all 21 vendor files compared; not production.",
+      "status": "passed"
+    },
+    "corresponding_source_review": {
+      "evidence": [
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "New version source and inputs rechecked, but patch application, full rebuild and linked-library/source closure not established.",
+      "status": "blocked"
+    },
+    "durable_recipient_download": {
+      "evidence": [
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "No source package has been published or tested by a public recipient.",
+      "status": "not_run"
+    },
+    "keystone_entitlement_e2e": {
+      "evidence": [
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "Live Keystone entitlement not tested for this candidate.",
+      "status": "not_run"
+    },
+    "license_notice_review": {
+      "evidence": [
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "Notice bytes collected; complete corresponding-source and license/notice review not performed for this version.",
+      "status": "blocked"
+    },
+    "owner_release_approval": {
+      "evidence": [
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "No publication approval or deployment authorization.",
+      "status": "blocked"
+    },
+    "pages_preview_e2e": {
+      "evidence": [
+        "source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+      ],
+      "reason": "Live Pages preview not tested for this candidate.",
+      "status": "not_run"
+    },
+    "retention_and_recovery": {
+      "evidence": [
+        "docs/source-distribution.md"
+      ],
+      "reason": "No approved durable recipient storage or recovery plan implemented.",
+      "status": "blocked"
+    }
+  },
+  "date": "2026-12-01",
+  "format": 1,
+  "purpose": "OFFLINE_RELEASE_PREFLIGHT"
+}

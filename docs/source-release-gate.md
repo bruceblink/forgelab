@@ -59,6 +59,9 @@ The [F3.6 index](audits/f36-source-candidate.index.json) is unchanged. The actua
 
 ```sh
 python3 scripts/check-offline-release.py \
+  --record docs/audits/f37-offline-release-gate.json \
+  --index docs/audits/f36-source-candidate.index.json \
+  --evidence docs/audits/source-closure-f37-20261130.json \
   --candidate-directory /isolated/source-candidate
 ```
 
@@ -83,3 +86,8 @@ The owner changed repository visibility to public. Anonymous clone of the exact 
 F3.7 CI 46370442613 passed. [Browser Runtime run 46370442614](https://github.com/bruceblink/forgelab/actions/runs/46370442614) failed in the positive offline multi-tab check at immediate page.workers observation after running, with the negative matrix passing. Host emits running before creating the Worker, and Playwright receives the creation event asynchronously. The test now subscribes before clicking to the exact Guest Worker URL, confirms its liveness before the update, and checks disappearance after terminal state with a bounded DevTools event-delivery wait. No runtime timeout, acceptance semantics or version isolation checks are weakened. Actual isolated full HTTP regression and full HTTPS regression (with the updated public source index) each passed, including five observed Worker starts, five real Guest runs and 25/25 acceptance checks per suite. New remote checks remain distinct from that local evidence.
 
 The experiment source tree and both build scripts match the immutable production commit. The updated opensource.txt is the only changed asset in the local 39-file reference inventory. Its derived offline runtime release ID is a3b1776ab1f6265879f0dbc5b2444ad725beca246273c4d76b933e45355b5d2b. The old F3.6 source candidate and F3.7 release preflight remain bound to db02adaa34e9bd7739ba5a60acf34c5b9c6048367f105c115fe19787417013c2; they do not attest the new release. Regenerate and review a matching candidate before public promotion. No candidate archive was uploaded.
+
+
+## Versioned preflight (2026-12-01)
+
+The default preflight now uses the independent [0.3.0 gate](audits/offline-release-gate-unkernel-v0.3.0-261129-61519ce-20261201.json), [candidate index](audits/source-candidate-unkernel-v0.3.0-261129-61519ce-20261201.index.json) and [closure evidence](audits/source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json). Use the explicit historical arguments above for 0.2.0; mixing old and new records fails binding validation. The 0.3.0 physical candidate passed integrity verification, not corresponding-source or publication review. Its preflight returned BLOCKED (exit 2) with seven blocked/not-run gates. No historical rebuild result is a current-version pass. See [migration evidence](source-distribution.md#unkernel-030-source-candidate-migration-2026-12-01).

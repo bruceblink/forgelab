@@ -6,7 +6,7 @@ Date: 2026-11-30. This is a preliminary technical provenance review, not a legal
 
 ForgeLab now pins upstream Unkernel `v0.3.0-261129-61519ce`, commit `61519ce4e5ce3a34fe06d72844a40dbe188673da`. The release tarball SHA-256 is `bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c`; the embedded `unkernel.wasm` SHA-256 is `041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9`.
 
-The build script, runtime protocol, static verifier, offline manifest assertions, source index and current development documentation were updated together. A local reference build generated the new runtime assets and passed TypeScript compilation, static-site verification, browser-notice checks, offline manifest checks, Pages preview-hook checks and host tests.
+The build script, runtime protocol, static verifier, offline manifest assertions, public source index and current development documentation were updated together. The historical source-provenance catalogs remained bound to 0.2.0 (PR #13 P1); the independent 0.3.0 candidate audit is documented in [the 2026-12-01 migration](source-distribution.md#unkernel-030-source-candidate-migration-2026-12-01). A local reference build generated the new runtime assets and passed TypeScript compilation, static-site verification, browser-notice checks, offline manifest checks, Pages preview-hook checks and host tests.
 
 The full Playwright browser matrix was not counted as passed in this isolated environment: the downloaded Chrome process aborts because the managed sandbox denies its required process-singleton socket. No production deployment, Pages configuration, Access policy or external repository was changed.
 
@@ -45,7 +45,7 @@ The reference CI artifact 15349499073 for a1d1d08 was checked against its publis
 Machine-readable evidence: [source-provenance-20261130.json](audits/source-provenance-20261130.json). The input paths in that record are relative to the isolated source collection directory, not deployed URLs. The recorded hashes are evidence of the bytes collected on this date, not signatures or a legal conclusion. To verify a materialized copy of the source candidate, run:
 
 ```sh
-node scripts/verify-source-candidate.mjs /path/to/source-candidate
+node scripts/verify-source-candidate.mjs /path/to/collected-source-inputs v0.2.0-261127-3b71fa5
 ```
 
 ### Browser notices

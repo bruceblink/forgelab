@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "releases": {
+    "v0.2.0-261127-3b71fa5": [
+      "source-provenance-20261130.json",
+      "source-provenance-f36-20261130.json"
+    ],
+    "v0.3.0-261129-61519ce": [
+      "source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"
+    ]
+  }
+}
