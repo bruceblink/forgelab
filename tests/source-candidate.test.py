@@ -22,6 +22,7 @@ class SourceCandidateTests(unittest.TestCase):
         self.dist = self.root/"dist"; self.dist.mkdir()
         self.inv = self.root/"runtime-inventory.json"
         self.catalog = self.root/"catalog.json"
+        self.registry = self.root/"registry.json"
         self.payload = b"candidate source\n"*31
         (self.src/"input.txt").write_bytes(self.payload)
         self.source_row = {"path":"input.txt","bytes":len(self.payload),"sha256":sc.sha(self.payload)}
@@ -44,11 +45,15 @@ class SourceCandidateTests(unittest.TestCase):
                         "vendor_files_compared":1,"vendor_files":{"unkernel.wasm":{
                             "bytes":len(assets["vendor/unkernel/unkernel.wasm"]),
                             "sha256":sc.sha(assets["vendor/unkernel/unkernel.wasm"])}}}}))
+        self.register([self.catalog.name])
+    def register(self, names):
+        self.registry.write_bytes(sc.canonical({"format":1,"releases":{"test-release":names}}))
     def write(self,k,v):
         p=self.dist/k; p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(v)
     def build(self,name="out"):
         out=self.root/name
-        r=sc.build(self.src,self.dist,self.inv,out,4096,(self.catalog,))
+        with patch.object(sc,"AUDITS",self.root),patch.object(sc,"REGISTRY",self.registry):
+            r=sc.build(self.src,self.dist,self.inv,out,4096)
         return out,r
     def check(self,out,r,archive=None):
         return sc.verify(out,r["index_sha256"],self.release,archive)
@@ -126,7 +131,7 @@ class SourceCandidateTests(unittest.TestCase):
         m=json.loads(self.catalog.read_bytes())
         m["unkernel"].pop("vendor_files")
         self.catalog.write_bytes(sc.canonical(m))
-        with self.assertRaisesRegex(ValueError,"invalid audited vendor inventory"):self.build()
+        with self.assertRaisesRegex(ValueError,"missing or mismatched historical vendor inventory"):self.build()
         self.assertFalse((self.root/"out").exists())
 
     def test_historical_vendor_inventory_blocks_mixed_sdk(self):
@@ -158,9 +163,61 @@ class SourceCandidateTests(unittest.TestCase):
     def test_supplement_requires_exact_primary(self):
         supplemental=self.root/"supplemental.json"
         supplemental.write_bytes(sc.canonical({"format":1,"state":sc.STATE,"base_catalog":"other.json","inputs":[]}))
+        self.register([self.catalog.name,supplemental.name])
         with self.assertRaisesRegex(ValueError,"supplemental catalog not bound"):
-            sc.build(self.src,self.dist,self.inv,self.root/"out",4096,(self.catalog,supplemental))
+            self.build()
         self.assertFalse((self.root/"out").exists())
+    def test_catalog_override_api_is_removed(self):
+        rogue=self.root/"rogue.json"
+        m=json.loads(self.catalog.read_bytes())
+        data=b"unregistered input"
+        (self.src/"rogue.txt").write_bytes(data)
+        m["inputs"]=[{"path":"rogue.txt","bytes":len(data),"sha256":sc.sha(data)}]
+        rogue.write_bytes(sc.canonical(m))
+        with patch.object(sc,"AUDITS",self.root),patch.object(sc,"REGISTRY",self.registry):
+            with self.assertRaises(TypeError):
+                sc.build(self.src,self.dist,self.inv,self.root/"keyword",4096,catalogs=(rogue,))
+            with self.assertRaises(TypeError):
+                sc.build(self.src,self.dist,self.inv,self.root/"positional",4096,(rogue,))
+        self.assertFalse((self.root/"keyword").exists())
+        self.assertFalse((self.root/"positional").exists())
+
+    def test_unregistered_catalog_cannot_replace_missing_primary(self):
+        # Even a perfectly matching alternative in the audit directory
+        # cannot substitute for the exact registered filename.
+        rogue=self.root/"rogue.json"
+        rogue.write_bytes(self.catalog.read_bytes())
+        self.catalog.unlink()
+        with self.assertRaisesRegex(ValueError,"missing file: catalog.json"):
+            self.build()
+        self.assertFalse((self.root/"out").exists())
+
+    def test_unregistered_matching_release_cannot_supply_catalog(self):
+        rogue=self.root/"rogue.json"
+        m=json.loads(self.catalog.read_bytes())
+        m["unkernel"]["tag"]="unknown"
+        rogue.write_bytes(sc.canonical(m))
+        self.write_runtime(release="unknown")
+        with self.assertRaisesRegex(ValueError,"kernel not covered by audit"):
+            self.build()
+        self.assertFalse((self.root/"out").exists())
+
+    def test_registered_cross_version_primary_rejected(self):
+        other=self.root/"other.json"
+        m=json.loads(self.catalog.read_bytes())
+        m["unkernel"]["tag"]="old-release"
+        other.write_bytes(sc.canonical(m))
+        self.register([other.name])
+        with self.assertRaisesRegex(ValueError,"kernel not covered by audit"):
+            self.build()
+        self.assertFalse((self.root/"out").exists())
+
+    def test_unregistered_catalog_is_not_archived(self):
+        rogue=self.root/"rogue.json"
+        rogue.write_bytes(self.catalog.read_bytes())
+        out,r=self.build()
+        self.assertEqual(set(r["catalog_sha256"]),{self.catalog.name})
+
     def test_negative_control_rejected(self):
         self.write_runtime(build_mode="negative_control")
         with self.assertRaisesRegex(ValueError,"not reference build"):self.build()
@@ -216,7 +273,9 @@ class SourceCandidateTests(unittest.TestCase):
         self.write("extra.bin",b"x")
         with self.assertRaisesRegex(ValueError,"runtime inventory not complete"):self.build()
     def test_forbidden_output_and_existing_output(self):
-        with self.assertRaisesRegex(ValueError,"outside"):sc.build(self.src,self.dist,self.inv,self.dist/"nested",4096,(self.catalog,))
+        with patch.object(sc,"AUDITS",self.root),patch.object(sc,"REGISTRY",self.registry):
+            with self.assertRaisesRegex(ValueError,"outside"):
+                sc.build(self.src,self.dist,self.inv,self.dist/"nested",4096)
         out,r=self.build()
         with self.assertRaisesRegex(ValueError,"already exists"):self.build()
     def test_source_symlink(self):

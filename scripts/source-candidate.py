@@ -224,15 +224,15 @@ def separate(out, *roots):
     need(not out.exists() and not out.is_symlink(), "output already exists")
     need(out.parent.is_dir(), "output parent missing")
 
-def build(source, dist, inventory, out, cap=CAP, catalogs=None):
+def build(source, dist, inventory, out, cap=CAP):
     source, dist, inventory, out = (pathlib.Path(x).resolve()
                                     for x in (source, dist, inventory, out))
     separate(out, source, dist, (ROOT / "web").resolve())
     binding, runtime = verify_runtime(dist, inventory)
-    registry = None
-    if catalogs is None:
-        registry = read_registry()
-        catalogs = select_catalogs(binding["unkernel_release"], registry)
+    # The checked-in registry is the only catalog authority, including
+    # for callers importing this function. Do not accept catalog overrides.
+    registry = read_registry()
+    catalogs = select_catalogs(binding["unkernel_release"], registry)
     rows, evidence = read_catalogs(catalogs)
     # Bind to the audited upstream kernel and release, not merely a plausible manifest.
     upstream = json.loads(evidence[catalogs[0].name])["unkernel"]
@@ -242,7 +242,7 @@ def build(source, dist, inventory, out, cap=CAP, catalogs=None):
     # reverified legacy inventory lives in the registry so its original
     # catalog and deterministic archive bytes do not need to change.
     audited = upstream.get("vendor_files")
-    if audited is None and registry is not None:
+    if audited is None:
         historical = registry.get("historical_vendor_inventories", {}).get(upstream["tag"])
         need(isinstance(historical, dict) and
              historical["package_sha256"] == upstream["package_sha256"] and
