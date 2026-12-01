@@ -14,7 +14,7 @@ ForgeLab Database Systems Lab（DBL）把 bruceblink/go-sqldb 作为数据库实
 
 | 项目 | 固定值 | 证据与用途 |
 | --- | --- | --- |
-| go-sqldb Stage 01–05 | 冻结 | Issue #16 的 2026-12-01 基线；后续实验必须绑定不可变提交 |
+| go-sqldb Stage 01–05 | 部分固定；Stage 01–04 的不可变 provenance 待补齐 | Issue #16 的 2026-12-01 基线；下表 SHA 是当前观测值，DBL-1 仍必须绑定不可变提交/tree |
 | Stage 01 标签 | stage-01-memory-kv → 66c799227429ca9b52a291413614dd8b79a61bf1 | git ls-remote 直接核对；用于固定 Memory KV 参考 |
 | Stage 02 标签 | stage-02-btree → 916c2c6393ebfa68826712e44847af9d3887659e | git ls-remote 直接核对；用于固定 B+Tree 参考 |
 | Stage 03 标签 | stage-03-pager → d3b75daf9648170f815da8c3bba6f17dae9a4a48 | git ls-remote 直接核对；用于固定 Pager 参考 |
@@ -22,12 +22,12 @@ ForgeLab Database Systems Lab（DBL）把 bruceblink/go-sqldb 作为数据库实
 | Stage 05 标签 | stage-05-table → 7196d7fdfe513368f12ff87266100bc4945d2f73 | PR #23 合并后的重建标签；用于当前冻结参考 |
 | 历史快照 | 40e0c601a7cd4347088d7b16cdf5b6d0573adf20 | 只作历史证据，不作为新实验输入 |
 | ForgeLab main | 0dc738167604fbcf8cf0b0d01bbdb37b1e983fdc | 本审计的 ForgeLab 代码基线 |
-| 用户执行引擎 | Unkernel v0.3.0 固定发布 | 只允许浏览器内 Guest 执行；不使用 Go API、Node Runner、容器执行池或远程数据库 |
+| 用户执行引擎 | Unkernel v0.3.0-261129-61519ce；kernel SHA-256 `041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9`；归档 SHA-256 `bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c` | 只允许浏览器内 Guest 执行；不使用 Go API、Node Runner、容器执行池或远程数据库；固定值来自 ForgeLab 构建脚本 |
 | Go 工具链 | Go 1.27.4 | 原生 test/race/vet 只是开发基线；用户实验必须在 Unkernel ARM64 Guest 中运行 |
 | 前端工具链 | pnpm 12.24.0 | 沿用 ForgeLab 已批准构建基线 |
 | Runner Contract | v1 | 当前请求为结构化对象，固定 registry；不把未注册实验当作可执行 |
 | 当前 registry | go-errgroup-cancellation/v1 | DBL 实验尚未注册，DBL-1 前不得声称已有可执行 DB 实验 |
-| 许可证文件 | Stage 05 `LICENSE` 路径返回 404；其他 Stage 待逐项核对 | 许可证证据未闭合；不得复制或公开分发 go-sqldb 源码 |
+| 许可证文件 | go-sqldb 项目级 MIT 已在 PR #24（合并提交 `513ba4e`）生效；第三方依赖仍需单独核对 | 项目级许可证可引用，但依赖闭包仍需逐项审计；不复制或公开分发第三方源码 |
 
 ## Stage 到实验的显式映射
 
@@ -69,7 +69,7 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 ## 当前未解决问题
 
-- 已通过 git ls-remote 核对 Stage 01–05 标签 SHA；仍需逐项核对各 tag 的 tree、许可证文件和完整依赖闭包。Stage 05 `LICENSE` 通过 GitHub Contents API 返回 404，不能据此推断许可证类型。
+- 已通过 git ls-remote 核对 Stage 01–05 标签 SHA；Stage 01–04 仍需逐项补齐不可变 commit/tree provenance、许可证文件和完整依赖闭包。Stage 05 的项目级 MIT 已在 go-sqldb PR #24（合并提交 `513ba4e`）生效；第三方依赖闭包仍需逐项审计。
 - 现有 ForgeLab v1 registry/前端是否足以承载临时文件与多测试 fixture，需要最小适配器设计和真实 Guest 试验确认。
 - DBL 实验 artifact 的尺寸、编译时间和浏览器资源预算尚无测量值，不能预先放宽现有限制。
 - 合法的源码分发方式、对应源码完整性和发布授权仍受 ForgeLab 既有门禁约束。
