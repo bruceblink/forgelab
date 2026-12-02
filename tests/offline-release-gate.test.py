@@ -60,6 +60,23 @@ class GateTests(unittest.TestCase):
         self.change(self.index,lambda x:x.update(state="APPROVED"))
         with self.assertRaisesRegex(ValueError,"unsupported candidate state"):self.assess()
 
+    def test_current_version_default_is_blocked(self):
+        r=subprocess.run([sys.executable,str(ROOT/"scripts/check-offline-release.py")],
+                         capture_output=True,text=True)
+        self.assertEqual(r.returncode,2,r.stderr)
+        result=json.loads(r.stdout)
+        self.assertEqual(result["status"],"BLOCKED")
+        self.assertFalse(result["publication_authorized"])
+        self.assertEqual(result["binding"]["release_id"],
+                         "502d0b4809c0be9cf47dd4da609014f16224411b68434db060736fe6716321ad")
+
+    def test_historical_index_cannot_attest_current_candidate(self):
+        aud=ROOT/"docs/audits"
+        current=aud/"offline-release-gate-unkernel-v0.3.0-261129-61519ce-20261201.json"
+        closure=aud/"source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json"
+        with self.assertRaisesRegex(ValueError,"binding mismatch"):
+            gate.assess(current,self.index,closure)
+
     def test_cli_blocked_is_nonzero(self):
         r=subprocess.run([sys.executable,str(ROOT/"scripts/check-offline-release.py"),
             "--record",str(self.record),"--index",str(self.index),"--evidence",str(self.evidence)],

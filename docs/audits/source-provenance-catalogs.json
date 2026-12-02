@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "releases": {
+    "v0.2.0-261127-3b71fa5": [
+      "source-provenance-20261130.json",
+      "source-provenance-f36-20261130.json"
+    ],
+    "v0.3.0-261129-61519ce": [
+      "source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"
+    ]
+  },
+  "historical_vendor_inventories": {
+    "v0.2.0-261127-3b71fa5": {
+      "package_sha256": "eaab8bab3bd359b0e77865e187f2fa7b89ebc71d831f766f69886ec8f17bef42",
+      "kernel_sha256": "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d",
+      "vendor_files": {
+        "LICENSE": {
+          "bytes": 18002,
+          "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+        },
+        "LICENSE-MIT": {
+          "bytes": 1083,
+          "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e"
+        },
+        "THIRD-PARTY.md": {
+          "bytes": 7117,
+          "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4"
+        },
+        "_chunks/cli-imports.mjs": {
+          "bytes": 791,
+          "sha256": "1fa00655481cb8928e95ce5f8f419d508f652909ad17cbd65fd18230d0955ea7"
+        },
+        "_chunks/core.mjs": {
+          "bytes": 806829,
+          "sha256": "f2a6fb38706e3c109e9e16a5fb3838441186b20144cbe18aebb13fe03ff48a21"
+        },
+        "_chunks/index.d.mts": {
+          "bytes": 290645,
+          "sha256": "7e827f12279e6ca9915939b3e8213ec5e5350a321f8b3739f3bdce6247a68838"
+        },
+        "_chunks/node.mjs": {
+          "bytes": 476597,
+          "sha256": "e1018c51003ff29f8087b7a9d5034f66bc5f7ee44c97a5ea1432873f202db8b7"
+        },
+        "_chunks/vk-host.mjs": {
+          "bytes": 390,
+          "sha256": "823b83867293be1533ec5ee005434b5e09d527d73c6089fbf7953e3420631eaa"
+        },
+        "_chunks/vk-shader.mjs": {
+          "bytes": 43,
+          "sha256": "10fa58e384c1786282a938145f8f36b36bc9b2e70d73c48134b0c0c018afb4e7"
+        },
+        "cli.d.mts": {
+          "bytes": 9,
+          "sha256": "f4c5cf9bb78e85f15dc27180260637cf24b2a24bc39e0788783a3accc4dde614"
+        },
+        "cli.mjs": {
+          "bytes": 36884,
+          "sha256": "5b3038a9a00d2374417b47b833cfd040867a137cebd16e0dbd461be9a7a834a4"
+        },
+        "kwvk-naga.wasm": {
+          "bytes": 1390516,
+          "sha256": "1d8b21f78818678e46d84758497f0f3e59c652c678cd7a92ba9898ffed63266e"
+        },
+        "node.d.mts": {
+          "bytes": 17805,
+          "sha256": "933519888f5b174f413445260a69cb68b4feab7876eea0f8bf0ae6096293c482"
+        },
+        "node.mjs": {
+          "bytes": 4851,
+          "sha256": "3dfadbaac958e687af235095ee31d7be40f7d864df5e242adc5a88da6a04357a"
+        },
+        "unkernel.wasm": {
+          "bytes": 11328192,
+          "sha256": "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d"
+        },
+        "virgl.mjs": {
+          "bytes": 111371,
+          "sha256": "8e7b22f5510c5777a512853492aa5d5709c40d1c0a12da13e0ac0a1ced1398ce"
+        },
+        "virgl.wasm": {
+          "bytes": 487639,
+          "sha256": "ba3f5392324150e7e335ed06dd3817e36037727972714b948e3f6250f9bad487"
+        },
+        "web.d.mts": {
+          "bytes": 22155,
+          "sha256": "00bf838181ceecc519e17358aa99ef852d88454249cf2b5e9977af27e7f361cc"
+        },
+        "web.mjs": {
+          "bytes": 495113,
+          "sha256": "4a288b646d77858c3d408080031bf8050c5f64a05d76b024bad68bb016cd37be"
+        }
+      }
+    }
+  }
+}
