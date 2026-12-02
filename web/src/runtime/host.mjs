@@ -1,11 +1,11 @@
-import {validate,validateSource,emptyResult,fromGuest} from "./protocol.mjs";
+import {validate,validateSource,validateModule,emptyResult,fromGuest} from "./protocol.mjs";
 /** Each run owns exactly one dedicated Worker. No nested workers.
- * @param {string | undefined} [source] editable mode; otherwise fixed reference.
+ * @param {string | object | undefined} [source] editable source or complete module.
  */
 export function runExperiment(request, emit, signal, createWorker = () =>
   new Worker(new URL("./guest.mjs", import.meta.url), {type:"module"}),
   onPhase = (_phase) => {}, source = undefined) {
-  try { validate(request); if(source!==undefined)validateSource(source); } catch (e) {
+    try { validate(request); if(source!==undefined) source?.module_path ? validateModule(source) : validateSource(source); } catch (e) {
     const event = {run_id:typeof request?.run_id === "string" ? request.run_id : "",state:"failed",message:e.message};
     emit(event); return Promise.resolve(event);
   }
@@ -56,7 +56,8 @@ export function runExperiment(request, emit, signal, createWorker = () =>
           return;
         }
         let result = data?.kind === "result" ? fromGuest(data.result) : emptyResult("process_error");
-        if(result.reason==="accepted" && source!==undefined && !result.source_sha256)result=emptyResult("artifact_error");
+        if(result.reason==="accepted" && source!==undefined && source?.module_path && !result.module_manifest_sha256)result=emptyResult("artifact_error");
+        if(result.reason==="accepted" && source!==undefined && !source?.module_path && !result.source_sha256)result=emptyResult("artifact_error");
         finish(result.reason === "accepted" ? "succeeded":"failed",result);
       };
       const lost = () => {
@@ -64,7 +65,7 @@ export function runExperiment(request, emit, signal, createWorker = () =>
       };
       worker.onerror = e => { e.preventDefault?.(); lost(); };
       worker.onmessageerror = lost;
-      worker.postMessage(source===undefined?request:{request,source});
+      worker.postMessage(source===undefined?request:source?.module_path?{request,module:source}:{request,source});
     } catch {
       if (!interrupted()) finish("failed",emptyResult("start_error"));
     }
