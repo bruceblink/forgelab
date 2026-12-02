@@ -122,3 +122,16 @@ DBL 实验必须使用固定 immutable commit/tree、artifact manifest 与 SHA-2
 ## Unkernel 0.3.0 源码候选包门禁迁移（2026-12-01）
 
 基于主线 0dc7381，在隔离环境真实复现 PR #13 P1 的 `kernel not covered by audit`。显式版本目录注册表绑定完整上游 tag 与内核 SHA-256，新版同时校验 21 个分发文件的完整清单；未审计版本、摘要不符、混用补充目录、缺失源码和负向产物均拒绝。历史 0.2.0 证据保留。使用 Go 1.27.4 构建本地参考产物并生成独立 162 项源码、35 分块候选包，归档成员及完整性验证通过；当前版本完整对应源码、许可证、上游重建及公开发布仍未通过。默认发布预检绑定新版证据，返回 BLOCKED。未推送、合并、发布或部署。详见 [源码分发迁移](docs/source-distribution.md#unkernel-030-source-candidate-migration-2026-12-01)。
+
+
+## DBL 联合开发治理（2026-12-02）
+
+ForgeLab 是 Database Systems Lab 的唯一主导项目与验收入口。后续数据库相关开发采用联合开发模式：
+
+- **ForgeLab** 负责需求拆解、实验适配器、Unkernel ARM64 Guest 执行、真实浏览器验收、证据归档、CI、审查和 Rebase 合并。
+- **go-sqldb** 保留为数据库实现、阶段源码和冻结测试输入的事实来源，但不再单独维护自己的开发节奏、独立路线或与 ForgeLab 重复的验收流程。
+- 任何数据库实现变更必须先在 ForgeLab DBL 路线中登记影响的 Stage、固定 commit/tree、artifact manifest、许可证 provenance 和验收矩阵，再按联合 PR 工作流实施。
+- 仅涉及 go-sqldb 实现的提交，也必须由 ForgeLab 的 DBL 任务驱动并在对应实验验收后合并；不创建脱离 DBL 的独立 go-sqldb 功能路线。
+- 冻结 tag、历史快照和公开许可证记录保持不变；禁止用联合开发名义移动冻结 tag、复制整库、绕过源码分发门禁或提前发布。
+
+联合开发的下一步是 DBL-1：先在 ForgeLab 中完成 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的最小固定适配器设计，再实施真实 Guest 试点。DBL-0 的不可变 provenance、artifact manifest、第三方依赖闭包和 Guest 验收门禁仍然有效。
