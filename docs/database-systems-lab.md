@@ -14,12 +14,12 @@ ForgeLab Database Systems Lab（DBL）把 bruceblink/go-sqldb 作为数据库实
 
 | 项目 | 固定值 | 证据与用途 |
 | --- | --- | --- |
-| go-sqldb Stage 01–05 | 部分固定；Stage 01–04 的不可变 provenance 待补齐 | Issue #16 的 2026-12-01 基线；下表 SHA 是当前观测值，DBL-1 仍必须绑定不可变提交/tree |
-| Stage 01 标签 | stage-01-memory-kv → 66c799227429ca9b52a291413614dd8b79a61bf1 | git ls-remote 直接核对；用于固定 Memory KV 参考 |
-| Stage 02 标签 | stage-02-btree → 916c2c6393ebfa68826712e44847af9d3887659e | git ls-remote 直接核对；用于固定 B+Tree 参考 |
-| Stage 03 标签 | stage-03-pager → d3b75daf9648170f815da8c3bba6f17dae9a4a48 | git ls-remote 直接核对；用于固定 Pager 参考 |
-| Stage 04 标签 | stage-04-durable-kv → 5c3b67058f67b64d960b9ad9b29930e401f8212c | git ls-remote 直接核对；用于固定 WAL/Durable KV 参考 |
-| Stage 05 标签 | stage-05-table → 7196d7fdfe513368f12ff87266100bc4945d2f73 | PR #23 合并后的重建标签；用于当前冻结参考 |
+| go-sqldb Stage 01–05 | commit/tree 已静态固定；运行与依赖闭包仍待核验 | 本次 DBL-0 静态核对；DBL-1 仍需绑定 artifact manifest 与真实 Guest 证据 |
+| Stage 01 标签 | `66c799227429ca9b52a291413614dd8b79a61bf1`；tree `4a3f7dcdb7507084a399ca3450fa8b16367d4a0c` | 远端 tag/commit/tree 静态核对；用于固定 Memory KV 参考 |
+| Stage 02 标签 | `916c2c6393ebfa68826712e44847af9d3887659e`；tree `7f080771460751418c2f09401454e256fd262052` | 远端 tag/commit/tree 静态核对；用于固定 B+Tree 参考 |
+| Stage 03 标签 | `d3b75daf9648170f815da8c3bba6f17dae9a4a48`；tree `3bd4a93db8e5b18b37ffee7127c484fbb183527e` | 远端 tag/commit/tree 静态核对；用于固定 Pager 参考 |
+| Stage 04 标签 | `5c3b67058f67b64d960b9ad9b29930e401f8212c`；tree `8b055d6f268c846598a5287dcd40194897389b18` | 远端 tag/commit/tree 静态核对；用于固定 WAL/Durable KV 参考 |
+| Stage 05 标签 | `7196d7fdfe513368f12ff87266100bc4945d2f73`；tree `aa947c406017d8fa637f31b5751331cdb3c1f998` | PR #23 合并后的重建 tag/commit/tree；用于当前冻结参考 |
 | 历史快照 | 40e0c601a7cd4347088d7b16cdf5b6d0573adf20 | 只作历史证据，不作为新实验输入 |
 | ForgeLab main | 0dc738167604fbcf8cf0b0d01bbdb37b1e983fdc | 本审计的 ForgeLab 代码基线 |
 | 用户执行引擎 | Unkernel v0.3.0-261129-61519ce；kernel SHA-256 `041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9`；归档 SHA-256 `bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c` | 只允许浏览器内 Guest 执行；不使用 Go API、Node Runner、容器执行池或远程数据库；固定值来自 ForgeLab 构建脚本 |
@@ -78,7 +78,7 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 ## 当前未解决问题
 
-- 已通过 git ls-remote 核对 Stage 01–05 标签 SHA；Stage 01–04 仍需逐项补齐不可变 commit/tree provenance、许可证文件和完整依赖闭包。Stage 05 的项目级 MIT 已在 go-sqldb PR #24（合并提交 `513ba4e`）生效；第三方依赖闭包仍需逐项审计。
+- 已通过远端 tag 与 Git tree 解析核对 Stage 01–05 的不可变 commit/tree：Stage 01 `66c7992` / `4a3f7dc`，Stage 02 `916c2c6` / `7f08077`，Stage 03 `d3b75da` / `3bd4a93`，Stage 04 `5c3b670` / `8b055d6`，Stage 05 `7196d7f` / `aa947c4`。五个 tag 的 go.mod 均声明 Go 1.27 与 toolchain go1.27.4；均无 go.sum，当前未发现第三方 Go module 依赖。五个 tag 均不含 LICENSE，项目级 MIT 由 go-sqldb PR #24（合并提交 `513ba4e`）提供，第三方依赖闭包仍需逐项审计。
 - 现有 ForgeLab v1 registry/前端是否足以承载临时文件与多测试 fixture，需要最小适配器设计和真实 Guest 试验确认。
 - DBL 实验 artifact 的尺寸、编译时间和浏览器资源预算尚无测量值，不能预先放宽现有限制。
 - 合法的源码分发方式、对应源码完整性和发布授权仍受 ForgeLab 既有门禁约束。
