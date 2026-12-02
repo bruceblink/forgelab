@@ -26,7 +26,7 @@
 | P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
 | P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
 | P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、在线生产部署已验证；离线预览构建成功，真实预览访问受 Access 限制；对应源码审核未关闭 |
-| P2 | 源码编辑→Guest Go 编译→测试 | 固定 Go 1.27.4 ARM64 compile/link、离线依赖、starter 失败→修改→成功、语法错误正确失败 | 已完成真实 Chromium 验收：正向 9/9、负向 4/4、每组宿主测试 9/9 |
+| P2 | 源码编辑→完整 Go module→Guest 编译→测试 | 固定 Go 1.27.4 ARM64，多文件、多 package、固定依赖闭包、离线 compile/link/test、starter 失败→修改→成功 | 旧单文件模式已验收；完整 module 模式待 DBL-1 实现与真实 Guest 验收 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 已完成 `f1bfb8d`，保留本地存储回退和版本校验 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中；F3.1–F3.3 已合入；F3.4–F3.7 在草稿 PR #12，受保护预览已构建、隔离 HTTPS 与源码候选分块验证通过；真实预览、鉴权和完整源码分发未完成，生产离线未启用 |
 | P4a | 应用鉴权 | Guest/登录用户/付费用户/管理员角色、Keystone 会话、权限接口、API Token 校验、管理员页面门控 | 已完成 Keystone session bridge、内存 access token、能力接口和管理员门控；Keystone 侧 CORS 已写入 Fly 配置；支付权益同步和生产端到端登录验收待完成 |
@@ -73,7 +73,7 @@ P1c 已在正向真实浏览器测试通过后生成静态交付包和 SHA-256 i
 
 ## P2 验收记录与设计边界
 
-P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，每组宿主测试 9/9。参考编译、链接和验收在 CI 中约 16 秒完成，实际耗时随用户设备和浏览器资源变化。P2 只支持固定单文件实验和有限 import 集合，不是通用 Go 模块构建器。
+P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，每组宿主测试 9/9。参考编译、链接和验收在 CI 中约 16 秒完成，实际耗时随用户设备和浏览器资源变化。P2 旧实现只支持固定单文件和有限 import 集合。本阶段将扩展为固定 manifest 驱动的完整 Go module 编译，不接受任意 module、宿主路径或动态依赖。
 
 采用最小、版本化 Go Lab pack：官方 ARM64 Go 1.27.4 compiler/linker（固定官方 SHA-256），构建期生成目标架构依赖档案、固定 importcfg 和验收 testmain，gzip 后分成不超过 8 MiB 的块。浏览器按需验证块和完整包，Guest 内真实解包、编译、链接、运行。只允许固定单文件实验及有限 import 集合，不是通用 Go 模块构建器；不调用宿主编译器或远程服务。编辑模式 768 MiB Guest、单 vCPU、120000 ms 最大 deadline；实际耗时及浏览器可用性待测。用户输入最多 64 KiB，结果带 source_sha256、生成 binary digest；用户代码可伪造结果，因此只用于本地练习。旧固定参考模式继续使用 Unkernel，不是第二个执行后端。Go 1.27.4（2026-11-10 发布）统一用于 CI、ARM64 fixture、依赖档案和 Guest compiler/linker；构建脚本拒绝其他工具链版本，Guest 校验实际 compile/link 版本。Go 1.22 的实验语言级别保留，避免改变已发布 v1 行为契约。固定上游 Linux ARM64 tarball SHA-256：3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92（https://go.dev/dl/）。
 
@@ -112,9 +112,9 @@ ForgeLab Issue #16 将数据库实验作为独立路线纳入本计划：go-sqld
 | 里程碑 | 范围 | 验收状态 |
 |---|---|---|
 | DBL-0 | 固定 go-sqldb Stage 01–05 来源、标签、工具链、Runner Contract、许可证/源码分发证据和实验映射 | 进行中；只完成基线记录，未完成逐 Stage 证据闭包 |
-| DBL-1 | Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的最小 Unkernel ARM64 Guest 试点 | 未开始；必须先通过 DBL-0 门禁 |
+| DBL-1 | Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的完整 Go module Unkernel ARM64 Guest 试点 | 设计审查中；必须先通过 DBL-0 门禁 |
 | DBL-2 | 依赖顺序完成 Stage 01–05，覆盖 Guest-local reopen、固定 fixtures、负向和资源/取消验收 | 未开始 |
-| DBL-3 | 受限可编辑实验设计与可行性验证，不扩展为通用 Go module builder | 未开始 |
+| DBL-3 | 在完整 module 边界上的受限可编辑实验设计与可行性验证 | 未开始 |
 | DBL-4 | Stage 06 Secondary Index/Range 及后续阶段逐阶段对齐 | 等待 DBL-2 验收 |
 
 DBL 实验必须使用固定 immutable commit/tree、artifact manifest 与 SHA-256，真实浏览器 Guest 执行和独立 PR/CI/Rebase 工作流。原生 Go 1.27.4 test/race/vet 仅作开发基线，不能替代用户侧 Guest 验收。未运行的测试、未核验的许可证和未完成的源码分发审查不得标记为通过。
@@ -134,4 +134,4 @@ ForgeLab 是 Database Systems Lab 的唯一主导项目与验收入口。后续�
 - 仅涉及 go-sqldb 实现的提交，也必须由 ForgeLab 的 DBL 任务驱动并在对应实验验收后合并；不创建脱离 DBL 的独立 go-sqldb 功能路线。
 - 冻结 tag、历史快照和公开许可证记录保持不变；禁止用联合开发名义移动冻结 tag、复制整库、绕过源码分发门禁或提前发布。
 
-联合开发的下一步是 DBL-1：先在 ForgeLab 中完成 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的最小固定适配器设计，再实施真实 Guest 试点。DBL-0 的不可变 provenance、artifact manifest、第三方依赖闭包和 Guest 验收门禁仍然有效。
+联合开发的下一步是 DBL-1：先完成完整 Go module 编译与依赖闭包设计，再为 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 实施真实 Guest 试点。DBL-0 的不可变 provenance、artifact manifest、第三方依赖闭包和 Guest 验收门禁仍然有效。
