@@ -1,5 +1,5 @@
-import {validate,validateSource,ID,REVISION,RELEASE,KERNEL_SHA256,CHECKS,BoundedOutput,GO_VERSION} from "./protocol.mjs";
-import {loadCompiler,compileGuest} from "./compiler.mjs";
+import {validate,validateSource,validateModule,ID,REVISION,RELEASE,KERNEL_SHA256,CHECKS,BoundedOutput,GO_VERSION} from "./protocol.mjs";
+import {loadCompiler,compileGuest,compileModuleGuest} from "./compiler.mjs";
 const ASSETS = "/runtime-assets/";
 const SDK = "/vendor/unkernel/web.mjs";
 let started = false;
@@ -26,14 +26,20 @@ async function sha256(bytes) {
 }
 async function run(data) {
   const out = new BoundedOutput();
-  let vm, digest, sourceDigest, exitCode=null, reason="artifact_error";
+  let vm, digest, sourceDigest, moduleDigest, exitCode=null, reason="artifact_error";
   try {
     const editable=!!data && Object.hasOwn(data,"request");
+    const moduleMode=editable && Object.hasOwn(data,"module");
     const request=editable?data.request:data;
-    let source;
+    let source, module;
     if(editable){
-      if(Object.keys(data).length!==2||!Object.hasOwn(data,"source"))throw Error("invalid editor envelope");
-      source=validateSource(data.source);sourceDigest=await sha256(new TextEncoder().encode(source));
+      if(moduleMode){
+        if(Object.keys(data).length!==2)throw Error("invalid module envelope");
+        module=validateModule(data.module);
+      } else {
+        if(Object.keys(data).length!==2||!Object.hasOwn(data,"source"))throw Error("invalid editor envelope");
+        source=validateSource(data.source);sourceDigest=await sha256(new TextEncoder().encode(source));
+      }
     }
     validate(request);
     const manifest = JSON.parse(new TextDecoder().decode(await readBounded(ASSETS+"manifest.json",4096)));
@@ -41,6 +47,14 @@ async function run(data) {
         manifest.arch !== "linux/arm64" || manifest.go !== GO_VERSION || manifest.kernel_sha256 !== KERNEL_SHA256 ||
         !/^[a-f0-9]{64}$/.test(manifest.artifact_sha256)) throw new Error("manifest mismatch");
     if(editable)self.postMessage({kind:"progress",phase:"loading_toolchain"});
+    let moduleManifest;
+    if (module) {
+      const files=[];
+      for (const {path,content} of module.files) files.push({path,sha256:await sha256(new TextEncoder().encode(content))});
+      moduleManifest={module_path:module.module_path,files};
+    }
+    const moduleManifestBytes=moduleManifest && new TextEncoder().encode(JSON.stringify(moduleManifest));
+    moduleDigest=moduleManifestBytes && await sha256(moduleManifestBytes);
     const [kernel,payload] = await Promise.all([
       readBounded("/vendor/unkernel/unkernel.wasm",25*1024*1024),
       editable?loadCompiler(readBounded,sha256):readBounded(ASSETS+"fixture.test",25*1024*1024)
@@ -52,8 +66,9 @@ async function run(data) {
     const {createKernel,checkSupport} = await import(/* @vite-ignore */ sdkURL);
     const support = await checkSupport();
     if (!support.ok) throw new Error("browser lacks JSPI: "+support.problems.join("; "));
+    const moduleFs=module && {"module.json":moduleManifestBytes,"files":Object.fromEntries(module.files.map(f=>[f.path,new TextEncoder().encode(f.content)]))};
     vm = await createKernel({kernel,memoryMiB:editable?768:256,memoryFallbackMiB:[],cpus:1,worker:false,
-      mounts:editable?{"/mnt/lab":{fs:{"lab.tar.gz":payload,"user.go":source},readOnly:true}}:
+      mounts:editable?{"/mnt/lab":{fs:moduleMode?moduleFs:{"lab.tar.gz":payload,"user.go":source},readOnly:true}}:
         {"/mnt/fixture":{fs:{"fixture.test":payload},readOnly:true}}});
     // Base initramfs only, no distro/network/persistent disk or host commands.
     // 9p exports only the approved bytes. Copy and hash the actual guest file.
@@ -64,7 +79,7 @@ async function run(data) {
     }
     if(editable){
       reason="compile_error";self.postMessage({kind:"progress",phase:"compiling"});
-      digest=await compileGuest(vm,sourceDigest,out,setup);
+      digest=moduleMode ? await compileModuleGuest(vm,moduleDigest,module,out,setup) : await compileGuest(vm,sourceDigest,out,setup);
       self.postMessage({kind:"progress",phase:"linked"});
     } else {
       await setup(["cp","/mnt/fixture/fixture.test","/tmp/fixture.test"]);
@@ -110,7 +125,7 @@ async function run(data) {
       } catch {reason="cleanup_error";}
     }
   }
-  return {reason,exit_code:exitCode,...(digest?{artifact_sha256:digest}:{}),...(sourceDigest?{source_sha256:sourceDigest}:{}),output:out.text(),output_truncated:out.truncated};
+  return {reason,exit_code:exitCode,...(digest?{artifact_sha256:digest}:{}),...(sourceDigest?{source_sha256:sourceDigest}:{}),...(moduleDigest?{module_manifest_sha256:moduleDigest,test_binary_sha256:digest}:{}),output:out.text(),output_truncated:out.truncated};
 }
 self.onmessage = async ({data}) => {
   if (started) return;
