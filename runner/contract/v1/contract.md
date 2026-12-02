@@ -42,4 +42,4 @@ Runner 不接收宿主机路径、凭据、任意命令或环境变量。当前�
 
 ## P2 本地编辑扩展
 
-固定 v1 请求保持不变；独立 Worker 消息可携带 `{request, source}`，source 是最多 64 KiB 的单个 Go 文件，仅用于本地练习。新增 `compile_error` 原因，表示测试程序未成功生成，exit_code 为 null；`source_sha256` 标识被编译的源码，`artifact_sha256` 标识 Guest 实际生成的测试二进制。测试结果不是可信服务端证明。既有终态、输出限制、取消、超时和 Worker 清理规则不变。编译与链接在 Guest 执行，预编译依赖是静态构建资源；不提供任意宿主命令、外网或全模块下载。
+固定 v1 请求保持不变；独立 Worker 消息可携带 `{request, source}`，source 是旧版最多 64 KiB 的单个 Go 文件，仅用于兼容的本地练习；DBL-1 完整 module 请求使用固定 module manifest，不接受任意宿主目录或动态依赖。新增 `compile_error` 原因，表示测试程序未成功生成，exit_code 为 null；`source_sha256` 标识被编译的源码，`artifact_sha256` 标识 Guest 实际生成的测试二进制。测试结果不是可信服务端证明。既有终态、输出限制、取消、超时和 Worker 清理规则不变。编译与链接在 Guest 执行，预编译依赖是静态构建资源；不提供任意宿主命令、外网或全模块下载。
