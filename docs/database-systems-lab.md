@@ -45,9 +45,9 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 ## 当前 ForgeLab 契约与 DBL 差距
 
-现有 Runner Contract v1 只支持固定实验 registry、单项活动运行、一个专用 Worker、结构化 queued/running/terminal 事件、固定 artifact 摘要、输出上限、deadline、AbortSignal 取消和 Worker 清理。它没有持久化队列、通用 Go module builder 或多包依赖图。
+现有 Runner Contract v1 支持固定 registry、单项活动运行、专用 Worker、结构化事件、artifact 校验、输出上限、deadline、取消和清理。DBL-1 将在保持 v1 兼容的前提下增加完整 Go module 编译扩展，详见完整 Go module 编译设计。
 
-因此 DBL-1 必须先通过薄适配器和固定 registry 增加最小实验，而不是把 go-sqldb 全仓库暴露给浏览器。适配器必须：
+因此 DBL-1 必须通过固定 module manifest 和适配器增加完整、多文件、多 package 实验，但不能把 go-sqldb 全仓库或任意 module 暴露给浏览器。适配器必须：
 
 - 只接收已绑定 experiment/revision，不接收宿主路径、任意命令、环境变量或动态依赖下载。
 - 把 Stage 测试 fixture、Guest 输入和验收检查编入版本化 artifact manifest。
@@ -85,4 +85,4 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 ## 下一步
 
-DBL-1 的首个实现切片已进入设计审查，详见 [docs/dbl-1-adapter-contract.md](dbl-1-adapter-contract.md)。该设计只覆盖 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的固定、只读/临时文件试验入口；尚未注册实验，尚未执行 Unkernel Guest。必须先完成 DBL-0 的 commit/tree、依赖闭包、许可证 provenance 和 artifact 证据门禁，再创建独立实验 PR。不复制源码、不注册浮动 main、不执行 Stage 06、不部署、不发布。
+DBL-1 已进入完整 Go module 编译设计审查，详见完整 Go module 编译设计。Stage 01 与 Stage 05 尚未注册实验，尚未执行真实 Unkernel Guest。必须先完成 DBL-0 证据门禁，再实施完整 module adapter。
