@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {validate,fromGuest,CHECKS,BoundedOutput,MAX_OUTPUT} from "../src/runtime/protocol.mjs";
+import {validate,validateModule,fromGuest,CHECKS,BoundedOutput,MAX_OUTPUT} from "../src/runtime/protocol.mjs";
 import {runExperiment} from "../src/runtime/host.mjs";
 const req={run_id:"r1",experiment:"go-errgroup-cancellation",revision:"v1",timeout_ms:1000};
 const output=CHECKS.map(name=>"--- PASS: "+name+" (0.00s)").join("\n");
@@ -8,6 +8,18 @@ const good={reason:"executed",exit_code:0,output,output_truncated:false,artifact
 test("registry and exact keys",()=>{
   assert.equal(validate(req),req);
   for(const r of [{...req,command:"sh"},{...req,revision:"v2"},{...req,timeout_ms:999},{...req,run_id:" "}])assert.throws(()=>validate(r));
+});
+test("complete Go module validation rejects unsafe or incomplete file sets",()=>{
+  const module={module_path:"github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation",files:[
+    {path:"solution/main.go",content:"package main\n"},
+    {path:"solution/main_test.go",content:"package main\n"},
+  ]};
+  assert.equal(validateModule(module),module);
+  for (const bad of [
+    {...module,files:[...module.files,{path:"../escape.go",content:"package main"}]},
+    {...module,files:[...module.files,{path:"solution/main.go",content:"package main"}]},
+    {...module,module_path:"example.invalid/mod"},
+  ]) assert.throws(()=>validateModule(bad));
 });
 test("acceptance requires real exit, digest, every check once and complete output",()=>{
   assert.equal(fromGuest(good).reason,"accepted");
