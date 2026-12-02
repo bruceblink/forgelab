@@ -85,4 +85,4 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 ## 下一步
 
-DBL-1 的首个实现切片应只覆盖 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的固定、只读/临时文件试验入口，先完成设计审查和可行性验证，再创建独立实验 PR。未完成 DBL-0 证据门禁前，不复制源码、不注册浮动 main、不执行 Stage 06、不部署、不发布。
+DBL-1 的首个实现切片已进入设计审查，详见 [docs/dbl-1-adapter-contract.md](dbl-1-adapter-contract.md)。该设计只覆盖 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的固定、只读/临时文件试验入口；尚未注册实验，尚未执行 Unkernel Guest。必须先完成 DBL-0 的 commit/tree、依赖闭包、许可证 provenance 和 artifact 证据门禁，再创建独立实验 PR。不复制源码、不注册浮动 main、不执行 Stage 06、不部署、不发布。
