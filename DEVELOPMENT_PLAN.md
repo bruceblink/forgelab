@@ -75,7 +75,7 @@ P1c 已在正向真实浏览器测试通过后生成静态交付包和 SHA-256 i
 
 P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，每组宿主测试 9/9。参考编译、链接和验收在 CI 中约 16 秒完成，实际耗时随用户设备和浏览器资源变化。P2 旧实现只支持固定单文件和有限 import 集合。本阶段将扩展为固定 manifest 驱动的完整 Go module 编译，不接受任意 module、宿主路径或动态依赖。
 
-采用最小、版本化 Go Lab pack：官方 ARM64 Go 1.27.4 compiler/linker（固定官方 SHA-256），构建期生成目标架构依赖档案、固定 importcfg 和验收 testmain，gzip 后分成不超过 8 MiB 的块。浏览器按需验证块和完整包，Guest 内真实解包、编译、链接、运行。只允许固定单文件实验及有限 import 集合，不是通用 Go 模块构建器；不调用宿主编译器或远程服务。编辑模式 768 MiB Guest、单 vCPU、120000 ms 最大 deadline；实际耗时及浏览器可用性待测。用户输入最多 64 KiB，结果带 source_sha256、生成 binary digest；用户代码可伪造结果，因此只用于本地练习。旧固定参考模式继续使用 Unkernel，不是第二个执行后端。Go 1.27.4（2026-11-10 发布）统一用于 CI、ARM64 fixture、依赖档案和 Guest compiler/linker；构建脚本拒绝其他工具链版本，Guest 校验实际 compile/link 版本。Go 1.22 的实验语言级别保留，避免改变已发布 v1 行为契约。固定上游 Linux ARM64 tarball SHA-256：3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92（https://go.dev/dl/）。
+采用最小、版本化 Go Lab pack：官方 ARM64 Go 1.27.4 compiler/linker（固定官方 SHA-256），构建期生成目标架构依赖档案、固定 importcfg 和验收 testmain，gzip 后分成不超过 8 MiB 的块。浏览器按需验证块和完整包，Guest 内真实解包、编译、链接、运行。完整 module 模式允许 manifest 声明的多文件、多 package 和固定依赖闭包；不调用宿主编译器或远程服务。编辑模式 768 MiB Guest、单 vCPU、120000 ms 最大 deadline；实际耗时及浏览器可用性待测。用户输入最多 64 KiB，结果带 source_sha256、生成 binary digest；用户代码可伪造结果，因此只用于本地练习。旧固定参考模式继续使用 Unkernel，不是第二个执行后端。Go 1.27.4（2026-11-10 发布）统一用于 CI、ARM64 fixture、依赖档案和 Guest compiler/linker；构建脚本拒绝其他工具链版本，Guest 校验实际 compile/link 版本。Go 1.22 的实验语言级别保留，避免改变已发布 v1 行为契约。固定上游 Linux ARM64 tarball SHA-256：3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92（https://go.dev/dl/）。
 
 ## F3.4 后续验收（2026-11-30）
 
