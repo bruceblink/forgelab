@@ -91,3 +91,7 @@ The experiment source tree and both build scripts match the immutable production
 ## Versioned preflight (2026-12-01)
 
 The default preflight now uses the independent [0.3.0 gate](audits/offline-release-gate-unkernel-v0.3.0-261129-61519ce-20261201.json), [candidate index](audits/source-candidate-unkernel-v0.3.0-261129-61519ce-20261201.index.json) and [closure evidence](audits/source-closure-unkernel-v0.3.0-261129-61519ce-20261201.json). Use the explicit historical arguments above for 0.2.0; mixing old and new records fails binding validation. The 0.3.0 physical candidate passed integrity verification, not corresponding-source or publication review. Its preflight returned BLOCKED (exit 2) with seven blocked/not-run gates. No historical rebuild result is a current-version pass. See [migration evidence](source-distribution.md#unkernel-030-source-candidate-migration-2026-12-01).
+
+## Unified Runner gate (2026-12-03)
+
+The [Unified Runner Contract](../runner/contract/contract.md) is the target for subsequent runtime implementation. A complete fixed Module bundle and its source/fixture/dependency/recipe provenance must be included in the corresponding-source gate for the actual release. Historical source candidate evidence remains release-specific. Documentation approval is not implementation acceptance or publication approval; all existing BLOCKED conditions remain.

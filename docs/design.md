@@ -1,6 +1,6 @@
-# ForgeLab 架构 v0.3
+# ForgeLab 架构：统一完整 Go Module
 
-本文描述 ForgeLab 当前主线的浏览器运行边界、实验生命周期和静态发布关系。图中的箭头表示真实的数据或控制流。
+本文描述 2026-12-03 的目标设计与现有浏览器边界。唯一权威协议见 [统一 Runner Contract](../runner/contract/contract.md)。图为目标数据流，完整 Module 新实现及验收尚未完成；历史运行证据见开发计划。
 
 ## 术语与命名
 
@@ -14,7 +14,7 @@
 | Guest | Linux Guest | 复制已校验资源，编译、链接并执行实验程序 | 不挂载主机目录，不接收宿主凭据 |
 | Static Hosting | 静态托管 | 提供同源 HTML、JavaScript、Wasm、SDK 和固定实验资源 | 不运行计算 Worker，不保存实验任务 |
 
-“Runner”在本文中指浏览器内的无状态实验执行接口。它保留 `runner/contract/v1` 的请求、事件和结果语义。它不指历史 Native Runner。
+“Runner”在本文中指浏览器内的无状态实验执行接口。它遵循统一 Runner Contract，不包含历史 Native Runner、固定二进制或单文件兼容路径。
 
 ## 系统边界与数据流
 
@@ -24,15 +24,15 @@ flowchart LR
     HOST[Static Hosting<br/>Cloudflare Pages] --> SPA
     SPA --> SUP[Host Supervisor<br/>validate / deadline / cancel]
     SUP --> WORKER[Dedicated Web Worker<br/>每次运行一实例]
-    ASSET[同源固定资源<br/>Wasm、SDK、manifest、fixture、Lab Pack] --> WORKER
+    ASSET[同源固定资源<br/>Wasm、SDK、固定 Module Manifest、制品] --> WORKER
     WORKER --> ENGINE[Unkernel<br/>浏览器内 Linux ARM64]
     ENGINE --> GUEST[Guest<br/>只读 9p + 临时内存文件系统]
-    GUEST --> PROGRAM[固定 fixture<br/>或 Guest 内 Go compile/link]
+    GUEST --> PROGRAM[统一完整 Module<br/>Guest compile/link/test]
     SPA --> IDB[(IndexedDB：源码、结果、进度)]
     SPA -. 不连接 .-> OUT[排除范围<br/>Go API、Node Runner、容器池、数据库、Wisp]
 ```
 
-静态托管只提供资源。页面创建 Host Supervisor，Host Supervisor 为每次运行创建一个新的 Dedicated Web Worker。Worker 在 Unkernel 中加载内核和固定资源，再启动 Guest 程序。编辑模式的编译器、依赖档案和用户源码也在 Guest 内处理。
+静态托管只提供资源。页面创建 Host Supervisor，Host Supervisor 为每次运行创建一个新的 Dedicated Web Worker。Worker 校验内核、Manifest、制品及依赖，创建 Guest，应用授权文件替换（固定实验无替换），按统一编译图真实 compile/link/test。
 
 Guest 不配置外部网络，不挂载主机目录，不接收凭据或宿主执行回调。浏览器只校验同源资源和 SHA-256 摘要。客户端结果属于本地学习证据，不是可信服务端认证。
 
@@ -48,18 +48,17 @@ sequenceDiagram
     participant Proc as Guest 程序
 
     User->>SPA: 选择实验并提交运行参数
-    SPA->>Host: run_id、experiment、revision、timeout_ms
+    SPA->>Host: 统一请求（含 contract_version 和 edits）
     Host->>Host: 校验请求并发送 queued、running
-    Host->>Worker: postMessage(request 或 {request, source})
+    Host->>Worker: postMessage(统一请求)
     Worker->>VM: 加载同源 Wasm、SDK、manifest 和固定资源
     VM->>VM: 校验摘要并启动 Guest
-    alt 编辑模式
-        Worker-->>Host: loading_toolchain、compiling、linked
-        VM->>VM: 编译并链接用户源码
-    end
-    VM->>Proc: 启动固定验收命令
+    Worker-->>Host: loading_toolchain、compiling、linked
+    VM->>VM: 完整 Module DAG 编译及逐目标链接
+    VM->>Proc: 依序启动注册测试程序
     Proc-->>Worker: stdout / stderr
-    Worker-->>Host: guest_output 和运行结果
+    VM->>VM: 正常路径完成 Guest stop
+    Worker-->>Host: guest_output 和阶段证据
     Host->>Worker: 结果前检查 AbortSignal 或 deadline
     Host->>Worker: 终止 Worker
     Host-->>SPA: succeeded、failed、timeout 或 cancelled
@@ -72,10 +71,10 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    SRC[实验源码与 vendor 依赖] --> BUILD1[构建固定 ARM64 fixture]
-    GO[Go 1.27.4 官方工具链] --> BUILD2[生成 Go Lab Pack]
+    SRC[固定 Module 源码与依赖] --> BUILD1[生成全量 inventory、测试变体与编译图]
+    GO[Go 1.27.4 官方工具链] --> BUILD2[固定工具、依赖 archive 与 recipe]
     UNK[固定 Unkernel Release] --> VERIFY[核对发布包与内核 SHA-256]
-    BUILD1 --> VERIFY2[生成 manifest 与 artifact digest]
+    BUILD1 --> VERIFY2[生成制品、规范化 Manifest 与 registry]
     BUILD2 --> VERIFY2
     VERIFY --> PACKAGE[web/public 静态资源]
     VERIFY2 --> PACKAGE
@@ -92,23 +91,16 @@ flowchart TD
 
 运行状态为 `queued → running → succeeded / failed / timeout / cancelled`。无效请求只产生一个 `failed` 事件。
 
-只有以下条件同时满足时才返回成功：
-
-1. 固定 artifact 摘要匹配。
-2. Guest 程序退出码为 `0`。
-3. 五项注册验收检查各出现一次并全部通过。
-4. 合并日志未截断。
-5. Guest 已完成停止。
+成功条件仅由统一 Runner Contract 定义：完整 Manifest、输入制品、有效 Module、实际工具与依赖验证通过；所有编译单元和测试目标真实完成，注册 checks 全部通过且日志完整；Guest stop 与 Worker terminate 成功调用，无取消或 deadline。宿主按固定 registry 重算，不信任 Worker 自报成功。
 
 取消和超时由 Host Supervisor 的 `AbortSignal`、单调时钟和 Worker 终止处理。超时不是 Guest 响应的结果。清理失败显式返回失败结果。
 
 ## 资源与信任边界
 
-- 固定参考模式使用 256 MiB Guest、单 vCPU 和 64 KiB 合并日志上限。
-- 编辑编译模式使用 768 MiB Guest、单 vCPU 和 120000 毫秒最大 deadline。
+- 固定与可编辑实验统一使用契约规定的资源预算；不存在两套 Guest 预算模式。
 - 资源加载使用同源请求、大小上限和 SHA-256 校验。
 - 9p 只暴露已校验的只读资源，Guest 内再复制并校验实际文件。
-- 用户源码限制为一个不超过 64 KiB 的 Go 文件和固定依赖集合。
+- 只允许替换 Manifest 授权的源码文件；固定实验 edits 为空，不接受用户指定依赖图、路径或命令。
 - WebAssembly 与 Worker 不自动等同于经过认证的生产多租户沙箱。
 
 ## 后续边界
@@ -117,4 +109,4 @@ P3 已完成 IndexedDB 持久化、版本绑定、导入导出、重置与存储
 
 ## 离线与源码分发边界（F3）
 
-Service Worker 只交付经摘要验证的静态运行资源，不执行 Guest。它使用每个发布清单的 SHA-256 作为缓存代际标识，等待旧页面退出后切换版本，不混用资源。IndexedDB 用户数据与资源版本分开。源码候选包在构建隔离环境生成，单独分块、绑定 Runtime 摘要，不放入 web/dist，也不参加离线预缓存。预览构建已验证，真实 Access 会话与公开对应源码分发尚未通过。详见 [离线协议](offline.md) 和 [源码分发](source-distribution.md)。
+Service Worker 只交付经摘要验证的静态运行资源，不执行 Guest。统一 Runner 切换须重新绑定完整发行身份、契约版本和 Module 制品摘要，不允许从旧缓存补齐新版本；历史结果和草稿按契约只读保留或显式导出。它使用每个发布清单的 SHA-256 作为缓存代际标识，等待旧页面退出后切换版本，不混用资源。IndexedDB 用户数据与资源版本分开。源码候选包在构建隔离环境生成，单独分块、绑定 Runtime 摘要，不放入 web/dist，也不参加离线预缓存。预览构建已验证，真实 Access 会话与公开对应源码分发尚未通过。详见 [离线协议](offline.md) 和 [源码分发](source-distribution.md)。

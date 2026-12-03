@@ -72,3 +72,7 @@ Live public production Unkernel, virgl and Naga Wasm digests match the audited u
 
 
 The owner has now made ForgeLab public. [Anonymous public source access](audits/public-source-access-20261130.json) is verified for the production experiment and build scripts. This does not close the third-party source closure, notice review, durable archive download, Access preview, or live Keystone gates; the checked-in F3.7 gate remains BLOCKED.
+
+## Unified Runner transition (2026-12-03)
+
+Historical evidence above is bound to the exact recorded runtime. Future Module bundles and the new single active contract must pass [Unified Runner Contract](../runner/contract/contract.md) and all existing source/Access gates before preview promotion. No previous evidence is silently rebound, and this design update does not authorize a deployment.

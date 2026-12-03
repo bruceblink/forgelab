@@ -10,7 +10,7 @@
 
 `starter/` 保留故障实现：它等待所有任务，但丢弃错误，且未建立同组错误触发的取消 context。当其他任务等待取消时，它可能一直阻塞；这不等同于已经证明请求返回后存在泄漏。`solution/` 保留 errgroup 参考实现。
 
-在本实验目录执行（Go 1.27.4，项目发布与 CI 固定工具链；v1 实验语言基线 Go 1.22 保持不变）：
+在本实验目录执行（Go 1.27.4，项目发布与 CI 固定工具链；原始 module 语言级别以 go.mod 为准）：
 
 ```sh
 go test -mod=vendor ./...
@@ -25,4 +25,4 @@ go test -mod=vendor -tags=negative_control -v ./starter
 
 验收测试通过 Channel 握手与本地原子计数同步 worker，watchdog 只用于失败边界。具体名称：`TestCancellationPropagates`、`TestFirstErrorReturned`、`TestAllWorkersExit`、`TestParentCancellation`、`TestSuccess`。
 
-真实浏览器执行见 [开发计划](../../DEVELOPMENT_PLAN.md) 与 [Runner Contract](../../runner/contract/v1/contract.md)。当前仅运行可信预编译的固定实验。上述原生 Go 命令用于开发期对照，不作为 ForgeLab 用户执行后端。
+真实浏览器执行见 [开发计划](../../DEVELOPMENT_PLAN.md) 与 [统一 Runner Contract](../../runner/contract/contract.md)。旧固定二进制与单文件编译是历史实现，须迁移为完整 Module 管线并重新验收；starter/solution 的教学行为与五项测试保留，不保留旧运行路径。上述原生 Go 命令用于开发期对照，不作为 ForgeLab 用户执行后端。

@@ -2,6 +2,14 @@
 
 架构决定（2026-11-28）：纯浏览器、静态托管、Local-first。Unkernel 是唯一用户实验执行引擎；不部署 Go API、Node Runner、容器执行池、数据库或 Wisp 代理。Go 原生 test/race 仅作为开发参考。P0 固定 fixture 已真实通过浏览器验收。历史服务端实现通过 P1a 清理，Git 历史保留，无自动 fallback。
 
+## 统一 Runner 设计决议（2026-12-03，优先于下方历史记录）
+
+唯一权威规范：[runner/contract/contract.md](runner/contract/contract.md)。`contract_version=2` / Manifest `schema_version=2` / `FL-CJSON-1`。不保留旧固定二进制模式、单文件编译、Execution Profile、旧协议兼容或降级路径。所有 Go 实验使用同一完整 module 编译、链接、测试、验收流程；固定与可编辑仅为 Manifest 数据差异。Go 1.27.4、Unkernel-only、Local-first、linux/arm64 保持不变。
+
+P2 平台核心统一重构优先。dot 是唯一运行时代码研发责任主体：G0 核对主线与开放 PR；G1 完整 schema/向量；G2 provenance 与 DBL-0；G3 Module inventory/构建图/制品生成；G4 统一 Runner；G5 errgroup、Stage 01/05、真实多包样例及离线/故障验收；G6 原子替换审查。具体门禁见统一契约。当前 G1 尚未关闭，G2–G6 未完成。[PR #25](https://github.com/bruceblink/forgelab/pull/25) 的兼容式实现待 dot 对齐或替换，不按原样合并。只读历史验收、许可证/源码分发、F2/F3 门禁不被替换。
+
+2026-12-03 已核对 Pages 生产当前绑定 `cc847de971aa71961d764e050a98b64830fab1a4`，自动生产部署仍启用；本次纯文档提交采用 `[CF-Pages-Skip]`，不修改部署配置，不跳过 GitHub CI。以下旧快照及验收数字均保留为历史记录。
+
 ## UI 原型基线（2026-11-29）
 
 三张演示原型定义初版产品的界面边界。实现必须保持深色系统工具视觉、细分隔线、单色状态信号、等宽诊断文本和 Local-first 说明。
@@ -12,7 +20,7 @@
 | Field Station | Personal 与 Administrator 工作区 | 切换个人和管理员空间、展示实验目录、静态发布检查、访问角色、许可证记录 | 已完成 |
 | Signal Console | 实验详情与调试区 | 源码编辑、运行控制、Guest 阶段、验收检查、输出和结构化结果 | 已完成 |
 
-三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，Signal Console 保持现有 Runner Contract 和元素 ID。Personal 活动记录写入 IndexedDB，并保留本地存储回退。当前 UI 主线提交为 `2b160d7`，正式入口为 `https://lab.likanug.top`。Keystone session bridge 已进入主线接入。
+三类界面共用同一浏览器应用壳层。Personal 和 Administrator 当前通过本地视图切换，Signal Console 的现有行为与元素 ID 是历史 UI 基线；请求与结果应按统一契约重构。Personal 活动记录写入 IndexedDB，并保留本地存储回退。当前 UI 主线提交为 `2b160d7`，正式入口为 `https://lab.likanug.top`。Keystone session bridge 已进入主线接入。
 
 2026-11-29 界面修复将 Personal 内容、hero、实验卡片和响应式窄屏统一到同一宽度轨道。Signal Console 工具栏按钮统一高度并允许在窄屏换行。默认编辑源码改为可运行的 Go errgroup solution，Guest Run 已通过真实浏览器编译、链接和五项验收。
 
@@ -22,11 +30,11 @@
 
 | 阶段 | 目标 | 验收门槛 | 状态 |
 |---|---|---|---|
-| P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 已完成固定 fixture 验收（PR #2 / 39bedea） |
+| P0 | 单 vCPU Browser Runtime + 固定 Go ARM64 fixture | JSPI、真实 guest 退出、五项检查、负向控制、取消、输出限制、损坏资源、无 fallback | 历史固定 fixture 验收（PR #2 / 39bedea）；新版执行路径退役该模式 |
 | P1a | 移除历史服务端执行路径 | 无 API/Native Runner，保留开发期原生 Go 对照；CI 与 Browser Runtime 通过 | 已完成（PR #3 / edb258c） |
 | P1b | 完善生命周期 | 实际运行中的 Guest 超时/取消、Worker 重建、资源损坏、日志溢出；明确浏览器崩溃与 OS 资源回收边界 | 已完成（PR #4 / 3ecc7d2，OS 回收测量仍待补充） |
 | P1c | Cloudflare 静态预览 | 先生成仅正向验收的静态包及逐文件摘要；再完成对应源码分发审核与真实预览 smoke test | 静态包、在线生产部署已验证；离线预览构建成功，真实预览访问受 Access 限制；对应源码审核未关闭 |
-| P2 | 源码编辑→完整 Go module→Guest 编译→测试 | 固定 Go 1.27.4 ARM64，多文件、多 package、固定依赖闭包、离线 compile/link/test、starter 失败→修改→成功 | 旧单文件模式已验收；完整 module 模式待 DBL-1 实现与真实 Guest 验收 |
+| P2 | 统一完整 Go Module Builder 与 Runner | 单一契约/registry/管线；固定 Go 1.27.4 ARM64、全量 package/test DAG、离线 compile/link/test、编辑受控 | 设计基线已确定；G1 未关闭；新实现与真实 Guest 验收待完成 |
 | P3 | 本地持久化 | IndexedDB、版本绑定、导入导出、重置和存储配额错误 | 已完成 `f1bfb8d`，保留本地存储回退和版本校验 |
 | P4 | 静态上线与离线 | 无动态服务；缓存完整性、断网重启、更新不混用版本 | 进行中；F3.1–F3.3 已合入；F3.4–F3.7 在草稿 PR #12，受保护预览已构建、隔离 HTTPS 与源码候选分块验证通过；真实预览、鉴权和完整源码分发未完成，生产离线未启用 |
 | P4a | 应用鉴权 | Guest/登录用户/付费用户/管理员角色、Keystone 会话、权限接口、API Token 校验、管理员页面门控 | 已完成 Keystone session bridge、内存 access token、能力接口和管理员门控；Keystone 侧 CORS 已写入 Fly 配置；支付权益同步和生产端到端登录验收待完成 |
@@ -47,9 +55,9 @@
 
 当前验收边界：本地 Host、编辑器、正常 Guest Run、取消重置、超时和输出溢出已通过。已合并主线 `8089652` 的 Unkernel 0.3.0 升级尚未部署到生产；历史 `2b160d7` 负向矩阵 pnpm 缺失由 `3271625` 修复，固定 pnpm 12.24.0；Cloudflare lockfile 解析故障通过显式 corepack pnpm@12.24.0 修复。生产 `a1d1d08` 的常规与 Browser Runtime CI 均通过；PR #12 的 F3.5 提交 `819e455` 的 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/46364231491) 亦通过。F3.6 提交 `1940e99` 的常规 CI 与 Browser Runtime CI 均已通过；F3.7 提交 `6ee872b` 的常规 CI 通过，但 Browser Runtime 正向离线回归在多标签页用例中失败：running 状态先于 Playwright Worker 创建通知，立即读取 page.workers 的断言存在竞态；负向矩阵通过。后续提交改为点击前订阅实际 Guest Worker 创建事件，并保留 Worker 存活、版本标记和终止检查。
 
-## P0 约束
+## P0 历史约束（仅旧实现记录）
 
-上游 release v0.3.0-261129-61519ce，固定下载摘要和内核摘要。基础 initramfs 不需要下载发行版，256 MiB Guest 内存，一次运行一独立外层 Web Worker；单 CPU，关闭 Guest 外部网络，不提供宿主命令和主机目录，9p 仅暴露已校验 fixture。固定路径参数，64 KiB 合并输出，沿用 Runner Contract v1 状态及结果。取消/超时终止外层 Worker，不依赖 Guest 响应；浏览器没有 Worker join API，不能声称已独立验证 OS 资源全部回收。后台页节流会影响 timeout 精度。客户端数据不能作为服务端可信证明。禁止任意宿主执行。SDK 及内核许可证和第三方声明随分发，公开发布前核验 GPL 对应源码与许可证义务。
+上游 release v0.3.0-261129-61519ce，固定下载摘要和内核摘要。基础 initramfs 不需要下载发行版，256 MiB Guest 内存，一次运行一独立外层 Web Worker；单 CPU，关闭 Guest 外部网络，不提供宿主命令和主机目录，9p 仅暴露已校验 fixture。固定路径参数，64 KiB 合并输出，沿用当时的 Runner Contract v1 状态及结果；该规范已被统一设计取代。取消/超时终止外层 Worker，不依赖 Guest 响应；浏览器没有 Worker join API，不能声称已独立验证 OS 资源全部回收。后台页节流会影响 timeout 精度。客户端数据不能作为服务端可信证明。禁止任意宿主执行。SDK 及内核许可证和第三方声明随分发，公开发布前核验 GPL 对应源码与许可证义务。
 
 ## 发布与回滚
 
@@ -73,9 +81,9 @@ P1c 已在正向真实浏览器测试通过后生成静态交付包和 SHA-256 i
 
 ## P2 验收记录与设计边界
 
-P2 的真实 Chromium 验收已通过。正向用例 9/9、负向用例 4/4，每组宿主测试 9/9。参考编译、链接和验收在 CI 中约 16 秒完成，实际耗时随用户设备和浏览器资源变化。P2 旧实现只支持固定单文件和有限 import 集合。本阶段将扩展为固定 manifest 驱动的完整 Go module 编译，不接受任意 module、宿主路径或动态依赖。
+旧 P2 的真实 Chromium 记录：正向 9/9、负向 4/4，每组宿主测试 9/9，CI 参考编译链接约 16 秒。仅证明旧单文件实现，不能计入新完整 Module 的验收。
 
-采用最小、版本化 Go Lab pack：官方 ARM64 Go 1.27.4 compiler/linker（固定官方 SHA-256），构建期生成目标架构依赖档案、固定 importcfg 和验收 testmain，gzip 后分成不超过 8 MiB 的块。浏览器按需验证块和完整包，Guest 内真实解包、编译、链接、运行。完整 module 模式允许 manifest 声明的多文件、多 package 和固定依赖闭包；不调用宿主编译器或远程服务。编辑模式 768 MiB Guest、单 vCPU、120000 ms 最大 deadline；实际耗时及浏览器可用性待测。用户输入最多 64 KiB，结果带 source_sha256、生成 binary digest；用户代码可伪造结果，因此只用于本地练习。旧固定参考模式继续使用 Unkernel，不是第二个执行后端。Go 1.27.4（2026-11-10 发布）统一用于 CI、ARM64 fixture、依赖档案和 Guest compiler/linker；构建脚本拒绝其他工具链版本，Guest 校验实际 compile/link 版本。Go 1.22 的实验语言级别保留，避免改变已发布 v1 行为契约。固定上游 Linux ARM64 tarball SHA-256：3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92（https://go.dev/dl/）。
+P2 新目标以 [统一 Runner Contract](runner/contract/contract.md) 为唯一规范。所有实验均从固定 Module inventory 和授权编辑出发，在真实 ARM64 Guest 中按确定性编译单元 DAG 完成 compile/link/test。只有外部固定依赖与标准库 archive 可预制；模块自有 package 必须真实编译。统一预算、摘要、结果与错误定义见契约，不在本计划重复。固定资源和 Go 官方工具链摘要均按契约核验。禁止旧预编译执行与单文件 fallback。完整新实现及资源/时间实测尚未完成。
 
 ## F3.4 后续验收（2026-11-30）
 
@@ -107,14 +115,14 @@ F3.7 CI 失败记录 run 46370442614 保留。隔离环境实际 HTTP 与 HTTPS 
 
 ## Database Systems Lab（DBL）路线（2026-12-01）
 
-ForgeLab Issue #16 将数据库实验作为独立路线纳入本计划：go-sqldb 是唯一数据库实现与教学事实来源，ForgeLab 是 Local-first、Unkernel-only 的实验与证据工作台。DBL 不复制整库、不维护第二套数据库算法、不改变现有 errgroup 实验及 F1–F5 门禁。详细 DBL-0 审计基线见 [docs/database-systems-lab.md](docs/database-systems-lab.md)。
+ForgeLab Issue #16 将数据库实验作为独立路线纳入本计划：go-sqldb 是唯一数据库实现与教学事实来源，ForgeLab 是 Local-first、Unkernel-only 的实验与证据工作台。DBL 不复制整库、不维护第二套数据库算法。保留 errgroup 教学行为，执行实现迁移到统一 Runner；F1–F5 门禁不放宽。详细 DBL-0 审计基线见 [docs/database-systems-lab.md](docs/database-systems-lab.md)。
 
 | 里程碑 | 范围 | 验收状态 |
 |---|---|---|
 | DBL-0 | 固定 go-sqldb Stage 01–05 来源、标签、工具链、Runner Contract、许可证/源码分发证据和实验映射 | 进行中；只完成基线记录，未完成逐 Stage 证据闭包 |
-| DBL-1 | Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 的完整 Go module Unkernel ARM64 Guest 试点 | 设计审查中；必须先通过 DBL-0 门禁 |
+| DBL-1 | 统一 Runner 下 Stage 01 与 Stage 05 的真实完整 Module 试点 | 依赖 P2 统一重构及 DBL-0 门禁；未注册、未验收 |
 | DBL-2 | 依赖顺序完成 Stage 01–05，覆盖 Guest-local reopen、固定 fixtures、负向和资源/取消验收 | 未开始 |
-| DBL-3 | 在完整 module 边界上的受限可编辑实验设计与可行性验证 | 未开始 |
+| DBL-3 | 使用已有统一编辑机制设计与验收数据库可编辑实验（不另建管线） | 未开始 |
 | DBL-4 | Stage 06 Secondary Index/Range 及后续阶段逐阶段对齐 | 等待 DBL-2 验收 |
 
 DBL 实验必须使用固定 immutable commit/tree、artifact manifest 与 SHA-256，真实浏览器 Guest 执行和独立 PR/CI/Rebase 工作流。原生 Go 1.27.4 test/race/vet 仅作开发基线，不能替代用户侧 Guest 验收。未运行的测试、未核验的许可证和未完成的源码分发审查不得标记为通过。
@@ -134,4 +142,4 @@ ForgeLab 是 Database Systems Lab 的唯一主导项目与验收入口。后续�
 - 仅涉及 go-sqldb 实现的提交，也必须由 ForgeLab 的 DBL 任务驱动并在对应实验验收后合并；不创建脱离 DBL 的独立 go-sqldb 功能路线。
 - 冻结 tag、历史快照和公开许可证记录保持不变；禁止用联合开发名义移动冻结 tag、复制整库、绕过源码分发门禁或提前发布。
 
-联合开发的下一步是 DBL-1：先完成完整 Go module 编译与依赖闭包设计，再为 Stage 01 Memory KV 与 Stage 05 Table/Schema/Codec 实施真实 Guest 试点。DBL-0 的不可变 provenance、artifact manifest、第三方依赖闭包和 Guest 验收门禁仍然有效。
+联合开发下一步先按 G1–G4 完成 P2 的统一核心重构及 DBL-0 证据闭包，再实施 DBL-1 Stage 01/05；不创建独立 DBL Runner。DBL-0 的不可变 provenance、artifact manifest、第三方依赖闭包和 Guest 验收门禁仍然有效。

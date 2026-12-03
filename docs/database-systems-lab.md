@@ -2,13 +2,13 @@
 
 版本：DBL-0/v1  
 日期：2026-12-01  
-状态：进行中；本文件是审计与设计基线，不表示 Stage 01–05 已在 ForgeLab 中运行。
+状态：进行中；本文件是 DBL 业务审计与验收基线，不另立执行契约，不表示 Stage 01–05 已在 ForgeLab 中运行。2026-12-03 统一设计以 [Runner Contract](../runner/contract/contract.md) 为唯一权威。
 
 ## 目标与边界
 
 ForgeLab Database Systems Lab（DBL）把 bruceblink/go-sqldb 作为数据库实现、教学代码和固定测试输入的唯一事实来源，把 bruceblink/forgelab 作为 Local-first、Unkernel-only 的实验执行与证据工作台。
 
-本路线不是 Git 历史合并、整库复制、手工维护数据库分叉或第二套数据库实现。DBL-0 只建立来源、版本、契约、实验映射和验收缺口；不复制 go-sqldb 源码，不修改冻结标签，不改变既有 errgroup 实验，不部署或发布。
+本路线不是 Git 历史合并、整库复制、手工维护数据库分叉或第二套数据库实现。DBL-0 只建立来源、版本、契约、实验映射和验收缺口；不复制 go-sqldb 源码，不修改冻结标签，保留既有 errgroup 教学行为（统一重构执行实现），不部署或发布。
 
 ## 已核对基线
 
@@ -25,8 +25,8 @@ ForgeLab Database Systems Lab（DBL）把 bruceblink/go-sqldb 作为数据库实
 | 用户执行引擎 | Unkernel v0.3.0-261129-61519ce；kernel SHA-256 `041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9`；归档 SHA-256 `bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c` | 只允许浏览器内 Guest 执行；不使用 Go API、Node Runner、容器执行池或远程数据库；固定值来自 ForgeLab 构建脚本 |
 | Go 工具链 | Go 1.27.4 | 原生 test/race/vet 只是开发基线；用户实验必须在 Unkernel ARM64 Guest 中运行 |
 | 前端工具链 | pnpm 12.24.0 | 沿用 ForgeLab 已批准构建基线 |
-| Runner Contract | v1 | 当前请求为结构化对象，固定 registry；不把未注册实验当作可执行 |
-| 当前 registry | go-errgroup-cancellation/v1 | DBL 实验尚未注册，DBL-1 前不得声称已有可执行 DB 实验 |
+| Runner Contract | 统一 v2 设计；原 v1 为历史实现 | 统一请求、Manifest、生命周期、结果与错误；新实现未验收 |
+| 历史代码 registry | go-errgroup-cancellation/v1 | 待迁移至统一 registry；DBL 尚未注册，不能声称可执行 |
 | 许可证文件 | go-sqldb 项目级 MIT 已在 PR #24（合并提交 `513ba4e`）生效；第三方依赖仍需单独核对 | 项目级许可证可引用，但依赖闭包仍需逐项审计；不复制或公开分发第三方源码 |
 
 ## Stage 到实验的显式映射
@@ -45,16 +45,15 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 ## 当前 ForgeLab 契约与 DBL 差距
 
-现有 Runner Contract v1 支持固定 registry、单项活动运行、专用 Worker、结构化事件、artifact 校验、输出上限、deadline、取消和清理。DBL-1 将在保持 v1 兼容的前提下增加完整 Go module 编译扩展，详见完整 Go module 编译设计。
+DBL-1 是平台统一完整 Go Module Builder 的首批真实验证场景，而不是独立 execution profile。所有实验共用 [统一 Runner Contract](../runner/contract/contract.md) 定义的 Manifest、编译图、请求、生命周期、摘要和错误语义。固定 DBL 实验不允许编辑；不得暴露宿主目录、任意命令、动态依赖或远程执行。Tag 只在发布构建/注册门禁联网核验，离线 Guest 使用已经固定的 commit/tree 与文件摘要。
 
-因此 DBL-1 必须通过固定 module manifest 和适配器增加完整、多文件、多 package 实验，但不能把 go-sqldb 全仓库或任意 module 暴露给浏览器。适配器必须：
+### DBL-1 业务验收
 
-- 只接收已绑定 experiment/revision，不接收宿主路径、任意命令、环境变量或动态依赖下载。
-- 把 Stage 测试 fixture、Guest 输入和验收检查编入版本化 artifact manifest。
-- 在 Guest 内使用临时文件完成 pager/WAL/CRUD reopen；不得把宿主文件系统当作数据库。
-- 对错误退出、缺少或篡改 artifact、输出超限、deadline、取消和清理失败返回结构化失败。
-- 将 source commit、source tree、stage tag、artifact SHA-256、toolchain 和 Unkernel release 写入结果元数据。
-- 把浏览器结果定义为本地学习证据，不作为服务端认证或生产数据库耐久性证明。
+- Stage 01 的冻结 module 仅有一个活动 package，须完整编译原始源码与测试；保留 copy、排序/范围、覆盖/删除/不存在语义。不能为满足多包数量要求修改冻结源码，也不能将重复 Set 错误地定义为必须失败。
+- Stage 05 包含 KV、B+Tree、Pager、WAL、Durable KV、Codec、Table 等活动 package；须保留完整依赖和原始测试边界。覆盖 schema/codec、CRUD、Guest-local reopen、历史三代行键、Int64 alias identity、重复主键/冲突/损坏与跨 handle 并发。
+- 固定历史行键见 [Stage 05 vectors](../runner/contract/vectors/stage05-row-key-vectors.json)，PR #19/#20 历史 WAL 必须另行生成并固定摘要、命令和来源；不能用被测编码器生成历史预期。
+- 独立多包、多文件及内外测试变体的真实 Go fixture 验证通用编译能力；Stage 05 使用真实完整图验证。Stage 02–04 的依赖编译及测试不等同于单独注册或推进 DBL-2。
+- 两个 Stage 均须真实 Guest 正向/负向、编译/链接/测试失败、篡改/依赖图、输出上限、取消、deadline、清理、独立重跑及离线验收；具体协议矩阵引用统一契约，不重复定义。Guest-local reopen 与 fresh Guest 历史 fixture 恢复不等同于宿主物理崩溃耐久性证明。
 
 ## DBL-0 证据门禁
 
@@ -71,7 +70,7 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 
 截至 2026-12-01，已对五个冻结 tag 逐项执行 GitHub 内容读取：
 
-- Stage 01–05 的 tag ref 均可解析到 DBL-0 表中的固定 commit SHA；这些 SHA 是当前远端观测值，实验仍需将 commit/tree 写入 artifact manifest，并在执行前重新校验 ref 未漂移。
+- Stage 01–05 的 tag ref 均可解析到 DBL-0 表中的固定 commit SHA；这些 SHA 是当前远端观测值，实验仍需将 commit/tree 写入 artifact manifest，并在发布构建/注册前重新校验 ref 未漂移，用户离线执行不访问远端。
 - 五个冻结 tag 的 `go.mod` 均声明 Go 1.27 与 `toolchain go1.27.4`；五个冻结 tag 均没有 `go.sum`，当前未发现第三方 Go module 依赖。
 - 五个冻结 tag 的 `LICENSE` 路径均返回 404。项目级 MIT 许可证后来通过 go-sqldb PR #24 合并到主线（`513ba4e`），但不会追溯修改冻结 tag；因此 DBL artifact 必须单独携带许可证 provenance，不能把当前 main 的 LICENSE 当作冻结 tag 内含文件。
 - 上述内容读取是远端静态证据，不等价于 Go 1.27.4 的本地 `test`、`race`、`vet`，也不等价于 Unkernel Guest 验收。
@@ -79,10 +78,10 @@ Stage 06 Secondary Index/Range 只有在 Stage 05 的 ForgeLab acceptance 完成
 ## 当前未解决问题
 
 - 已通过远端 tag 与 Git tree 解析核对 Stage 01–05 的不可变 commit/tree：Stage 01 `66c7992` / `4a3f7dc`，Stage 02 `916c2c6` / `7f08077`，Stage 03 `d3b75da` / `3bd4a93`，Stage 04 `5c3b670` / `8b055d6`，Stage 05 `7196d7f` / `aa947c4`。五个 tag 的 go.mod 均声明 Go 1.27 与 toolchain go1.27.4；均无 go.sum，当前未发现第三方 Go module 依赖。五个 tag 均不含 LICENSE，项目级 MIT 由 go-sqldb PR #24（合并提交 `513ba4e`）提供，第三方依赖闭包仍需逐项审计。
-- 现有 ForgeLab v1 registry/前端是否足以承载临时文件与多测试 fixture，需要最小适配器设计和真实 Guest 试验确认。
+- 统一 registry/前端、完整 Module DAG、临时文件与多测试目标须按 P2 重构并进行真实 Guest 试验。旧兼容式 PR #25 不构成实现证据。
 - DBL 实验 artifact 的尺寸、编译时间和浏览器资源预算尚无测量值，不能预先放宽现有限制。
 - 合法的源码分发方式、对应源码完整性和发布授权仍受 ForgeLab 既有门禁约束。
 
 ## 下一步
 
-DBL-1 已进入完整 Go module 编译设计审查，详见完整 Go module 编译设计。Stage 01 与 Stage 05 尚未注册实验，尚未执行真实 Unkernel Guest。必须先完成 DBL-0 证据门禁，再实施完整 module adapter。
+先完成统一 Runner 的 G1 schema/完整向量及 DBL-0 证据门禁，然后实现 P2 的统一 Module Builder 和 DBL-1 固定适配。Stage 01 与 Stage 05 尚未注册、尚未执行真实 Unkernel Guest。dot 按 [统一契约](../runner/contract/contract.md) 单一研发责任推进，不另建 DBL Runner。

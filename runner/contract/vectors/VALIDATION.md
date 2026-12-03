@@ -1,0 +1,32 @@
+# ForgeLab Unified Runner Contract v2 — 向量验证记录
+
+以下是 2026-12-03 独立设计评审包的历史验证记录。文档对齐前重新核对 main 仍为 `cc847de971aa71961d764e050a98b64830fab1a4`。未重新执行真实 Guest；实现前需核对当前 main。
+
+## 本轮实际检查
+
+- Python 重新生成完整合成 Manifest、固定 Guest recipe 路径、压缩制品与 SHA-256。
+- Node.js v22.16.0 独立编码：基础字节级向量 4/4；完整 Manifest 向量 4/4（逐字节比较、SHA-256、module digest、制品和 chunk 摘要、拓扑及 check ID）。
+- Node.js 合成请求/编辑向量 13/13，包含旧协议拒绝、重复路径、固定实验拒绝编辑、未授权路径、超限、编辑顺序置换及无操作等价。这里只验证请求 admission 和摘要投影，不验证源码编译。
+- Python 检查 4/4 合成归档文件清单、长度与 SHA-256；双 chunk 拼接已由 Node 验证。
+- 新基准 Manifest canonical bytes：10454；SHA-256：`767b0dd21c3726c8649baf11486d80c07ea9a650496d795b8c683568b72b5548`。
+- 基准原始 Module SHA-256：`370aad1e8b75fd0fd3cbf200696c98a0c9af49e7f71aa37326c463333e6bc330`。
+- 基准 artifact SHA-256：`19ce5ce25fc86c56dfe23275ee027a0f4fa9f53a2bd432513738321a5a99ef00`。
+
+## 已定义但本轮未执行生产实现的场景
+
+- 39 个 Manifest 严格解析/结构/图负向场景（包含上一轮的 16 个原始 JSON 解析向量）；本轮未重新执行全部负向解析。
+- 41 个阶段错误与生命周期/编辑故障映射，尚未在实际 Runner 故障注入。
+- Stage 05 固定历史行键向量沿用已核对数据；本轮没有重新运行历史行键公式，也没有生成历史 WAL 二进制。
+- Go 1.27.4 ARM64 Unkernel Guest compile/link/test、真实 Chromium、DBL-0 来源/许可/实际依赖闭包及资源测量均未执行或闭合。
+
+## 使用方法
+
+在独立评审包 ForgeLab-Unified-Runner-Contract-v2.zip 内，先阅读仓库现行 `runner/contract/contract.md`，使用 `node verify-vectors.mjs` 复核合成正向字节/摘要与有限请求/编辑向量。`verify-vectors.mjs` 是审查用独立算法对照，不是生产严格 JSON/Manifest/Go 解析器或真实 Runner。其通过不代表生产实现完成。`vectors/manifest-vectors.json` 中所有 expected 是固定预期；不得从被测实现重新生成。raw_json/raw_hex 直接送入原始解析器；fixture_mutation 以 manifest-fixture.json 的原始数组顺序定位；隔离深层故障时更新测试专用 registry 绑定，不关闭验证。
+
+合成归档的 tool/archive 为占位数据，不能执行、注册、发布或作为真实依赖证据。历史行键向量沿用旧审查时已核对的固定来源，未混入旧 Runner 协议。原有设计稿不是当前实施规范。
+
+独立评审阶段未修改仓库。文档对齐 PR 将基础 codec/原始解析及历史行键固定向量纳入 Git；完整合成 manifest、其余 39 个解析/结构/图负例中的结构/图部分、41 个错误映射、13 个请求向量及制品、对照脚本仍需由 dot 从评审包导入并完成 G1 验证。该评审包的本地验证记录不是本 PR 的 CI 或真实 Guest 验收。
+
+## 仓库导入边界
+
+本目录的 `canonical-vectors.json` 是 4 个基础编码及 16 个原始解析固定向量；`stage05-row-key-vectors.json` 是原始历史字面量。完整基准 Manifest（10454 bytes）和其他向量尚未提交。不要根据上面列出的摘要反推/重造预期；须导入原始固定文件，核对摘要后执行严格 parser、schema、graph 和映射测试。G1 未完成。新运行时不得在此之前标记实现通过或发布。

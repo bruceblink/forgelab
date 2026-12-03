@@ -37,3 +37,7 @@ F3.6 PR head 1940e99 passed both GitHub workflows. F3.7 rechecked the current pr
 
 
 Public GitHub visibility update: the owner made ForgeLab public and anonymous clone at the exact production commit passed. This does not alter the Cloudflare production domain or deny-everyone Pages Access policies, and does not enable offline mode. The separate corresponding-source package and release approval remain outstanding. F3.7 remote Browser Runtime run 46370442614 failed at the multi-tab Worker observation race; the test-only follow-up passed isolated full HTTP and HTTPS regressions; new CI verification remains pending.
+
+## 统一契约迁移（2026-12-03）
+
+本次读取 Pages 项目状态：生产分支 main，production_deployments_enabled=true，预览自动部署关闭（preview_deployment_setting=none），路径包含 `*`；canonical_deployment 绑定 `cc847de971aa71961d764e050a98b64830fab1a4`（ID `e5b3c3ee-b133-40f6-bb77-f493650ec8c7`）。以上旧状态记录保留为历史证据。纯文档 PR 使用 Cloudflare 官方 `[CF-Pages-Skip]` 提交前缀，不跳过 GitHub CI，不修改项目配置。新版 [统一 Runner Contract](../runner/contract/contract.md) 仅为设计基线；不得在完整 Module、离线、权限及源码分发门禁通过前部署。旧构建命令是当前代码记录，dot 迁移后须对齐新制品和静态验证。
