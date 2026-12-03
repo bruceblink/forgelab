@@ -82,3 +82,7 @@ F3.1–F3.3 are merged at main a1d1d08; main CI and Browser Runtime passed. Prod
 
 
 F3.7 extends source audit evidence without changing runtime behavior: byte-identical initramfs/virgl rebuilds, offline Naga rebuild and non-GPU tests, and a fail-closed read-only release preflight. The F3.6 candidate remains partial and no production promotion path is implemented. See [source release gate](source-release-gate.md).
+
+## Unified Runner transition (2026-12-03)
+
+The [Unified Runner Contract](../runner/contract/contract.md) is the sole target design. The F3 records above are historical evidence for the earlier runtime. The single active new release must bind contract_version, manifest_sha256, artifact_sha256, experiment/revision, toolchain and Unkernel identity to the release inventory; verify every byte and activate atomically. No cross-generation resource fallback, no legacy execution or protocol conversion. Historical results remain read-only; draft export and explicit reimport must follow the new allowlist. The existing F3 recovery, storage quota, multi-tab, Access/auth and corresponding-source gates remain in force. Re-run real offline and browser acceptance for the new Module pipeline; none is passed by this documentation update.

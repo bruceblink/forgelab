@@ -1,0 +1,164 @@
+{
+  "format": "go-sqldb-stage05-history-key-vectors-v1",
+  "sources": [
+    {
+      "pr": 19,
+      "commit": "28a7f7cac901a5a1837a9d04989c61778ddea09e",
+      "url": "https://github.com/bruceblink/go-sqldb/pull/19"
+    },
+    {
+      "pr": 20,
+      "commit": "87c5e1b40bfcfed0658e2b63b303c7168ad17428",
+      "url": "https://github.com/bruceblink/go-sqldb/pull/20"
+    },
+    {
+      "commit": "7196d7fdfe513368f12ff87266100bc4945d2f73",
+      "url": "https://github.com/bruceblink/go-sqldb/blob/7196d7fdfe513368f12ff87266100bc4945d2f73/stages/stage05/table/rowkey_compat_test.go"
+    }
+  ],
+  "notice": "Literal historical suffix vectors; int64 decimal strings preserve precision. Historical WAL bytes and real Guest execution are not included and remain a gate.",
+  "vectors": [
+    {
+      "id": "min",
+      "type": "int64",
+      "value": "-9223372036854775808",
+      "length_suffix": "028000000000000000",
+      "ordered_suffix": "020000000000000000",
+      "v2_suffix": "v2/020000000000000000",
+      "physical_length": "table/items/row/028000000000000000",
+      "physical_ordered": "table/items/row/020000000000000000",
+      "physical_v2": "table/items/row/v2/020000000000000000"
+    },
+    {
+      "id": "negative",
+      "type": "int64",
+      "value": "-1",
+      "length_suffix": "02ffffffffffffffff",
+      "ordered_suffix": "027fffffffffffffff",
+      "v2_suffix": "v2/027fffffffffffffff",
+      "physical_length": "table/items/row/02ffffffffffffffff",
+      "physical_ordered": "table/items/row/027fffffffffffffff",
+      "physical_v2": "table/items/row/v2/027fffffffffffffff"
+    },
+    {
+      "id": "zero",
+      "type": "int64",
+      "value": "0",
+      "length_suffix": "020000000000000000",
+      "ordered_suffix": "028000000000000000",
+      "v2_suffix": "v2/028000000000000000",
+      "physical_length": "table/items/row/020000000000000000",
+      "physical_ordered": "table/items/row/028000000000000000",
+      "physical_v2": "table/items/row/v2/028000000000000000"
+    },
+    {
+      "id": "positive",
+      "type": "int64",
+      "value": "9",
+      "length_suffix": "020000000000000009",
+      "ordered_suffix": "028000000000000009",
+      "v2_suffix": "v2/028000000000000009",
+      "physical_length": "table/items/row/020000000000000009",
+      "physical_ordered": "table/items/row/028000000000000009",
+      "physical_v2": "table/items/row/v2/028000000000000009"
+    },
+    {
+      "id": "max",
+      "type": "int64",
+      "value": "9223372036854775807",
+      "length_suffix": "027fffffffffffffff",
+      "ordered_suffix": "02ffffffffffffffff",
+      "v2_suffix": "v2/02ffffffffffffffff",
+      "physical_length": "table/items/row/027fffffffffffffff",
+      "physical_ordered": "table/items/row/02ffffffffffffffff",
+      "physical_v2": "table/items/row/v2/02ffffffffffffffff"
+    },
+    {
+      "id": "false",
+      "type": "bool",
+      "value": false,
+      "length_suffix": "0100",
+      "ordered_suffix": "0100",
+      "v2_suffix": "v2/0100",
+      "physical_length": "table/items/row/0100",
+      "physical_ordered": "table/items/row/0100",
+      "physical_v2": "table/items/row/v2/0100"
+    },
+    {
+      "id": "true",
+      "type": "bool",
+      "value": true,
+      "length_suffix": "0101",
+      "ordered_suffix": "0101",
+      "v2_suffix": "v2/0101",
+      "physical_length": "table/items/row/0101",
+      "physical_ordered": "table/items/row/0101",
+      "physical_v2": "table/items/row/v2/0101"
+    },
+    {
+      "id": "empty_string",
+      "type": "string_utf8_hex",
+      "value": "",
+      "length_suffix": "0300000000",
+      "ordered_suffix": "030000",
+      "v2_suffix": "v2/030000",
+      "physical_length": "table/items/row/0300000000",
+      "physical_ordered": "table/items/row/030000",
+      "physical_v2": "table/items/row/v2/030000"
+    },
+    {
+      "id": "string",
+      "type": "string_utf8_hex",
+      "value": "610062",
+      "length_suffix": "0300000003610062",
+      "ordered_suffix": "036100ff620000",
+      "v2_suffix": "v2/036100ff620000",
+      "physical_length": "table/items/row/0300000003610062",
+      "physical_ordered": "table/items/row/036100ff620000",
+      "physical_v2": "table/items/row/v2/036100ff620000"
+    },
+    {
+      "id": "empty_bytes",
+      "type": "bytes_hex",
+      "value": "",
+      "length_suffix": "0400000000",
+      "ordered_suffix": "040000",
+      "v2_suffix": "v2/040000",
+      "physical_length": "table/items/row/0400000000",
+      "physical_ordered": "table/items/row/040000",
+      "physical_v2": "table/items/row/v2/040000"
+    },
+    {
+      "id": "bytes",
+      "type": "bytes_hex",
+      "value": "00ff00",
+      "length_suffix": "040000000300ff00",
+      "ordered_suffix": "0400ffff00ff0000",
+      "v2_suffix": "v2/0400ffff00ff0000",
+      "physical_length": "table/items/row/040000000300ff00",
+      "physical_ordered": "table/items/row/0400ffff00ff0000",
+      "physical_v2": "table/items/row/v2/0400ffff00ff0000"
+    }
+  ],
+  "aliases": [
+    {
+      "physical": "table/users/row/020000000000000009",
+      "pr19_owner": "9",
+      "pr20_owner": "-9223372036854775799"
+    },
+    {
+      "physical": "table/users/row/028000000000000009",
+      "pr19_owner": "-9223372036854775799",
+      "pr20_owner": "9"
+    }
+  ],
+  "expected_identity_rules": [
+    "Determine ownership from decoded row identity, not mere physical key match.",
+    "When other alias is absent, Get/Update/Delete return ErrNotFound, preserve owner bytes; Insert may create other identity at v2.",
+    "Duplicate owner Insert returns ErrDuplicateKey.",
+    "Multiple physical rows for the same logical identity: ErrRowConflict; no mutation.",
+    "Corrupt or misplaced row fails closed.",
+    "Two handles concurrently inserting same identity: exactly 1 win, remaining duplicate errors.",
+    "Reopen/CRUD and fixture recovery require real Guest acceptance."
+  ]
+}
