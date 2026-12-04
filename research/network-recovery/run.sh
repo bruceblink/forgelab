@@ -78,9 +78,9 @@ profile(){
 	local -a args suffix
 	case "$name" in
 		baseline) args=(delay 40ms);;
-		jitter) args=(delay 40ms 30ms);;
+		jitter) args=(delay 40ms 30ms distribution uniform);;
 		loss) args=(delay 40ms loss random 2%);;
-		combined) args=(delay 40ms 30ms loss random 2%);;
+		combined) args=(delay 40ms 30ms distribution uniform loss random 2%);;
 		blackhole) args=(delay 40ms loss random 100%);;
 	esac
 	stamp "profile_${name}_begin"
