@@ -44,9 +44,9 @@ sudo python3 analyze.py results/tcp-baseline-0s-01 results/quic-baseline-0s-01
 Client (10.77.1.2) -- Router (10.77.1.1 / 10.77.2.1) -- Server (10.77.2.2)。两个独立 veth 网段，路由器的两个出接口各自注入 netem（接收侧前方，避免直接在 TCP 发送接口模拟），禁用各端 veth 的 TSO/GSO/GRO，MTU 1500。预检查在注入前完成 ARP/可达性检查。只有 router namespace 开启 IPv4 转发；不更改宿主网络、服务或默认路由。
 
 - baseline：双向各 40ms，目标基础 RTT 80ms。
-- jitter：双向各 40ms，默认均匀抖动 30ms，无配置丢包；可能出现乱序。
+- jitter：双向各 40ms，使用 tc netem 的 `distribution uniform` 生成 30ms 均匀抖动，无配置丢包；可能出现乱序。
 - loss：双向各 40ms，各自随机丢包 2%。
-- combined：双向各 40ms，均匀抖动 30ms，各自随机丢包 2%。
+- combined：双向各 40ms，使用 tc netem 的 `distribution uniform` 生成 30ms 均匀抖动，各自随机丢包 2%。
 - outage：正常连接建立、业务开始约 2s 后，双向切换为 100% 丢包，约 4s 后恢复。两个 qdisc 顺序切换；切换时间及前后计数保存，可能丢弃队列中的包。
 
 单流、TLS 1.3、证书校验、相同 4096 字节 payload、120 次逐块请求/回执、回执后间隔 25ms。业务确认是对端已验证的累计字节，不是本地 Write 成功、传输 ACK 或磁盘持久化。单连接单未完成请求，刻意强调尾部恢复与交互停滞，不测吞吐上限、多流 HOL、重连、续传或生产性能。TCP 使用 Linux 默认拥塞控制并记录配置；QUIC 使用所固定库的默认拥塞控制。二者的实现、拥塞控制、分包、ACK 策略和握手存在差异，不把结果直接归因为某一个计时器。
