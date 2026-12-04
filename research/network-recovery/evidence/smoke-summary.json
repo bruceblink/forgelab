@@ -1,0 +1,1650 @@
+{
+  "trials": [
+    {
+      "path": "results/quic-baseline-0s-final",
+      "config": {
+        "protocol": "quic",
+        "scenario": "baseline",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 12832718,
+      "work_duration_us": 12747561,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 106228.61666666667,
+        "p50": 106339,
+        "p95": 106886,
+        "max": 110453
+      },
+      "terminal_no_progress_us": 62,
+      "outage_applied": false,
+      "blackhole_stable_us": null,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 601,
+          "mean": 80647.06988352745,
+          "p50": 80589,
+          "p95": 81065,
+          "max": 81525
+        },
+        "rttvar_us": {
+          "n": 601,
+          "mean": 1150.8718801996672,
+          "p50": 74,
+          "p95": 5986,
+          "max": 30897
+        },
+        "pto_expiries": 0,
+        "max_pto_count": null,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 601,
+          "mean": 111805.46589018303,
+          "p50": 107589,
+          "p95": 130959,
+          "max": 231113
+        }
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 244,
+          "mean": 95772.19672131147,
+          "p50": 97203,
+          "p95": 104125,
+          "max": 105118
+        },
+        "rttvar_us": {
+          "n": 244,
+          "mean": 10540.213114754099,
+          "p50": 11210,
+          "p95": 13701,
+          "max": 40445
+        },
+        "pto_expiries": 0,
+        "max_pto_count": null,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 244,
+          "mean": 163933.04918032786,
+          "p50": 167236,
+          "p95": 175100,
+          "max": 268670
+        }
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/quic-jitter-0s-final",
+      "config": {
+        "protocol": "quic",
+        "scenario": "jitter",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 12982567,
+      "work_duration_us": 12846397,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 107052.21666666666,
+        "p50": 108237,
+        "p95": 152880,
+        "max": 163244
+      },
+      "terminal_no_progress_us": 64,
+      "outage_applied": false,
+      "blackhole_stable_us": null,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 602,
+          "mean": 81047.20431893687,
+          "p50": 81797,
+          "p95": 89990,
+          "max": 93654
+        },
+        "rttvar_us": {
+          "n": 602,
+          "mean": 20280.828903654485,
+          "p50": 20117,
+          "p95": 31464,
+          "max": 36114
+        },
+        "pto_expiries": 0,
+        "max_pto_count": null,
+        "declared_lost_packets": 1,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 602,
+          "mean": 188170.5199335548,
+          "p50": 186341,
+          "p95": 233159,
+          "max": 254246
+        }
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 245,
+          "mean": 81310.75918367346,
+          "p50": 78790,
+          "p95": 105474,
+          "max": 126201
+        },
+        "rttvar_us": {
+          "n": 245,
+          "mean": 22114.089795918368,
+          "p50": 21686,
+          "p95": 36241,
+          "max": 63020
+        },
+        "pto_expiries": 0,
+        "max_pto_count": null,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 245,
+          "mean": 195767.11836734693,
+          "p50": 191498,
+          "p95": 274102,
+          "max": 404120
+        }
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/quic-loss-0s-final",
+      "config": {
+        "protocol": "quic",
+        "scenario": "loss",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 13865410,
+      "work_duration_us": 13779409,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 114827.78333333334,
+        "p50": 106261,
+        "p95": 108777,
+        "max": 336758
+      },
+      "terminal_no_progress_us": 19,
+      "outage_applied": false,
+      "blackhole_stable_us": null,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 624,
+          "mean": 80661.34775641025,
+          "p50": 80581,
+          "p95": 81109,
+          "max": 81667
+        },
+        "rttvar_us": {
+          "n": 624,
+          "mean": 1067.1089743589744,
+          "p50": 68,
+          "p95": 6083,
+          "max": 31063
+        },
+        "pto_expiries": 4,
+        "max_pto_count": 1,
+        "declared_lost_packets": 9,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 624,
+          "mean": 111486.75160256411,
+          "p50": 107581,
+          "p95": 131441,
+          "max": 231919
+        }
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 245,
+          "mean": 103093.55918367347,
+          "p50": 105152,
+          "p95": 105945,
+          "max": 105955
+        },
+        "rttvar_us": {
+          "n": 245,
+          "mean": 4093.395918367347,
+          "p50": 1495,
+          "p95": 17859,
+          "max": 40525
+        },
+        "pto_expiries": 1,
+        "max_pto_count": 1,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 245,
+          "mean": 145559.89387755102,
+          "p50": 137132,
+          "p95": 187131,
+          "max": 269150
+        }
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/quic-outage-10s-final",
+      "config": {
+        "protocol": "quic",
+        "scenario": "outage",
+        "idle": "10s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 19760623,
+      "work_duration_us": 19674877,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 163956.65833333333,
+        "p50": 106277,
+        "p95": 106536,
+        "max": 7050340
+      },
+      "terminal_no_progress_us": 15,
+      "outage_applied": true,
+      "blackhole_stable_us": 4166002.824,
+      "recovery_after_restore_us": 2567453.408,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 616,
+          "mean": 81210.8051948052,
+          "p50": 80579,
+          "p95": 85048,
+          "max": 90666
+        },
+        "rttvar_us": {
+          "n": 616,
+          "mean": 2345.025974025974,
+          "p50": 132,
+          "p95": 13621,
+          "max": 30899
+        },
+        "pto_expiries": 6,
+        "max_pto_count": 6,
+        "declared_lost_packets": 2,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 616,
+          "mean": 116965.01298701299,
+          "p50": 107579,
+          "p95": 167799,
+          "max": 231164
+        }
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 254,
+          "mean": 103132.64566929133,
+          "p50": 105215,
+          "p95": 105974,
+          "max": 105991
+        },
+        "rttvar_us": {
+          "n": 254,
+          "mean": 3852.759842519685,
+          "p50": 1520,
+          "p95": 16832,
+          "max": 40516
+        },
+        "pto_expiries": 5,
+        "max_pto_count": 5,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 254,
+          "mean": 144682.3937007874,
+          "p50": 137322,
+          "p95": 182850,
+          "max": 269096
+        }
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/quic-outage-3s-final",
+      "config": {
+        "protocol": "quic",
+        "scenario": "outage",
+        "idle": "3s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 3,
+      "status": "progress_timeout",
+      "bytes": 86016,
+      "target_bytes": 491520,
+      "task_duration_us": 5292609,
+      "work_duration_us": 5207576,
+      "receipt_gap_us": {
+        "n": 21,
+        "mean": 105086.52380952382,
+        "p50": 106280,
+        "p95": 106564,
+        "max": 106604
+      },
+      "terminal_no_progress_us": 3000746,
+      "outage_applied": true,
+      "blackhole_stable_us": 4162926.478,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 86016,
+      "server_exit": 143,
+      "recovery_censored": true,
+      "client_transport": {
+        "srtt_us": {
+          "n": 119,
+          "mean": 80864.27731092437,
+          "p50": 80751,
+          "p95": 81530,
+          "max": 81684
+        },
+        "rttvar_us": {
+          "n": 119,
+          "mean": 4770.252100840336,
+          "p50": 1378,
+          "p95": 23531,
+          "max": 30967
+        },
+        "pto_expiries": 4,
+        "max_pto_count": 4,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 119,
+          "mean": 125973.72268907563,
+          "p50": 112263,
+          "p95": 201654,
+          "max": 231552
+        }
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 54,
+          "mean": 95977.5,
+          "p50": 99367,
+          "p95": 103958,
+          "max": 103958
+        },
+        "rttvar_us": {
+          "n": 54,
+          "mean": 11577.962962962964,
+          "p50": 11093,
+          "p95": 22834,
+          "max": 40454
+        },
+        "pto_expiries": 4,
+        "max_pto_count": 4,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 54,
+          "mean": 168289.35185185185,
+          "p50": 166036,
+          "p95": 198289,
+          "max": 268725
+        }
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/quic-outage-hard4-final",
+      "config": {
+        "protocol": "quic",
+        "scenario": "outage",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 4,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 3,
+      "status": "overall_deadline",
+      "bytes": 86016,
+      "target_bytes": 491520,
+      "task_duration_us": 4001122,
+      "work_duration_us": 3916453,
+      "receipt_gap_us": {
+        "n": 21,
+        "mean": 105098.95238095238,
+        "p50": 106258,
+        "p95": 106451,
+        "max": 106539
+      },
+      "terminal_no_progress_us": 1709365,
+      "outage_applied": true,
+      "blackhole_stable_us": 4165388.504,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 86016,
+      "server_exit": 143,
+      "recovery_censored": true,
+      "client_transport": {
+        "srtt_us": {
+          "n": 118,
+          "mean": 80871.04237288136,
+          "p50": 80823,
+          "p95": 81304,
+          "max": 81403
+        },
+        "rttvar_us": {
+          "n": 118,
+          "mean": 5481.983050847458,
+          "p50": 1590,
+          "p95": 23341,
+          "max": 30859
+        },
+        "pto_expiries": 4,
+        "max_pto_count": 4,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 118,
+          "mean": 128808.66949152542,
+          "p50": 113183,
+          "p95": 200668,
+          "max": 230839
+        }
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 52,
+          "mean": 95642.11538461539,
+          "p50": 98411,
+          "p95": 103951,
+          "max": 103951
+        },
+        "rttvar_us": {
+          "n": 52,
+          "mean": 11873.423076923076,
+          "p50": 11072,
+          "p95": 22785,
+          "max": 40407
+        },
+        "pto_expiries": 3,
+        "max_pto_count": 3,
+        "declared_lost_packets": 0,
+        "peer_max_ack_delay_us": 26000,
+        "theoretical_base_pto_us": {
+          "n": 52,
+          "mean": 169135.8076923077,
+          "p50": 165905,
+          "p95": 197985,
+          "max": 268442
+        }
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/tcp-baseline-0s-final",
+      "config": {
+        "protocol": "tcp",
+        "scenario": "baseline",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 13198341,
+      "work_duration_us": 13035212,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 108625.68333333333,
+        "p50": 108875,
+        "p95": 109050,
+        "max": 109137
+      },
+      "terminal_no_progress_us": 58,
+      "outage_applied": false,
+      "blackhole_stable_us": null,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 651,
+          "mean": 80243.12749615975,
+          "p50": 80246,
+          "p95": 80268,
+          "max": 80277
+        },
+        "rttvar_us": {
+          "n": 651,
+          "mean": 400.5637480798771,
+          "p50": 30,
+          "p95": 752,
+          "max": 22544
+        },
+        "kernel_rto_us": {
+          "n": 651,
+          "mean": 284000,
+          "p50": 284000,
+          "p95": 284000,
+          "max": 284000
+        },
+        "max_observed_backoff": 0,
+        "observed_retransmission_delta": 0,
+        "observed_rto_delta": 0,
+        "rto_counter_samples": 651,
+        "sample_errors": 0
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 650,
+          "mean": 104199.77538461538,
+          "p50": 105900,
+          "p95": 105993,
+          "max": 106007
+        },
+        "rttvar_us": {
+          "n": 650,
+          "mean": 2521.7907692307695,
+          "p50": 93,
+          "p95": 19545,
+          "max": 23396
+        },
+        "kernel_rto_us": {
+          "n": 650,
+          "mean": 306320,
+          "p50": 308000,
+          "p95": 308000,
+          "max": 308000
+        },
+        "max_observed_backoff": 0,
+        "observed_retransmission_delta": 0,
+        "observed_rto_delta": 0,
+        "rto_counter_samples": 650,
+        "sample_errors": 0
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/tcp-jitter-0s-final",
+      "config": {
+        "protocol": "tcp",
+        "scenario": "jitter",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 14772430,
+      "work_duration_us": 14575933,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 121465.19166666667,
+        "p50": 118308,
+        "p95": 156680,
+        "max": 161520
+      },
+      "terminal_no_progress_us": 46,
+      "outage_applied": false,
+      "blackhole_stable_us": null,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 729,
+          "mean": 78115.02331961591,
+          "p50": 77985,
+          "p95": 86184,
+          "max": 97446
+        },
+        "rttvar_us": {
+          "n": 729,
+          "mean": 16145.592592592593,
+          "p50": 15670,
+          "p95": 25145,
+          "max": 33620
+        },
+        "kernel_rto_us": {
+          "n": 729,
+          "mean": 280164.60905349796,
+          "p50": 280000,
+          "p95": 288000,
+          "max": 300000
+        },
+        "max_observed_backoff": 0,
+        "observed_retransmission_delta": 9,
+        "observed_rto_delta": 0,
+        "rto_counter_samples": 729,
+        "sample_errors": 0
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 727,
+          "mean": 88680.10316368638,
+          "p50": 91363,
+          "p95": 100059,
+          "max": 103022
+        },
+        "rttvar_us": {
+          "n": 727,
+          "mean": 15533.790921595599,
+          "p50": 14670,
+          "p95": 27613,
+          "max": 43585
+        },
+        "kernel_rto_us": {
+          "n": 727,
+          "mean": 290525.447042641,
+          "p50": 292000,
+          "p95": 304000,
+          "max": 304000
+        },
+        "max_observed_backoff": 0,
+        "observed_retransmission_delta": 0,
+        "observed_rto_delta": 0,
+        "rto_counter_samples": 727,
+        "sample_errors": 0
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 9
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 0,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/tcp-loss-0s-final",
+      "config": {
+        "protocol": "tcp",
+        "scenario": "loss",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 20714744,
+      "work_duration_us": 20550670,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 171254.575,
+        "p50": 187420,
+        "p95": 210990,
+        "max": 919751
+      },
+      "terminal_no_progress_us": 52,
+      "outage_applied": false,
+      "blackhole_stable_us": null,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 1027,
+          "mean": 88687.71372930867,
+          "p50": 92950,
+          "p95": 94839,
+          "max": 97554
+        },
+        "rttvar_us": {
+          "n": 1027,
+          "mean": 10023.169425511198,
+          "p50": 14416,
+          "p95": 18132,
+          "max": 22571
+        },
+        "kernel_rto_us": {
+          "n": 1027,
+          "mean": 292463.4858812074,
+          "p50": 296000,
+          "p95": 296000,
+          "max": 584000
+        },
+        "max_observed_backoff": 1,
+        "observed_retransmission_delta": 9,
+        "observed_rto_delta": 1,
+        "rto_counter_samples": 1027,
+        "sample_errors": 0
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 1026,
+          "mean": 104587.92884990253,
+          "p50": 105892,
+          "p95": 106000,
+          "max": 106062
+        },
+        "rttvar_us": {
+          "n": 1026,
+          "mean": 1923.6861598440546,
+          "p50": 102,
+          "p95": 16379,
+          "max": 23369
+        },
+        "kernel_rto_us": {
+          "n": 1026,
+          "mean": 306709.55165692006,
+          "p50": 308000,
+          "p95": 308000,
+          "max": 308000
+        },
+        "max_observed_backoff": 0,
+        "observed_retransmission_delta": 1,
+        "observed_rto_delta": 0,
+        "rto_counter_samples": 1026,
+        "sample_errors": 0
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 1,
+          "TCPLossProbes": 3,
+          "TCPFastRetrans": 6
+        },
+        "server": {
+          "TCPTimeouts": 0,
+          "TCPLossProbes": 2,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/tcp-outage-10s-final",
+      "config": {
+        "protocol": "tcp",
+        "scenario": "outage",
+        "idle": "10s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 0,
+      "status": "completed",
+      "bytes": 491520,
+      "target_bytes": 491520,
+      "task_duration_us": 18042140,
+      "work_duration_us": 17878238,
+      "receipt_gap_us": {
+        "n": 120,
+        "mean": 148984.55833333332,
+        "p50": 108903,
+        "p95": 109338,
+        "max": 4939162
+      },
+      "terminal_no_progress_us": 23,
+      "outage_applied": true,
+      "blackhole_stable_us": 4174840.987,
+      "recovery_after_restore_us": 415281.493,
+      "server_validated_bytes": 491520,
+      "server_exit": 0,
+      "recovery_censored": false,
+      "client_transport": {
+        "srtt_us": {
+          "n": 894,
+          "mean": 80408.91163310962,
+          "p50": 80274,
+          "p95": 81013,
+          "max": 85740
+        },
+        "rttvar_us": {
+          "n": 894,
+          "mean": 586.2829977628635,
+          "p50": 51,
+          "p95": 3762,
+          "max": 22564
+        },
+        "kernel_rto_us": {
+          "n": 894,
+          "mean": 654134.2281879195,
+          "p50": 284000,
+          "p95": 2272000,
+          "max": 4544000
+        },
+        "max_observed_backoff": 4,
+        "observed_retransmission_delta": 7,
+        "observed_rto_delta": 4,
+        "rto_counter_samples": 894,
+        "sample_errors": 0
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 892,
+          "mean": 137229.85762331838,
+          "p50": 105958,
+          "p95": 336508,
+          "max": 692960
+        },
+        "rttvar_us": {
+          "n": 892,
+          "mean": 68531.5067264574,
+          "p50": 3435,
+          "p95": 461781,
+          "max": 1180016
+        },
+        "kernel_rto_us": {
+          "n": 892,
+          "mean": 996991.0313901345,
+          "p50": 312000,
+          "p95": 3104000,
+          "max": 5416000
+        },
+        "max_observed_backoff": 3,
+        "observed_retransmission_delta": 4,
+        "observed_rto_delta": 3,
+        "rto_counter_samples": 892,
+        "sample_errors": 0
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 4,
+          "TCPLossProbes": 1,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 3,
+          "TCPLossProbes": 1,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/tcp-outage-3s-final",
+      "config": {
+        "protocol": "tcp",
+        "scenario": "outage",
+        "idle": "3s",
+        "seed": "100",
+        "overall_seconds": 45,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 3,
+      "status": "progress_timeout",
+      "bytes": 86016,
+      "target_bytes": 491520,
+      "task_duration_us": 5420915,
+      "work_duration_us": 5256552,
+      "receipt_gap_us": {
+        "n": 21,
+        "mean": 107423.76190476191,
+        "p50": 108836,
+        "p95": 109110,
+        "max": 109228
+      },
+      "terminal_no_progress_us": 3000636,
+      "outage_applied": true,
+      "blackhole_stable_us": 4185949.217,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 90112,
+      "server_exit": 1,
+      "recovery_censored": true,
+      "client_transport": {
+        "srtt_us": {
+          "n": 263,
+          "mean": 80238.48669201521,
+          "p50": 80242,
+          "p95": 80257,
+          "max": 80260
+        },
+        "rttvar_us": {
+          "n": 263,
+          "mean": 946.2509505703422,
+          "p50": 20,
+          "p95": 7209,
+          "max": 22601
+        },
+        "kernel_rto_us": {
+          "n": 263,
+          "mean": 802326.9961977187,
+          "p50": 284000,
+          "p95": 2272000,
+          "max": 2272000
+        },
+        "max_observed_backoff": 3,
+        "observed_retransmission_delta": 4,
+        "observed_rto_delta": 3,
+        "rto_counter_samples": 263,
+        "sample_errors": 0
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 261,
+          "mean": 100872.40229885057,
+          "p50": 104133,
+          "p95": 104133,
+          "max": 104133
+        },
+        "rttvar_us": {
+          "n": 261,
+          "mean": 7592.639846743295,
+          "p50": 3410,
+          "p95": 22584,
+          "max": 23349
+        },
+        "kernel_rto_us": {
+          "n": 261,
+          "mean": 767662.8352490421,
+          "p50": 308000,
+          "p95": 2464000,
+          "max": 2464000
+        },
+        "max_observed_backoff": 3,
+        "observed_retransmission_delta": 4,
+        "observed_rto_delta": 3,
+        "rto_counter_samples": 261,
+        "sample_errors": 0
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 4,
+          "TCPLossProbes": 1,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 3,
+          "TCPLossProbes": 1,
+          "TCPFastRetrans": 0
+        }
+      }
+    },
+    {
+      "path": "results/tcp-outage-hard4-final",
+      "config": {
+        "protocol": "tcp",
+        "scenario": "outage",
+        "idle": "0s",
+        "seed": "100",
+        "overall_seconds": 4,
+        "chunk": 4096,
+        "count": 120,
+        "gap_ms": 25,
+        "outage_after_work_seconds": 2,
+        "outage_seconds": 4
+      },
+      "valid": true,
+      "exit": 3,
+      "status": "overall_deadline",
+      "bytes": 86016,
+      "target_bytes": 491520,
+      "task_duration_us": 4001220,
+      "work_duration_us": 3837746,
+      "receipt_gap_us": {
+        "n": 21,
+        "mean": 107315.66666666667,
+        "p50": 108787,
+        "p95": 108917,
+        "max": 108936
+      },
+      "terminal_no_progress_us": 1584102,
+      "outage_applied": true,
+      "blackhole_stable_us": 4166690.287,
+      "recovery_after_restore_us": null,
+      "server_validated_bytes": 90112,
+      "server_exit": 1,
+      "recovery_censored": true,
+      "client_transport": {
+        "srtt_us": {
+          "n": 192,
+          "mean": 80229.578125,
+          "p50": 80238,
+          "p95": 80252,
+          "max": 80256
+        },
+        "rttvar_us": {
+          "n": 192,
+          "mean": 1295.3541666666667,
+          "p50": 37,
+          "p95": 7185,
+          "max": 22587
+        },
+        "kernel_rto_us": {
+          "n": 192,
+          "mean": 446708.3333333333,
+          "p50": 284000,
+          "p95": 1136000,
+          "max": 1136000
+        },
+        "max_observed_backoff": 2,
+        "observed_retransmission_delta": 3,
+        "observed_rto_delta": 2,
+        "rto_counter_samples": 192,
+        "sample_errors": 0
+      },
+      "server_transport": {
+        "srtt_us": {
+          "n": 190,
+          "mean": 99581.05789473685,
+          "p50": 103185,
+          "p95": 104072,
+          "max": 104072
+        },
+        "rttvar_us": {
+          "n": 190,
+          "mean": 9165.436842105262,
+          "p50": 5081,
+          "p95": 23083,
+          "max": 23310
+        },
+        "kernel_rto_us": {
+          "n": 190,
+          "mean": 431957.8947368421,
+          "p50": 304000,
+          "p95": 1232000,
+          "max": 1232000
+        },
+        "max_observed_backoff": 2,
+        "observed_retransmission_delta": 3,
+        "observed_rto_delta": 2,
+        "rto_counter_samples": 190,
+        "sample_errors": 0
+      },
+      "namespace_tcp_mib_delta": {
+        "client": {
+          "TCPTimeouts": 4,
+          "TCPLossProbes": 1,
+          "TCPFastRetrans": 0
+        },
+        "server": {
+          "TCPTimeouts": 3,
+          "TCPLossProbes": 1,
+          "TCPFastRetrans": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "protocol": "quic",
+      "scenario": "baseline",
+      "idle": "0s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 110453,
+        "p50": 110453,
+        "p95": 110453,
+        "max": 110453
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 12832718,
+        "p50": 12832718,
+        "p95": 12832718,
+        "max": 12832718
+      }
+    },
+    {
+      "protocol": "quic",
+      "scenario": "jitter",
+      "idle": "0s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 163244,
+        "p50": 163244,
+        "p95": 163244,
+        "max": 163244
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 12982567,
+        "p50": 12982567,
+        "p95": 12982567,
+        "max": 12982567
+      }
+    },
+    {
+      "protocol": "quic",
+      "scenario": "loss",
+      "idle": "0s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 336758,
+        "p50": 336758,
+        "p95": 336758,
+        "max": 336758
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 13865410,
+        "p50": 13865410,
+        "p95": 13865410,
+        "max": 13865410
+      }
+    },
+    {
+      "protocol": "quic",
+      "scenario": "outage",
+      "idle": "0s",
+      "overall_seconds": 4,
+      "n": 1,
+      "statuses": {
+        "overall_deadline": 1
+      },
+      "completed_fraction": 0.0,
+      "recovery_censored": 1,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 106539,
+        "p50": 106539,
+        "p95": 106539,
+        "max": 106539
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 4001122,
+        "p50": 4001122,
+        "p95": 4001122,
+        "max": 4001122
+      }
+    },
+    {
+      "protocol": "quic",
+      "scenario": "outage",
+      "idle": "10s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 1,
+        "mean": 2567453.408,
+        "p50": 2567453.408,
+        "p95": 2567453.408,
+        "max": 2567453.408
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 7050340,
+        "p50": 7050340,
+        "p95": 7050340,
+        "max": 7050340
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 19760623,
+        "p50": 19760623,
+        "p95": 19760623,
+        "max": 19760623
+      }
+    },
+    {
+      "protocol": "quic",
+      "scenario": "outage",
+      "idle": "3s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "progress_timeout": 1
+      },
+      "completed_fraction": 0.0,
+      "recovery_censored": 1,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 106604,
+        "p50": 106604,
+        "p95": 106604,
+        "max": 106604
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 5292609,
+        "p50": 5292609,
+        "p95": 5292609,
+        "max": 5292609
+      }
+    },
+    {
+      "protocol": "tcp",
+      "scenario": "baseline",
+      "idle": "0s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 109137,
+        "p50": 109137,
+        "p95": 109137,
+        "max": 109137
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 13198341,
+        "p50": 13198341,
+        "p95": 13198341,
+        "max": 13198341
+      }
+    },
+    {
+      "protocol": "tcp",
+      "scenario": "jitter",
+      "idle": "0s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 161520,
+        "p50": 161520,
+        "p95": 161520,
+        "max": 161520
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 14772430,
+        "p50": 14772430,
+        "p95": 14772430,
+        "max": 14772430
+      }
+    },
+    {
+      "protocol": "tcp",
+      "scenario": "loss",
+      "idle": "0s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 919751,
+        "p50": 919751,
+        "p95": 919751,
+        "max": 919751
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 20714744,
+        "p50": 20714744,
+        "p95": 20714744,
+        "max": 20714744
+      }
+    },
+    {
+      "protocol": "tcp",
+      "scenario": "outage",
+      "idle": "0s",
+      "overall_seconds": 4,
+      "n": 1,
+      "statuses": {
+        "overall_deadline": 1
+      },
+      "completed_fraction": 0.0,
+      "recovery_censored": 1,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 108936,
+        "p50": 108936,
+        "p95": 108936,
+        "max": 108936
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 4001220,
+        "p50": 4001220,
+        "p95": 4001220,
+        "max": 4001220
+      }
+    },
+    {
+      "protocol": "tcp",
+      "scenario": "outage",
+      "idle": "10s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "completed": 1
+      },
+      "completed_fraction": 1.0,
+      "recovery_censored": 0,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 1,
+        "mean": 415281.493,
+        "p50": 415281.493,
+        "p95": 415281.493,
+        "max": 415281.493
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 4939162,
+        "p50": 4939162,
+        "p95": 4939162,
+        "max": 4939162
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 18042140,
+        "p50": 18042140,
+        "p95": 18042140,
+        "max": 18042140
+      }
+    },
+    {
+      "protocol": "tcp",
+      "scenario": "outage",
+      "idle": "3s",
+      "overall_seconds": 45,
+      "n": 1,
+      "statuses": {
+        "progress_timeout": 1
+      },
+      "completed_fraction": 0.0,
+      "recovery_censored": 1,
+      "outage_not_applied": 0,
+      "recovery_us": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "max_receipt_gap_us": {
+        "n": 1,
+        "mean": 109228,
+        "p50": 109228,
+        "p95": 109228,
+        "max": 109228
+      },
+      "task_duration_us": {
+        "n": 1,
+        "mean": 5420915,
+        "p50": 5420915,
+        "p95": 5420915,
+        "max": 5420915
+      }
+    }
+  ]
+}
