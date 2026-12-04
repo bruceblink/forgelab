@@ -1,0 +1,92 @@
+# Network Recovery Research: TCP RTO vs QUIC PTO
+
+状态：待编译、待 Linux 实测、待审查。没有任何性能测量结果。本目录是独立原生 Linux 研究材料，不是 ForgeLab 浏览器 Registry 实验、Runner、服务或部署产物。当前统一 Runner Contract 与 Unkernel-only、Local-first 约束不变。
+
+来源：[从 TCP RTO 到 QUIC PTO：弱网恢复为什么不能只看“超时”](https://app.notion.com/p/42b5c571bb7d81389344ef7de9174697)（2026-12-03）、[RFC 6298](https://www.rfc-editor.org/rfc/rfc6298)、[RFC 9002](https://www.rfc-editor.org/rfc/rfc9002)、[RFC 8985](https://www.rfc-editor.org/rfc/rfc8985)、[tc-netem(8)](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
+
+## 前提与依赖
+
+独立 Linux VM（amd64/arm64），不要在生产宿主机执行。需要能够创建网络命名空间、veth、路由及 netem（root / CAP_SYS_ADMIN / CAP_NET_ADMIN），iproute2、ethtool、openssl、iputils-ping、coreutils、Python 3、ForgeLab 目标 Go 1.27.4。依赖固定 quic-go v0.54.1，使用其公开 logging.ConnectionTracer API；这是研究基线，不是最新版或生产安全推荐。首次联网解析依赖仅在构建阶段执行；实验命名空间无默认路由。此提交尚未生成 go.sum；运行 go mod tidy 后审查 go.mod/go.sum，归档完整依赖图和摘要。没有声称已经得到完全锁定的构建或通过该工具链编译。
+
+```sh
+cd research/network-recovery
+go version
+go mod tidy
+go mod verify
+go test ./...
+go test -race ./...
+go vet ./...
+python3 -m unittest -v test_analyze
+bash -n run.sh
+mkdir -p bin results
+go build -trimpath -o bin/recovery .
+go list -m all > results/modules.txt
+sha256sum bin/recovery > results/binary.sha256
+```
+
+在 Ubuntu 22.04 的隔离 VM 中可用 sudo apt install iproute2 ethtool openssl iputils-ping python3 coreutils。Go 版本须独立核实。仅 build/test 不证明网络试验已执行。
+
+## 单次执行
+
+```sh
+sudo bash run.sh tcp baseline 0s results/tcp-baseline-0s-01
+sudo bash run.sh quic baseline 0s results/quic-baseline-0s-01
+sudo bash run.sh tcp outage 3s results/tcp-outage-3s-01
+sudo bash run.sh quic outage 10s results/quic-outage-10s-01
+python3 analyze.py results/tcp-baseline-0s-01 results/quic-baseline-0s-01
+```
+
+结果目录不得存在，父目录需存在。root 结果目录为 0700，可用 sudo 读取分析；需要普通用户访问时只把本次结果复制到用户目录，注意临时私钥不必归档。失败保留原始证据；脚本退出时删除本次创建的命名空间，SIGKILL 或宿主机崩溃可能需要人工检查残留。不要删除其他命名空间。可在明确支持 netem seed 的内核与 iproute2 上通过 sudo env NETEM_SEED=123 bash run.sh ... 使用固定种子；不支持时失败而非静默退化。即便种子相同，协议分包/发送顺序不同，不能声称两者遭遇完全相同的逐包丢失。
+
+## 控制变量与网络场景
+
+Client (10.77.1.2) -- Router (10.77.1.1 / 10.77.2.1) -- Server (10.77.2.2)。两个独立 veth 网段，路由器的两个出接口各自注入 netem（接收侧前方，避免直接在 TCP 发送接口模拟），禁用各端 veth 的 TSO/GSO/GRO，MTU 1500。预检查在注入前完成 ARP/可达性检查。只有 router namespace 开启 IPv4 转发；不更改宿主网络、服务或默认路由。
+
+- baseline：双向各 40ms，目标基础 RTT 80ms。
+- jitter：双向各 40ms，均匀抖动 30ms，无配置丢包；可能出现乱序。
+- loss：双向各 40ms，各自随机丢包 2%。
+- combined：双向各 40ms，均匀抖动 30ms，各自随机丢包 2%。
+- outage：正常连接建立、业务开始约 2s 后，双向切换为 100% 丢包，约 4s 后恢复。两个 qdisc 顺序切换；切换时间及前后计数保存，可能丢弃队列中的包。
+
+单流、TLS 1.3、证书校验、相同 4096 字节 payload、120 次逐块请求/回执、回执后间隔 25ms。业务确认是对端已验证的累计字节，不是本地 Write 成功、传输 ACK 或磁盘持久化。单连接单未完成请求，刻意强调尾部恢复与交互停滞，不测吞吐上限、多流 HOL、重连、续传或生产性能。TCP 使用 Linux 默认拥塞控制并记录配置；QUIC 使用所固定库的默认拥塞控制。二者的实现、拥塞控制、分包、ACK 策略和握手存在差异，不把结果直接归因为某一个计时器。
+
+整体 45s（包括握手）；业务开始后，0s/3s/10s 进度截止时间分别代表关闭进度超时、严格策略、宽松策略。每次有效回执重置进度截止时间，但不延长整体 deadline。没有断线重连。QUIC 内部空闲与握手计时器独立且高于本实验整体时限。短策略退出后的恢复不可观测，属于删失数据。
+
+## 重复运行
+
+建议先逐个完成两协议 baseline，再完整运行 5 场景 x 2 协议 x 3 策略 x 至少 20 次（600 次）。随机丢包需要重复统计；同一机器顺序执行，避免并发资源干扰；记录运行顺序、内核版本、依赖图、机器负载、时钟是否跳变。以下为确定性打乱顺序的运行器，可先令 REPS=1 做 30 次 smoke；正式运行 REPS=20。不同 trial 使用全新 namespace 与连接。由用户执行，不会自动发起运行。
+
+```sh
+REPS=1 python3 - <<'PY' > results/order.txt
+import itertools, os, random
+reps=int(os.environ["REPS"])
+rows=list(itertools.product(("tcp","quic"),("baseline","jitter","loss","combined","outage"),("0s","3s","10s"),range(1,reps+1)))
+random.Random(20261204).shuffle(rows)
+for r in rows: print(*r)
+PY
+while read -r proto scenario idle rep; do
+  sudo bash run.sh "$proto" "$scenario" "$idle" "results/$proto-$scenario-$idle-$rep" || break
+done < results/order.txt
+sudo python3 analyze.py results/tcp-* results/quic-* > results/aggregate.json
+```
+
+## 指标、证据与分析
+
+每个 trial 保存 config.json、environment.txt、preflight.txt、client.jsonl/server.jsonl（事件含进程相对单调时间 t_us 与同一宿主 Unix ns 时间）、client.exit、network.jsonl、qdisc.txt、两端 /proc/net/netstat 前后快照和 stderr。分析器输出 summary.json 或按条件分组的 aggregate.json。不同进程关联依赖同一宿主的墙钟；避免 NTP 跳变并核对 network 时间顺序。保留全部原始 trial，不删除失败或缺失记录。invalid 不计入有效业务分组；必须报告并调查数量。
+
+- TCP_INFO 每 20ms 采样 SRTT、RTTVAR、内核 RTO、backoff、重传和拥塞窗口；字段单位微秒/段，未采集到的状态不得推断为 0 次。Linux TcpExtTCPTimeouts、TCPLossProbes、TCPFastRetrans 是隔离 namespace 的前后差值（包含连接建立及终止期），并非精确每连接 RTO 事件时间。需精确 RTO 时间线时，在独立 VM 审查内核 tcp_retransmit_timer 的 tracepoint/kprobe/BPF 可用性并按网络命名空间及 socket 过滤；此版本不声称已提供该证据。TCP RACK/TLP、快速重传和 RTO 不可混同。
+- QUIC tracer 记录计时器实际到期类型、连续 PTO count、已确认与已判丢包、SRTT、RTTVAR、peer max_ack_delay、计时器调度时间。PTO expiry 与 packet_lost 独立。分析器按 work_start 至 task_end 的应用阶段统计两端指标，并计算 RFC 9002 基础 PTO 估计（G=1ms，未计退避，仅应用数据空间近似）。该估计不等于实际调度时长。QUIC metrics 是事件采样，TCP 是时间采样；分布不可视为同权重的 RTT 独立样本。
+- 业务层：有效回执的累计字节、回执间隔（含应用 pacing）、最后进度到终态的停滞时间、完成率与任务时长。
+- outage 恢复时间：双向恢复配置完成至首个有效业务回执；短策略退出或截至终态未恢复则为删失，不用 0 或无限大代替。outage_not_applied 单独标记，不与已注入样本合并解释。
+- 分位数采用 nearest-rank；汇总按 trial 而非把所有包当独立观测。汇总输出所有状态、完成率、观测恢复时间与删失数量。条件内若有无效 trial，报告原始/有效数量与原因；勿只报成功任务。
+
+验证假设（非结果）：
+1. baseline vs jitter：先检验实测 SRTT 分布是否近似，再观察 RTTVAR 和计时器变化；配置相同不等于实测均值相同。
+2. loss vs baseline：传输丢包检测、重传/PTO 是否增加，业务回执间隔是否变长。
+3. outage：将 0s/3s/10s 的完成率、截止时间退出、已观察恢复时间和删失并列；同一实验策略不代表同一随机轨迹。
+4. QUIC PTO 并不自动标记既有分组丢失。TCP 总重传量并非 RTO 次数。连接仍然存在、业务进度增长、任务尚未超时是三个不同命题。
+5. 不从平均值或单次运行宣称 QUIC 普遍更快。实际结果写入独立 evidence 记录，附 commit、依赖锁、内核/工具版本、原始结果与异常。
+
+## 验收门禁
+
+待执行：Go 1.27.4 依赖解析与校验、测试/race/vet、两协议无故障完成并验证回执、3s outage 截止负向、10s/0s 恢复观测、确认 qdisc 注入与 namespace 清理、至少 20 次重复、审阅依赖许可证。不得以模拟数据或代码存在替代上述验收。当前不注册浏览器实验、不发布、不合并未验收 PR。后续若 Unkernel 能力支持虚拟网络、tc 和完整依赖 module，再单独按统一契约设计真实 Guest 验收。
