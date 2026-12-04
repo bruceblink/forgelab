@@ -7,6 +7,8 @@ proto=$1 scenario=$2 idle=$3
 case "$proto" in tcp|quic) ;; *) exit 2;; esac
 case "$scenario" in baseline|jitter|loss|combined|outage) ;; *) exit 2;; esac
 case "$idle" in 0s|3s|10s) ;; *) exit 2;; esac
+total=${OVERALL_SECONDS:-45}
+[[ "$total" =~ ^[1-9][0-9]{0,2}$ ]] && ((total <= 120)) || { echo "OVERALL_SECONDS must be 1..120" >&2; exit 2; }
 [[ $EUID == 0 ]] || { echo "requires Linux root / CAP_NET_ADMIN and namespace management" >&2; exit 2; }
 for cmd in ip tc ethtool openssl python3 ping timeout; do command -v "$cmd" >/dev/null; done
 bin="$(pwd)/bin/recovery"
@@ -57,10 +59,10 @@ chmod 600 "$out/key.pem"
 # Optional seed requires kernel/iproute2 support; fail if rejected, never silently fall back.
 seed=${NETEM_SEED:-}
 if [[ -n "$seed" ]]; then [[ "$seed" =~ ^[0-9]{1,9}$ ]] || exit 2; fi
-python3 - "$proto" "$scenario" "$idle" "$seed" >"$out/config.json" <<'PY'
+python3 - "$proto" "$scenario" "$idle" "$seed" "$total" >"$out/config.json" <<'PY'
 import json,sys
-p,s,i,seed=sys.argv[1:]
-print(json.dumps(dict(protocol=p,scenario=s,idle=i,seed=seed or None,overall_seconds=45,chunk=4096,count=120,gap_ms=25,outage_after_work_seconds=2,outage_seconds=4)))
+p,s,i,seed,total=sys.argv[1:]
+print(json.dumps(dict(protocol=p,scenario=s,idle=i,seed=seed or None,overall_seconds=int(total),chunk=4096,count=120,gap_ms=25,outage_after_work_seconds=2,outage_seconds=4)))
 PY
 stamp(){
 	python3 - "$1" >>"$out/network.jsonl" <<'PY'
@@ -76,9 +78,9 @@ profile(){
 	local -a args suffix
 	case "$name" in
 		baseline) args=(delay 40ms);;
-		jitter) args=(delay 40ms 30ms distribution uniform);;
+		jitter) args=(delay 40ms 30ms);;
 		loss) args=(delay 40ms loss random 2%);;
-		combined) args=(delay 40ms 30ms distribution uniform loss random 2%);;
+		combined) args=(delay 40ms 30ms loss random 2%);;
 		blackhole) args=(delay 40ms loss random 100%);;
 	esac
 	stamp "profile_${name}_begin"
@@ -95,7 +97,7 @@ profile "$initial"
 snapshot initial
 ip netns exec "$C" cat /proc/net/netstat >"$out/client-netstat-before.txt"
 ip netns exec "$S" cat /proc/net/netstat >"$out/server-netstat-before.txt"
-ip netns exec "$S" "$bin" -role server -protocol "$proto" -cert "$out/cert.pem" -key "$out/key.pem" -ready "$out/ready" >"$out/server.jsonl" 2>"$out/server.stderr" &
+ip netns exec "$S" "$bin" -role server -protocol "$proto" -total "${total}s" -cert "$out/cert.pem" -key "$out/key.pem" -ready "$out/ready" >"$out/server.jsonl" 2>"$out/server.stderr" &
 sp=$!
 for ((i=0;i<200;i++)); do
 	[[ ! -e "$out/ready" ]] || break
@@ -103,10 +105,10 @@ for ((i=0;i<200;i++)); do
 	sleep .05
 done
 [[ -e "$out/ready" ]] || { echo "server readiness timeout"; exit 1; }
-ip netns exec "$C" timeout -k 2s 55s "$bin" -role client -protocol "$proto" -cert "$out/cert.pem" -idle "$idle" >"$out/client.jsonl" 2>"$out/client.stderr" &
+ip netns exec "$C" timeout -k 2s "$((total+10))s" "$bin" -role client -protocol "$proto" -total "${total}s" -cert "$out/cert.pem" -idle "$idle" >"$out/client.jsonl" 2>"$out/client.stderr" &
 cp=$!
 if [[ $scenario == outage ]]; then
-	for ((i=0;i<1000;i++)); do
+	for ((i=0;i<(total+5)*20;i++)); do
 		grep -q '"event":"work_start"' "$out/client.jsonl" && break
 		kill -0 "$cp" 2>/dev/null || break
 		sleep .05
@@ -129,6 +131,22 @@ status=$?
 set -e
 cp=""
 printf '%s\n' "$status" >"$out/client.exit"
+# Allow the peer a short bounded drain, then close the server before reading logs.
+# A deadline exit may intentionally leave the server waiting for an unreceived frame.
+for ((i=0;i<20;i++)); do
+	kill -0 "$sp" 2>/dev/null || break
+	sleep .05
+done
+if kill -0 "$sp" 2>/dev/null; then
+	stamp server_harness_terminated
+	kill "$sp" 2>/dev/null || true
+fi
+set +e
+wait "$sp"
+server_status=$?
+set -e
+sp=""
+printf '%s\n' "$server_status" >"$out/server.exit"
 snapshot final
 ip netns exec "$C" cat /proc/net/netstat >"$out/client-netstat-after.txt"
 ip netns exec "$S" cat /proc/net/netstat >"$out/server-netstat-after.txt"

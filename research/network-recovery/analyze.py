@@ -57,9 +57,15 @@ def summarize(path):
              and all(e["seq"] == i and e["bytes"] == i * config["chunk"]
                      for i, e in enumerate(progress, 1))
              and (end["status"] != "completed" or expected_bytes == target))
+    # Each client receipt must have a corresponding validated server payload.
+    server_validated = [e for e in server if e["event"] == "server_validated"]
+    valid = (valid and len(server_validated) >= len(progress)
+             and all(e["seq"] == i and e["bytes"] == i * config["chunk"]
+                     for i, e in enumerate(server_validated, 1))
+             and len(server_validated) <= config["count"])
     works = [e for e in client if e["event"] == "work_start"]
     work = works[0] if len(works) == 1 else None
-    if progress and work is None:
+    if len(works) > 1 or (progress and work is None):
         valid = False
     epoch = work["unix_ns"] if work else None
 
@@ -80,15 +86,22 @@ def summarize(path):
                         declared_lost_packets=sum(e["event"]=="quic_packet_lost" for e in es) if ms else None,
                         peer_max_ack_delay_us=ack, theoretical_base_pto_us=distribution(estimates))
         ms = [e for e in es if e["event"] == "tcp_info"]
+        rto_samples = [e for e in ms if "total_rto" in e]
         return dict(srtt_us=distribution([e["srtt_us"] for e in ms if e["srtt_us"] > 0]),
                     rttvar_us=distribution([e["rttvar_us"] for e in ms if e["srtt_us"] > 0]),
                     kernel_rto_us=distribution([e["rto_us"] for e in ms]),
                     max_observed_backoff=max((e["backoff"] for e in ms),default=None),
                     observed_retransmission_delta=(ms[-1]["total_retrans"]-ms[0]["total_retrans"]) % (2**32) if len(ms)>=2 else None,
+                    observed_rto_delta=(rto_samples[-1]["total_rto"]-rto_samples[0]["total_rto"]) % (2**16) if len(rto_samples)>=2 else None,
+                    rto_counter_samples=len(rto_samples),
                     sample_errors=sum(e["event"]=="tcp_sample_error" for e in es))
 
     before = [e for e in network if e["event"] == "profile_blackhole_begin"]
     restored = [e for e in network if e["event"] == "profile_baseline_end" and before and e["unix_ns"] > before[0]["unix_ns"]]
+    blackhole_end = [e for e in network if e["event"] == "profile_blackhole_end"]
+    restore_begin = [e for e in network if e["event"] == "profile_baseline_begin" and before and e["unix_ns"] > before[0]["unix_ns"]]
+    blackout_us = ((restore_begin[-1]["unix_ns"] - blackhole_end[-1]["unix_ns"]) / 1000
+                   if restore_begin and blackhole_end else None)
     recovery = None
     if restored:
         t = restored[-1]["unix_ns"]
@@ -106,7 +119,9 @@ def summarize(path):
                 bytes=end["bytes"], target_bytes=target, task_duration_us=end["t_us"]-start["t_us"],
                 work_duration_us=end["t_us"]-work["t_us"] if work else None,
                 receipt_gap_us=distribution(gaps), terminal_no_progress_us=terminal_gap,
-                outage_applied=bool(restored), recovery_after_restore_us=recovery,
+                outage_applied=bool(restored), blackhole_stable_us=blackout_us, recovery_after_restore_us=recovery,
+                server_validated_bytes=len(server_validated)*config["chunk"],
+                server_exit=int((path / "server.exit").read_text()) if (path / "server.exit").exists() else None,
                 recovery_censored=bool(restored and recovery is None),
                 client_transport=transport(client), server_transport=transport(server),
                 namespace_tcp_mib_delta=mibs)
@@ -125,14 +140,15 @@ def main():
             if not row["valid"]:
                 continue
             c=row["config"]
-            key=(c["protocol"],c["scenario"],c["idle"])
+            key=(c["protocol"],c["scenario"],c["idle"],c["overall_seconds"])
             groups.setdefault(key,[]).append(row)
         aggregates=[]
-        for (protocol,scenario,idle),rs in sorted(groups.items()):
+        for (protocol,scenario,idle,overall),rs in sorted(groups.items()):
             statuses={s:sum(r["status"]==s for r in rs) for s in sorted(set(r["status"] for r in rs))}
-            aggregates.append(dict(protocol=protocol,scenario=scenario,idle=idle,n=len(rs),statuses=statuses,
+            aggregates.append(dict(protocol=protocol,scenario=scenario,idle=idle,overall_seconds=overall,n=len(rs),statuses=statuses,
                                    completed_fraction=statuses.get("completed",0)/len(rs),
                                    recovery_censored=sum(r["recovery_censored"] for r in rs),
+                                   outage_not_applied=sum(scenario=="outage" and not r["outage_applied"] for r in rs),
                                    recovery_us=distribution([r["recovery_after_restore_us"] for r in rs if r["recovery_after_restore_us"] is not None]),
                                    max_receipt_gap_us=distribution([r["receipt_gap_us"]["max"] for r in rs if r["receipt_gap_us"]["max"] is not None]),
                                    task_duration_us=distribution([r["task_duration_us"] for r in rs])))
