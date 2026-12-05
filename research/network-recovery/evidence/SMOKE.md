@@ -1,4 +1,6 @@
-# 2026-12-04 Linux netem smoke 验收
+# 2026-12-04 Linux netem smoke 历史证据
+
+> **历史证据，禁止作为正式 Unkernel 样本。** 这 12 次原生 Linux 试验发生在 PR #29 显式均匀抖动修正之前。它们不证明修正后的网络模型，更不证明 Unkernel 能力。旧摘要、归档和原始数值原样保留；当前主线源码不应与旧 source.sha256 强行匹配或重新签写。正式 Guest 试验尚未执行。
 
 ## 状态与证据
 
@@ -35,7 +37,7 @@
 复核：
 ```sh
 cd research/network-recovery
-sha256sum -c evidence/source.sha256
+ # source.sha256 属于历史源码快照；不要用当前工作树验证该旧清单。
 sha256sum -c evidence/archive.sha256
 mkdir -p results/evidence-replay
 tar -xzf evidence/smoke-raw.tar.gz -C results/evidence-replay
