@@ -4,9 +4,13 @@
 
 来源：[从 TCP RTO 到 QUIC PTO：弱网恢复为什么不能只看“超时”](https://app.notion.com/p/42b5c571bb7d81389344ef7de9174697)（2026-12-03）、[RFC 6298](https://www.rfc-editor.org/rfc/rfc6298)、[RFC 9002](https://www.rfc-editor.org/rfc/rfc9002)、[RFC 8985](https://www.rfc-editor.org/rfc/rfc8985)、[tc-netem(8)](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
 
-## 前提与依赖
+## 执行边界与依赖
 
-独立 Linux VM（amd64/arm64），不要在生产宿主机执行。需要能够创建网络命名空间、veth、路由及 netem（root / CAP_SYS_ADMIN / CAP_NET_ADMIN），iproute2、ethtool、openssl、iputils-ping、coreutils、Python 3、ForgeLab 目标 Go 1.27.4。依赖固定 quic-go v0.54.1，使用其公开 logging.ConnectionTracer API；这是研究基线，不是最新版或生产安全推荐。首次联网解析依赖仅在构建阶段执行；实验命名空间无默认路由。go.mod 与 go.sum 由实际 Go 1.27.4 依赖解析生成并锁定；构建使用 -mod=readonly，并保留依赖图、二进制摘要。
+ForgeLab 的用户实验执行引擎是 Unkernel。此目录是研究材料，不注册为浏览器实验，不改变 Runner Contract，也不把宿主 Linux 执行结果当作 ForgeLab Guest 证据。Unkernel 是否支持网络命名空间、veth 和 tc-netem，必须由单独的 Guest 能力审查确认；本次不假设支持。
+
+正式重复运行使用 `formal.py`。它默认目标标记为 `unkernel`，只有显式提供经过审查的 Runner adapter 和 `--execute` 才会启动实验。没有 adapter 时只生成 600 次固定矩阵，不执行试验。现有 `run.sh` 是 Linux namespace/netem 参考 adapter，不是 ForgeLab 的执行后端。Ubuntu 22.04 仅可作为独立研究主机的可选环境，不能写成 ForgeLab 运行环境。需要 Go 1.27.4、Python 3、iproute2、ethtool、openssl、iputils-ping、coreutils；依赖固定 quic-go v0.54.1，使用其公开 logging.ConnectionTracer API。
+
+首次联网解析依赖仅在构建阶段执行；实验命名空间无默认路由。go.mod 与 go.sum 由实际 Go 1.27.4 依赖解析生成并锁定；构建使用 -mod=readonly，并保留依赖图、二进制摘要。
 
 ```sh
 cd research/network-recovery
@@ -25,6 +29,27 @@ sha256sum bin/recovery > results/binary.sha256
 ```
 
 在 Ubuntu 22.04 的隔离 VM 中可用 sudo apt install iproute2 ethtool openssl iputils-ping python3 coreutils。Go 版本须独立核实。仅 build/test 不证明网络试验已执行。
+
+## 正式 600 次试验
+
+生成确定性顺序、断点文件和统计产物：
+
+```sh
+python3 formal.py --root results/formal --reps 20 --seed 20261204
+python3 -m unittest -v test_formal.py test_analyze.py
+```
+
+上面的命令只生成 5 场景 × 2 协议 × 3 进度截止策略 × 20 次的 600 条计划，不执行网络试验。正式执行必须提供已审查的 Unkernel adapter：
+
+```sh
+python3 formal.py --root results/formal --reps 20 --seed 20261204 \
+  --runner 'path/to/unkernel-adapter {protocol} {scenario} {idle} {output}' \
+  --execute --resume
+```
+
+每次 trial 使用独立目录和 `trial_seed = seed + index`，通过 `NETEM_SEED` 传给 adapter。已有完整且通过原始证据校验的 trial 在 `--resume` 下跳过。失败会分类为 `deadline_or_progress_timeout`、`transport_or_protocol_error`、`harness_error` 或 `evidence_invalid`；原始文件不删除。输出包括 `formal-manifest.json`、`formal-status.jsonl`、`aggregate.json`、`aggregate.csv` 和 `completion.svg`。统计只纳入 `summary.valid=true` 的 trial，并保留无效数量和原因。
+
+当前没有 Unkernel 网络 adapter，也没有执行 600 次正式实验。不得把计划文件、旧 12 次 smoke 或任何模拟结果当作正式证据。
 
 ## 单次执行
 
