@@ -19,12 +19,16 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from analyze import summarize
+
 PROTOCOLS = ("tcp", "quic")
 SCENARIOS = ("baseline", "jitter", "loss", "combined", "outage")
 IDLES = ("0s", "3s", "10s")
 REQUIRED = (
     "config.json", "client.jsonl", "server.jsonl", "network.jsonl",
     "client.exit", "server.exit", "summary.json",
+    "client-netstat-before.txt", "client-netstat-after.txt",
+    "server-netstat-before.txt", "server-netstat-after.txt",
 )
 
 
@@ -90,6 +94,12 @@ def validate_evidence(path: Path, expected: dict) -> tuple[bool, str]:
         return False, f"decode:{exc}"
     if summary.get("valid") is not True:
         return False, "summary_invalid"
+    try:
+        analyzed = summarize(path)
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
+        return False, f"analysis:{exc}"
+    if analyzed.get("valid") is not True:
+        return False, "analyzer_invalid"
     return True, ""
 
 
@@ -181,36 +191,28 @@ def main() -> int:
     }
     atomic_write(args.root / "formal-manifest.json", manifest)
     status_path = args.root / "formal-status.jsonl"
-    statuses = []
+    previous = {}
     if args.resume and status_path.exists():
         for line in status_path.read_text().splitlines():
             if line.strip():
-                statuses.append(json.loads(line))
-    completed = {s["index"] for s in statuses if s.get("classification") == "completed"}
-    if not args.resume:
+                record = json.loads(line)
+                previous[record["index"]] = record
+    elif not args.resume:
         status_path.write_text("")
     command_template = shlex.split(args.runner) if args.runner else None
+    status_by_index = dict(previous)
     for row in rows:
         output = args.root / f'{row["index"]:04d}-{row["protocol"]}-{row["scenario"]}-{row["idle"]}-{row["rep"]}'
         row["output"] = str(output.relative_to(args.root))
-        if row["index"] in completed:
-            continue
-        evidence_ok, evidence_reason = validate_evidence(output, row) if output.exists() else (False, "not_run")
-        code = None
-        if args.execute and not evidence_ok:
-            command = [part.format(output=str(output), **row) for part in command_template]
-            output.parent.mkdir(parents=True, exist_ok=True)
-            env = os.environ.copy()
-            env["NETEM_SEED"] = str(row["trial_seed"])
-            proc = subprocess.run(command, env=env, check=False)
-            code = proc.returncode
-            evidence_ok, evidence_reason = validate_evidence(output, row)
-        classification = classify_exit(code, evidence_ok, planned=not args.execute and not evidence_ok)
-        record = {**row, "classification": classification, "exit_code": code,
-                  "evidence_reason": evidence_reason, "target": args.target}
-        with status_path.open("a") as stream:
-            stream.write(json.dumps(record, sort_keys=True) + "\n")
-        statuses.append(record)
+        prior = previous.get(row["index"])
+        if prior and prior.get("classification") == "completed":
+            prior_ok, _ = validate_evidence(output, row) if output.exists() else (False, "missing")
+            if prior_ok:
+                status_by_index[row["index"]] = {**prior, **row}
+                continue
+    status_by_index[row["index"]] = record
+    statuses = [status_by_index[index] for index in sorted(status_by_index)]
+    status_path.write_text("\n".join(json.dumps(record, sort_keys=True) for record in statuses) + ("\n" if statuses else ""))
     summary = aggregate(args.root, rows)
     atomic_write(args.root / "aggregate.json", summary)
     with (args.root / "aggregate.csv").open("w", newline="") as stream:
