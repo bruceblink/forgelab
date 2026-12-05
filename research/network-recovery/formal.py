@@ -205,7 +205,10 @@ def main() -> int:
         output = args.root / f'{row["index"]:04d}-{row["protocol"]}-{row["scenario"]}-{row["idle"]}-{row["rep"]}'
         row["output"] = str(output.relative_to(args.root))
         prior = previous.get(row["index"])
-        if prior and prior.get("classification") == "completed":
+        if prior and prior.get("classification") == "completed" and all(
+            prior.get(key) == row.get(key)
+            for key in ("protocol", "scenario", "idle", "rep", "trial_seed")
+        ):
             prior_ok, _ = validate_evidence(output, row) if output.exists() else (False, "missing")
             if prior_ok:
                 status_by_index[row["index"]] = {**prior, **row}
