@@ -28,7 +28,7 @@ go list -m all > results/modules.txt
 sha256sum bin/recovery > results/binary.sha256
 ```
 
-在 Ubuntu 22.04 的隔离 VM 中可用 sudo apt install iproute2 ethtool openssl iputils-ping python3 coreutils。Go 版本须独立核实。仅 build/test 不证明网络试验已执行。
+如果选择运行现有 Linux namespace adapter，可在独立隔离主机中安装 iproute2、ethtool、openssl、iputils-ping、python3 和 coreutils。Ubuntu 22.04 只是该 adapter 的可选主机环境，不是 ForgeLab 或 Unkernel 的执行环境。Go 版本须独立核实。仅 build/test 不证明网络试验已执行。
 
 ## 正式 600 次试验
 
