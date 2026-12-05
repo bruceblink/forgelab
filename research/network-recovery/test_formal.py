@@ -19,6 +19,7 @@ class FormalRunnerTests(unittest.TestCase):
         self.assertEqual(classify_exit(3, True), "deadline_or_progress_timeout")
         self.assertEqual(classify_exit(1, True), "transport_or_protocol_error")
         self.assertEqual(classify_exit(0, False), "evidence_invalid")
+        self.assertEqual(classify_exit(None, False, planned=True), "planned")
 
     def test_evidence_requires_valid_summary_and_jsonl(self):
         expected = {"protocol": "tcp", "scenario": "baseline", "idle": "0s"}
