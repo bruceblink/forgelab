@@ -210,7 +210,20 @@ def main() -> int:
             if prior_ok:
                 status_by_index[row["index"]] = {**prior, **row}
                 continue
-    status_by_index[row["index"]] = record
+        evidence_ok, evidence_reason = validate_evidence(output, row) if output.exists() else (False, "not_run")
+        code = None
+        if args.execute and not evidence_ok:
+            command = [part.format(output=str(output), **row) for part in command_template]
+            output.parent.mkdir(parents=True, exist_ok=True)
+            env = os.environ.copy()
+            env["NETEM_SEED"] = str(row["trial_seed"])
+            proc = subprocess.run(command, env=env, check=False)
+            code = proc.returncode
+            evidence_ok, evidence_reason = validate_evidence(output, row)
+        classification = classify_exit(code, evidence_ok, planned=not args.execute and not evidence_ok)
+        record = {**row, "classification": classification, "exit_code": code,
+                  "evidence_reason": evidence_reason, "target": args.target}
+        status_by_index[row["index"]] = record
     statuses = [status_by_index[index] for index in sorted(status_by_index)]
     status_path.write_text("\n".join(json.dumps(record, sort_keys=True) for record in statuses) + ("\n" if statuses else ""))
     summary = aggregate(args.root, rows)
