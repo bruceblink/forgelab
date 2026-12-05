@@ -43,7 +43,9 @@ def trial_matrix(reps: int, seed: int) -> list[dict]:
     return rows
 
 
-def classify_exit(code: int | None, evidence_ok: bool) -> str:
+def classify_exit(code: int | None, evidence_ok: bool, planned: bool = False) -> str:
+    if planned:
+        return "planned"
     if not evidence_ok:
         return "evidence_invalid"
     if code == 0:
@@ -56,6 +58,7 @@ def classify_exit(code: int | None, evidence_ok: bool) -> str:
 
 
 def read_json_lines(path: Path) -> tuple[bool, str]:
+    number = 0
     try:
         with path.open() as stream:
             for number, line in enumerate(stream, 1):
@@ -142,7 +145,18 @@ def aggregate(root: Path, rows: list[dict]) -> dict:
                 "mean": sum(durations) / len(durations) if durations else None,
             },
         })
-    return {"groups": result, "valid_trial_count": sum(g["n_valid"] for g in result)}
+    classifications = Counter()
+    status_file = root / "formal-status.jsonl"
+    if status_file.exists():
+        for line in status_file.read_text().splitlines():
+            if line.strip():
+                record = json.loads(line)
+                classifications[record.get("classification", "unknown")] += 1
+    return {
+        "groups": result,
+        "valid_trial_count": sum(g["n_valid"] for g in result),
+        "classification_counts": dict(sorted(classifications.items())),
+    }
 
 
 def main() -> int:
@@ -191,7 +205,7 @@ def main() -> int:
             proc = subprocess.run(command, env=env, check=False)
             code = proc.returncode
             evidence_ok, evidence_reason = validate_evidence(output, row)
-        classification = classify_exit(code, evidence_ok)
+        classification = classify_exit(code, evidence_ok, planned=not args.execute and not evidence_ok)
         record = {**row, "classification": classification, "exit_code": code,
                   "evidence_reason": evidence_reason, "target": args.target}
         with status_path.open("a") as stream:
