@@ -34,4 +34,7 @@ jobs:
           package_json_file: web/package.json
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - name: Network recovery offline plan tests (not Guest execution)
+        working-directory: .
+        run: node --test research/network-recovery/guest-plan.test.mjs
       - run: pnpm run build
