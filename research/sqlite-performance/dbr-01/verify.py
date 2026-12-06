@@ -15,6 +15,8 @@ PLAN = [
 ]
 COUNT = 36
 DEADLINE = 20_000_000
+SQLITE_VERSION = "3.54.1"
+SQLITE_SOURCE_ID = "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76"
 KERNEL = "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9"
 STATES = {"committed", "committed_late", "rejected_full", "cancel_before_admit",
           "cancel_queued", "busy_exhausted"}
@@ -52,8 +54,8 @@ def validate_trial(tr, expected, guest):
     mode, load = expected
     require((tr["mode"], tr["load"]) == expected, "case/order mismatch")
     require(tr["go"] == "go1.27.4" and tr["os"] == "linux"
-            and tr["gomaxprocs"] == 1 and tr["sqlite"] == "3.54.1"
-            and isinstance(tr["source_id"], str) and tr["source_id"],
+            and tr["gomaxprocs"] == 1 and tr["sqlite"] == SQLITE_VERSION
+            and tr["source_id"] == SQLITE_SOURCE_ID,
             "runtime identity mismatch")
     require(tr["arch"] == "arm64" if guest else tr["arch"] in ("amd64", "arm64"),
             "architecture mismatch")
@@ -150,7 +152,9 @@ def verify(log, guest):
             "cases": [{"mode": a, "load": b} for a, b in PLAN]}, "plan mismatch")
     trials = [decode(x[len("DBR01_TRIAL "):]) for x in lines if x.startswith("DBR01_TRIAL ")]
     require(len(trials) == len(PLAN), "missing or duplicate trials")
-    require(len({t["source_id"] for t in trials}) == 1, "mixed SQLite sources")
+    require(len({t["source_id"] for t in trials}) == 1
+            and all(t["source_id"] == SQLITE_SOURCE_ID for t in trials),
+            "mixed or unexpected SQLite sources")
     return {"schema": "dbr01-verified-smoke/v1", "scope": "guest-diagnostic" if guest else "host-reference",
             "formal_accepted": False, "checks": sorted(CHECKS), "log_sha256": hashlib.sha256(log).hexdigest(),
             "log_bytes": len(log), "trials": [validate_trial(t, c, guest) for t, c in zip(trials, PLAN)],
