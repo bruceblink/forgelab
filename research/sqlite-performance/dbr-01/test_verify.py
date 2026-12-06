@@ -45,6 +45,10 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.mutate_trial(lambda t: t.update(arch="amd64")), True)
 
+    def test_wrong_sqlite_source_id(self):
+        with self.assertRaises(ValueError):
+            verify(self.mutate_trial(lambda t: t.update(source_id="unexpected")), True)
+
     def test_duplicate_request(self):
         with self.assertRaises(ValueError):
             verify(self.mutate_trial(lambda t: t["requests"][1].update(id=1)), True)
