@@ -1,0 +1,64 @@
+=== RUN   TestGuestFilesystemSync
+    platform_linux_test.go:21: ADMISSION {"check":"TestGuestFilesystemSync","data":{"arch":"arm64","block_size":4096,"go":"go1.27.4","gomaxprocs":1,"os":"linux","statfs_type":"0x1021994","temp_root":"/tmp"},"event":"filesystem","schema":"sqlite-guest-admission/v1"}
+    platform_linux_test.go:46: ADMISSION {"check":"TestGuestFilesystemSync","data":{"fdatasync":true,"fsync_directory":true,"fsync_file":true,"power_loss_durability":"not_verified","rename_reopen_bytes":4096},"event":"sync_returned_success","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestGuestFilesystemSync (0.01s)
+=== RUN   TestGuestPOSIXLock
+    platform_linux_test.go:75: ADMISSION {"check":"TestGuestPOSIXLock","data":{"exit":0,"mode":"locked","output":"FL_SQLITE_CHILD_locked_OK\nPASS\n"},"event":"child_exit","schema":"sqlite-guest-admission/v1"}
+    platform_linux_test.go:77: ADMISSION {"check":"TestGuestPOSIXLock","data":{"exit":0,"mode":"released","output":"FL_SQLITE_CHILD_released_OK\nPASS\n"},"event":"child_exit","schema":"sqlite-guest-admission/v1"}
+    platform_linux_test.go:78: ADMISSION {"check":"TestGuestPOSIXLock","data":{"acquire_after_release":true,"conflict_rejected":true},"event":"posix_record_lock","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestGuestPOSIXLock (0.05s)
+=== RUN   TestGuestSharedMapping
+    platform_linux_test.go:104: ADMISSION {"check":"TestGuestSharedMapping","data":{"exit":0,"mode":"mapping","output":"FL_SQLITE_CHILD_mapping_OK\nPASS\n"},"event":"child_exit","schema":"sqlite-guest-admission/v1"}
+    platform_linux_test.go:106: ADMISSION {"check":"TestGuestSharedMapping","data":{"child_to_parent":true,"length":4096,"parent_to_child":true},"event":"shared_mapping","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestGuestSharedMapping (0.02s)
+=== RUN   TestSQLiteIdentity
+    sqlite_test.go:200: ADMISSION {"check":"TestSQLiteIdentity","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:200: ADMISSION {"check":"TestSQLiteIdentity","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:244: ADMISSION {"check":"TestSQLiteIdentity","data":{"arch":"arm64","build_info_available":true,"build_settings":{"CGO_ENABLED":"0","GOARCH":"arm64","GOARM64":"v8.0","GOOS":"linux"},"compile_options":["ATOMIC_INTRINSICS=1","COMPILER=gcc-12.2.0","DEFAULT_AUTOVACUUM","DEFAULT_CACHE_SIZE=-2000","DEFAULT_FILE_FORMAT=4","DEFAULT_JOURNAL_SIZE_LIMIT=-1","DEFAULT_MEMSTATUS=0","DEFAULT_MMAP_SIZE=0","DEFAULT_PAGE_SIZE=4096","DEFAULT_PCACHE_INITSZ=20","DEFAULT_RECURSIVE_TRIGGERS","DEFAULT_SECTOR_SIZE=4096","DEFAULT_SYNCHRONOUS=2","DEFAULT_WAL_AUTOCHECKPOINT=1000","DEFAULT_WAL_SYNCHRONOUS=2","DEFAULT_WORKER_THREADS=0","DIRECT_OVERFLOW_READ","DISABLE_INTRINSIC","ENABLE_COLUMN_METADATA","ENABLE_DBPAGE_VTAB","ENABLE_DBSTAT_VTAB","ENABLE_FTS5","ENABLE_GEOPOLY","ENABLE_MATH_FUNCTIONS","ENABLE_MEMORY_MANAGEMENT","ENABLE_OFFSET_SQL_FUNC","ENABLE_PREUPDATE_HOOK","ENABLE_RBU","ENABLE_RTREE","ENABLE_SESSION","ENABLE_SNAPSHOT","ENABLE_STAT4","ENABLE_UNLOCK_NOTIFY","LIKE_DOESNT_MATCH_BLOBS","MALLOC_SOFT_LIMIT=1024","MAX_ATTACHED=10","MAX_COLUMN=2000","MAX_COMPOUND_SELECT=500","MAX_DEFAULT_PAGE_SIZE=8192","MAX_EXPR_DEPTH=1000","MAX_FUNCTION_ARG=1000","MAX_LENGTH=1000000000","MAX_LIKE_PATTERN_LENGTH=50000","MAX_MMAP_SIZE=0x7fff0000","MAX_PAGE_COUNT=0xfffffffe","MAX_PAGE_SIZE=65536","MAX_SCHEMA=10000000","MAX_SQL_LENGTH=1000000000","MAX_TRIGGER_DEPTH=1000","MAX_VARIABLE_NUMBER=32766","MAX_VDBE_OP=250000000","MAX_WORKER_THREADS=8","MUTEX_PTHREADS","SOUNDEX","SYSTEM_MALLOC","TEMP_STORE=1","THREADSAFE=1"],"go":"go1.27.4","gomaxprocs":1,"identity_source":"process observations; external manifest/runner evidence required","observed_modules":{"modernc.org/libc":"v1.79.0","modernc.org/sqlite":"v1.61.1"},"os":"linux","source_id":"2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76","sqlite":"3.54.1"},"event":"identity","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestSQLiteIdentity (0.05s)
+=== RUN   TestSQLiteWriterLock
+    sqlite_test.go:249: ADMISSION {"check":"TestSQLiteWriterLock","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:249: ADMISSION {"check":"TestSQLiteWriterLock","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:250: ADMISSION {"check":"TestSQLiteWriterLock","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:256: ADMISSION {"check":"TestSQLiteWriterLock","data":{"code":5,"error":"database is locked (5) (SQLITE_BUSY)"},"event":"writer_conflict","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:262: ADMISSION {"check":"TestSQLiteWriterLock","data":{"integrity":"ok","rows":1},"event":"exact_rows_and_integrity","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestSQLiteWriterLock (0.06s)
+=== RUN   TestSQLiteCrossProcessWAL
+    sqlite_test.go:284: ADMISSION {"check":"TestSQLiteCrossProcessWAL","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:284: ADMISSION {"check":"TestSQLiteCrossProcessWAL","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:287: ADMISSION {"check":"TestSQLiteCrossProcessWAL","data":{"exit":0,"mode":"sqlite_locked","output":"FL_SQLITE_CHILD_sqlite_locked_OK\nPASS\n"},"event":"child_exit","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:289: ADMISSION {"check":"TestSQLiteCrossProcessWAL","data":{"shm_bytes":32768,"wal_bytes":4152},"event":"sidecars","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:290: ADMISSION {"check":"TestSQLiteCrossProcessWAL","data":{"exit":0,"mode":"sqlite_released","output":"FL_SQLITE_CHILD_sqlite_released_OK\nPASS\n"},"event":"child_exit","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:291: ADMISSION {"check":"TestSQLiteCrossProcessWAL","data":{"integrity":"ok","rows":1},"event":"exact_rows_and_integrity","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestSQLiteCrossProcessWAL (0.13s)
+=== RUN   TestSQLiteCheckpoint
+    sqlite_test.go:296: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:296: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:297: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:306: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"shm_bytes":32768,"wal_bytes":16512},"event":"sidecars","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:307: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:311: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"mode":"PASSIVE","remaining_frames":4,"result":{"busy":0,"log_frames":4,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:313: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"mode":"TRUNCATE","remaining_frames":4,"result":{"busy":1,"log_frames":4,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:320: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:321: ADMISSION {"check":"TestSQLiteCheckpoint","data":{"integrity":"ok","rows":1},"event":"exact_rows_and_integrity","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestSQLiteCheckpoint (0.09s)
+=== RUN   TestSQLiteRollbackReopen
+    sqlite_test.go:326: ADMISSION {"check":"TestSQLiteRollbackReopen","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:326: ADMISSION {"check":"TestSQLiteRollbackReopen","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:338: ADMISSION {"check":"TestSQLiteRollbackReopen","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:340: ADMISSION {"check":"TestSQLiteRollbackReopen","data":{"integrity":"ok","rows":3},"event":"exact_rows_and_integrity","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestSQLiteRollbackReopen (0.05s)
+=== RUN   TestSQLiteAbruptExitRecovery
+    sqlite_test.go:370: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:370: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:372: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"exit":73,"mode":"abrupt","output":"uncommitted_wal_bytes_before=4152 after=280192\nFL_SQLITE_CHILD_abrupt_OK\n"},"event":"child_exit","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:374: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"shm_bytes":32768,"wal_bytes":280192},"event":"sidecars","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:375: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"checksums":"not_validated","frames":68,"last_commit_frame":1,"page_size":4096,"uncommitted_tail_frames":67},"event":"wal_tail_structure","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:377: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:380: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"integrity":"ok","rows":3},"event":"exact_rows_and_integrity","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:381: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"mode":"TRUNCATE","remaining_frames":0,"result":{"busy":0,"log_frames":0,"checkpointed_frames":0}},"event":"checkpoint","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:383: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"busy_timeout_ms":0,"locking_mode":"normal","synchronous":"FULL","wal_autocheckpoint":0},"event":"connection_config","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:385: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"integrity":"ok","rows":3},"event":"exact_rows_and_integrity","schema":"sqlite-guest-admission/v1"}
+    sqlite_test.go:386: ADMISSION {"check":"TestSQLiteAbruptExitRecovery","data":{"abrupt_process_exit":true,"checkpoint_and_second_reopen":true,"committed_rows_preserved":true,"power_loss":"not_verified","uncommitted_rows_absent":true,"vm_restart":"not_verified"},"event":"recovery_scope","schema":"sqlite-guest-admission/v1"}
+--- PASS: TestSQLiteAbruptExitRecovery (0.18s)
+PASS
