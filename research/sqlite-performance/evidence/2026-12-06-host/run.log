@@ -1,0 +1,81 @@
+1/81 {'exp': 'E01', 'n': 100000, 'index': 'ordinary'} OK
+2/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 1} OK
+3/81 {'exp': 'E04', 'writers': 2, 'timeout': 100, 'batch': 10} OK
+4/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 20} OK
+5/81 {'exp': 'E04', 'writers': 4, 'timeout': 100, 'batch': 10} OK
+6/81 {'exp': 'E02', 'n': 10000, 'analyzed': True} OK
+7/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 100} OK
+8/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 20} OK
+9/81 {'exp': 'E01', 'n': 10000, 'index': 'ordinary'} OK
+10/81 {'exp': 'E06', 'pinned': False} OK
+11/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 0, 'writers': 1, 'readers': 3, 'batch': 10} OK
+12/81 {'exp': 'E04', 'writers': 4, 'timeout': 0, 'batch': 10} OK
+13/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 100} OK
+14/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 1} OK
+15/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 100, 'writers': 1, 'readers': 3, 'batch': 10} OK
+16/81 {'exp': 'E06', 'pinned': True} OK
+17/81 {'exp': 'E05', 'journal': 'DELETE', 'auto': 1000, 'writers': 1, 'readers': 3, 'batch': 10} OK
+18/81 {'exp': 'E04', 'writers': 1, 'timeout': 100, 'batch': 10} OK
+19/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 100} OK
+20/81 {'exp': 'E01', 'n': 100000, 'index': 'none'} OK
+21/81 {'exp': 'E01', 'n': 100000, 'index': 'covering'} OK
+22/81 {'exp': 'E02', 'n': 10000, 'analyzed': False} OK
+23/81 {'exp': 'E01', 'n': 10000, 'index': 'covering'} OK
+24/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 1} OK
+25/81 {'exp': 'E01', 'n': 10000, 'index': 'none'} OK
+26/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 20} OK
+27/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 1000, 'writers': 1, 'readers': 3, 'batch': 10} OK
+28/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 1} OK
+29/81 {'exp': 'E01', 'n': 10000, 'index': 'ordinary'} OK
+30/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 20} OK
+31/81 {'exp': 'E06', 'pinned': False} OK
+32/81 {'exp': 'E04', 'writers': 1, 'timeout': 100, 'batch': 10} OK
+33/81 {'exp': 'E02', 'n': 10000, 'analyzed': True} OK
+34/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 100} OK
+35/81 {'exp': 'E02', 'n': 10000, 'analyzed': False} OK
+36/81 {'exp': 'E05', 'journal': 'DELETE', 'auto': 1000, 'writers': 1, 'readers': 3, 'batch': 10} OK
+37/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 1} OK
+38/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 20} OK
+39/81 {'exp': 'E01', 'n': 100000, 'index': 'ordinary'} OK
+40/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 0, 'writers': 1, 'readers': 3, 'batch': 10} OK
+41/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 100} OK
+42/81 {'exp': 'E04', 'writers': 2, 'timeout': 100, 'batch': 10} OK
+43/81 {'exp': 'E01', 'n': 10000, 'index': 'covering'} OK
+44/81 {'exp': 'E01', 'n': 100000, 'index': 'none'} OK
+45/81 {'exp': 'E01', 'n': 100000, 'index': 'covering'} OK
+46/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 1} OK
+47/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 20} OK
+48/81 {'exp': 'E04', 'writers': 4, 'timeout': 0, 'batch': 10} OK
+49/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 100, 'writers': 1, 'readers': 3, 'batch': 10} OK
+50/81 {'exp': 'E06', 'pinned': True} OK
+51/81 {'exp': 'E04', 'writers': 4, 'timeout': 100, 'batch': 10} OK
+52/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 100} OK
+53/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 1000, 'writers': 1, 'readers': 3, 'batch': 10} OK
+54/81 {'exp': 'E01', 'n': 10000, 'index': 'none'} OK
+55/81 {'exp': 'E02', 'n': 10000, 'analyzed': False} OK
+56/81 {'exp': 'E06', 'pinned': True} OK
+57/81 {'exp': 'E01', 'n': 10000, 'index': 'ordinary'} OK
+58/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 20} OK
+59/81 {'exp': 'E04', 'writers': 2, 'timeout': 100, 'batch': 10} OK
+60/81 {'exp': 'E01', 'n': 100000, 'index': 'none'} OK
+61/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 1000, 'writers': 1, 'readers': 3, 'batch': 10} OK
+62/81 {'exp': 'E06', 'pinned': False} OK
+63/81 {'exp': 'E01', 'n': 100000, 'index': 'covering'} OK
+64/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 20} OK
+65/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 100, 'writers': 1, 'readers': 3, 'batch': 10} OK
+66/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 100} OK
+67/81 {'exp': 'E01', 'n': 100000, 'index': 'ordinary'} OK
+68/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 100} OK
+69/81 {'exp': 'E05', 'journal': 'DELETE', 'auto': 1000, 'writers': 1, 'readers': 3, 'batch': 10} OK
+70/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'NORMAL', 'batch': 1} OK
+71/81 {'exp': 'E01', 'n': 10000, 'index': 'none'} OK
+72/81 {'exp': 'E02', 'n': 10000, 'analyzed': True} OK
+73/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 20} OK
+74/81 {'exp': 'E03', 'journal': 'WAL', 'sync': 'FULL', 'batch': 1} OK
+75/81 {'exp': 'E04', 'writers': 1, 'timeout': 100, 'batch': 10} OK
+76/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 100} OK
+77/81 {'exp': 'E04', 'writers': 4, 'timeout': 0, 'batch': 10} OK
+78/81 {'exp': 'E03', 'journal': 'DELETE', 'sync': 'FULL', 'batch': 1} OK
+79/81 {'exp': 'E05', 'journal': 'WAL', 'auto': 0, 'writers': 1, 'readers': 3, 'batch': 10} OK
+80/81 {'exp': 'E01', 'n': 10000, 'index': 'covering'} OK
+81/81 {'exp': 'E04', 'writers': 4, 'timeout': 100, 'batch': 10} OK
