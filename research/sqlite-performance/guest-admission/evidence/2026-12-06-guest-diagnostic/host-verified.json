@@ -1,0 +1,49 @@
+{
+  "bytes": 12431,
+  "errors": [],
+  "expected_checks": [
+    "TestGuestFilesystemSync",
+    "TestGuestPOSIXLock",
+    "TestGuestSharedMapping",
+    "TestSQLiteIdentity",
+    "TestSQLiteWriterLock",
+    "TestSQLiteCrossProcessWAL",
+    "TestSQLiteCheckpoint",
+    "TestSQLiteRollbackReopen",
+    "TestSQLiteAbruptExitRecovery"
+  ],
+  "guest_accepted": false,
+  "log_sha256": "0e40094630f7209c6d7adacebd10751a64e6e71cabb976199e1c45edec6f9f4f",
+  "probe_log_complete": true,
+  "required_external_evidence": "verified Runner Contract v2 manifest, dependency closure, actual Guest compile/link/test, identity, cleanup and output integrity; backing storage durability separately",
+  "schema": "sqlite-guest-admission-log-check/v1",
+  "states": {
+    "TestGuestFilesystemSync": [
+      "PASS"
+    ],
+    "TestGuestPOSIXLock": [
+      "PASS"
+    ],
+    "TestGuestSharedMapping": [
+      "PASS"
+    ],
+    "TestSQLiteAbruptExitRecovery": [
+      "PASS"
+    ],
+    "TestSQLiteCheckpoint": [
+      "PASS"
+    ],
+    "TestSQLiteCrossProcessWAL": [
+      "PASS"
+    ],
+    "TestSQLiteIdentity": [
+      "PASS"
+    ],
+    "TestSQLiteRollbackReopen": [
+      "PASS"
+    ],
+    "TestSQLiteWriterLock": [
+      "PASS"
+    ]
+  }
+}

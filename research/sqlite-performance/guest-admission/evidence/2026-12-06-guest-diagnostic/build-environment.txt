@@ -1,0 +1,4 @@
+browser_tool=playwright 1.65.2
+Go_host=go1.27.4 linux/amd64
+Go_release_sha256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+Unkernel_distribution_sha256=bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c

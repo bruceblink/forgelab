@@ -1,0 +1,9 @@
+TestGuestFilesystemSync
+TestGuestPOSIXLock
+TestGuestSharedMapping
+TestSQLiteIdentity
+TestSQLiteWriterLock
+TestSQLiteCrossProcessWAL
+TestSQLiteCheckpoint
+TestSQLiteRollbackReopen
+TestSQLiteAbruptExitRecovery
