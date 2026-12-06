@@ -1,0 +1,533 @@
+{
+  "checks": [
+    "TestDBR01Admission",
+    "TestDBR01Atomicity",
+    "TestDBR01Policy",
+    "TestDBR01Smoke"
+  ],
+  "formal_accepted": false,
+  "limitation": "one short pilot per case; no performance inference, persistent storage or formal Runner acceptance",
+  "log_bytes": 45452,
+  "log_sha256": "6891ad54c8ca3cd0fcb0ea190ea8f4d6f7fccfa579a2b4993b557a87ea86dd0f",
+  "schema": "dbr01-verified-smoke/v1",
+  "scope": "host-reference",
+  "trials": [
+    {
+      "all_terminal_e2e": {
+        "max_ms": 5.908776,
+        "n": 36,
+        "p50_ms": 3.793051,
+        "p95_ms": 5.679885,
+        "p99_ms": 5.908776
+      },
+      "busy_attempts": 0,
+      "claimed_service": {
+        "max_ms": 1.485709,
+        "n": 36,
+        "p50_ms": 0.73468,
+        "p95_ms": 1.416909,
+        "p99_ms": 1.485709
+      },
+      "commit_call": {
+        "max_ms": 1.403099,
+        "n": 20,
+        "p50_ms": 0.62209,
+        "p95_ms": 1.254749,
+        "p99_ms": 1.403099
+      },
+      "committed_batch_sizes": [
+        1,
+        2,
+        2,
+        2,
+        1,
+        3,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "committed_e2e": {
+        "max_ms": 5.908776,
+        "n": 36,
+        "p50_ms": 3.793051,
+        "p95_ms": 5.679885,
+        "p99_ms": 5.908776
+      },
+      "committed_rows_per_second": 501.44128851690675,
+      "committed_transactions": 20,
+      "dispatch_delay": {
+        "max_ms": 1.3796,
+        "n": 36,
+        "p50_ms": 0.417728,
+        "p95_ms": 1.291469,
+        "p99_ms": 1.3796
+      },
+      "elapsed_ms": 71.793051,
+      "load": "paced",
+      "mode": "fixed",
+      "offered": 36,
+      "outcomes": {
+        "busy_exhausted": 0,
+        "cancel_before_admit": 0,
+        "cancel_queued": 0,
+        "committed": 36,
+        "committed_late": 0,
+        "rejected_full": 0
+      },
+      "queue_peak_observed": 2,
+      "queue_to_claim": {
+        "max_ms": 3.803777,
+        "n": 36,
+        "p50_ms": 2.208228,
+        "p95_ms": 3.783257,
+        "p99_ms": 3.803777
+      },
+      "rows": 36,
+      "transactions": 20
+    },
+    {
+      "all_terminal_e2e": {
+        "max_ms": 8.049015,
+        "n": 36,
+        "p50_ms": 3.635479,
+        "p95_ms": 7.975085,
+        "p99_ms": 8.049015
+      },
+      "busy_attempts": 75,
+      "claimed_service": {
+        "max_ms": 4.764846,
+        "n": 36,
+        "p50_ms": 1.700039,
+        "p95_ms": 3.481997,
+        "p99_ms": 4.764846
+      },
+      "commit_call": {
+        "max_ms": 1.380549,
+        "n": 26,
+        "p50_ms": 0.453949,
+        "p95_ms": 1.356189,
+        "p99_ms": 1.380549
+      },
+      "committed_batch_sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "committed_e2e": {
+        "max_ms": 8.049015,
+        "n": 26,
+        "p50_ms": 3.880408,
+        "p95_ms": 7.975085,
+        "p99_ms": 8.049015
+      },
+      "committed_rows_per_second": 811.2573818571335,
+      "committed_transactions": 26,
+      "dispatch_delay": {
+        "max_ms": 0.877561,
+        "n": 36,
+        "p50_ms": 0.751661,
+        "p95_ms": 0.877471,
+        "p99_ms": 0.877561
+      },
+      "elapsed_ms": 32.049015,
+      "load": "burst",
+      "mode": "direct",
+      "offered": 36,
+      "outcomes": {
+        "busy_exhausted": 10,
+        "cancel_before_admit": 0,
+        "cancel_queued": 0,
+        "committed": 26,
+        "committed_late": 0,
+        "rejected_full": 0
+      },
+      "queue_peak_observed": 8,
+      "queue_to_claim": {
+        "max_ms": 3.859967,
+        "n": 36,
+        "p50_ms": 2.037308,
+        "p95_ms": 3.770307,
+        "p99_ms": 3.859967
+      },
+      "rows": 26,
+      "transactions": 36
+    },
+    {
+      "all_terminal_e2e": {
+        "max_ms": 1.780163,
+        "n": 36,
+        "p50_ms": 1.227475,
+        "p95_ms": 1.66807,
+        "p99_ms": 1.780163
+      },
+      "busy_attempts": 0,
+      "claimed_service": {
+        "max_ms": 1.120299,
+        "n": 36,
+        "p50_ms": 0.575399,
+        "p95_ms": 0.709759,
+        "p99_ms": 1.120299
+      },
+      "commit_call": {
+        "max_ms": 0.980969,
+        "n": 36,
+        "p50_ms": 0.5224,
+        "p95_ms": 0.651279,
+        "p99_ms": 0.980969
+      },
+      "committed_batch_sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "committed_e2e": {
+        "max_ms": 1.780163,
+        "n": 36,
+        "p50_ms": 1.227475,
+        "p95_ms": 1.66807,
+        "p99_ms": 1.780163
+      },
+      "committed_rows_per_second": 503.5132497133961,
+      "committed_transactions": 36,
+      "dispatch_delay": {
+        "max_ms": 1.07941,
+        "n": 36,
+        "p50_ms": 0.581116,
+        "p95_ms": 1.066072,
+        "p99_ms": 1.07941
+      },
+      "elapsed_ms": 71.497622,
+      "load": "paced",
+      "mode": "adaptive",
+      "offered": 36,
+      "outcomes": {
+        "busy_exhausted": 0,
+        "cancel_before_admit": 0,
+        "cancel_queued": 0,
+        "committed": 36,
+        "committed_late": 0,
+        "rejected_full": 0
+      },
+      "queue_peak_observed": 0,
+      "queue_to_claim": {
+        "max_ms": 0.01603,
+        "n": 36,
+        "p50_ms": 0.00387,
+        "p95_ms": 0.00918,
+        "p99_ms": 0.01603
+      },
+      "rows": 36,
+      "transactions": 36
+    },
+    {
+      "all_terminal_e2e": {
+        "max_ms": 1.892698,
+        "n": 36,
+        "p50_ms": 1.206687,
+        "p95_ms": 1.82065,
+        "p99_ms": 1.892698
+      },
+      "busy_attempts": 0,
+      "claimed_service": {
+        "max_ms": 1.429479,
+        "n": 36,
+        "p50_ms": 0.653309,
+        "p95_ms": 0.847449,
+        "p99_ms": 1.429479
+      },
+      "commit_call": {
+        "max_ms": 1.113559,
+        "n": 36,
+        "p50_ms": 0.55086,
+        "p95_ms": 0.746979,
+        "p99_ms": 1.113559
+      },
+      "committed_batch_sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "committed_e2e": {
+        "max_ms": 1.892698,
+        "n": 36,
+        "p50_ms": 1.206687,
+        "p95_ms": 1.82065,
+        "p99_ms": 1.892698
+      },
+      "committed_rows_per_second": 503.45635373246176,
+      "committed_transactions": 36,
+      "dispatch_delay": {
+        "max_ms": 1.039759,
+        "n": 36,
+        "p50_ms": 0.523989,
+        "p95_ms": 1.027191,
+        "p99_ms": 1.039759
+      },
+      "elapsed_ms": 71.505702,
+      "load": "paced",
+      "mode": "direct",
+      "offered": 36,
+      "outcomes": {
+        "busy_exhausted": 0,
+        "cancel_before_admit": 0,
+        "cancel_queued": 0,
+        "committed": 36,
+        "committed_late": 0,
+        "rejected_full": 0
+      },
+      "queue_peak_observed": 0,
+      "queue_to_claim": {
+        "max_ms": 0.03531,
+        "n": 36,
+        "p50_ms": 0.00519,
+        "p95_ms": 0.02542,
+        "p99_ms": 0.03531
+      },
+      "rows": 36,
+      "transactions": 36
+    },
+    {
+      "all_terminal_e2e": {
+        "max_ms": 5.662537,
+        "n": 36,
+        "p50_ms": 2.16676,
+        "p95_ms": 5.248567,
+        "p99_ms": 5.662537
+      },
+      "busy_attempts": 0,
+      "claimed_service": {
+        "max_ms": 1.483979,
+        "n": 27,
+        "p50_ms": 0.71404,
+        "p95_ms": 1.483979,
+        "p99_ms": 1.483979
+      },
+      "commit_call": {
+        "max_ms": 1.266889,
+        "n": 9,
+        "p50_ms": 0.63266,
+        "p95_ms": 1.266889,
+        "p99_ms": 1.266889
+      },
+      "committed_batch_sizes": [
+        4,
+        4,
+        1,
+        4,
+        4,
+        1,
+        4,
+        4,
+        1
+      ],
+      "committed_e2e": {
+        "max_ms": 5.662537,
+        "n": 27,
+        "p50_ms": 2.17393,
+        "p95_ms": 5.248567,
+        "p99_ms": 5.662537
+      },
+      "committed_rows_per_second": 1003.8873119389083,
+      "committed_transactions": 9,
+      "dispatch_delay": {
+        "max_ms": 1.058131,
+        "n": 36,
+        "p50_ms": 0.466681,
+        "p95_ms": 1.058031,
+        "p99_ms": 1.058131
+      },
+      "elapsed_ms": 26.895449,
+      "load": "burst",
+      "mode": "fixed",
+      "offered": 36,
+      "outcomes": {
+        "busy_exhausted": 0,
+        "cancel_before_admit": 0,
+        "cancel_queued": 0,
+        "committed": 27,
+        "committed_late": 0,
+        "rejected_full": 9
+      },
+      "queue_peak_observed": 8,
+      "queue_to_claim": {
+        "max_ms": 4.322137,
+        "n": 27,
+        "p50_ms": 0.985869,
+        "p95_ms": 3.949126,
+        "p99_ms": 4.322137
+      },
+      "rows": 27,
+      "transactions": 9
+    },
+    {
+      "all_terminal_e2e": {
+        "max_ms": 2.36702,
+        "n": 36,
+        "p50_ms": 1.595541,
+        "p95_ms": 2.2016,
+        "p99_ms": 2.36702
+      },
+      "busy_attempts": 0,
+      "claimed_service": {
+        "max_ms": 1.271479,
+        "n": 27,
+        "p50_ms": 0.933309,
+        "p95_ms": 1.271479,
+        "p99_ms": 1.271479
+      },
+      "commit_call": {
+        "max_ms": 1.07795,
+        "n": 6,
+        "p50_ms": 0.56432,
+        "p95_ms": 1.07795,
+        "p99_ms": 1.07795
+      },
+      "committed_batch_sizes": [
+        8,
+        1,
+        8,
+        1,
+        8,
+        1
+      ],
+      "committed_e2e": {
+        "max_ms": 2.36702,
+        "n": 27,
+        "p50_ms": 1.595541,
+        "p95_ms": 2.2016,
+        "p99_ms": 2.36702
+      },
+      "committed_rows_per_second": 1030.4714215925744,
+      "committed_transactions": 6,
+      "dispatch_delay": {
+        "max_ms": 0.958691,
+        "n": 36,
+        "p50_ms": 0.613121,
+        "p95_ms": 0.958601,
+        "p99_ms": 0.958691
+      },
+      "elapsed_ms": 26.2016,
+      "load": "burst",
+      "mode": "adaptive",
+      "offered": 36,
+      "outcomes": {
+        "busy_exhausted": 0,
+        "cancel_before_admit": 0,
+        "cancel_queued": 0,
+        "committed": 27,
+        "committed_late": 0,
+        "rejected_full": 9
+      },
+      "queue_peak_observed": 8,
+      "queue_to_claim": {
+        "max_ms": 1.367059,
+        "n": 27,
+        "p50_ms": 0.04802,
+        "p95_ms": 0.982779,
+        "p99_ms": 1.367059
+      },
+      "rows": 27,
+      "transactions": 6
+    }
+  ]
+}
