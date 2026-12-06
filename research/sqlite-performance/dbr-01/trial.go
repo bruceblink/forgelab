@@ -28,6 +28,8 @@ const (
 	window               = 2 * time.Millisecond
 	busyRetries          = 4
 	busyDelay            = 250 * time.Microsecond
+	SQLiteVersion        = "3.54.1"
+	SQLiteSourceID       = "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76"
 )
 
 type Mode string
@@ -363,8 +365,8 @@ func Run(ctx context.Context, dir string, c Case) (out Trial, err error) {
 	if err = first.QueryRowContext(ctx, "SELECT sqlite_version(),sqlite_source_id()").Scan(&out.SQLite, &out.SourceID); err != nil {
 		return
 	}
-	if out.SQLite != "3.54.1" || out.SourceID == "" {
-		return out, fmt.Errorf("SQLite identity mismatch")
+	if out.SQLite != SQLiteVersion || out.SourceID != SQLiteSourceID {
+		return out, fmt.Errorf("SQLite identity mismatch: version=%q source_id=%q", out.SQLite, out.SourceID)
 	}
 	if _, err = first.ExecContext(ctx, "CREATE TABLE events(id INTEGER PRIMARY KEY,payload TEXT NOT NULL)"); err != nil {
 		return
