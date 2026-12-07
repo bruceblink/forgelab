@@ -1,0 +1,507 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ForgeLab public lifecycle event v2 — structural contract",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": 2
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "experiment": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "timeout",
+        "cancelled"
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "request_error"
+        },
+        "error_code": {
+          "enum": [
+            "REQUEST_SCHEMA",
+            "CONTRACT_VERSION",
+            "UNKNOWN_EXPERIMENT",
+            "TIMEOUT_LIMIT",
+            "EDIT_PATH",
+            "EDIT_DUPLICATE",
+            "EDIT_LIMIT",
+            "RUN_BUSY"
+          ]
+        }
+      },
+      "required": [
+        "reason",
+        "error_code"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "contract_version",
+    "run_id",
+    "experiment",
+    "revision",
+    "state",
+    "message"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "unit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_./:-]+$",
+      "minLength": 1
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "enum": [
+            "accepted",
+            "manifest_error",
+            "artifact_error",
+            "dependency_error",
+            "start_error",
+            "compile_error",
+            "link_error",
+            "test_error",
+            "process_error",
+            "incomplete_acceptance",
+            "cancelled",
+            "deadline_exceeded",
+            "cleanup_error"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -1,
+          "maximum": 9007199254740991
+        },
+        "toolchain_verified": {
+          "type": "boolean"
+        },
+        "compile_units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/unit_id"
+              },
+              "state": {
+                "enum": [
+                  "not_run",
+                  "compiled",
+                  "failed",
+                  "interrupted"
+                ]
+              },
+              "exit_code": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -1,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "state",
+              "exit_code"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 1024
+        },
+        "test_binaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "type": "string",
+                "pattern": "^[\\x20-\\x7e]*$",
+                "minLength": 1
+              },
+              "link_state": {
+                "enum": [
+                  "not_run",
+                  "linked",
+                  "failed",
+                  "interrupted"
+                ]
+              },
+              "link_exit_code": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -1,
+                "maximum": 9007199254740991
+              },
+              "test_state": {
+                "enum": [
+                  "not_run",
+                  "passed",
+                  "failed",
+                  "interrupted"
+                ]
+              },
+              "test_exit_code": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -1,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "package",
+              "link_state",
+              "link_exit_code",
+              "test_state",
+              "test_exit_code"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[\\x20-\\x7e]*$",
+                "minLength": 1
+              },
+              "state": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "not_run",
+                  "invalid"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 512
+        },
+        "cleanup": {
+          "type": "object",
+          "properties": {
+            "guest_stop": {
+              "enum": [
+                "not_started",
+                "stopped",
+                "failed",
+                "unconfirmed"
+              ]
+            },
+            "worker_terminate": {
+              "enum": [
+                "not_created",
+                "called",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "guest_stop",
+            "worker_terminate"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "string"
+        },
+        "output_truncated": {
+          "type": "boolean"
+        },
+        "resource_measurements": {
+          "type": "object",
+          "properties": {
+            "guest_memory_budget_mib": {
+              "const": 768
+            },
+            "cpus": {
+              "const": 1
+            },
+            "output_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65536
+            },
+            "peak_guest_memory_bytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "guest_memory_budget_mib",
+            "cpus",
+            "output_bytes",
+            "peak_guest_memory_bytes"
+          ],
+          "additionalProperties": false
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "module_path": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            },
+            "stage_tag": {
+              "type": "string",
+              "pattern": "^[\\x20-\\x7e]*$"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "tree": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          },
+          "required": [
+            "repository",
+            "stage_tag",
+            "commit",
+            "tree"
+          ],
+          "additionalProperties": false
+        },
+        "toolchain": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "go1.27.4"
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^go1\\.(0|[1-9][0-9]*)$"
+            },
+            "target": {
+              "const": "linux/arm64"
+            },
+            "goarm64": {
+              "const": "v8.0"
+            },
+            "cgo_enabled": {
+              "const": false
+            },
+            "distribution_sha256": {
+              "const": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+            }
+          },
+          "required": [
+            "version",
+            "language",
+            "target",
+            "goarm64",
+            "cgo_enabled",
+            "distribution_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "unkernel": {
+          "type": "object",
+          "properties": {
+            "release": {
+              "const": "v0.3.0-261129-61519ce"
+            },
+            "kernel_sha256": {
+              "const": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9"
+            },
+            "distribution_sha256": {
+              "const": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c"
+            }
+          },
+          "required": [
+            "release",
+            "kernel_sha256",
+            "distribution_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "base_module_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "effective_module_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "failure_phase": {
+          "enum": [
+            "manifest",
+            "artifact",
+            "dependency",
+            "guest_start",
+            "test",
+            "compile",
+            "link",
+            "worker",
+            "acceptance",
+            "cancel",
+            "deadline",
+            "cleanup"
+          ]
+        },
+        "error_code": {
+          "enum": [
+            "MANIFEST_UNAVAILABLE",
+            "MANIFEST_SIZE",
+            "MANIFEST_ENCODING",
+            "JSON_SYNTAX",
+            "DUPLICATE_KEY",
+            "INVALID_NUMBER",
+            "SCHEMA",
+            "PATH",
+            "DUPLICATE_ID",
+            "LIMIT",
+            "MANIFEST_DIGEST",
+            "BINDING_MISMATCH",
+            "PROVENANCE_MISMATCH",
+            "ARTIFACT_UNAVAILABLE",
+            "ARTIFACT_SIZE",
+            "ARTIFACT_DIGEST",
+            "ARCHIVE_LAYOUT",
+            "FILE_MISSING",
+            "EXPANDED_LIMIT",
+            "FILE_DIGEST",
+            "ARCHIVE_MISSING",
+            "ARCHIVE_DIGEST",
+            "ARCHIVE_INCOMPATIBLE",
+            "IMPORT_UNBOUND",
+            "CYCLE",
+            "LINK_IDENTITY_CONFLICT",
+            "RECIPE_MISMATCH",
+            "TOOLCHAIN_MISMATCH",
+            "GUEST_START",
+            "TEST_START",
+            "EDIT_CONTENT",
+            "EDIT_CONSTRAINT",
+            "EDIT_EXPANDED_LIMIT",
+            "COMPILE_SYNTAX",
+            "COMPILE_EXIT",
+            "COMPILE_START",
+            "COMPILE_ARTIFACT",
+            "LINK_EXIT",
+            "LINK_START",
+            "LINK_ARTIFACT",
+            "TEST_EXIT",
+            "TEST_SIGNAL",
+            "WORKER_LOST",
+            "RESULT_INVALID",
+            "TEST_RESULT_LOST",
+            "CHECK_EVIDENCE",
+            "OUTPUT_TRUNCATED",
+            "ABORTED",
+            "DEADLINE",
+            "GUEST_STOP",
+            "WORKER_TERMINATE"
+          ]
+        },
+        "cause_reason": {
+          "enum": [
+            "accepted",
+            "manifest_error",
+            "artifact_error",
+            "dependency_error",
+            "start_error",
+            "compile_error",
+            "link_error",
+            "test_error",
+            "process_error",
+            "incomplete_acceptance",
+            "cancelled",
+            "deadline_exceeded",
+            "cleanup_error"
+          ]
+        }
+      },
+      "required": [
+        "reason",
+        "duration_ms",
+        "exit_code",
+        "toolchain_verified",
+        "compile_units",
+        "test_binaries",
+        "checks",
+        "cleanup",
+        "output",
+        "output_truncated",
+        "resource_measurements"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

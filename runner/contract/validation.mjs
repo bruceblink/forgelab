@@ -1,0 +1,331 @@
+// G1 contract component: data-only validation, no execution or resource loading.
+// No production import until the unified Runner transition is accepted.
+import manifestSchema from "./schema/manifest.schema.json" with {type:"json"};
+import requestSchema from "./schema/request.schema.json" with {type:"json"};
+import eventSchema from "./schema/event.schema.json" with {type:"json"};
+import errorMap from "./schema/error-map.json" with {type:"json"};
+
+const encoder = new TextEncoder();
+const MAX_BYTES = 262144, MAX_DEPTH = 24, MAX_NODES = 100000;
+const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+export const sha256 = async b => hex(await globalThis.crypto.subtle.digest("SHA-256",b));
+export class ContractError extends Error {
+  constructor(code,detail=""){super(code+(detail?": "+detail:""));this.name="ContractError";this.code=code;}
+}
+const fail=(code,detail)=>{throw new ContractError(code,detail)};
+const assert=(ok,code,detail)=>{if(!ok)fail(code,detail)};
+const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const ascii=x=>typeof x==="string"&&/^[\x20-\x7e]*$/.test(x);
+const scalarString=x=>typeof x==="string"&&!( /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(x) );
+// Strict Manifest parser. The public structured request is NOT this ASCII codec.
+export function parseManifestBytes(bytes) {
+  assert(bytes instanceof Uint8Array,"MANIFEST_ENCODING");
+  assert(bytes.byteLength<=MAX_BYTES,"MANIFEST_SIZE");
+  assert(!(bytes[0]===239&&bytes[1]===187&&bytes[2]===191),"MANIFEST_ENCODING");
+  let s;try{s=new TextDecoder("utf-8",{fatal:true}).decode(bytes)}catch{fail("MANIFEST_ENCODING")}
+  let i=0,nodes=0;
+  const ws=()=>{while(i<s.length&&" \r\n\t".includes(s[i]))i++};
+  function str(){
+    assert(s[i]==='"',"JSON_SYNTAX");const start=i++;
+    while(i<s.length){const c=s[i++];if(c==="\\"){i++;continue}if(c==='"'){
+      let x;try{x=JSON.parse(s.slice(start,i))}catch{fail("JSON_SYNTAX")}
+      assert(ascii(x),"SCHEMA","Manifest strings must be printable ASCII");return x;
+    }}fail("JSON_SYNTAX");
+  }
+  function value(depth){
+    assert(depth<=MAX_DEPTH&&++nodes<=MAX_NODES,"LIMIT","JSON complexity");
+    ws();const c=s[i];
+    if(c==="{"){
+      const o=Object.create(null);i++;ws();if(s[i]==="}"){i++;return o}
+      while(true){ws();const k=str();assert(!Object.hasOwn(o,k),"DUPLICATE_KEY",k);
+        ws();assert(s[i++]===":","JSON_SYNTAX");o[k]=value(depth+1);ws();
+        const end=s[i++];if(end==="}")return o;assert(end===",","JSON_SYNTAX");
+      }
+    }
+    if(c==="["){
+      const a=[];i++;ws();if(s[i]==="]"){i++;return a}
+      while(true){a.push(value(depth+1));ws();const end=s[i++];if(end==="]")return a;assert(end===",","JSON_SYNTAX")}
+    }
+    if(c==='"')return str();
+    if(s.startsWith("true",i)){i+=4;return true}
+    if(s.startsWith("false",i)){i+=5;return false}
+    if(s.startsWith("null",i))fail("SCHEMA","null not allowed in Manifest");
+    if(c!==undefined&&/[0-9-]/.test(c)){
+      const start=i;while(i<s.length&&!/[ \r\n\t,\]}]/.test(s[i]))i++;
+      const token=s.slice(start,i);
+      assert(/^(0|[1-9][0-9]*)$/.test(token)&&token.length<=16,"INVALID_NUMBER");
+      const number=Number(token);assert(Number.isSafeInteger(number),"INVALID_NUMBER");return number;
+    }fail("JSON_SYNTAX");
+  }
+  const m=value(0);ws();assert(i===s.length,"JSON_SYNTAX");assert(object(m),"SCHEMA");return m;
+}
+// Restricted structural schema evaluator. All keywords used by the checked-in
+// schemas are explicit; unknown schema keywords fail as developer errors.
+const supported=new Set(["$schema","title","$defs","$ref","type","properties","required","additionalProperties","items","minimum","maximum","minLength","maxLength","minItems","maxItems","enum","const","pattern"]);
+function schemaCheck(schema,x,root=schema,path="$"){
+  for(const k of Object.keys(schema))if(!supported.has(k))throw Error("unsupported schema keyword "+k);
+  if(schema.$ref){
+    const name=schema.$ref.replace(/^#\/\$defs\//,"");
+    if(!Object.hasOwn(root.$defs??{},name))throw Error("unknown local schema ref");
+    if(name==="path"&&typeof x==="string")assert(pathOK(x),"PATH",path);
+    return schemaCheck(root.$defs[name],x,root,path);
+  }
+  if(Object.hasOwn(schema,"const")){
+    const budget=path.startsWith("$.limits.")&&typeof x==="number";
+    assert(x===schema.const,budget?"LIMIT":"SCHEMA",path);
+  }
+  if(schema.enum)assert(schema.enum.includes(x),"SCHEMA",path);
+  const kinds=Array.isArray(schema.type)?schema.type:[schema.type];
+  if(schema.type){
+    const valid=kinds.some(t=>t==="object"?object(x):t==="array"?Array.isArray(x):t==="integer"?Number.isSafeInteger(x):t==="null"?x===null:typeof x===t);
+    assert(valid,"SCHEMA",path);
+  }
+  if(typeof x==="string"){
+    assert(scalarString(x),"SCHEMA",path);
+    if(schema.pattern)assert(new RegExp(schema.pattern,"u").test(x),"SCHEMA",path);
+    if(schema.minLength!==undefined)assert([...x].length>=schema.minLength,"SCHEMA",path);
+    if(schema.maxLength!==undefined)assert([...x].length<=schema.maxLength,"LIMIT",path);
+  }
+  if(typeof x==="number"){
+    if(schema.minimum!==undefined)assert(x>=schema.minimum,"LIMIT",path);
+    if(schema.maximum!==undefined)assert(x<=schema.maximum,"LIMIT",path);
+  }
+  if(Array.isArray(x)){
+    if(schema.minItems!==undefined)assert(x.length>=schema.minItems,"SCHEMA",path);
+    if(schema.maxItems!==undefined)assert(x.length<=schema.maxItems,"LIMIT",path);
+    if(schema.items)for(let i=0;i<x.length;i++)schemaCheck(schema.items,x[i],root,path+"["+i+"]");
+  }
+  if(object(x)&&schema.properties){
+    for(const k of schema.required??[])assert(Object.hasOwn(x,k),"SCHEMA",path+"."+k);
+    for(const k of Object.keys(x).sort()){
+      if(!Object.hasOwn(schema.properties,k)){assert(schema.additionalProperties!==false,"SCHEMA",path+"."+k);continue}
+      schemaCheck(schema.properties[k],x[k],root,path+"."+k);
+    }
+  }
+}
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const sortBy=(a,k)=>[...a].sort((x,y)=>cmp(k(x),k(y)));
+const sorted=a=>[...a].sort(cmp);
+const equal=(a,b)=>canonical(a)===canonical(b);
+export function canonical(v){
+  if(Array.isArray(v))return "["+v.map(canonical).join(",")+"]";
+  if(object(v))return "{"+Object.keys(v).sort(cmp).map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";
+  return JSON.stringify(v);
+}
+const bytes=v=>encoder.encode(v);
+const candidates=new WeakMap();
+function deepFreeze(x){
+  if(x&&typeof x==="object"){for(const v of Object.values(x))deepFreeze(v);Object.freeze(x)}
+  return x;
+}
+function indexesOf(c){const v=candidates.get(c);assert(v,"SCHEMA","unrecognized candidate");return v}
+
+const unique=(a,key,detail)=>{
+  const seen=new Map();for(const x of sortBy(a,key)){const k=key(x);assert(!seen.has(k),"DUPLICATE_ID",detail+":"+k);seen.set(k,x)}return seen;
+};
+const distinct=(a,name)=>unique(a,x=>x,name);
+const pathOK=p=>p.length>0&&p.length<=512&&p.split("/").every(s=>/^[A-Za-z0-9._-]+$/.test(s)&&s!=="."&&s!==".."&&!s.endsWith("."));
+const importOK=p=>p.length>0&&p!=="C"&&p.split("/").every(s=>/^[A-Za-z0-9._~-]+$/.test(s)&&s!=="."&&s!==".."&&!s.startsWith(".")&&!s.endsWith("."));
+const below=(p,root)=>p===root||p.startsWith(root+"/");
+const sameSet=(a,b)=>equal(sorted(a),sorted(b));
+const id=x=>x.id;
+const imp=x=>x.import_path;
+const mod=x=>x.module_path;
+const file=x=>x.path;
+const pkg=x=>x.package;
+const idx=x=>x.index;
+const prefixes={source:"src",fixture:"src",tool:"tool",archive:"deps",recipe:"recipe",provenance:"provenance"};
+function normalize(m){
+  return {...m,editable_files:sorted(m.editable_files),artifact:{...m.artifact,chunks:sortBy(m.artifact.chunks,idx)},
+    files:sortBy(m.files,file),modules:sortBy(m.modules,mod),
+    archives:sortBy(m.archives,imp).map(a=>({...a,imports:sorted(a.imports)})),
+    packages:sortBy(m.packages,imp).map(p=>({...p,go_files:sorted(p.go_files),test_files:sorted(p.test_files),xtest_files:sorted(p.xtest_files)})),
+    compile_units:sortBy(m.compile_units,id).map(u=>({...u,files:sorted(u.files),imports:sortBy(u.imports,imp)})),
+    test_targets:sortBy(m.test_targets,pkg).map(t=>({...t,checks:sorted(t.checks)}))};
+}
+function topo(graph){
+  const deps=new Map([...graph].map(([k,v])=>[k,new Set(v)])),order=[];
+  while(deps.size){
+    const next=sorted([...deps].filter(([,v])=>v.size===0).map(([k])=>k))[0];
+    assert(next!==undefined,"CYCLE");
+    deps.delete(next);order.push(next);for(const v of deps.values())v.delete(next);
+  }return order;
+}
+function structure(m){
+  // Distinguish fixed-version binding from generic malformed field types.
+  if(object(m)&&Number.isSafeInteger(m.schema_version)&&m.schema_version!==2)fail("BINDING_MISMATCH");
+  if(object(m)&&typeof m.canonicalization==="string"&&m.canonicalization!=="FL-CJSON-1")fail("BINDING_MISMATCH");
+  if(object(m?.toolchain)&&object(m?.unkernel)&&typeof m.toolchain.version==="string"&&typeof m.unkernel.release==="string"){
+    const known=["version","target","goarm64","cgo_enabled","distribution_sha256"];
+    const expected=manifestSchema.$defs.toolchain.properties;
+    for(const k of known)if(Object.hasOwn(m.toolchain,k)&&typeof m.toolchain[k]===typeof expected[k].const&&m.toolchain[k]!==expected[k].const)fail("BINDING_MISMATCH",k);
+    for(const k of Object.keys(m.unkernel))if(manifestSchema.$defs.unkernel.properties[k]?.const!==undefined&&typeof m.unkernel[k]==="string"&&m.unkernel[k]!==manifestSchema.$defs.unkernel.properties[k].const)fail("BINDING_MISMATCH",k);
+  }
+  schemaCheck(manifestSchema,m);
+  assert(Number(m.toolchain.language.slice(4))<=27,"BINDING_MISMATCH","language");
+  assert(importOK(m.module_path),"SCHEMA","module_path");
+  const files=unique(m.files,file,"file"),modules=unique(m.modules,mod,"module"),archives=unique(m.archives,imp,"archive"),packages=unique(m.packages,imp,"package"),units=unique(m.compile_units,id,"compile unit"),targets=unique(m.test_targets,pkg,"test target");
+  const lookup=(p,role,code="SCHEMA")=>{assert(pathOK(p),"PATH",p);const f=files.get(p);assert(f&&f.role===role,code,p);return f};
+  const folded=new Set();
+  for(const f of sortBy(m.files,file)){
+    assert(pathOK(f.path)&&f.path.startsWith(prefixes[f.role]+"/"),"PATH",f.path);
+    const lower=f.path.toLowerCase();
+    assert(!folded.has(lower),"PATH","case collision");folded.add(lower);
+  }
+  for(const p of sorted(folded)){const segments=p.split("/");for(let i=1;i<segments.length;i++)assert(!folded.has(segments.slice(0,i).join("/")),"PATH","file/directory collision")}
+  assert(m.files.reduce((n,f)=>n+f.bytes,0)<=m.limits.expanded_bytes,"LIMIT","expanded bytes");
+  lookup("src/go.mod","source");lookup(m.source.provenance_file,"provenance");
+  lookup(m.toolchain.compiler_file,"tool");lookup(m.toolchain.linker_file,"tool");assert(m.toolchain.compiler_file!==m.toolchain.linker_file,"SCHEMA","tool identity");
+  const chunks=unique(m.artifact.chunks,idx,"chunk");
+  assert([...chunks.keys()].every((k,i)=>k===i),"SCHEMA","chunk sequence");
+  assert(m.artifact.chunks.reduce((n,c)=>n+c.bytes,0)===m.artifact.bytes,"SCHEMA","chunk total");
+  for(const x of modules.values()){
+    assert(importOK(x.module_path)&&x.module_path!==m.module_path&&x.module_path!=="std"&&/^v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)?$/.test(x.version),"SCHEMA","module identity");
+    lookup(x.provenance_file,"provenance");
+  }
+  distinct(m.archives.map(a=>a.file),"archive file");
+  for(const a of archives.values()){
+    assert(importOK(a.import_path)&&a.import_path!=="unsafe"&&!packages.has(a.import_path),"SCHEMA","archive import path");
+    lookup(a.file,"archive","ARCHIVE_MISSING");
+    if(a.kind==="std")assert(a.module_path==="std"&&a.version==="go1.27.4","BINDING_MISMATCH","std archive");
+    else assert(modules.get(a.module_path)?.version===a.version&&below(a.import_path,a.module_path),"SCHEMA","archive module");
+    distinct(a.imports,"archive import");
+    for(const i of sorted(a.imports))assert(i==="unsafe"||archives.has(i),"IMPORT_UNBOUND",i);
+  }
+  topo(new Map([...archives].map(([k,a])=>[k,a.imports.filter(i=>i!=="unsafe")])));
+  const allSource=new Set(),editable=new Set();
+  for(const p of packages.values()){
+    assert(importOK(p.import_path)&&below(p.import_path,m.module_path)&&p.dir==="src"+p.import_path.slice(m.module_path.length)&&pathOK(p.dir),"SCHEMA","package path");
+    assert(/^[A-Za-z_][A-Za-z0-9_]*$/.test(p.name)&&p.name!=="main"&&p.name!=="_","SCHEMA","package name");
+    for(const key of ["go_files","test_files","xtest_files"]){
+      distinct(p[key],key);
+      for(const f of sorted(p[key])){
+        lookup(f,"source");assert(f.startsWith(p.dir+"/")&&!f.slice(p.dir.length+1).includes("/")&&f.endsWith(".go"),"SCHEMA","package file");
+        assert((key==="go_files")===!f.endsWith("_test.go"),"SCHEMA","test classification");
+        assert(!allSource.has(f),"DUPLICATE_ID",f);allSource.add(f);if(key==="go_files")editable.add(f);
+      }
+    }
+  }
+  distinct(m.editable_files,"editable path");
+  for(const p of sorted(m.editable_files)){assert(pathOK(p),"PATH",p);assert(editable.has(p),"SCHEMA","editable file")}
+  const variants=new Map();
+  for(const u of units.values()){
+    const p=packages.get(u.package);assert(p,"SCHEMA","unit package");
+    const key=u.package+"\0"+u.kind;assert(!variants.has(key),"DUPLICATE_ID","unit variant");variants.set(key,u);
+    lookup(u.importcfg,"recipe");distinct(u.files,"unit files");unique(u.imports,imp,"unit import");
+    const expect=u.kind==="package"?p.go_files:u.kind==="internal_test"?[...p.go_files,...p.test_files]:u.kind==="external_test"?p.xtest_files:null;
+    if(expect){assert(expect.length>0&&sameSet(u.files,expect),"SCHEMA","unit files");for(const f of u.files)lookup(f,"source")}
+    else {for(const f of u.files)lookup(f,"recipe");assert(u.compiler_path==="main","SCHEMA","testmain identity")}
+    if(u.kind==="package"||u.kind==="internal_test")assert(u.compiler_path===u.package,"SCHEMA","unit compiler identity");
+    if(u.kind==="external_test")assert(u.compiler_path===u.package+"_test","SCHEMA","external compiler identity");
+    for(const a of sortBy(u.imports,imp)){
+      if(a.provider==="builtin")assert(a.import_path==="unsafe"&&a.target==="unsafe","IMPORT_UNBOUND");
+      else if(a.provider==="archive")assert(a.import_path===a.target&&archives.has(a.target),"IMPORT_UNBOUND",a.target);
+      else {
+        const dep=units.get(a.target);assert(dep&&dep.compiler_path===a.import_path&&dep.kind!=="testmain","IMPORT_UNBOUND",a.target);
+        assert(!(u.kind==="internal_test"&&dep.package===u.package&&dep.kind==="package"),"IMPORT_UNBOUND","internal self copy");
+      }
+    }
+  }
+  let checkCount=0;
+  for(const p of packages.values()){
+    for(const [kind,wanted] of [["package",true],["internal_test",p.test_files.length>0],["external_test",p.xtest_files.length>0],["testmain",p.test_files.length+p.xtest_files.length>0]]){
+      assert(variants.has(p.import_path+"\0"+kind)===wanted,"SCHEMA","missing/unexpected "+kind);
+    }
+    const needs=p.test_files.length+p.xtest_files.length>0;assert(targets.has(p.import_path)===needs,"SCHEMA","test target coverage");
+  }
+  for(const t of targets.values()){
+    assert(packages.has(t.package)&&variants.get(t.package+"\0testmain")?.id===t.main_unit,"SCHEMA","testmain binding");
+    lookup(t.linkcfg,"recipe");distinct(t.checks,"test check");checkCount+=t.checks.length;
+  }
+  assert(checkCount<=512,"LIMIT","checks");
+  const order=topo(new Map([...units].map(([k,u])=>[k,u.imports.filter(a=>a.provider==="unit").map(a=>a.target)])));
+  return {files,archives,packages,units,targets,order};
+}
+export async function manifestCandidate(raw){
+  const m=parseManifestBytes(raw);
+  const indexes=structure(m);
+  const normalized=normalize(m);
+  const canonicalBytes=bytes(canonical(normalized));
+  const manifestSha256=await sha256(canonicalBytes);
+  // Candidate identity only. No trust until registry comparison.
+  deepFreeze(m);deepFreeze(normalized);
+  const result=Object.freeze({manifest:normalized,manifestSha256,
+    get canonicalBytes(){return canonicalBytes.slice()},
+    order:Object.freeze([...indexes.order])});
+  candidates.set(result,indexes);
+  return result;
+}
+export async function verifyBinding(raw,binding){
+  const c=await manifestCandidate(raw);
+  assert(binding&&c.manifestSha256===binding.manifest_sha256,"MANIFEST_DIGEST");
+  for(const k of ["experiment","revision","module_path"])assert(c.manifest[k]===binding[k],"BINDING_MISMATCH",k);
+  for(const k of ["source","limits","editable_files"])assert(equal(c.manifest[k],binding[k]),"BINDING_MISMATCH",k);
+  const indexes=indexesOf(c);
+  for(const [k,want] of [["units",sorted([...indexes.units.keys()])],["packages",sorted([...indexes.packages.keys()])],["targets",sorted([...indexes.targets.keys()])],["checks",sorted(c.manifest.test_targets.flatMap(t=>t.checks.map(n=>t.package+"::"+n)))]]){
+    assert(equal(binding[k],want),"BINDING_MISMATCH",k);
+  }
+  return c;
+}
+async function providerPath(a){
+  if(a.provider==="archive")return "/tmp/forgelab/input/"+a.file;
+  return "/tmp/forgelab/out/"+await sha256(bytes(a.id))+".a";
+}
+async function cfg(entries){let s="";for(const [p,a] of sortBy([...entries],x=>x[0]))s+="packagefile "+p+"="+await providerPath(a)+"\n";return bytes(s)}
+export async function verifyRecipes(c){
+  const indexes=indexesOf(c);
+  const bind=(m,p,a)=>{const previous=m.get(p);assert(!previous||previous.provider===a.provider&&(a.provider==="archive"?previous.file===a.file:previous.id===a.id),"LINK_IDENTITY_CONFLICT",p);m.set(p,a)};
+  const direct=u=>u.imports.filter(a=>a.provider!=="builtin").map(a=>[a.import_path,a.provider==="archive"?{provider:"archive",file:indexes.archives.get(a.target).file}:{provider:"unit",id:a.target}]);
+  const match=async (p,b)=>{const f=indexes.files.get(p);assert(f&&f.bytes===b.byteLength&&f.sha256===await sha256(b),"RECIPE_MISMATCH",p)};
+  for(const u of c.manifest.compile_units)await match(u.importcfg,await cfg(new Map(direct(u))));
+  for(const t of c.manifest.test_targets){
+    const links=new Map(),seen=new Set();
+    function archive(p){if(p==="unsafe")return;const a=indexes.archives.get(p);assert(a,"IMPORT_UNBOUND",p);bind(links,p,{provider:"archive",file:a.file});if(seen.has("a:"+p))return;seen.add("a:"+p);for(const k of a.imports)archive(k)}
+    function unit(uid){if(seen.has("u:"+uid))return;seen.add("u:"+uid);const u=indexes.units.get(uid);for(const [p,a] of direct(u)){bind(links,p,a);if(a.provider==="archive")archive(p);else unit(a.id)}}
+    unit(t.main_unit);archive("runtime");await match(t.linkcfg,await cfg(links));
+  }
+  return true;
+}
+export async function moduleDigest(c,edits=[]){
+  indexesOf(c);
+  const files=c.manifest.files.filter(f=>["source","fixture"].includes(f.role)).map(({path,bytes,sha256})=>({path,bytes,sha256}));
+  const lookup=new Map(files.map(f=>[f.path,f]));
+  assert(Array.isArray(edits)&&edits.length<=64,"EDIT_LIMIT");
+  for(const e of edits)assert(object(e)&&sameSet(Object.keys(e),["path","source"])&&c.manifest.editable_files.includes(e.path)&&scalarString(e.source),"EDIT_PATH");
+  assert(new Set(edits.map(e=>e.path)).size===edits.length,"EDIT_DUPLICATE");
+  assert(edits.reduce((n,e)=>n+bytes(e.source).byteLength,0)<=65536,"EDIT_LIMIT");
+  for(const e of edits){const b=bytes(e.source);const f=lookup.get(e.path);f.bytes=b.byteLength;f.sha256=await sha256(b)}
+  return sha256(bytes(canonical({module_path:c.manifest.module_path,files:sortBy(files,file)})));
+}
+export function validateRequest(req,registry,active=false){
+  const keys=["contract_version","run_id","experiment","revision","timeout_ms","edits"];
+  assert(object(req)&&sameSet(Object.keys(req),keys)&&Number.isSafeInteger(req.contract_version)&&scalarString(req.run_id)&&req.run_id.trim().length>0&&bytes(req.run_id).byteLength<=128&&scalarString(req.experiment)&&scalarString(req.revision)&&Number.isSafeInteger(req.timeout_ms)&&Array.isArray(req.edits),"REQUEST_SCHEMA");
+  for(const e of req.edits)assert(object(e)&&sameSet(Object.keys(e),["path","source"])&&scalarString(e.path)&&scalarString(e.source),"REQUEST_SCHEMA");
+  assert(req.contract_version===2,"CONTRACT_VERSION");
+  const entry=registry.find(r=>r.experiment===req.experiment&&r.revision===req.revision);assert(entry,"UNKNOWN_EXPERIMENT");
+  assert(req.timeout_ms>=1000&&req.timeout_ms<=120000&&req.timeout_ms<=entry.limits.timeout_ms,"TIMEOUT_LIMIT");
+  for(const e of req.edits)assert(entry.editable_files.includes(e.path),"EDIT_PATH");
+  assert(new Set(req.edits.map(e=>e.path)).size===req.edits.length,"EDIT_DUPLICATE");
+  assert(req.edits.length<=64&&req.edits.reduce((n,e)=>n+bytes(e.source).byteLength,0)<=65536,"EDIT_LIMIT");
+  assert(!active,"RUN_BUSY");schemaCheck(requestSchema,req);return entry;
+}
+export function errorFor(code){const x=Object.hasOwn(errorMap.request,code)?errorMap.request[code]:Object.hasOwn(errorMap.terminal,code)?errorMap.terminal[code]:null;assert(x,"SCHEMA","unknown error code");return {...x}}
+export function validateEventShape(event){
+  try{schemaCheck(eventSchema,event)}catch(e){if(e instanceof ContractError)fail("RESULT_INVALID",e.message);throw e}
+  const r=event.result,hasResult=Object.hasOwn(event,"result"),hasError=Object.hasOwn(event,"error");
+  if(["queued","running"].includes(event.state)){assert(!hasResult&&!hasError,"RESULT_INVALID");return}
+  if(hasError){assert(event.state==="failed"&&!hasResult,"RESULT_INVALID");return}
+  assert(hasResult,"RESULT_INVALID");const provenance=["manifest_sha256","module_path","source","toolchain","unkernel"];
+  assert(provenance.every(k=>Object.hasOwn(r,k))||provenance.every(k=>!Object.hasOwn(r,k)),"RESULT_INVALID");
+  const chain=["manifest_sha256","artifact_sha256","base_module_sha256","effective_module_sha256"];
+  for(let i=1;i<chain.length;i++)assert(!Object.hasOwn(r,chain[i])||Object.hasOwn(r,chain[i-1]),"RESULT_INVALID");
+  const stateFor=(state,code,hash)=>{if(state==="compiled"||state==="linked")assert(code===0&&typeof hash==="string","RESULT_INVALID");else {assert(hash===undefined,"RESULT_INVALID");if(state==="not_run"||state==="interrupted")assert(code===null,"RESULT_INVALID")}};
+  for(const u of r.compile_units)stateFor(u.state,u.exit_code,u.sha256);
+  for(const b of r.test_binaries){stateFor(b.link_state,b.link_exit_code,b.sha256);if(b.test_state==="passed")assert(b.link_state==="linked"&&b.test_exit_code===0,"RESULT_INVALID");if(b.test_state==="failed"||b.test_state==="interrupted")assert(b.link_state==="linked","RESULT_INVALID");if(b.test_state==="failed")assert(b.test_exit_code!==0,"RESULT_INVALID");if(b.test_state==="not_run"||b.test_state==="interrupted")assert(b.test_exit_code===null,"RESULT_INVALID")}
+  for(const [list,key] of [[r.compile_units,id],[r.test_binaries,pkg],[r.checks,x=>x.name]]){const ids=list.map(key);assert(sameSet(ids,sorted(new Set(ids)))&&equal(ids,sorted(ids)),"RESULT_INVALID")}
+  if(event.state==="succeeded"){
+    assert(r.reason==="accepted"&&!Object.hasOwn(r,"failure_phase")&&!Object.hasOwn(r,"error_code")&&!Object.hasOwn(r,"cause_reason")&&chain.every(k=>Object.hasOwn(r,k))&&r.exit_code===0&&r.toolchain_verified&&r.compile_units.length>0&&r.compile_units.every(u=>u.state==="compiled")&&r.test_binaries.length>0&&r.test_binaries.every(b=>b.link_state==="linked"&&b.test_state==="passed")&&r.checks.length>0&&r.checks.every(c=>c.state==="passed")&&!r.output_truncated&&r.cleanup.guest_stop==="stopped"&&r.cleanup.worker_terminate==="called","RESULT_INVALID");
+  } else {const mapping=errorMap.terminal[r.error_code];assert(mapping&&mapping.state===event.state&&mapping.reason===r.reason&&mapping.failure_phase===r.failure_phase,"RESULT_INVALID");assert(!Object.hasOwn(r,"cause_reason")||r.reason==="cleanup_error","RESULT_INVALID")}
+  // Shape and local consistency only. G4 must bind to observed raw target ranges,
+  // registry, actual process exits, and the terminal latch; never accept this alone.
+}

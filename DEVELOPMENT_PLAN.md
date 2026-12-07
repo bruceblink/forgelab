@@ -10,6 +10,8 @@
 
 ## 事实基线（2026-12-07）
 
+- PR #35 已 Rebase 合并至主线 `f746536e02dac467c52ada18977eded59d142cf9`；[PR CI](https://github.com/bruceblink/forgelab/actions/runs/47723691833)、[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47723691769) 及两项自动审查完成。线性计划和 G1 基础向量已纳入主线；不代表新版 Runner 验收。
+
 - main: 935483de34016424a6efdf7d4073358550ab4c15；核查时开放 PR 0。常规 CI [47654008562](https://github.com/bruceblink/forgelab/actions/runs/47654008562) 与 Browser Runtime [47654008528](https://github.com/bruceblink/forgelab/actions/runs/47654008528) 通过，验证旧路径，不是 v2 通过。
 - PR #12、#25、#34 已合并；#25 兼容式代码仍须替换，不能把合并当成 v2 验收。主线代码仍有固定 CHECKS、旧请求和固定编译 recipe。现有工作台、生命周期与 IndexedDB 是历史基础；新版重新验收。
 - PR #32 为历史 SQLite 宿主机探索，#33 为真实 Guest 预编译诊断，#34 为 DBR-01 smoke。#34 后续固定 SQLite source ID；原始 smoke 的源码摘要绑定修复前版本，禁止重写旧摘要或当作修复后运行证明。
@@ -21,11 +23,13 @@
 
 ### 阶段 0 — 基线与研发治理（G0）
 
-对齐当前计划、README、架构、MVP、DBL 和研究范围；固定主线、开放 PR、工具链和当前负责人。实际确认 dot 的任务接收、工作树和单写入者状态。退出：文档对齐 PR 合并，研发所有权无冲突，下一门禁明确。当前远端基线已核对；dot 内部状态未核验，G0 未完全关闭。
+对齐当前计划、README、架构、MVP、DBL 和研究范围；固定主线、开放 PR、工具链和当前负责人。实际确认 dot 的任务接收、工作树和单写入者状态。退出：文档对齐 PR 合并，研发所有权无冲突，下一门禁明确。PR #35 文档对齐已合并，当前远端基线已核对；dot 内部状态未核验，G0 未完全关闭。允许不触及活动运行时的独立 G1 规范/证据开发，不启动平行运行时写入者。
 
 ### 阶段 1 — 契约和来源闭包（G1 → G2）
 
 G1：导入完整原始固定向量；如果原始评审包不可恢复，必须显式评审新的独立候选向量并记录替代关系，保留原始摘要历史，不能重造旧预期冒充原件。候选 Schema、严格解析、Manifest 关联、图与请求/结果错误映射按契约完成机器校验。现有 20 个固定向量三语言独立复核通过（见 [G1 独立验证](runner/contract/vectors/g1-reference-20261207/README.md)）；这不是生产实现。退出：完整向量与唯一生产 parser/schema/registry/graph 模型实际接入 CI，逐字节摘要与负例全部通过，旧契约拒绝。G1 当前未关闭。
+
+当前 G1 实施增量：新增 [候选机器可读规范与固定向量](runner/contract/vectors/g1-candidate-20261207/README.md)，以新身份独立构造缺失评审材料的候选替代件；原历史摘要保持不变。三份 Schema、严格解析、身份与摘要、结构/图/配方、请求和结果形状校验的本地 Node 测试 176/176 通过，Python 独立校验通过；新增 CI 实际执行检查。下一唯一任务是审查并闭合候选替代范围、补齐生产校验与 Go 元数据/证据边界，确认单写入者责任。G1 不以候选或 CI 绿灯单独判定关闭；G2 尚不启动。
 
 G2：完成 errgroup provenance 与 DBL-0，按固定 commit/tree 核对所有活动源码、依赖、工具链、许可证、原生对照及历史 WAL/hex 输入。禁止移动冻结标签。退出：来源、测试、制品与分发证据可核验且无阻塞，方可注册。G2 依赖 G1。
 

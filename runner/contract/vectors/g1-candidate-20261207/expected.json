@@ -1,0 +1,25 @@
+{
+  "artifact_sha256": "b87ace18d8e45242e0e4b5fc31dc534107c88056de3a783e03bc7e671ed8da5b",
+  "base_module_sha256": "02eb00215d0f49cb87dc26a2a708500229f53473f6250d1f0702eefb5a80138f",
+  "canonical_bytes": 10074,
+  "checks": [
+    "example.invalid/forgelabfixture/app::TestExternal",
+    "example.invalid/forgelabfixture/app::TestValue",
+    "example.invalid/forgelabfixture/lib::TestValue"
+  ],
+  "edit": {
+    "path": "src/app/app.go",
+    "source": "package app\n// reviewed candidate edit\n"
+  },
+  "effective_module_sha256": "4b7ab8eabc40a57251c0d55b456871781744ebab2f86041bb46c854eba357b78",
+  "manifest_sha256": "006997a763a194edf62395255c3a7007328a65f4d6462d702da82ec65393979c",
+  "order": [
+    "itest:example.invalid/forgelabfixture/lib",
+    "main:example.invalid/forgelabfixture/lib",
+    "pkg:example.invalid/forgelabfixture/lib",
+    "itest:example.invalid/forgelabfixture/app",
+    "pkg:example.invalid/forgelabfixture/app",
+    "xtest:example.invalid/forgelabfixture/app",
+    "main:example.invalid/forgelabfixture/app"
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "request": {
+    "REQUEST_SCHEMA": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "REQUEST_SCHEMA"
+    },
+    "CONTRACT_VERSION": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "CONTRACT_VERSION"
+    },
+    "UNKNOWN_EXPERIMENT": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "UNKNOWN_EXPERIMENT"
+    },
+    "TIMEOUT_LIMIT": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "TIMEOUT_LIMIT"
+    },
+    "EDIT_PATH": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "EDIT_PATH"
+    },
+    "EDIT_DUPLICATE": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "EDIT_DUPLICATE"
+    },
+    "EDIT_LIMIT": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "EDIT_LIMIT"
+    },
+    "RUN_BUSY": {
+      "state": "failed",
+      "reason": "request_error",
+      "error_code": "RUN_BUSY"
+    }
+  },
+  "terminal": {
+    "MANIFEST_UNAVAILABLE": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "MANIFEST_UNAVAILABLE"
+    },
+    "MANIFEST_SIZE": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "MANIFEST_SIZE"
+    },
+    "MANIFEST_ENCODING": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "MANIFEST_ENCODING"
+    },
+    "JSON_SYNTAX": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "JSON_SYNTAX"
+    },
+    "DUPLICATE_KEY": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "DUPLICATE_KEY"
+    },
+    "INVALID_NUMBER": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "INVALID_NUMBER"
+    },
+    "SCHEMA": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "SCHEMA"
+    },
+    "PATH": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "PATH"
+    },
+    "DUPLICATE_ID": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "DUPLICATE_ID"
+    },
+    "LIMIT": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "LIMIT"
+    },
+    "MANIFEST_DIGEST": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "MANIFEST_DIGEST"
+    },
+    "BINDING_MISMATCH": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "BINDING_MISMATCH"
+    },
+    "PROVENANCE_MISMATCH": {
+      "state": "failed",
+      "reason": "manifest_error",
+      "failure_phase": "manifest",
+      "error_code": "PROVENANCE_MISMATCH"
+    },
+    "ARTIFACT_UNAVAILABLE": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "ARTIFACT_UNAVAILABLE"
+    },
+    "ARTIFACT_SIZE": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "ARTIFACT_SIZE"
+    },
+    "ARTIFACT_DIGEST": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "ARTIFACT_DIGEST"
+    },
+    "ARCHIVE_LAYOUT": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "ARCHIVE_LAYOUT"
+    },
+    "FILE_MISSING": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "FILE_MISSING"
+    },
+    "EXPANDED_LIMIT": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "EXPANDED_LIMIT"
+    },
+    "FILE_DIGEST": {
+      "state": "failed",
+      "reason": "artifact_error",
+      "failure_phase": "artifact",
+      "error_code": "FILE_DIGEST"
+    },
+    "ARCHIVE_MISSING": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "ARCHIVE_MISSING"
+    },
+    "ARCHIVE_DIGEST": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "ARCHIVE_DIGEST"
+    },
+    "ARCHIVE_INCOMPATIBLE": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "ARCHIVE_INCOMPATIBLE"
+    },
+    "IMPORT_UNBOUND": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "IMPORT_UNBOUND"
+    },
+    "CYCLE": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "CYCLE"
+    },
+    "LINK_IDENTITY_CONFLICT": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "LINK_IDENTITY_CONFLICT"
+    },
+    "RECIPE_MISMATCH": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "RECIPE_MISMATCH"
+    },
+    "TOOLCHAIN_MISMATCH": {
+      "state": "failed",
+      "reason": "dependency_error",
+      "failure_phase": "dependency",
+      "error_code": "TOOLCHAIN_MISMATCH"
+    },
+    "GUEST_START": {
+      "state": "failed",
+      "reason": "start_error",
+      "failure_phase": "guest_start",
+      "error_code": "GUEST_START"
+    },
+    "TEST_START": {
+      "state": "failed",
+      "reason": "start_error",
+      "failure_phase": "test",
+      "error_code": "TEST_START"
+    },
+    "EDIT_CONTENT": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "EDIT_CONTENT"
+    },
+    "EDIT_CONSTRAINT": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "EDIT_CONSTRAINT"
+    },
+    "EDIT_EXPANDED_LIMIT": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "EDIT_EXPANDED_LIMIT"
+    },
+    "COMPILE_SYNTAX": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "COMPILE_SYNTAX"
+    },
+    "COMPILE_EXIT": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "COMPILE_EXIT"
+    },
+    "COMPILE_START": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "COMPILE_START"
+    },
+    "COMPILE_ARTIFACT": {
+      "state": "failed",
+      "reason": "compile_error",
+      "failure_phase": "compile",
+      "error_code": "COMPILE_ARTIFACT"
+    },
+    "LINK_EXIT": {
+      "state": "failed",
+      "reason": "link_error",
+      "failure_phase": "link",
+      "error_code": "LINK_EXIT"
+    },
+    "LINK_START": {
+      "state": "failed",
+      "reason": "link_error",
+      "failure_phase": "link",
+      "error_code": "LINK_START"
+    },
+    "LINK_ARTIFACT": {
+      "state": "failed",
+      "reason": "link_error",
+      "failure_phase": "link",
+      "error_code": "LINK_ARTIFACT"
+    },
+    "TEST_EXIT": {
+      "state": "failed",
+      "reason": "test_error",
+      "failure_phase": "test",
+      "error_code": "TEST_EXIT"
+    },
+    "TEST_SIGNAL": {
+      "state": "failed",
+      "reason": "test_error",
+      "failure_phase": "test",
+      "error_code": "TEST_SIGNAL"
+    },
+    "WORKER_LOST": {
+      "state": "failed",
+      "reason": "process_error",
+      "failure_phase": "worker",
+      "error_code": "WORKER_LOST"
+    },
+    "RESULT_INVALID": {
+      "state": "failed",
+      "reason": "process_error",
+      "failure_phase": "worker",
+      "error_code": "RESULT_INVALID"
+    },
+    "TEST_RESULT_LOST": {
+      "state": "failed",
+      "reason": "process_error",
+      "failure_phase": "test",
+      "error_code": "TEST_RESULT_LOST"
+    },
+    "CHECK_EVIDENCE": {
+      "state": "failed",
+      "reason": "incomplete_acceptance",
+      "failure_phase": "acceptance",
+      "error_code": "CHECK_EVIDENCE"
+    },
+    "OUTPUT_TRUNCATED": {
+      "state": "failed",
+      "reason": "incomplete_acceptance",
+      "failure_phase": "acceptance",
+      "error_code": "OUTPUT_TRUNCATED"
+    },
+    "ABORTED": {
+      "state": "cancelled",
+      "reason": "cancelled",
+      "failure_phase": "cancel",
+      "error_code": "ABORTED"
+    },
+    "DEADLINE": {
+      "state": "timeout",
+      "reason": "deadline_exceeded",
+      "failure_phase": "deadline",
+      "error_code": "DEADLINE"
+    },
+    "GUEST_STOP": {
+      "state": "failed",
+      "reason": "cleanup_error",
+      "failure_phase": "cleanup",
+      "error_code": "GUEST_STOP"
+    },
+    "WORKER_TERMINATE": {
+      "state": "failed",
+      "reason": "cleanup_error",
+      "failure_phase": "cleanup",
+      "error_code": "WORKER_TERMINATE"
+    }
+  },
+  "success": {
+    "state": "succeeded",
+    "reason": "accepted"
+  }
+}
