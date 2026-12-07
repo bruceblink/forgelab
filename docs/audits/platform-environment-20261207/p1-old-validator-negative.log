@@ -1,0 +1,66 @@
+✖ S01 unreferenced Go source src/app/orphan.go (16.918446ms)
+✖ S02 unreferenced Go source src/app/orphan_test.go (6.339734ms)
+✖ S03 unreferenced Go source src/hidden/hidden.go (4.116177ms)
+✖ S04 unreferenced Go source src/app/orphan_windows.go (3.425597ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.439916
+
+✖ failing tests:
+
+test at ../p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:17:3
+✖ S01 unreferenced Go source src/app/orphan.go (16.918446ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (SCHEMA).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-platform-freeze.m7ywEQsv/p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:22:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:17:3
+✖ S02 unreferenced Go source src/app/orphan_test.go (6.339734ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (SCHEMA).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-platform-freeze.m7ywEQsv/p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:22:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:17:3
+✖ S03 unreferenced Go source src/hidden/hidden.go (4.116177ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (SCHEMA).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-platform-freeze.m7ywEQsv/p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:22:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:17:3
+✖ S04 unreferenced Go source src/app/orphan_windows.go (3.425597ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (SCHEMA).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-platform-freeze.m7ywEQsv/p1-negative.Z0su3PwN/runner/contract/tests/g1-source-coverage.test.mjs:22:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

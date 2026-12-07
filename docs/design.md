@@ -1,6 +1,6 @@
 # ForgeLab 目标架构
 
-当前目标设计，非已完成实现。执行语义只由 [统一 Runner Contract](../runner/contract/contract.md) 定义；实施顺序见 [唯一开发计划](../DEVELOPMENT_PLAN.md)。历史架构描述可在 [固定基线](https://github.com/bruceblink/forgelab/blob/935483de34016424a6efdf7d4073358550ab4c15/docs/design.md) 查阅。
+当前目标设计，非已完成实现。执行语义只由 [统一 Runner Contract](../runner/contract/contract.md) 定义；实施顺序见 [唯一开发计划](../DEVELOPMENT_PLAN.md)。基础环境身份见 [环境锁](../runner/platform-environment.lock.json)；一次性 G6 验收后冻结共享核心，普通开发只扩展实验。历史架构描述可在 [固定基线](https://github.com/bruceblink/forgelab/blob/935483de34016424a6efdf7d4073358550ab4c15/docs/design.md) 查阅。
 
 ```mermaid
 flowchart TD
@@ -38,4 +38,4 @@ flowchart TD
 
 Local-first、Unkernel-only、Go 1.27.4、linux/arm64、单 vCPU、CGO_ENABLED=0；固定预算以契约为准。禁止旧固定二进制、单文件或兼容执行分支作为目标实现。诊断/原生参考不属于用户后端，不可作为 v2 成功判定。WebAssembly/Worker 隔离不等于已认证多租户沙箱，客户端证据不是服务端可信证明。tmpfs 内恢复不等于物理持久性。公开分发前核验实际 release 的许可及对应源码、真实 Access/鉴权、静态资源和缓存；不绕过既有门禁。
 
-当前实现仍是历史执行路径，目标架构待 G1–G6 验收。未经授权不发布。
+当前实现仍是历史执行路径，目标架构待 G0–G6 验收。环境锁不是核心验收。G6 后新增实验只提供数据、源码和验收证据，不扩展共享架构。仅必要的安全/正确性维护使用独立流程；未经授权不发布。

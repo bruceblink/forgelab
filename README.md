@@ -23,11 +23,13 @@ flowchart LR
 
 详细边界、运行时序列和发布流程见 [架构设计](docs/design.md)。Runner 的输入、事件、终态和结果字段见 [统一 Runner Contract](runner/contract/contract.md)。
 
-## 当前状态
+## 当前状态与冻结边界
 
-2026-12-07：唯一活动开发路线见 [线性开发计划](DEVELOPMENT_PLAN.md)。当前唯一优先目标为统一 Runner v2（完整 Go module），不并行扩展研究实验。设计基线为 [统一 Runner Contract](runner/contract/contract.md)；现有代码仍有旧请求、固定检查和编译配方，历史 CI 不能替代新版验收。
+唯一活动路线见 [线性开发计划](DEVELOPMENT_PLAN.md)：先一次性完成 G0–G6 平台闭环与冻结，之后只增加或扩展实验。基础版本与预算见 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md)。不再维护平台功能扩张路线。
 
-已核对基线主线 `935483de34016424a6efdf7d4073358550ab4c15`，PR #12、#25、#34 均已合并；核查时开放 PR 0。PR #33 SQLite Guest admission 与 PR #34 DBR-01 是研究诊断，不是正式注册。G0 的责任交接、G1 生产校验、G2–G6 均未闭合。生产部署版本本轮未核验。源码分发和许可证门禁仍有效，不扩大公开分发。
+2026-12-07 核对参考主线 `d93b0d4cd7419fa01da32609280489ad970e37a5`，PR #35、#36 已合并；现有 CI 通过但活动运行时仍是旧路径。G1 候选的 [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 由冻结变更补充修复及回归；实际合并状态以 PR 为准。环境版本锁定不代表统一 Runner v2 已完成。G0 责任交接、G1 剩余生产校验、G2–G6 仍待闭环。
+
+SQLite 和 TCP/QUIC 研究原型及历史证据保留，不在平台冻结前扩展；未注册的原型不得冒充正式实验。现有源码分发、许可证、离线及真实权限门禁继续有效，不扩大公开分发。
 
 ## 专业工程工作台方向
 
@@ -43,7 +45,7 @@ flowchart LR
 
 ## 本地开发
 
-要求 Linux 构建环境、Go `1.27.4`、Node `24`、`curl`、`sha256sum`，以及能够下载固定摘要的 Unkernel 发布包。
+要求可信 Linux 构建主机、Go `1.27.4`、Node `24.22.3`、pnpm `12.24.0`、Python 3、`curl`、`sha256sum`。用户执行仍是 Unkernel，不是构建主机。构建前执行 `python3 scripts/check-platform-environment.py`，完整冻结版本与复跑方式见冻结说明。
 
 ```sh
 bash scripts/build-browser-assets.sh

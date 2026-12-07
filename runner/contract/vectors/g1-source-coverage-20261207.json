@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "expected": "SCHEMA",
+      "file": {
+        "bytes": 27,
+        "path": "src/app/orphan.go",
+        "role": "source",
+        "sha256": "6695c90c763dcae454486fd2115a578ca87d69dbfd464ddc71add0b8956aa03c"
+      },
+      "id": "S01",
+      "rebound_manifest_sha256": "162790b355cea05ac41ac111ab9e07d96d11372714ebb41181ad99e81718981f"
+    },
+    {
+      "expected": "SCHEMA",
+      "file": {
+        "bytes": 29,
+        "path": "src/app/orphan_test.go",
+        "role": "source",
+        "sha256": "faaf173c169f47f882a5524e38ac07423aea483fa603c40fdb4d07dc71e76d2c"
+      },
+      "id": "S02",
+      "rebound_manifest_sha256": "5a51ef2856845ef36460dc97e79c41efc5c55386f4878618fb2dbbaae61e5587"
+    },
+    {
+      "expected": "SCHEMA",
+      "file": {
+        "bytes": 15,
+        "path": "src/hidden/hidden.go",
+        "role": "source",
+        "sha256": "07d1cb8adeda3139c28bd38ff71bdc891230d0441684da1f2dcc11cf66359c7b"
+      },
+      "id": "S03",
+      "rebound_manifest_sha256": "1bee2cffc7e3c1fc36001ac3ee96fe7d5e3a799f04b94b2195c21e25516d27c5"
+    },
+    {
+      "expected": "SCHEMA",
+      "file": {
+        "bytes": 38,
+        "path": "src/app/orphan_windows.go",
+        "role": "source",
+        "sha256": "9fa23e173d291334dcb2cc024ad5e50d11394ca7b1c955f48658d21e20e7a15c"
+      },
+      "id": "S04",
+      "rebound_manifest_sha256": "dbfa3070d27add25d5508bbd968b237b038083007e1f300ec9ae53d33cbbe675"
+    }
+  ],
+  "format": "G1-source-coverage-review-20261207",
+  "provenance": "Independent Python projection of the fixed candidate; structural mutations only, not executable artifacts. Historical vectors unchanged."
+}
