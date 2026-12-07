@@ -35,3 +35,32 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm run build
+  contract-reference:
+    # Development-only corpus replay, not a production Runner or Guest gate.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Replay fixed canonical and raw parser vectors
+        working-directory: runner/contract/vectors/g1-reference-20261207
+        env:
+          GOTOOLCHAIN: local
+          GOWORK: "off"
+          GOPROXY: "off"
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          cmp canonical-vectors.json ../canonical-vectors.json
+          python3 reference.py
+          node reference.mjs
+          go run reference.go

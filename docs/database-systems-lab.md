@@ -84,4 +84,4 @@ DBL-1 是平台统一完整 Go Module Builder 的首批真实验证场景，而�
 
 ## 下一步
 
-先完成统一 Runner 的 G1 schema/完整向量及 DBL-0 证据门禁，然后实现 P2 的统一 Module Builder 和 DBL-1 固定适配。Stage 01 与 Stage 05 尚未注册、尚未执行真实 Unkernel Guest。dot 按 [统一契约](../runner/contract/contract.md) 单一研发责任推进，不另建 DBL Runner。
+开发顺序统一引用 [线性开发计划](../DEVELOPMENT_PLAN.md)。当前先关闭 G0/G1，再完成 G2（DBL-0 与 errgroup provenance），随后 G3/G4，最后 G5/G6 的 Stage 01/05 真实 Guest 试点与原子替换。原兼容式 PR #25 实际已合并，不构成新版实现或验收。DBL-2/3/4 后置。冻结源码、来源及业务验收条件保持不变；不另建 DBL Runner，不启动独立 go-sqldb 实施路线。

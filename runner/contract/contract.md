@@ -8,6 +8,8 @@
 
 ## 0. 证据、决议与待核验项
 
+2026-12-07 状态更正（不改变协议语义）：[PR #25](https://github.com/bruceblink/forgelab/pull/25) 实际已合并（`8df830b0c807cc9f6125d52142f9c91d5abda458`），旧兼容式实现不构成本契约验收，必须按 G4/G6 替换。下方关于开放 PR #25 的描述是 2026-12-03 历史观察。当前阶段状态与执行顺序以 [线性开发计划](../../DEVELOPMENT_PLAN.md) 为准。
+
 直接审查的固定快照：
 
 - [ForgeLab PR #24](https://github.com/bruceblink/forgelab/pull/24)

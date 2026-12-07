@@ -1,0 +1,212 @@
+{
+  "format": "FL-CJSON-1-fixed-codec-and-raw-parser-vectors",
+  "notice": "Canonical codec cases are not complete manifests. Raw parser expected errors apply before manifest schema binding. Full fixture suite remains a G1 gate.",
+  "canonical_codec": [
+    {
+      "id": "C01",
+      "layer": "canonical_codec_only_not_manifest_schema",
+      "raw_json": " { } ",
+      "expected_canonical_utf8": "{}",
+      "expected_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "C02",
+      "layer": "canonical_codec_only_not_manifest_schema",
+      "raw_json": " { \"b\" : 2 , \"a\" : 1 } ",
+      "expected_canonical_utf8": "{\"a\":1,\"b\":2}",
+      "expected_sha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777"
+    },
+    {
+      "id": "C03",
+      "layer": "canonical_codec_only_not_manifest_schema",
+      "raw_json": "{\"z\":\"\\u003c\\u003e\\u0026\\/\\\\\\\"\",\"a\":true}",
+      "expected_canonical_utf8": "{\"a\":true,\"z\":\"<>&/\\\\\\\"\"}",
+      "expected_sha256": "112d831ee86bc4c97a2194645fd444914df9c633f16de29e20c83e41fa514c0b"
+    },
+    {
+      "id": "C04",
+      "layer": "canonical_codec_only_not_manifest_schema",
+      "raw_json": "{\"n\":9007199254740991,\"zero\":0,\"b\":false}",
+      "expected_canonical_utf8": "{\"b\":false,\"n\":9007199254740991,\"zero\":0}",
+      "expected_sha256": "ece4831e1a725c4e9b0a15ea33b02ebddc09fbdcc87feb04b28ddf41dddc4d66"
+    }
+  ],
+  "negative_manifests": [
+    {
+      "id": "N01",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":1,\"schema_version\":1}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "DUPLICATE_KEY"
+      }
+    },
+    {
+      "id": "N02",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":1,\"schema_versio\\u006e\":1}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "DUPLICATE_KEY"
+      }
+    },
+    {
+      "id": "N03",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"source\":{\"commit\":\"a\",\"commit\":\"b\"}}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "DUPLICATE_KEY"
+      }
+    },
+    {
+      "id": "N04",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":1} {}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "JSON_SYNTAX"
+      }
+    },
+    {
+      "id": "N05",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":1,}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "JSON_SYNTAX"
+      }
+    },
+    {
+      "id": "N06",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":1e0}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "N07",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":1.0}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "N08",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":-0}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "N09",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":9007199254740992}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "N10",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":-1}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "N13",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"module_path\":\"\\ud800\"}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "SCHEMA"
+      }
+    },
+    {
+      "id": "N14",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"module_path\":\"\\u00e9\"}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "SCHEMA"
+      }
+    },
+    {
+      "id": "N15",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "{\"schema_version\":null}",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "SCHEMA"
+      }
+    },
+    {
+      "id": "N16",
+      "layer": "strict_raw_manifest_parser",
+      "raw_json": "[]",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "SCHEMA"
+      }
+    },
+    {
+      "id": "N11",
+      "layer": "strict_raw_manifest_parser",
+      "raw_hex": "efbbbf7b7d",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "MANIFEST_ENCODING"
+      }
+    },
+    {
+      "id": "N12",
+      "layer": "strict_raw_manifest_parser",
+      "raw_hex": "7b2278223a22ff227d",
+      "expected": {
+        "state": "failed",
+        "reason": "manifest_error",
+        "failure_phase": "manifest",
+        "error_code": "MANIFEST_ENCODING"
+      }
+    }
+  ]
+}
