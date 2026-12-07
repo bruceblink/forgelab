@@ -1,0 +1,46 @@
+{
+  "checks": [
+    "example.invalid/forgelabfixture/app::TestExternal",
+    "example.invalid/forgelabfixture/app::TestValue",
+    "example.invalid/forgelabfixture/lib::TestValue"
+  ],
+  "editable_files": [
+    "src/app/app.go",
+    "src/app/extra.go"
+  ],
+  "experiment": "synthetic-g1-review",
+  "limits": {
+    "cpus": 1,
+    "expanded_bytes": 65536,
+    "memory_mib": 768,
+    "output_bytes": 65536,
+    "timeout_ms": 60000
+  },
+  "manifest_sha256": "006997a763a194edf62395255c3a7007328a65f4d6462d702da82ec65393979c",
+  "module_path": "example.invalid/forgelabfixture",
+  "packages": [
+    "example.invalid/forgelabfixture/app",
+    "example.invalid/forgelabfixture/lib"
+  ],
+  "revision": "candidate-20261207",
+  "source": {
+    "commit": "1111111111111111111111111111111111111111",
+    "provenance_file": "provenance/source.json",
+    "repository": "synthetic/forgelab-review",
+    "stage_tag": "",
+    "tree": "2222222222222222222222222222222222222222"
+  },
+  "targets": [
+    "example.invalid/forgelabfixture/app",
+    "example.invalid/forgelabfixture/lib"
+  ],
+  "units": [
+    "itest:example.invalid/forgelabfixture/app",
+    "itest:example.invalid/forgelabfixture/lib",
+    "main:example.invalid/forgelabfixture/app",
+    "main:example.invalid/forgelabfixture/lib",
+    "pkg:example.invalid/forgelabfixture/app",
+    "pkg:example.invalid/forgelabfixture/lib",
+    "xtest:example.invalid/forgelabfixture/app"
+  ]
+}

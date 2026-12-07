@@ -1,0 +1,8 @@
+{
+  "provider": "pkg:example.invalid/forgelabfixture/app",
+  "recipe": {
+    "bytes": 188,
+    "sha256": "c7fab9e887f61f1d44ece7cb9456c0fea1a50ec14537f56774999e593fe1c3a5"
+  },
+  "unit": "xtest:example.invalid/forgelabfixture/app"
+}

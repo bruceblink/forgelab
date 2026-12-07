@@ -1,0 +1,499 @@
+{
+  "archives": [
+    {
+      "file": "deps/example.invalid/dependency/x.a",
+      "import_path": "example.invalid/dependency/x",
+      "imports": [
+        "runtime"
+      ],
+      "kind": "module",
+      "module_path": "example.invalid/dependency",
+      "version": "v1.2.3"
+    },
+    {
+      "file": "deps/internal/abi.a",
+      "import_path": "internal/abi",
+      "imports": [
+        "unsafe"
+      ],
+      "kind": "std",
+      "module_path": "std",
+      "version": "go1.27.4"
+    },
+    {
+      "file": "deps/runtime.a",
+      "import_path": "runtime",
+      "imports": [
+        "internal/abi"
+      ],
+      "kind": "std",
+      "module_path": "std",
+      "version": "go1.27.4"
+    },
+    {
+      "file": "deps/testing.a",
+      "import_path": "testing",
+      "imports": [
+        "runtime"
+      ],
+      "kind": "std",
+      "module_path": "std",
+      "version": "go1.27.4"
+    },
+    {
+      "file": "deps/testing/internal/testdeps.a",
+      "import_path": "testing/internal/testdeps",
+      "imports": [
+        "testing"
+      ],
+      "kind": "std",
+      "module_path": "std",
+      "version": "go1.27.4"
+    }
+  ],
+  "artifact": {
+    "bytes": 1196,
+    "chunks": [
+      {
+        "bytes": 598,
+        "index": 0,
+        "sha256": "4603c366c0821f794abcd8f0cbf945123321f9c54e67063babbddbb7fdb963c4"
+      },
+      {
+        "bytes": 598,
+        "index": 1,
+        "sha256": "d9d495e05be5c90c5ebea306b8a29e43b320cd9a44c83b3e9d8070672798cd03"
+      }
+    ],
+    "sha256": "b87ace18d8e45242e0e4b5fc31dc534107c88056de3a783e03bc7e671ed8da5b"
+  },
+  "canonicalization": "FL-CJSON-1",
+  "compile_units": [
+    {
+      "compiler_path": "example.invalid/forgelabfixture/app",
+      "files": [
+        "src/app/app.go",
+        "src/app/app_test.go",
+        "src/app/extra.go"
+      ],
+      "id": "itest:example.invalid/forgelabfixture/app",
+      "importcfg": "recipe/3.cfg",
+      "imports": [
+        {
+          "import_path": "example.invalid/dependency/x",
+          "provider": "archive",
+          "target": "example.invalid/dependency/x"
+        },
+        {
+          "import_path": "example.invalid/forgelabfixture/lib",
+          "provider": "unit",
+          "target": "pkg:example.invalid/forgelabfixture/lib"
+        },
+        {
+          "import_path": "testing",
+          "provider": "archive",
+          "target": "testing"
+        }
+      ],
+      "kind": "internal_test",
+      "package": "example.invalid/forgelabfixture/app"
+    },
+    {
+      "compiler_path": "example.invalid/forgelabfixture/lib",
+      "files": [
+        "src/lib/lib.go",
+        "src/lib/lib_test.go"
+      ],
+      "id": "itest:example.invalid/forgelabfixture/lib",
+      "importcfg": "recipe/1.cfg",
+      "imports": [
+        {
+          "import_path": "testing",
+          "provider": "archive",
+          "target": "testing"
+        }
+      ],
+      "kind": "internal_test",
+      "package": "example.invalid/forgelabfixture/lib"
+    },
+    {
+      "compiler_path": "main",
+      "files": [
+        "recipe/app-testmain.go"
+      ],
+      "id": "main:example.invalid/forgelabfixture/app",
+      "importcfg": "recipe/6.cfg",
+      "imports": [
+        {
+          "import_path": "example.invalid/forgelabfixture/app",
+          "provider": "unit",
+          "target": "itest:example.invalid/forgelabfixture/app"
+        },
+        {
+          "import_path": "example.invalid/forgelabfixture/app_test",
+          "provider": "unit",
+          "target": "xtest:example.invalid/forgelabfixture/app"
+        },
+        {
+          "import_path": "testing",
+          "provider": "archive",
+          "target": "testing"
+        },
+        {
+          "import_path": "testing/internal/testdeps",
+          "provider": "archive",
+          "target": "testing/internal/testdeps"
+        }
+      ],
+      "kind": "testmain",
+      "package": "example.invalid/forgelabfixture/app"
+    },
+    {
+      "compiler_path": "main",
+      "files": [
+        "recipe/lib-testmain.go"
+      ],
+      "id": "main:example.invalid/forgelabfixture/lib",
+      "importcfg": "recipe/5.cfg",
+      "imports": [
+        {
+          "import_path": "example.invalid/forgelabfixture/lib",
+          "provider": "unit",
+          "target": "itest:example.invalid/forgelabfixture/lib"
+        },
+        {
+          "import_path": "testing",
+          "provider": "archive",
+          "target": "testing"
+        },
+        {
+          "import_path": "testing/internal/testdeps",
+          "provider": "archive",
+          "target": "testing/internal/testdeps"
+        }
+      ],
+      "kind": "testmain",
+      "package": "example.invalid/forgelabfixture/lib"
+    },
+    {
+      "compiler_path": "example.invalid/forgelabfixture/app",
+      "files": [
+        "src/app/app.go",
+        "src/app/extra.go"
+      ],
+      "id": "pkg:example.invalid/forgelabfixture/app",
+      "importcfg": "recipe/2.cfg",
+      "imports": [
+        {
+          "import_path": "example.invalid/dependency/x",
+          "provider": "archive",
+          "target": "example.invalid/dependency/x"
+        },
+        {
+          "import_path": "example.invalid/forgelabfixture/lib",
+          "provider": "unit",
+          "target": "pkg:example.invalid/forgelabfixture/lib"
+        }
+      ],
+      "kind": "package",
+      "package": "example.invalid/forgelabfixture/app"
+    },
+    {
+      "compiler_path": "example.invalid/forgelabfixture/lib",
+      "files": [
+        "src/lib/lib.go"
+      ],
+      "id": "pkg:example.invalid/forgelabfixture/lib",
+      "importcfg": "recipe/0.cfg",
+      "imports": [],
+      "kind": "package",
+      "package": "example.invalid/forgelabfixture/lib"
+    },
+    {
+      "compiler_path": "example.invalid/forgelabfixture/app_test",
+      "files": [
+        "src/app/external_test.go"
+      ],
+      "id": "xtest:example.invalid/forgelabfixture/app",
+      "importcfg": "recipe/4.cfg",
+      "imports": [
+        {
+          "import_path": "example.invalid/forgelabfixture/app",
+          "provider": "unit",
+          "target": "itest:example.invalid/forgelabfixture/app"
+        },
+        {
+          "import_path": "testing",
+          "provider": "archive",
+          "target": "testing"
+        }
+      ],
+      "kind": "external_test",
+      "package": "example.invalid/forgelabfixture/app"
+    }
+  ],
+  "editable_files": [
+    "src/app/app.go",
+    "src/app/extra.go"
+  ],
+  "experiment": "synthetic-g1-review",
+  "files": [
+    {
+      "bytes": 54,
+      "path": "deps/example.invalid/dependency/x.a",
+      "role": "archive",
+      "sha256": "0ed1f4ee86c4473dc1b4d70682cf89cadd8bbb7f1cc44df4151b3572c41df58b"
+    },
+    {
+      "bytes": 38,
+      "path": "deps/internal/abi.a",
+      "role": "archive",
+      "sha256": "06c2ce783b0f73379f95a361b0e222a19b51d26d05770a5c024c3a534c3886f4"
+    },
+    {
+      "bytes": 33,
+      "path": "deps/runtime.a",
+      "role": "archive",
+      "sha256": "40d95c99653c8404286cf7bc4e3691790ad9b180dc49dd2021a263a4e9a89dee"
+    },
+    {
+      "bytes": 33,
+      "path": "deps/testing.a",
+      "role": "archive",
+      "sha256": "c67e4af30d84aadf6468d633195284bbf8522f724ec09fe7014ded19fb227613"
+    },
+    {
+      "bytes": 51,
+      "path": "deps/testing/internal/testdeps.a",
+      "role": "archive",
+      "sha256": "3ea88c7e933b8ad6d87ad0d40f1442224924f370bc0ff8c64b7132a1d6d9fb11"
+    },
+    {
+      "bytes": 38,
+      "path": "provenance/dep.json",
+      "role": "provenance",
+      "sha256": "ac4ee6a2d625226b4f18a261ac3e4e1bff4367e03e077f046196e12540d5d69b"
+    },
+    {
+      "bytes": 38,
+      "path": "provenance/source.json",
+      "role": "provenance",
+      "sha256": "ac4ee6a2d625226b4f18a261ac3e4e1bff4367e03e077f046196e12540d5d69b"
+    },
+    {
+      "bytes": 0,
+      "path": "recipe/0.cfg",
+      "role": "recipe",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 55,
+      "path": "recipe/1.cfg",
+      "role": "recipe",
+      "sha256": "75594fb5bb80398113c38015b338900714fe75c59e50f9e03eff45dabb2f46cb"
+    },
+    {
+      "bytes": 230,
+      "path": "recipe/2.cfg",
+      "role": "recipe",
+      "sha256": "24b55e1d87390ffe6946350c5d4e3341ffe61d8a505bd8e8ecc97412749925db"
+    },
+    {
+      "bytes": 285,
+      "path": "recipe/3.cfg",
+      "role": "recipe",
+      "sha256": "f4706c6b0e32e0169cfddd7fb43bb6b7ed39323319616928d82f5756f938503c"
+    },
+    {
+      "bytes": 188,
+      "path": "recipe/4.cfg",
+      "role": "recipe",
+      "sha256": "a1bc5188cad50922945dd261e448be591f7e88a64dea4ff300d69d1c403bad8d"
+    },
+    {
+      "bytes": 279,
+      "path": "recipe/5.cfg",
+      "role": "recipe",
+      "sha256": "978862fae0edfb529ccbe0a87b24a4d4d5f6e7db2038d880bace9bdbfa511a4c"
+    },
+    {
+      "bytes": 417,
+      "path": "recipe/6.cfg",
+      "role": "recipe",
+      "sha256": "7a0439b6d6be7935baecd9ace550ea6f1626954022da97cf26e20f341da68124"
+    },
+    {
+      "bytes": 48,
+      "path": "recipe/app-testmain.go",
+      "role": "recipe",
+      "sha256": "7bf43ff7f2e878f5ce86fdeeb67ec17c8e295cc9bc8e7d7a120775a84836f5d7"
+    },
+    {
+      "bytes": 767,
+      "path": "recipe/app.linkcfg",
+      "role": "recipe",
+      "sha256": "4262c15a98e6889c964015cc9b2734f3dbdd02ab3c7e5397b0d4c79365eff3ec"
+    },
+    {
+      "bytes": 48,
+      "path": "recipe/lib-testmain.go",
+      "role": "recipe",
+      "sha256": "7bf43ff7f2e878f5ce86fdeeb67ec17c8e295cc9bc8e7d7a120775a84836f5d7"
+    },
+    {
+      "bytes": 399,
+      "path": "recipe/lib.linkcfg",
+      "role": "recipe",
+      "sha256": "1472ae7229dd64250ae9a492ac1529931d71953039cfba28ac573513e0a91c1f"
+    },
+    {
+      "bytes": 38,
+      "path": "src/app/app.go",
+      "role": "source",
+      "sha256": "45071c278e2d46e41e26a9a9b47be222c43b01ccaa860f780ec8a93c7cbd4bc3"
+    },
+    {
+      "bytes": 38,
+      "path": "src/app/app_test.go",
+      "role": "source",
+      "sha256": "5689772e3b029fd3a7650e88b661e61c556590794826dd063770eff8717234c4"
+    },
+    {
+      "bytes": 46,
+      "path": "src/app/external_test.go",
+      "role": "source",
+      "sha256": "65230dcd4d909188e084ac1f685a688895d0ec2a7a9eebff5edb788caef3f161"
+    },
+    {
+      "bytes": 12,
+      "path": "src/app/extra.go",
+      "role": "source",
+      "sha256": "75d99e22087438b67ab1768073505b6ad05fa235b57f02efe129400534b6053c"
+    },
+    {
+      "bytes": 9,
+      "path": "src/app/testdata/input.txt",
+      "role": "fixture",
+      "sha256": "d2900dc3b1c1477f9e04c961554edc38941cf451be82f757d447eaad622e5747"
+    },
+    {
+      "bytes": 50,
+      "path": "src/go.mod",
+      "role": "source",
+      "sha256": "b0ad70bf53000d645e40764097d9aa72aa383a83e1649d2ddd85c80e0d9f2ba2"
+    },
+    {
+      "bytes": 12,
+      "path": "src/lib/lib.go",
+      "role": "source",
+      "sha256": "6d5de2f89b37d300a3aea78915deab1ef26054b0edd6324ecfc6b168abd8a0ae"
+    },
+    {
+      "bytes": 38,
+      "path": "src/lib/lib_test.go",
+      "role": "source",
+      "sha256": "1135a8c25f1aa8792da891521334563412044156cac00b0466a372e6f3551248"
+    },
+    {
+      "bytes": 34,
+      "path": "tool/compile",
+      "role": "tool",
+      "sha256": "0f06eabb36a293813e7afa51a235868e0518422e900e6399ad1d364f2c90ac30"
+    },
+    {
+      "bytes": 32,
+      "path": "tool/link",
+      "role": "tool",
+      "sha256": "674a77fe8a6de2b9706f6e2f5543e93c4f77204f883dddaf23b9da073cbf7095"
+    }
+  ],
+  "limits": {
+    "cpus": 1,
+    "expanded_bytes": 65536,
+    "memory_mib": 768,
+    "output_bytes": 65536,
+    "timeout_ms": 60000
+  },
+  "module_path": "example.invalid/forgelabfixture",
+  "modules": [
+    {
+      "go_mod_sha256": "9858a47b03cc59c878a06c38c0f48c63ed6cf708919764be93244215f6b56f11",
+      "module_path": "example.invalid/dependency",
+      "provenance_file": "provenance/dep.json",
+      "source_sha256": "9cdad94cd21b9f9a7e41cef7ec5f77c0c907a4869605de4b36949177639440ab",
+      "version": "v1.2.3"
+    }
+  ],
+  "packages": [
+    {
+      "dir": "src/app",
+      "go_files": [
+        "src/app/app.go",
+        "src/app/extra.go"
+      ],
+      "import_path": "example.invalid/forgelabfixture/app",
+      "name": "app",
+      "test_files": [
+        "src/app/app_test.go"
+      ],
+      "xtest_files": [
+        "src/app/external_test.go"
+      ]
+    },
+    {
+      "dir": "src/lib",
+      "go_files": [
+        "src/lib/lib.go"
+      ],
+      "import_path": "example.invalid/forgelabfixture/lib",
+      "name": "lib",
+      "test_files": [
+        "src/lib/lib_test.go"
+      ],
+      "xtest_files": []
+    }
+  ],
+  "revision": "candidate-20261207",
+  "schema_version": 2,
+  "source": {
+    "commit": "1111111111111111111111111111111111111111",
+    "provenance_file": "provenance/source.json",
+    "repository": "synthetic/forgelab-review",
+    "stage_tag": "",
+    "tree": "2222222222222222222222222222222222222222"
+  },
+  "test_targets": [
+    {
+      "checks": [
+        "TestExternal",
+        "TestValue"
+      ],
+      "linkcfg": "recipe/app.linkcfg",
+      "main_unit": "main:example.invalid/forgelabfixture/app",
+      "package": "example.invalid/forgelabfixture/app"
+    },
+    {
+      "checks": [
+        "TestValue"
+      ],
+      "linkcfg": "recipe/lib.linkcfg",
+      "main_unit": "main:example.invalid/forgelabfixture/lib",
+      "package": "example.invalid/forgelabfixture/lib"
+    }
+  ],
+  "toolchain": {
+    "cgo_enabled": false,
+    "compiler_file": "tool/compile",
+    "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+    "goarm64": "v8.0",
+    "language": "go1.27",
+    "linker_file": "tool/link",
+    "target": "linux/arm64",
+    "version": "go1.27.4"
+  },
+  "unkernel": {
+    "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+    "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+    "release": "v0.3.0-261129-61519ce"
+  }
+}

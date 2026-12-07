@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ForgeLab Manifest v2 — structural contract",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "editable_files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "canonicalization": {
+      "const": "FL-CJSON-1"
+    },
+    "experiment": {
+      "type": "string",
+      "pattern": "^[\\x20-\\x7e]*$",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[\\x20-\\x7e]*$",
+      "minLength": 1
+    },
+    "module_path": {
+      "type": "string",
+      "pattern": "^[\\x20-\\x7e]*$",
+      "minLength": 1
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "toolchain": {
+      "$ref": "#/$defs/toolchain"
+    },
+    "unkernel": {
+      "$ref": "#/$defs/unkernel"
+    },
+    "artifact": {
+      "$ref": "#/$defs/artifact"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/module"
+      },
+      "minItems": 0,
+      "maxItems": 4096
+    },
+    "archives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/archive"
+      },
+      "minItems": 0,
+      "maxItems": 4096
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/package"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "compile_units": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/compile_unit"
+      },
+      "minItems": 1,
+      "maxItems": 1024
+    },
+    "test_targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/test_target"
+      },
+      "minItems": 0,
+      "maxItems": 256
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
+    }
+  },
+  "required": [
+    "schema_version",
+    "editable_files",
+    "canonicalization",
+    "experiment",
+    "revision",
+    "module_path",
+    "source",
+    "toolchain",
+    "unkernel",
+    "artifact",
+    "files",
+    "modules",
+    "archives",
+    "packages",
+    "compile_units",
+    "test_targets",
+    "limits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "git_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[\\x20-\\x7e]*$",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "identity": {
+      "type": "string",
+      "pattern": "^[\\x20-\\x7e]*$",
+      "minLength": 1
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_./:-]+$",
+      "minLength": 1
+    },
+    "test_name": {
+      "type": "string",
+      "pattern": "^Test[A-Za-z0-9_]+$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "stage_tag": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "provenance_file": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "repository",
+        "stage_tag",
+        "commit",
+        "tree",
+        "provenance_file"
+      ],
+      "additionalProperties": false
+    },
+    "toolchain": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "go1.27.4"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^go1\\.(0|[1-9][0-9]*)$"
+        },
+        "target": {
+          "const": "linux/arm64"
+        },
+        "goarm64": {
+          "const": "v8.0"
+        },
+        "cgo_enabled": {
+          "const": false
+        },
+        "distribution_sha256": {
+          "const": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+        },
+        "compiler_file": {
+          "$ref": "#/$defs/path"
+        },
+        "linker_file": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "version",
+        "language",
+        "target",
+        "goarm64",
+        "cgo_enabled",
+        "distribution_sha256",
+        "compiler_file",
+        "linker_file"
+      ],
+      "additionalProperties": false
+    },
+    "unkernel": {
+      "type": "object",
+      "properties": {
+        "release": {
+          "const": "v0.3.0-261129-61519ce"
+        },
+        "kernel_sha256": {
+          "const": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9"
+        },
+        "distribution_sha256": {
+          "const": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c"
+        }
+      },
+      "required": [
+        "release",
+        "kernel_sha256",
+        "distribution_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100663296
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "chunks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8388608
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "index",
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "bytes",
+        "sha256",
+        "chunks"
+      ],
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 33554432
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "role": {
+          "enum": [
+            "source",
+            "fixture",
+            "tool",
+            "archive",
+            "recipe",
+            "provenance"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "module": {
+      "type": "object",
+      "properties": {
+        "module_path": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "go_mod_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provenance_file": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "module_path",
+        "version",
+        "go_mod_sha256",
+        "source_sha256",
+        "provenance_file"
+      ],
+      "additionalProperties": false
+    },
+    "archive": {
+      "type": "object",
+      "properties": {
+        "import_path": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "std",
+            "module"
+          ]
+        },
+        "module_path": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\x20-\\x7e]*$",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "import_path",
+        "kind",
+        "module_path",
+        "version",
+        "file",
+        "imports"
+      ],
+      "additionalProperties": false
+    },
+    "package": {
+      "type": "object",
+      "properties": {
+        "import_path": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "dir": {
+          "$ref": "#/$defs/path"
+        },
+        "go_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "test_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        },
+        "xtest_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "import_path",
+        "name",
+        "dir",
+        "go_files",
+        "test_files",
+        "xtest_files"
+      ],
+      "additionalProperties": false
+    },
+    "compile_unit": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/unit_id"
+        },
+        "kind": {
+          "enum": [
+            "package",
+            "internal_test",
+            "external_test",
+            "testmain"
+          ]
+        },
+        "package": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "compiler_path": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "import_path": {
+                "type": "string",
+                "pattern": "^[\\x20-\\x7e]*$",
+                "minLength": 1
+              },
+              "provider": {
+                "enum": [
+                  "unit",
+                  "archive",
+                  "builtin"
+                ]
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[\\x20-\\x7e]*$",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "import_path",
+              "provider",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        },
+        "importcfg": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "package",
+        "compiler_path",
+        "files",
+        "imports",
+        "importcfg"
+      ],
+      "additionalProperties": false
+    },
+    "test_target": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]*$",
+          "minLength": 1
+        },
+        "main_unit": {
+          "$ref": "#/$defs/unit_id"
+        },
+        "linkcfg": {
+          "$ref": "#/$defs/path"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/test_name"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        }
+      },
+      "required": [
+        "package",
+        "main_unit",
+        "linkcfg",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "memory_mib": {
+          "const": 768
+        },
+        "cpus": {
+          "const": 1
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 120000
+        },
+        "output_bytes": {
+          "const": 65536
+        },
+        "expanded_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435456
+        }
+      },
+      "required": [
+        "memory_mib",
+        "cpus",
+        "timeout_ms",
+        "output_bytes",
+        "expanded_bytes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

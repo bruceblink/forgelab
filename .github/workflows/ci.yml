@@ -64,3 +64,17 @@ jobs:
           python3 reference.py
           node reference.mjs
           go run reference.go
+      - name: Check G1 candidate fixed corpus and contract component
+        working-directory: runner/contract
+        run: |
+          set -euo pipefail
+          sha256sum -c vectors/g1-candidate-20261207/SHA256SUMS
+          node --test tests/g1.test.mjs
+      - name: Independent schema and synthetic fixture review
+        working-directory: runner/contract
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/forgelab-g1-review"
+          "$RUNNER_TEMP/forgelab-g1-review/bin/python" -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/requirements-g1.txt
+          "$RUNNER_TEMP/forgelab-g1-review/bin/python" -m pip check
+          "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-review-fixture.py

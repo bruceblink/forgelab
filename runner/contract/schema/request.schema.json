@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ForgeLab request v2 — structural contract",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": 2
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "experiment": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 120000
+    },
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 64
+    }
+  },
+  "required": [
+    "contract_version",
+    "run_id",
+    "experiment",
+    "revision",
+    "timeout_ms",
+    "edits"
+  ],
+  "additionalProperties": false,
+  "$defs": {}
+}
