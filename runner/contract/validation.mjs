@@ -114,6 +114,7 @@ export function canonical(v){
 }
 const bytes=v=>encoder.encode(v);
 const candidates=new WeakMap();
+const boundCandidates=new WeakSet();
 function deepFreeze(x){
   if(x&&typeof x==="object"){for(const v of Object.values(x))deepFreeze(v);Object.freeze(x)}
   return x;
@@ -272,6 +273,7 @@ export async function verifyBinding(raw,binding){
   for(const [k,want] of [["units",sorted([...indexes.units.keys()])],["packages",sorted([...indexes.packages.keys()])],["targets",sorted([...indexes.targets.keys()])],["checks",sorted(c.manifest.test_targets.flatMap(t=>t.checks.map(n=>t.package+"::"+n)))]]){
     assert(equal(binding[k],want),"BINDING_MISMATCH",k);
   }
+  boundCandidates.add(c);
   return c;
 }
 async function providerPath(a){
@@ -335,4 +337,187 @@ export function validateEventShape(event){
   } else {const mapping=errorMap.terminal[r.error_code];assert(mapping&&mapping.state===event.state&&mapping.reason===r.reason&&mapping.failure_phase===r.failure_phase,"RESULT_INVALID");assert(!Object.hasOwn(r,"cause_reason")||r.reason==="cleanup_error","RESULT_INVALID")}
   // Shape and local consistency only. G4 must bind to observed raw target ranges,
   // registry, actual process exits, and the terminal latch; never accept this alone.
+}
+
+// Pure checks of host-provided observations; not an execution attestation.
+const invalid=(ok,detail)=>assert(ok,"RESULT_INVALID",detail);
+const exactKeys=(x,keys)=>object(x)&&sameSet(Object.keys(x),keys);
+const decodeOutput=b=>new TextDecoder("utf-8",{ignoreBOM:true}).decode(b);
+
+function registeredManifest(c,binding){
+  invalid(c&&boundCandidates.has(c),"manifest not registry-verified");
+  invalid(binding.manifest_sha256===c.manifestSha256,"registry manifest");
+  const m=c.manifest;
+  for(const k of ["experiment","revision","module_path","source","limits","editable_files"])
+    invalid(equal(binding[k],m[k]),"registry "+k);
+  const expected={units:m.compile_units.map(id),packages:m.packages.map(imp),targets:m.test_targets.map(pkg),
+    checks:sorted(m.test_targets.flatMap(t=>t.checks.map(n=>t.package+"::"+n)))};
+  for(const k of Object.keys(expected))invalid(equal(binding[k],expected[k]),"registry "+k);
+  return m;
+}
+function expectedChecks(binding){
+  invalid(Array.isArray(binding.checks)&&binding.checks.length<=512&&Array.isArray(binding.targets),"registry checks");
+  invalid(new Set(binding.checks).size===binding.checks.length&&equal(binding.checks,sorted(binding.checks)),"registry check set");
+  return binding.checks.map(name=>{
+    invalid(typeof name==="string","check identity");
+    const parts=name.split("::");
+    invalid(parts.length===2&&binding.targets.includes(parts[0])&&/^Test[A-Za-z0-9_]+$/.test(parts[1]),"check identity");
+    return {name,package:parts[0],test:parts[1]};
+  });
+}
+function registeredArrays(r,binding){
+  for(const [actual,want,key] of [[r.compile_units,binding.units,id],[r.test_binaries,binding.targets,pkg],[r.checks,binding.checks,x=>x.name]])
+    invalid(Array.isArray(want)&&equal(actual.map(key),want),"registry result set");
+  expectedChecks(binding);
+}
+
+// Input targets are the schema-validated target state records. Each supplied
+// range belongs to one observed started target. Invalid ranges are result
+// contradictions; no compile/log range can substitute for a test range.
+export function deriveTestEvidence(binding,targets,raw,ranges){
+  invalid(raw instanceof Uint8Array&&raw.byteLength<=65536,"raw output budget");
+  invalid(Array.isArray(targets)&&equal(targets.map(pkg),binding.targets),"target set");
+  const defs=expectedChecks(binding);
+  const observations=new Map(defs.map(c=>[c.name,[]]));
+  const byTarget=new Map(targets.map(t=>[t.package,t]));
+  invalid(Array.isArray(ranges)&&ranges.length<=targets.length,"ranges");
+  let previousEnd=0,previousPackage=null;
+  const seen=new Set(),unknown=new Set();
+  for(const range of ranges){
+    invalid(exactKeys(range,["package","start","end"]),"range fields");
+    const {package:p,start,end}=range;
+    const target=byTarget.get(p);
+    invalid(target&&target.test_state!=="not_run"&&!seen.has(p),"range target");
+    invalid(previousPackage===null||cmp(previousPackage,p)<0,"range order");
+    invalid(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&0<=start&&start<=end&&end<=raw.byteLength&&start>=previousEnd,"range bounds");
+    previousEnd=end;previousPackage=p;seen.add(p);
+    // Go emits newline-terminated top-level records. Never turn a partial
+    // trailing line into PASS, or trim subtest indentation.
+    const lines=decodeOutput(raw.subarray(start,end)).split("\n");
+    lines.pop();
+    for(let line of lines){
+      if(line.endsWith("\r"))line=line.slice(0,-1);
+      const match=/^--- (PASS|FAIL|SKIP): ([^ \t\r\n]+) \([^\r\n()]+\)$/.exec(line);
+      if(!match||match[2].includes("/"))continue;
+      const name=p+"::"+match[2],states=observations.get(name);
+      if(!states){unknown.add(name);continue}
+      states.push({PASS:"passed",FAIL:"failed",SKIP:"skipped"}[match[1]]);
+    }
+  }
+  for(const target of targets){
+    const confirmed=target.test_state==="passed"||target.test_state==="interrupted"||
+      (target.test_state==="failed"&&target.test_exit_code!==null);
+    // A failed null exit can be TEST_START (not started) or a lost result.
+    invalid(!confirmed||seen.has(target.package),"missing started target range");
+  }
+  const checks=defs.map(({name})=>{
+    const states=observations.get(name);
+    return {name,state:states.length===0?"not_run":states.length===1?states[0]:"invalid"};
+  });
+  return {checks,unknown:sorted(unknown),complete:checks.length>0&&unknown.size===0&&checks.every(c=>c.state==="passed")};
+}
+
+function verifyProcessOrder(r,candidate){
+  const compiled=r.compile_units.every(u=>u.state==="compiled");
+  const linked=r.test_binaries.every(t=>t.link_state==="linked");
+  if(r.test_binaries.some(t=>t.link_state!=="not_run"))invalid(compiled,"link before full compile");
+  if(r.test_binaries.some(t=>t.test_state!=="not_run"))invalid(linked,"test before full link");
+  function prefix(states,success,label){
+    let ended=false;
+    for(const state of states){
+      if(ended)invalid(state==="not_run",label+" after stop");
+      if(state!==success)ended=true;
+    }
+  }
+  if(candidate){
+    const byID=new Map(r.compile_units.map(u=>[u.id,u.state]));
+    prefix(candidate.order.map(id=>byID.get(id)),"compiled","compile order");
+  }
+  prefix(r.test_binaries.map(t=>t.link_state),"linked","link order");
+  prefix(r.test_binaries.map(t=>t.test_state),"passed","test order");
+  const observed=r.test_binaries.filter(t=>t.test_exit_code!==null);
+  invalid(r.exit_code===(observed.length?observed.at(-1).test_exit_code:null),"last observed test exit");
+}
+
+/**
+ * Validate a terminal public result against its fixed registered run and
+ * retained output. The caller supplies its trusted registry, admitted request,
+ * null or the immutable object returned by verifyBinding, actual raw bytes,
+ * ranges and truncation flag. Do not source these observations from an
+ * untrusted Worker's assertions alone. Actual artifact, process, workspace,
+ * cleanup and cancellation observations remain G4/G5 responsibilities.
+ */
+export async function validateRegisteredResult(event,request,binding,candidate,observation){
+  invalid(typeof event?.result?.output==="string"&&event.result.output.length<=65536,"public output bound");
+  validateEventShape(event);
+  const e=structuredClone(event),req=structuredClone(request),b=structuredClone(binding);
+  invalid(exactKeys(observation,["raw","ranges","truncated"])&&observation.raw instanceof Uint8Array&&
+    observation.raw.byteLength<=65536&&typeof observation.truncated==="boolean","observation");
+  const raw=Uint8Array.from(observation.raw),ranges=structuredClone(observation.ranges),truncated=observation.truncated;
+  validateEventShape(e);
+  invalid(["succeeded","failed","timeout","cancelled"].includes(e.state)&&Object.hasOwn(e,"result")&&!Object.hasOwn(e,"error"),"admitted terminal");
+  try{validateRequest(req,[b])}catch(err){if(err instanceof ContractError)fail("RESULT_INVALID","request binding");throw err}
+  for(const k of ["contract_version","run_id","experiment","revision"])invalid(e[k]===req[k],"event "+k);
+  const r=e.result;
+  registeredArrays(r,b);
+  const m=candidate===null?null:registeredManifest(candidate,b);
+  invalid(Object.hasOwn(r,"manifest_sha256")===Boolean(m),"manifest verification presence");
+  if(m){
+    const {provenance_file,...source}=m.source;
+    const {compiler_file,linker_file,...toolchain}=m.toolchain;
+    for(const [k,want] of [["manifest_sha256",candidate.manifestSha256],["module_path",m.module_path],["source",source],["toolchain",toolchain],["unkernel",m.unkernel]])
+      invalid(equal(r[k],want),"result "+k);
+    if(Object.hasOwn(r,"artifact_sha256"))invalid(r.artifact_sha256===m.artifact.sha256,"artifact digest");
+    if(Object.hasOwn(r,"base_module_sha256"))invalid(r.base_module_sha256===await moduleDigest(candidate),"base digest");
+    if(Object.hasOwn(r,"effective_module_sha256"))invalid(r.effective_module_sha256===await moduleDigest(candidate,req.edits),"effective digest");
+  }
+  const anyPhase=r.compile_units.some(u=>u.state!=="not_run")||r.test_binaries.some(t=>t.link_state!=="not_run"||t.test_state!=="not_run");
+  invalid(!r.toolchain_verified||Boolean(m)&&Object.hasOwn(r,"base_module_sha256"),"toolchain verification without verified inputs");
+  invalid(!anyPhase||Boolean(m)&&r.toolchain_verified&&Object.hasOwn(r,"effective_module_sha256"),"process before verified inputs");
+  verifyProcessOrder(r,candidate);
+  invalid(r.resource_measurements.output_bytes===raw.byteLength&&r.output===decodeOutput(raw)&&r.output_truncated===truncated,"retained output mismatch");
+  const evidence=deriveTestEvidence(b,r.test_binaries,raw,ranges);
+  invalid(equal(r.checks,evidence.checks),"check evidence mismatch");
+  const cleanup=r.cleanup,stopFailed=cleanup.guest_stop==="failed",workerFailed=cleanup.worker_terminate==="failed";
+  invalid(cleanup.worker_terminate!=="not_created"||cleanup.guest_stop==="not_started","cleanup without worker");
+  invalid(!(anyPhase||r.toolchain_verified)||cleanup.guest_stop!=="not_started","process or toolchain verification without Guest");
+  if(stopFailed||workerFailed){
+    invalid(r.reason==="cleanup_error"&&r.error_code===(workerFailed?"WORKER_TERMINATE":"GUEST_STOP")&&Object.hasOwn(r,"cause_reason")&&r.cause_reason!=="cleanup_error","cleanup override");
+  }else invalid(r.reason!=="cleanup_error"&&!Object.hasOwn(r,"cause_reason"),"unobserved cleanup failure");
+  const reason=r.reason==="cleanup_error"?r.cause_reason:r.reason;
+  // Hard-stage evidence cannot be relabelled as an earlier failure.
+  // The actual host latch (including cancel/deadline observation) is not here.
+  const failureCode=r.reason==="cleanup_error"?null:r.error_code;
+  const anyLink=r.test_binaries.some(t=>t.link_state!=="not_run");
+  const anyTest=r.test_binaries.some(t=>t.test_state!=="not_run");
+  if(["manifest_error","artifact_error","dependency_error"].includes(reason)||failureCode==="GUEST_START")
+    invalid(!anyPhase,"late evidence for pre-execution failure");
+  if(reason==="compile_error"){
+    invalid(!anyLink&&!anyTest,"compile failure after link/test");
+    if(["COMPILE_EXIT","COMPILE_START","COMPILE_ARTIFACT"].includes(failureCode))
+      invalid(r.compile_units.some(u=>u.state==="failed"),"missing failed compile unit");
+  }
+  if(reason==="link_error")invalid(!anyTest&&r.test_binaries.some(t=>t.link_state==="failed"),"missing failed link or test after link failure");
+  if(failureCode==="TEST_START")invalid(r.test_binaries.some(t=>t.test_state==="failed"&&t.test_exit_code===null),"missing failed test spawn");
+  if(["accepted","incomplete_acceptance","test_error","compile_error","link_error","start_error","dependency_error","artifact_error","manifest_error"].includes(reason)&&
+      cleanup.guest_stop!=="not_started"&&!stopFailed)
+    invalid(cleanup.guest_stop==="stopped","normal Guest completion not confirmed");
+
+  if(reason==="accepted"||reason==="incomplete_acceptance"){
+    invalid(r.exit_code===0&&r.toolchain_verified&&Object.hasOwn(r,"effective_module_sha256")&&
+      r.compile_units.length>0&&r.compile_units.every(u=>u.state==="compiled")&&
+      r.test_binaries.length>0&&r.test_binaries.every(t=>t.link_state==="linked"&&t.test_state==="passed"),"acceptance before successful hard stages");
+    if(reason==="accepted")invalid(evidence.complete&&!truncated,"incomplete success evidence");
+    else{
+      invalid(truncated||!evidence.complete,"incomplete reason without evidence failure");
+      if(r.reason!=="cleanup_error")invalid(r.error_code===(truncated?"OUTPUT_TRUNCATED":"CHECK_EVIDENCE"),"evidence failure priority");
+    }
+  }
+  if(reason==="test_error"){
+    invalid(r.exit_code!==null&&r.exit_code!==0&&r.test_binaries.some(t=>t.test_state==="failed"&&t.test_exit_code===r.exit_code),"missing observed test failure");
+    if(r.reason!=="cleanup_error")invalid(r.error_code===(r.exit_code===-1?"TEST_SIGNAL":"TEST_EXIT"),"test failure mapping");
+  }
+  // G4 still verifies real artifact/process/cleanup facts and latches a single
+  // terminal state. This data check alone cannot award successful execution.
+  return {checks:evidence.checks,unknown:evidence.unknown,complete:evidence.complete};
 }

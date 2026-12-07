@@ -15,9 +15,9 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 ## 2. 当前事实与冻结状态
 
-- 参考主线：`d93b0d4cd7419fa01da32609280489ad970e37a5`。PR #35 线性规划、PR #36 G1 候选已合并；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/47744702177) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47744702217) 已通过。核查时开放 PR 为 0。
-- PR #36 的 [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 是未关闭的源码覆盖缺陷。当前冻结变更包含候选校验器修复及固定回归向量；以本 PR 实际验收和合并状态为准。原始 176 项 G1 证据与旧摘要保持不变。
-- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`。锁定目标和实际已使用的工具链/内核/依赖版本；候选锁通过本地及 PR 门禁后才算进入主线冻结基线。
+- 本轮参考主线：`8107a6143798471612811ac968089ab47207b5ff`。PR #35、#36、#38 已合并；[合并后 CI](https://github.com/bruceblink/forgelab/actions/runs/47814294601) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47814294594) 已通过，核查时开放 PR 0。
+- [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
+- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
 - 平台核心尚未冻结：G0 单写入者交接未核实，G1 仍是候选验证组件，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
 - DBL-0 证据闭包未完成；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
@@ -38,6 +38,9 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 保留已有三份 Schema、FL-CJSON-1、严格解析、身份/依赖图/配方校验和错误映射。原始完整评审包不可恢复的部分，使用新身份的独立候选向量，经审查明确替代范围，不改写历史摘要。关闭 Issue #37 及剩余覆盖缺口；可信 Go 元数据尚未证明的未引用源码必须拒绝。完成生产校验组件的接口、完整固定向量与 CI，不另写执行协议。
 
 退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
+
+当前实施增量：在现有唯一校验组件内补齐注册结果的集合、请求/Manifest 身份、摘要、执行顺序、实际退出和原始测试字节范围的一致性检查。新增 14 个独立固定原始证据场景及 68 项回归，250/250 Node 测试通过，独立 Python 字节级复核通过。详见 [G1 结果证据复核](runner/contract/vectors/VALIDATION.md)；实际合并状态以对应 PR 为准。此函数仅检查可信宿主提供的观察数据，未接入活动 Runner，不授予执行验收。G1 剩余重点为实际制品外层/安全归档检查与固定负例、缺失历史评审包的明确替代范围审查、完整接口复核。Go 元数据与合法排除的来源核验按 G2/G3，实际生命周期与证据接线按 G4/G5；未完成 G1 不进入 G2。
+
 
 ### G2 — 固定首批实验来源与构建证据
 

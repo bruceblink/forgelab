@@ -46,3 +46,9 @@
 PR #36 已合并，但遗留 [P1 源码覆盖问题](https://github.com/bruceblink/forgelab/issues/37)。新增独立固定向量 `g1-source-coverage-20261207.json`，覆盖未引用普通源文件、测试文件、未列 package 和未证明的非活动源码。每个向量使用独立 Python 计算的重新绑定 Manifest 摘要；原始合成制品和既有向量不变。基线旧校验器对四项拒绝测试实际失败；修复后的候选校验器拒绝未引用的 `source` Go 文件，原 176 项与新增六项合计 182/182 通过，独立 Python 复核通过。仅 fixture-role 输入不作为活动编译输入。真实 Go metadata、活动文件选择及合法排除的 provenance 仍须 G2/G3 核验；未证明的排除一律失败关闭。不新增协议字段，不将该候选修复解释为 G1、G6 或真实 Guest 验收完成。
 
 证据见 [平台冻结验收记录](../../../docs/audits/platform-environment-20261207/README.md)。
+
+## 2026-12-07 注册结果与原始测试证据补充
+
+参考主线 `8107a6143798471612811ac968089ab47207b5ff`，PR #38 已合并，合并后两项 CI 全部通过。新增 `g1-result-evidence-20261207.json` 是独立固定的合成结果/原始字节向量，不是旧评审包原件或实际运行证据。其 14 组字节/范围/期望检查覆盖跨 package 同名测试、编译日志隔离、CRLF、UTF-8 修复、未注册检查、缺失/重复/失败/跳过、部分行和截断。Node 新增 68 项（总计 250/250）通过；独立 Python 对照 14 组原始字节与固定结果结构通过。见 [本轮证据](g1-result-evidence-review-20261207/README.md)。
+
+保留历史固定 Manifest/制品/基础向量的全部原字节。当前补齐结果及日志一致性部分，不宣称恢复原始 2026-12-03 全量向量或关闭 G1。实际原始 archive 安全解包及深层负例、替代覆盖范围最终审查仍待处理。实际 Worker 阶段观察、terminal latch、取消/deadline 优先级与 Guest 验收属于 G4/G5。

@@ -1,0 +1,21 @@
+go version go1.27.4 linux/amd64
+12.24.0
+Python 3.13.17
+PLATFORM ENVIRONMENT PASS: forgelab-go-arm64-20261207 browser assets=False chromium=False
+Environment identity only; Runner v2/G6 acceptance is not asserted.
+test_allow_build_command_migration (__main__.FreezeTests.test_allow_build_command_migration) ... ok
+test_base_lock_cannot_be_rewritten (__main__.FreezeTests.test_base_lock_cannot_be_rewritten) ... ok
+test_frozen_repository (__main__.FreezeTests.test_frozen_repository) ... ok
+test_reject_go_archive_drift (__main__.FreezeTests.test_reject_go_archive_drift) ... ok
+test_reject_guest_arch_drift (__main__.FreezeTests.test_reject_guest_arch_drift) ... ok
+test_reject_kernel_drift (__main__.FreezeTests.test_reject_kernel_drift) ... ok
+test_reject_memory_budget_drift (__main__.FreezeTests.test_reject_memory_budget_drift) ... ok
+test_reject_new_platform_dependency (__main__.FreezeTests.test_reject_new_platform_dependency) ... ok
+test_reject_node_version_drift (__main__.FreezeTests.test_reject_node_version_drift) ... ok
+test_reject_pnpm_lock_drift (__main__.FreezeTests.test_reject_pnpm_lock_drift) ... ok
+test_reject_unknown_initial_base (__main__.FreezeTests.test_reject_unknown_initial_base) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.148s
+
+OK
