@@ -1,5 +1,7 @@
 # Network Recovery Research: TCP RTO vs QUIC PTO
 
+**调度状态（2026-12-07）：** 本研究冻结新增实施及正式 600 次试验，待 [唯一线性开发计划](../../DEVELOPMENT_PLAN.md) 的 Runner v2 闭环及网络能力准入完成后再评估。保留原始证据，不是用户执行后端。
+
 状态：独立原生 Linux 研究实现，待正式重复试验与审查。单次 smoke 结果与运行状态见 evidence/SMOKE.md（如已归档）；不以单次测量给出性能结论。本目录是独立原生 Linux 研究材料，不是 ForgeLab 浏览器 Registry 实验、Runner、服务或部署产物。当前统一 Runner Contract 与 Unkernel-only、Local-first 约束不变。
 
 来源：[从 TCP RTO 到 QUIC PTO：弱网恢复为什么不能只看“超时”](https://app.notion.com/p/42b5c571bb7d81389344ef7de9174697)（2026-12-03）、[RFC 6298](https://www.rfc-editor.org/rfc/rfc6298)、[RFC 9002](https://www.rfc-editor.org/rfc/rfc9002)、[RFC 8985](https://www.rfc-editor.org/rfc/rfc8985)、[tc-netem(8)](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
