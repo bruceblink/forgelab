@@ -1,0 +1,641 @@
+{
+  "evidence_cases": [
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": true,
+      "id": "E01",
+      "ranges": [
+        {
+          "end": 142,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 170,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 142
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a202020202d2d2d20504153533a205465737445787465726e616c2f7375622028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "not_run"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E02",
+      "ranges": [
+        {
+          "end": 75,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 103,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 75
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "invalid"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E03",
+      "ranges": [
+        {
+          "end": 131,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 159,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 131
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "skipped"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E04",
+      "ranges": [
+        {
+          "end": 102,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 130,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 102
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20534b49503a205465737445787465726e616c2028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "failed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E05",
+      "ranges": [
+        {
+          "end": 103,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 131,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 103
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d204641494c3a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E06",
+      "ranges": [
+        {
+          "end": 138,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 166,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 138
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a2054657374556e726567697374657265642028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": [
+        "example.invalid/forgelabfixture/app::TestUnregistered"
+      ]
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "not_run"
+        }
+      ],
+      "complete": false,
+      "id": "E07",
+      "ranges": [
+        {
+          "end": 103,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 103,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 103
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "not_run"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E08",
+      "ranges": [
+        {
+          "end": 71,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 131,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 71
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": [
+        "example.invalid/forgelabfixture/lib::TestExternal"
+      ]
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "not_run"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": false,
+      "id": "E09",
+      "ranges": [
+        {
+          "end": 102,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 130,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 102
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073292d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": true,
+      "id": "E10",
+      "ranges": [
+        {
+          "end": 108,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 46
+        },
+        {
+          "end": 136,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 108
+        }
+      ],
+      "raw_hex": "efbbbf636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290aff0a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "not_run"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "not_run"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "not_run"
+        }
+      ],
+      "complete": false,
+      "id": "E11",
+      "ranges": [],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        false,
+        false
+      ],
+      "truncated": false,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "not_run"
+        }
+      ],
+      "complete": false,
+      "id": "E12",
+      "ranges": [
+        {
+          "end": 103,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        false
+      ],
+      "truncated": true,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "complete": true,
+      "id": "E13",
+      "ranges": [
+        {
+          "end": 103,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        },
+        {
+          "end": 131,
+          "package": "example.invalid/forgelabfixture/lib",
+          "start": 103
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737445787465726e616c2028302e303073290d0a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d20504153533a205465737456616c75652028302e303073290a",
+      "started": [
+        true,
+        true
+      ],
+      "truncated": true,
+      "unknown": []
+    },
+    {
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "failed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "not_run"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "not_run"
+        }
+      ],
+      "complete": false,
+      "id": "E14",
+      "ranges": [
+        {
+          "end": 74,
+          "package": "example.invalid/forgelabfixture/app",
+          "start": 43
+        }
+      ],
+      "raw_hex": "636f6d70696c6520e4b8ade696870a2d2d2d20504153533a205465737456616c75652028302e303073290a2d2d2d204641494c3a205465737445787465726e616c2028302e303073290a",
+      "started": [
+        true,
+        false
+      ],
+      "truncated": false,
+      "unknown": []
+    }
+  ],
+  "format": "FL-CJSON-1-result-evidence-review-20261207",
+  "notice": "New fixed synthetic result vectors; expected states are independently specified. Not actual Guest results or execution attestation.",
+  "request": {
+    "contract_version": 2,
+    "edits": [],
+    "experiment": "synthetic-g1-review",
+    "revision": "candidate-20261207",
+    "run_id": "g1-fixed-evidence",
+    "timeout_ms": 60000
+  },
+  "success_event": {
+    "contract_version": 2,
+    "experiment": "synthetic-g1-review",
+    "message": "SYNTHETIC EVIDENCE ONLY",
+    "result": {
+      "artifact_sha256": "b87ace18d8e45242e0e4b5fc31dc534107c88056de3a783e03bc7e671ed8da5b",
+      "base_module_sha256": "02eb00215d0f49cb87dc26a2a708500229f53473f6250d1f0702eefb5a80138f",
+      "checks": [
+        {
+          "name": "example.invalid/forgelabfixture/app::TestExternal",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/app::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "example.invalid/forgelabfixture/lib::TestValue",
+          "state": "passed"
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "compile_units": [
+        {
+          "exit_code": 0,
+          "id": "itest:example.invalid/forgelabfixture/app",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        },
+        {
+          "exit_code": 0,
+          "id": "itest:example.invalid/forgelabfixture/lib",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        },
+        {
+          "exit_code": 0,
+          "id": "main:example.invalid/forgelabfixture/app",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        },
+        {
+          "exit_code": 0,
+          "id": "main:example.invalid/forgelabfixture/lib",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        },
+        {
+          "exit_code": 0,
+          "id": "pkg:example.invalid/forgelabfixture/app",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        },
+        {
+          "exit_code": 0,
+          "id": "pkg:example.invalid/forgelabfixture/lib",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        },
+        {
+          "exit_code": 0,
+          "id": "xtest:example.invalid/forgelabfixture/app",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "compiled"
+        }
+      ],
+      "duration_ms": 25,
+      "effective_module_sha256": "02eb00215d0f49cb87dc26a2a708500229f53473f6250d1f0702eefb5a80138f",
+      "exit_code": 0,
+      "manifest_sha256": "006997a763a194edf62395255c3a7007328a65f4d6462d702da82ec65393979c",
+      "module_path": "example.invalid/forgelabfixture",
+      "output": "compile 中文\n--- PASS: TestValue (0.00s)\n--- PASS: TestExternal (0.00s)\r\n    --- PASS: TestExternal/sub (0.00s)\n--- PASS: TestValue (0.00s)\n--- PASS: TestValue (0.00s)\n",
+      "output_truncated": false,
+      "reason": "accepted",
+      "resource_measurements": {
+        "cpus": 1,
+        "guest_memory_budget_mib": 768,
+        "output_bytes": 170,
+        "peak_guest_memory_bytes": null
+      },
+      "source": {
+        "commit": "1111111111111111111111111111111111111111",
+        "repository": "synthetic/forgelab-review",
+        "stage_tag": "",
+        "tree": "2222222222222222222222222222222222222222"
+      },
+      "test_binaries": [
+        {
+          "link_exit_code": 0,
+          "link_state": "linked",
+          "package": "example.invalid/forgelabfixture/app",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "test_exit_code": 0,
+          "test_state": "passed"
+        },
+        {
+          "link_exit_code": 0,
+          "link_state": "linked",
+          "package": "example.invalid/forgelabfixture/lib",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "test_exit_code": 0,
+          "test_state": "passed"
+        }
+      ],
+      "toolchain": {
+        "cgo_enabled": false,
+        "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+        "goarm64": "v8.0",
+        "language": "go1.27",
+        "target": "linux/arm64",
+        "version": "go1.27.4"
+      },
+      "toolchain_verified": true,
+      "unkernel": {
+        "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+        "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+        "release": "v0.3.0-261129-61519ce"
+      }
+    },
+    "revision": "candidate-20261207",
+    "run_id": "g1-fixed-evidence",
+    "state": "succeeded"
+  }
+}

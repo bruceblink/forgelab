@@ -27,7 +27,7 @@ flowchart LR
 
 唯一活动路线见 [线性开发计划](DEVELOPMENT_PLAN.md)：先一次性完成 G0–G6 平台闭环与冻结，之后只增加或扩展实验。基础版本与预算见 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md)。不再维护平台功能扩张路线。
 
-2026-12-07 核对参考主线 `d93b0d4cd7419fa01da32609280489ad970e37a5`，PR #35、#36 已合并；现有 CI 通过但活动运行时仍是旧路径。G1 候选的 [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 由冻结变更补充修复及回归；实际合并状态以 PR 为准。环境版本锁定不代表统一 Runner v2 已完成。G0 责任交接、G1 剩余生产校验、G2–G6 仍待闭环。
+2026-12-07 核对参考主线 `8107a6143798471612811ac968089ab47207b5ff`，PR #35、#36、#38 已合并；合并后两项 CI 通过，[Issue #37](https://github.com/bruceblink/forgelab/issues/37) 已关闭，基础版本锁已纳入主线。当前继续 G1 契约与结果证据校验，活动运行时仍是旧路径。G0 责任交接、G1 剩余校验、G2–G6 待闭环。环境冻结不代表统一 Runner v2 已完成。
 
 SQLite 和 TCP/QUIC 研究原型及历史证据保留，不在平台冻结前扩展；未注册的原型不得冒充正式实验。现有源码分发、许可证、离线及真实权限门禁继续有效，不扩大公开分发。
 
