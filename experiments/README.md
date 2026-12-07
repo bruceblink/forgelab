@@ -1,5 +1,20 @@
 # Experiments
 
-实验定义行为契约、starter、solution 与可执行验收测试。ForgeLab 用户侧仅由浏览器中的 Unkernel 执行实验，不使用本地 Docker 或远程 Runner。
+实验定义行为契约、教学源码、参考实现和可执行验收测试。ForgeLab 用户侧仅由浏览器中的 Unkernel 执行。现行目标为 [统一 Runner Contract](../runner/contract/contract.md)，活动顺序仅见 [开发计划](../DEVELOPMENT_PLAN.md)。
 
-历史 `go-errgroup-cancellation/v1` 已通过 Chromium 正负向验收，仅作为旧实现记录。现行目标为 [统一 Runner Contract](../runner/contract/contract.md)：每个实验提供固定完整 module、Manifest、编译图、注册检查与可编辑文件范围；固定/编辑共用一条 Guest 管线。errgroup 须迁移并重新验收，DBL Stage 01/05 尚未注册。开发期原生 Go test/race 只是对照，不是用户后端。
+历史 `go-errgroup-cancellation/v1` 通过的 Chromium 验收只作旧实现记录。首批 v2 实验须重新通过 G5；DBL Stage 01/05 未注册。开发期原生 Go test/race 只是对照，不是用户后端。
+
+## 平台冻结后的实验准入
+
+CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改共享构建器、Runner、协议、平台依赖、UI 框架、资源预算、存储或部署配置。所有实验使用 [冻结环境锁](../runner/platform-environment.lock.json)；不得为新实验引入运行时 fallback 或专用执行器。
+
+每个实验须提供：
+
+1. 唯一 ID/revision、学习目标、问题说明和行为契约。
+2. 不可变来源、许可与依赖闭包；完整 Go module、测试和 fixture，固定 go.mod/go.sum（若实际需要）。数据库实现以 go-sqldb 为唯一事实来源。
+3. 经统一 Builder 生成的 Manifest、Registry 输入、编译图、授权编辑范围、制品摘要和检查定义。禁止人工伪造已生成的测试或制品证据。
+4. 真实浏览器 Unkernel Guest 的正负向、资源预算、失败分类、结果一致性和复跑记录；需要历史输入时绑定其实际来源及字节。
+5. 同一 Runner 执行，保存结构化证据及分析；性能研究需明确样本、存储语义和不确定性，不把 smoke 当作正式性能结论。
+6. CI 与审查通过，独立 PR Rebase 合并；新实验不需要修改核心文件。
+
+`research/` 仅保存独立原型及历史证据。能力不匹配、超预算或来源未闭合的候选记录为 BLOCKED，不注册、不改平台、不用宿主执行冒充 Guest 验收。安全或正确性修复走独立平台维护流程，不混入实验功能 PR。

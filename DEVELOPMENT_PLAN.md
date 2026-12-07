@@ -1,62 +1,90 @@
-# ForgeLab 线性开发计划
+# ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-07。唯一阶段顺序；历史 P/F/DBL/DBR 编号仅用于追踪依赖与证据。协议语义唯一来源：[统一 Runner Contract](runner/contract/contract.md)。目标架构见 [docs/design.md](docs/design.md)。旧路线以 [固定历史提交中的原文](https://github.com/bruceblink/forgelab/blob/935483de34016424a6efdf7d4073358550ab4c15/DEVELOPMENT_PLAN.md) 保留，不再作为活动计划。
+现行计划，2026-12-07。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
-## 目标与约束
+## 1. 最终产品与开发边界
 
-浏览器原生、Local-first 系统工程实验工作台。用户在浏览器阅读、修改授权源码、真实编译/链接/测试、查看结构化证据、复跑并复盘。Unkernel 是唯一用户执行引擎。Go 1.27.4、linux/arm64、GOARM64=v8.0、CGO_ENABLED=0、单 vCPU；pnpm 12.24.0。继续使用现行契约的 768 MiB/120 秒/64 KiB 预算，不静默放宽。Cloudflare Pages 只分发静态资源，IndexedDB 保存用户本地数据，Keystone Phoenix 管理身份和权益。不部署 API/远程 Runner/容器执行池，不新增运行后端。
+ForgeLab 是浏览器原生、Local-first 的系统工程实验工作台。用户阅读实验、编辑授权源码、在真实 Unkernel Guest 内编译、链接和测试完整 Go module，查看结构化证据并复跑。
 
-当前唯一优先目标：统一 Runner v2 的完整闭环。WIP=1；完成当前门禁后才能实施后续门禁。研究想法只登记，不自动进入活动开发。
+只保留两个连续的开发时期：
 
-## 事实基线（2026-12-07）
+- A：一次性完成平台基础闭环，冻结环境和平台核心。
+- B：只增加或扩展实验内容，复用固定 Module Builder、Registry、Runner、工作台和证据格式。
 
-- PR #35 已 Rebase 合并至主线 `f746536e02dac467c52ada18977eded59d142cf9`；[PR CI](https://github.com/bruceblink/forgelab/actions/runs/47723691833)、[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47723691769) 及两项自动审查完成。线性计划和 G1 基础向量已纳入主线；不代表新版 Runner 验收。
+WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台功能路线。Rust/Java/Elixir、商业化、大规模 UI 重构、远程执行、容器池、API/数据库/消息队列、多 Guest/虚拟网络/快照等扩张从活动计划移除。已有研究与设计保留，不因冻结而删除。只有新的明确架构决策才能重新进入平台扩展期。
 
-- main: 935483de34016424a6efdf7d4073358550ab4c15；核查时开放 PR 0。常规 CI [47654008562](https://github.com/bruceblink/forgelab/actions/runs/47654008562) 与 Browser Runtime [47654008528](https://github.com/bruceblink/forgelab/actions/runs/47654008528) 通过，验证旧路径，不是 v2 通过。
-- PR #12、#25、#34 已合并；#25 兼容式代码仍须替换，不能把合并当成 v2 验收。主线代码仍有固定 CHECKS、旧请求和固定编译 recipe。现有工作台、生命周期与 IndexedDB 是历史基础；新版重新验收。
-- PR #32 为历史 SQLite 宿主机探索，#33 为真实 Guest 预编译诊断，#34 为 DBR-01 smoke。#34 后续固定 SQLite source ID；原始 smoke 的源码摘要绑定修复前版本，禁止重写旧摘要或当作修复后运行证明。
-- DBL-0 来源闭包未关闭，Stage 01/05 尚未完成统一 Runner 注册验收。go-sqldb 为实现与教学的唯一事实来源。
-- 600 次 TCP/QUIC 正式矩阵没有实际 Guest 执行证据。DBR-02 尚未实施。
-- 离线、鉴权、第三方对应源码及合法发布门禁仍须按实际 release 核验。当前生产部署身份本轮未核验；历史快照不得冒充最新状态。未授权不得扩大公开分发。
+## 2. 当前事实与冻结状态
 
-## 线性顺序及退出条件
+- 参考主线：`d93b0d4cd7419fa01da32609280489ad970e37a5`。PR #35 线性规划、PR #36 G1 候选已合并；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/47744702177) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47744702217) 已通过。核查时开放 PR 为 0。
+- PR #36 的 [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 是未关闭的源码覆盖缺陷。当前冻结变更包含候选校验器修复及固定回归向量；以本 PR 实际验收和合并状态为准。原始 176 项 G1 证据与旧摘要保持不变。
+- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`。锁定目标和实际已使用的工具链/内核/依赖版本；候选锁通过本地及 PR 门禁后才算进入主线冻结基线。
+- 平台核心尚未冻结：G0 单写入者交接未核实，G1 仍是候选验证组件，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
+- DBL-0 证据闭包未完成；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
-### 阶段 0 — 基线与研发治理（G0）
+冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
 
-对齐当前计划、README、架构、MVP、DBL 和研究范围；固定主线、开放 PR、工具链和当前负责人。实际确认 dot 的任务接收、工作树和单写入者状态。退出：文档对齐 PR 合并，研发所有权无冲突，下一门禁明确。PR #35 文档对齐已合并，当前远端基线已核对；dot 内部状态未核验，G0 未完全关闭。允许不触及活动运行时的独立 G1 规范/证据开发，不启动平行运行时写入者。
+## 3. A：一次性平台闭环
 
-### 阶段 1 — 契约和来源闭包（G1 → G2）
+### G0 — 对齐基线与冻结环境
 
-G1：导入完整原始固定向量；如果原始评审包不可恢复，必须显式评审新的独立候选向量并记录替代关系，保留原始摘要历史，不能重造旧预期冒充原件。候选 Schema、严格解析、Manifest 关联、图与请求/结果错误映射按契约完成机器校验。现有 20 个固定向量三语言独立复核通过（见 [G1 独立验证](runner/contract/vectors/g1-reference-20261207/README.md)）；这不是生产实现。退出：完整向量与唯一生产 parser/schema/registry/graph 模型实际接入 CI，逐字节摘要与负例全部通过，旧契约拒绝。G1 当前未关闭。
+收敛计划、架构和实验范围；固定内核、Go 工具链、构建/验证版本、依赖锁和目标预算；冻结普通 PR 中的环境锁字节。核对实际主线、PR、验收证据和唯一运行时代码写入者。允许独立的契约/证据/构建治理变更，不启动第二个活动运行时实现。
 
-当前 G1 实施增量：新增 [候选机器可读规范与固定向量](runner/contract/vectors/g1-candidate-20261207/README.md)，以新身份独立构造缺失评审材料的候选替代件；原历史摘要保持不变。三份 Schema、严格解析、身份与摘要、结构/图/配方、请求和结果形状校验的本地 Node 测试 176/176 通过，Python 独立校验通过；新增 CI 实际执行检查。下一唯一任务是审查并闭合候选替代范围、补齐生产校验与 Go 元数据/证据边界，确认单写入者责任。G1 不以候选或 CI 绿灯单独判定关闭；G2 尚不启动。
+当前环境基线：Unkernel v0.3.0-261129-61519ce；Go 1.27.4、linux/arm64、GOARM64=v8.0、CGO_ENABLED=0；Node.js 24.22.3、pnpm 12.24.0；Playwright JS 1.65.1、Chromium 159.0.8154.6/revision 1255；CI Python 3.13.18（契约复核）、3.12.16（离线测试）。构建主机与用户 Guest 分开；GitHub Actions 的 Linux 构建主机不是 ForgeLab 的用户执行后端。确切摘要与校验脚本见 [环境锁说明](docs/platform-environment.md)。
 
-G2：完成 errgroup provenance 与 DBL-0，按固定 commit/tree 核对所有活动源码、依赖、工具链、许可证、原生对照及历史 WAL/hex 输入。禁止移动冻结标签。退出：来源、测试、制品与分发证据可核验且无阻塞，方可注册。G2 依赖 G1。
+退出：锁文件及检查合并，CI 通过，来源与当前研发责任明确；不得标记未核验的 dot 状态为已交接。
 
-### 阶段 2 — 通用 Module Builder（G3）
+### G1 — 完成唯一契约组件
 
-完整 inventory、package/test 变体 DAG、标准库/固定外部 archive、testmain、importcfg/linkcfg、bundle、Manifest、registry。验证完整、独立的多包样例，不裁剪源码或硬编码实验。退出：构建图可重复生成，来源与文件摘要绑定，缺失/损坏/图错误失败关闭，实际制品大小受预算约束。
+保留已有三份 Schema、FL-CJSON-1、严格解析、身份/依赖图/配方校验和错误映射。原始完整评审包不可恢复的部分，使用新身份的独立候选向量，经审查明确替代范围，不改写历史摘要。关闭 Issue #37 及剩余覆盖缺口；可信 Go 元数据尚未证明的未引用源码必须拒绝。完成生产校验组件的接口、完整固定向量与 CI，不另写执行协议。
 
-### 阶段 3 — 统一 Runner（G4）
+退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
 
-唯一 Host Supervisor / Worker / Guest / Compiler / Result Validator。所有 module 自有 package Guest 内实际 compile/link/test；固定实验与授权编辑仅为数据差异。废除旧消息、固定预编译执行、单文件与固定 CHECKS 路径。退出：目标管线、严格请求、生命周期、清理和错误映射实际通过验证。迁移工作在开发分支进行，禁止发布新旧混合版本。
+### G2 — 固定首批实验来源与构建证据
 
-### 阶段 4 — 产品垂直切片及原子替换（G5 → G6）
+完成 errgroup provenance 与 DBL-0；以 go-sqldb 为数据库实现/教学唯一事实来源，验证固定 commit/tree、Go 1.27.4 活动文件与排除原因、全部测试变体、历史 WAL/hex、依赖及许可证。不能从文件名或声明推断不活动源码；合法排除须有可信构建证据，不得静默省略。冻结 tag 不移动。
 
-按 errgroup、真实多包内外测试样例、DBL-1 Stage 01、Stage 05 顺序验收。先完成每个独立目标，再测试编辑、资源损坏、断网、取消、deadline、输出限制、清理及复跑，记录真实 Chromium/Guest/工具链/制品和时间资源证据。G6 统一切换，检索并退役活跃旧路径、保持历史结果只读、禁止跨版本缓存混用。退出：统一契约全部首批验收满足，浏览器学习闭环真实可用，审查、CI、Rebase 合并通过。Stage 05 试点不表示 Stage 02–04 已独立注册。
+退出：所有首批实验有明确来源、完整输入和许可闭包，缺失项阻塞注册。
 
-### 阶段 5 — 产品稳定化和合法发布
+### G3 — 完成唯一通用 Module Builder
 
-复用现有 UI、IndexedDB、离线机制及 Keystone；验收版本迁移、运行历史、导入导出、缓存原子更新、断网重启、真实登录/注销/权限撤销、合法 Access 预览、静态资源一致性、对应源码及许可证。安全与合法发布门禁始终有效，不因排在此阶段而延期处理已知风险；未闭合不得扩大公开分发。退出：真实验收及发布授权齐全、可回滚。付费权益后置。
+实现完整 inventory、package/test DAG、固定依赖 archive、真实 Go test recipe、testmain、importcfg/linkcfg、bundle、Manifest 和 Registry 的数据生成。实验自身 package 在 Guest 编译，外部固定依赖/标准库允许预制。无实验专用构建器，无任意动态下载。
 
-### 阶段 6 — 正式实验体系
+退出：同一构建器支持真实多文件、多 package、同包/外部测试；可重建确定性输入身份，预算和篡改负例通过。
 
-DBL-2 按 Stage 01→02→03→04→05 完成独立实验与学习路线，已有合格试点证据复用；再 DBL-3 授权编辑。退出：无需修改 Runner 核心即可注册与运行完整路线。go-sqldb 不另设重复开发节奏。
+### G4 — 完成统一 Runner v2
 
-### 阶段 7 — 研究转化及扩展
+一条 Host/Worker/Guest/Compiler/Result Validator 管线。所有实验通过固定 module 输入和授权编辑执行；每次新 Guest、实际 compile/link/test、唯一终态、真实退出、取消/deadline、输出预算、清理。移除旧四字段请求、固定预编译执行、单文件、固定 CHECKS 和 fallback。
 
-候选顺序：DBL-4 Stage 06+；DBR-01 正式公平对照；DBR-02；事务恢复；TCP/QUIC；更多 Go 实验；评估 Rust；商业化。每个候选重新评估能力、成本及证据。虚拟网络、多 Guest、持久介质与物理断电证据需要独立能力验证，不能由 tmpfs/预编译诊断推断。统一 Runner 闭环前冻结这些新增实施。
+退出：协议、编译图、资源及证据均接入唯一运行时，正负向测试通过。开发期不得发布新旧混合版本。
 
-## 状态与交付纪律
+### G5 — 完成首批真实验收
 
-每项任务分开记录 Designed、Implemented、Verified（范围与证据）、Merged、Released；不以合并或旧 CI 代替当前验收。dot 为唯一运行时代码写入者，核查与独立审查不启动平行运行时实现。不把 GitHub 评论或文档视为 dot 接收。单主题独立 PR、实际测试、正常 CI 和审查门禁、Rebase Merge、删除已合并分支（需要实际可用权限），禁止直接写 main、重写历史或绕过门禁。无部署授权，保持现有发布配置；使用 [CF-Pages-Skip] 标明不发布的变更并实际核对无部署，不跳过 GitHub CI。每次更新记录精确 commit、测试范围、证据、失败与未测项。
+严格依次验收 errgroup、独立真实多包样例、DBL-1 Stage 01、Stage 05。保留现有 UI 与 IndexedDB，完成阅读→编辑→运行→故障分析→重跑→保存/导出。覆盖断网、资源损坏、取消、超时、输出上限、清理与缓存身份，记录实际 Chromium、Guest、工具链、制品和运行证据。Stage 05 试点不代表 Stage 02–04 已独立注册。
+
+退出：首批实验实际共享同一 Builder/Runner，真实浏览器矩阵全部通过。
+
+### G6 — 原子切换与平台核心冻结
+
+退役活动旧执行路径，确认单一 Registry、唯一协议和统一预算；历史结果只读，版本缓存不混用。核对现有离线、鉴权和合法发布边界：不新增产品功能，不降低对应源码、许可证、Access 或权限门禁。当前生产版本和发布授权仍须实际核对；核心验收不是部署授权。
+
+最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
+
+## 4. B：冻结后的唯一日常开发路线
+
+按顺序增加实验，不再推进平台功能路线：
+
+1. DBL 固定实验：Stage 01 Memory KV → Stage 02 B+Tree → Stage 03 Pager/Cache → Stage 04 WAL/Durable KV → Stage 05 Table/Schema/Codec。复用已经真实验收的试点。
+2. DBL 授权可编辑版本与 Stage 06+：仅在前一阶段通过后，使用同一冻结契约。go-sqldb 由对应实验任务驱动，不另设平行实现路线。
+3. DBR-01 与 DBR-02：在现有能力内完成公平对照、采样、正确性和原始证据；不把 tmpfs 语义解释成物理断电耐久性。
+4. 其他已登记 Go 系统工程实验（并发、数据库、性能与网络）：按准入条件逐项转化。TCP/QUIC 如缺现有 Unkernel 网络能力，标记 BLOCKED，不为它改平台或使用宿主替代执行。
+5. 持续登记新实验，逐项审查、开发、真实验收及合并。
+
+每个实验必须使用冻结的运行环境。实验可以拥有自己的固定 Go module 依赖、fixture、教学源码、检查和报告，但不得改变共享 Node/pnpm 依赖、Go/Unkernel 版本、资源预算、Runner、协议、构建算法、共享 UI 或存储格式。正式注册必须通过来源、许可、完整源码/依赖、真实 Guest、资源及结果校验。不能满足条件的课题只保留研究原型。详见 [实验准入](experiments/README.md)。
+
+实验 PR 只修改该实验目录、必要的声明式目录/Registry 输入及由固定构建器生成的制品与证据。G6 后 CI 检查实际核心文件摘要和变更范围。仅安全、正确性或已验证的环境不可用问题允许独立维护 PR；必要版本变更必须形成新冻结身份并重新完成全量验收，不作为实验 PR 的例外绕行。正常版本升级、功能扩张与商业化不再是例行任务。
+
+## 5. 交付与状态纪律
+
+Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。dot 为唯一活动运行时代码写入者；不把 GitHub 评论或计划视为已接收。单主题独立 PR、实际验收、CI/审查、Rebase Merge、删除已合并源分支（须有实际权限）；不直接写 main，不绕过门禁，不重写历史。未经授权不部署或发布，不扩大公开分发；非发布 PR 沿用 [CF-Pages-Skip]，不跳过 GitHub CI。
+
+当前只处理 A 的首个未闭合门禁。后续计划更新只记录事实进度、阻塞与实验顺序，不新增并行平台路线。

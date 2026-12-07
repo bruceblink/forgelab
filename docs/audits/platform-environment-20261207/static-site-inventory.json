@@ -1,0 +1,214 @@
+{
+  "format": 1,
+  "release": "v0.3.0-261129-61519ce",
+  "build_mode": "reference",
+  "file_count": 41,
+  "total_bytes": 49671687,
+  "files": [
+    {
+      "path": "THIRD-PARTY-BROWSER.md",
+      "size": 110888,
+      "sha256": "910375881080fcd31552c3f7aeb3cfa45297298713b1ecc79775f1bce6cc9f00"
+    },
+    {
+      "path": "_headers",
+      "size": 284,
+      "sha256": "fc9e92534bce1df2a212c8e7c3331b4fca82175d666872c100328e79d02c8b3c"
+    },
+    {
+      "path": "assets/guest-Dwt9hEfC.js",
+      "size": 10495,
+      "sha256": "55ec6e505febaa81376d62e3c9d38a28fa6ff8796798093f46cbe055e3718a57"
+    },
+    {
+      "path": "assets/index-apGzpGYt.js",
+      "size": 58085,
+      "sha256": "731974ecaa809a1a72ed388023ac59160a09b601935f7edf182a45e17ffb8bd1"
+    },
+    {
+      "path": "assets/index-fbijGZ4_.css",
+      "size": 32634,
+      "sha256": "a9ff409ab2d1ac6c93decf0dfd1450df48c09f606b1dd2def2112f367dc1cdde"
+    },
+    {
+      "path": "forge-mountain-banner.png",
+      "size": 2026701,
+      "sha256": "6acde96b33d90751d1130874075cc1eec309f00e2005a475bdeaec12867a47e9"
+    },
+    {
+      "path": "go-lab/GO-LICENSE",
+      "size": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    {
+      "path": "go-lab/GO-PATENTS",
+      "size": 1303,
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "path": "go-lab/SYNC-LICENSE",
+      "size": 1479,
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    {
+      "path": "go-lab/SYNC-PATENTS",
+      "size": 1303,
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "path": "go-lab/manifest.json",
+      "size": 555,
+      "sha256": "42bab9391920ef5f6ce0388b0f88329ada2a18e66422170f8e1423709d4129b8"
+    },
+    {
+      "path": "go-lab/part-00.bin",
+      "size": 8388608,
+      "sha256": "aa2547f1f7e045108fd5248f0c92cf254b0180a1e04381cc432df8fb4f8e5fd7"
+    },
+    {
+      "path": "go-lab/part-01.bin",
+      "size": 8388608,
+      "sha256": "f79aa21f2bce76bedceba7635f39c32d4e519141fcf769936a76833215f6a251"
+    },
+    {
+      "path": "go-lab/part-02.bin",
+      "size": 7440301,
+      "sha256": "e49ff08045f866597efc384d10ee4fb34663ee7670dc7423a343abe54764c6cf"
+    },
+    {
+      "path": "go-lab/solution.go.txt",
+      "size": 310,
+      "sha256": "fc68d8d352f1f65a6a34e8b33c3d16181c37926e33fea46610aec881b27f5f79"
+    },
+    {
+      "path": "go-lab/starter.go.txt",
+      "size": 305,
+      "sha256": "0c94604a3c5a745bc2e293acc475bbbca16ea40ad81e91d1224ad4c3b1af31b9"
+    },
+    {
+      "path": "index.html",
+      "size": 569,
+      "sha256": "7f3408916d3163529083e3c09f2da03306bd0de7b34d42b26b29b78dee085111"
+    },
+    {
+      "path": "opensource.txt",
+      "size": 2128,
+      "sha256": "0672f5d4a36375286707aa40ce89a1c4719c0927f0dce7583f767f62f301546d"
+    },
+    {
+      "path": "runtime-assets/fixture.test",
+      "size": 4528772,
+      "sha256": "be6ec6ae87944fac0e6720797add91eb23fdb6ebc74e4a7cc681cbd97388cdea"
+    },
+    {
+      "path": "runtime-assets/manifest.json",
+      "size": 323,
+      "sha256": "adb373315b0b90290a25eeddc4b58d6c1b0ae6f774ab37b6ffeaae90831ff996"
+    },
+    {
+      "path": "vendor/unkernel/LICENSE",
+      "size": 18002,
+      "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+    },
+    {
+      "path": "vendor/unkernel/LICENSE-MIT",
+      "size": 1083,
+      "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e"
+    },
+    {
+      "path": "vendor/unkernel/THIRD-PARTY.md",
+      "size": 7117,
+      "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/cli-imports.mjs",
+      "size": 1053,
+      "sha256": "36f7f2687a3ef7e3014afc0d5c010f1655a86c9b18e7292a5dc0cf26e34eb460"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/client.mjs",
+      "size": 179350,
+      "sha256": "c9cc231ed46a169b6a5dadf040dd5e19ecde25152bb0b09ad1ead1425c44075b"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/core.mjs",
+      "size": 1067724,
+      "sha256": "e5c345150e7538a7b06712b0c01ddeaac1cbaf8af93d8be25aec03ed34528fc9"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/index.d.mts",
+      "size": 432950,
+      "sha256": "c3f643b658fe0b81453b4b9caf88f896b938aa94675886ee4a91b11b101f4112"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/node.mjs",
+      "size": 588703,
+      "sha256": "15f141ddb114dee6284d790a44e96b2864708bd4cbb034439677c570f8b8e1b4"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/rolldown-runtime.mjs",
+      "size": 382,
+      "sha256": "4b292861a6f77cc1c93684dd21d7538f51ab2bef9620069486d9869ca39f86d5"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/vk-host.mjs",
+      "size": 410,
+      "sha256": "31144191d1f426a40633952cde4cca66d71a5c77cc34a6741b12bc51e058561e"
+    },
+    {
+      "path": "vendor/unkernel/_chunks/vk-shader.mjs",
+      "size": 43,
+      "sha256": "10fa58e384c1786282a938145f8f36b36bc9b2e70d73c48134b0c0c018afb4e7"
+    },
+    {
+      "path": "vendor/unkernel/cli.d.mts",
+      "size": 9,
+      "sha256": "f4c5cf9bb78e85f15dc27180260637cf24b2a24bc39e0788783a3accc4dde614"
+    },
+    {
+      "path": "vendor/unkernel/cli.mjs",
+      "size": 42790,
+      "sha256": "aa035b3903b6f3361c48b3050ef24d66b61ee2232794a872a95ffb7fd0615ab7"
+    },
+    {
+      "path": "vendor/unkernel/kwvk-naga.wasm",
+      "size": 1478539,
+      "sha256": "03231fb0ca6ce2214b9152739e6589c7713c6c2dba1f1226d0fb974ca8731f63"
+    },
+    {
+      "path": "vendor/unkernel/node.d.mts",
+      "size": 24619,
+      "sha256": "a0872df8ce4e0dd61af6687ca8e13e079416ff2f9b69d09a009ab53bd9d1bec7"
+    },
+    {
+      "path": "vendor/unkernel/node.mjs",
+      "size": 8019,
+      "sha256": "56ef41e574c5c77f152b39621298b489dd80cfa99d58d593d1ba35321ab21c36"
+    },
+    {
+      "path": "vendor/unkernel/unkernel.wasm",
+      "size": 13481795,
+      "sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9"
+    },
+    {
+      "path": "vendor/unkernel/virgl.mjs",
+      "size": 112812,
+      "sha256": "ab244c6bbd34b22a36a3042b01acb92412d109ef7f6ca61c41abc1b2d8276115"
+    },
+    {
+      "path": "vendor/unkernel/virgl.wasm",
+      "size": 490165,
+      "sha256": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979"
+    },
+    {
+      "path": "vendor/unkernel/web.d.mts",
+      "size": 60127,
+      "sha256": "b200ec61c93378b262eaff4b4fc4e668fad68a40f8cc41a28fa32b4f31ec31e3"
+    },
+    {
+      "path": "vendor/unkernel/web.mjs",
+      "size": 680891,
+      "sha256": "561651a4f4669f4ab76a9767cf2d4d8665ce1d1873eb39d8820769435d0147c5"
+    }
+  ]
+}

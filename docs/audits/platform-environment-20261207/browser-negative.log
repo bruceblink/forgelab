@@ -1,0 +1,46 @@
+Frozen platform negative control
+go version go1.27.4 linux/amd64
+v24.22.3
+12.24.0
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0100  6.53M 100  6.53M   0      0 27.00M      0                              0100  6.53M 100  6.53M   0      0 26.98M      0                              0100  6.53M 100  6.53M   0      0 26.96M      0                              0
+/tmp/tmp.XIQ0yS8wqk/unkernel.tgz: OK
+/tmp/tmp.XIQ0yS8wqk/package/dist/unkernel.wasm: OK
+$ tsc --noEmit && vite build && node ../scripts/collect-browser-notices.mjs && node ../scripts/finalize-pages-preview.mjs
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.56 kB │ gzip:  0.41 kB
+dist/assets/guest-Dwt9hEfC.js   10.49 kB
+dist/assets/index-fbijGZ4_.css  32.63 kB │ gzip:  6.37 kB
+dist/assets/index-apGzpGYt.js   58.08 kB │ gzip: 17.90 kB
+
+✓ built in 221ms
+FORGELAB_BROWSER_NOTICES {"packages":[{"name":"@auth0/auth0-auth-js","version":"1.18.0","license":"MIT"},{"name":"@auth0/auth0-spa-js","version":"2.30.0","license":"MIT"},{"name":"browser-tabs-lock","version":"1.3.0","license":"MIT"},{"name":"dpop","version":"2.1.2","license":"MIT"},{"name":"es-cookie","version":"1.3.2","license":"MIT"},{"name":"jose","version":"6.2.18","license":"MIT"},{"name":"lodash","version":"4.18.1","license":"MIT"},{"name":"oauth4webapi","version":"3.8.9","license":"MIT"},{"name":"openid-client","version":"6.9.1","license":"MIT"},{"name":"vite","version":"8.4.0","license":"MIT"}],"file":"THIRD-PARTY-BROWSER.md"}
+PLATFORM ENVIRONMENT PASS: forgelab-go-arm64-20261207 browser assets=True chromium=True
+Environment identity only; Runner v2/G6 acceptance is not asserted.
+$ playwright test
+
+Running 14 tests using 1 worker
+
+  -   1 tests/browser/editable.spec.mjs:29:3 › editable Go lab in real Guest › starter fails then modified reference source compiles and passes
+  -   2 tests/browser/editable.spec.mjs:46:3 › editable Go lab in real Guest › syntax error is a compile failure, not a test result
+  ✓   3 tests/browser/runtime.spec.mjs:5:1 › real Unkernel fixture, not mocked (5.2s)
+  ✓   4 tests/browser/runtime.spec.mjs:24:1 › cancel and reset remain responsive (333ms)
+  ✓   5 tests/browser/runtime.spec.mjs:32:1 › missing manifest fails closed (262ms)
+  ✓   6 tests/browser/runtime.spec.mjs:40:1 › corrupt artifact cannot start the guest (1.1s)
+  -   7 tests/browser/runtime.spec.mjs:79:3 › actual running Guest lifecycle › cancel a running ARM64 busy loop and rebuild a fresh Worker
+  -   8 tests/browser/runtime.spec.mjs:87:3 › actual running Guest lifecycle › host deadline stops a running ARM64 busy loop and allows a fresh run
+  -   9 tests/browser/runtime.spec.mjs:95:3 › actual running Guest lifecycle › real guest output overflow cannot report success
+  ✓  10 tests/browser/workspace.spec.mjs:5:3 › ForgeLab workspaces › switches between personal and administrator spaces (267ms)
+  ✓  11 tests/browser/workspace.spec.mjs:15:3 › ForgeLab workspaces › opens the Signal Console detail view (332ms)
+  ✓  12 tests/browser/workspace.spec.mjs:28:3 › ForgeLab workspaces › keeps the workspace inside a narrow viewport (133ms)
+  ✓  13 tests/browser/workspace.spec.mjs:35:3 › ForgeLab workspaces › switches the two personal prototype modes (242ms)
+  ✓  14 tests/browser/workspace.spec.mjs:45:3 › ForgeLab workspaces › renders all administrator prototype tabs (416ms)
+
+  5 skipped
+  9 passed (9.6s)

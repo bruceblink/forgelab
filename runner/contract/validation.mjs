@@ -206,6 +206,13 @@ function structure(m){
       }
     }
   }
+  // A source file must be covered by a package and its compile units.
+  // Until the trusted Go inventory can prove exclusions, fail closed for
+  // unreferenced .go source (including files that merely look inactive).
+  // Fixture-role files, e.g. testdata, are not active Go compilation inputs.
+  for(const f of sortBy(m.files,file)){
+    if(f.role==="source"&&f.path.endsWith(".go"))assert(allSource.has(f.path),"SCHEMA","unreferenced Go source: "+f.path);
+  }
   distinct(m.editable_files,"editable path");
   for(const p of sorted(m.editable_files)){assert(pathOK(p),"PATH",p);assert(editable.has(p),"SCHEMA","editable file")}
   const variants=new Map();

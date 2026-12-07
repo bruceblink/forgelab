@@ -1,0 +1,50 @@
+{
+  "build": {
+    "chromium_revision": "1255",
+    "chromium_version": "159.0.8154.6",
+    "go_version": "go1.27.4",
+    "node_linux_x64_archive_sha256": "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb",
+    "node_version": "24.22.3",
+    "playwright_js_version": "1.65.1",
+    "playwright_python_version": "1.65.2",
+    "pnpm_version": "12.24.0",
+    "python_offline_version": "3.12.16",
+    "python_review_version": "3.13.18"
+  },
+  "dependencies": {
+    "files": {
+      "runner/contract/tools/requirements-g1.txt": "c5ca256a4d3c931ed5b5f282bbcb9823a7b4e87ff441fedfb4f2bf951ab4f2e4",
+      "web/pnpm-lock.yaml": "d7dddf488994df24bd5ddc1a65950f16aab893a8d6c2f2de4900aca7b1ef9dda",
+      "web/pnpm-workspace.yaml": "e0c6fe7d0e4d51db2df9c543029df1ad671579f342a6f74166143e3cf17f0e40"
+    },
+    "web_package_without_scripts_sha256": "9ac8318b8ac6ea1b0bb29a52fb1c9486fc7026a294953cc09658dca3e0097ad0"
+  },
+  "environment_id": "forgelab-go-arm64-20261207",
+  "reference_commit": "d93b0d4cd7419fa01da32609280489ad970e37a5",
+  "runtime": {
+    "canonicalization": "FL-CJSON-1",
+    "cgo_enabled": false,
+    "chunk_bytes_max": 8388608,
+    "chunk_count_max": 12,
+    "compressed_bytes_max": 100663296,
+    "contract_version": 2,
+    "cpus": 1,
+    "edit_bytes_max": 65536,
+    "edit_files_max": 64,
+    "engine": "unkernel",
+    "expanded_bytes_max": 268435456,
+    "go_distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+    "go_version": "go1.27.4",
+    "goarm64": "v8.0",
+    "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+    "manifest_schema_version": 2,
+    "memory_mib": 768,
+    "output_bytes": 65536,
+    "target": "linux/arm64",
+    "timeout_ms_max": 120000,
+    "timeout_ms_min": 1000,
+    "unkernel_distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+    "unkernel_release": "v0.3.0-261129-61519ce"
+  },
+  "schema_version": 1
+}
