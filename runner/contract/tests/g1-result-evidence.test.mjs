@@ -233,3 +233,44 @@ test("confirmed link failure preserves compiled units and no test exit",async()=
   r.test_binaries[0].link_state="not_run";r.test_binaries[0].link_exit_code=null;
   await assert.rejects(()=>check(e,observe(v)),invalid);
 });
+
+// PR #39 P1: failure codes must agree with confirmed process exit evidence.
+function failedStage(phase,code,exit){
+  const v=cases.get("E11"),e=result(v.id),r=e.result;
+  r.exit_code=null;
+  if(phase==="compile"){
+    const first=candidate.order[0];
+    r.compile_units=r.compile_units.map(({id})=>({id,state:id===first?"failed":"not_run",exit_code:id===first?exit:null}));
+    r.test_binaries=r.test_binaries.map(({package:p})=>({package:p,link_state:"not_run",link_exit_code:null,test_state:"not_run",test_exit_code:null}));
+  }else{
+    r.test_binaries=r.test_binaries.map(({package:p},i)=>({package:p,link_state:i===0?"failed":"not_run",link_exit_code:i===0?exit:null,test_state:"not_run",test_exit_code:null}));
+  }
+  error(e,phase+"_error",phase,code);
+  return {e,obs:observe(v)};
+}
+for(const phase of ["compile","link"]){
+  const prefix=phase.toUpperCase();
+  for(const exit of [null,0]){
+    test(prefix+"_EXIT rejects unconfirmed or zero exit "+exit,async()=>{
+      const {e,obs}=failedStage(phase,prefix+"_EXIT",exit);
+      validateEventShape(e); // shape alone cannot establish the failure mapping
+      await assert.rejects(()=>check(e,obs),invalid);
+    });
+  }
+  for(const exit of [-1,1,73]){
+    test(prefix+"_EXIT accepts confirmed nonzero or signal exit "+exit,async()=>{
+      const {e,obs}=failedStage(phase,prefix+"_EXIT",exit);
+      await check(e,obs);
+    });
+  }
+  test(prefix+"_START accepts unstarted null exit",async()=>{
+    const {e,obs}=failedStage(phase,prefix+"_START",null);
+    await check(e,obs);
+  });
+  for(const exit of [null,0]){
+    test(prefix+"_ARTIFACT preserves missing or zero exit "+exit,async()=>{
+      const {e,obs}=failedStage(phase,prefix+"_ARTIFACT",exit);
+      await check(e,obs);
+    });
+  }
+}

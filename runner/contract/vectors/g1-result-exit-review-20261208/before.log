@@ -1,0 +1,66 @@
+✖ COMPILE_EXIT rejects unconfirmed or zero exit null (18.090115ms)
+✖ COMPILE_EXIT rejects unconfirmed or zero exit 0 (4.465587ms)
+✖ LINK_EXIT rejects unconfirmed or zero exit null (4.830746ms)
+✖ LINK_EXIT rejects unconfirmed or zero exit 0 (5.123546ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.53848
+
+✖ failing tests:
+
+test at runner/contract/tests/g1-result-evidence.test.mjs:254:5
+✖ COMPILE_EXIT rejects unconfirmed or zero exit null (18.090115ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (invalid).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-pr39-fix.oB4pKp1x/repo/runner/contract/tests/g1-result-evidence.test.mjs:257:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at runner/contract/tests/g1-result-evidence.test.mjs:254:5
+✖ COMPILE_EXIT rejects unconfirmed or zero exit 0 (4.465587ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (invalid).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-pr39-fix.oB4pKp1x/repo/runner/contract/tests/g1-result-evidence.test.mjs:257:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at runner/contract/tests/g1-result-evidence.test.mjs:254:5
+✖ LINK_EXIT rejects unconfirmed or zero exit null (4.830746ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (invalid).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-pr39-fix.oB4pKp1x/repo/runner/contract/tests/g1-result-evidence.test.mjs:257:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at runner/contract/tests/g1-result-evidence.test.mjs:254:5
+✖ LINK_EXIT rejects unconfirmed or zero exit 0 (5.123546ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (invalid).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-pr39-fix.oB4pKp1x/repo/runner/contract/tests/g1-result-evidence.test.mjs:257:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

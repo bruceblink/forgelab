@@ -498,6 +498,12 @@ export async function validateRegisteredResult(event,request,binding,candidate,o
       invalid(r.compile_units.some(u=>u.state==="failed"),"missing failed compile unit");
   }
   if(reason==="link_error")invalid(!anyTest&&r.test_binaries.some(t=>t.link_state==="failed"),"missing failed link or test after link failure");
+  // EXIT describes an observed nonzero or signal exit. A failed state
+  // alone is insufficient: START and ARTIFACT have different evidence.
+  if(failureCode==="COMPILE_EXIT")
+    invalid(r.compile_units.some(u=>u.state==="failed"&&u.exit_code!==null&&u.exit_code!==0),"unconfirmed or zero compile exit");
+  if(failureCode==="LINK_EXIT")
+    invalid(r.test_binaries.some(t=>t.link_state==="failed"&&t.link_exit_code!==null&&t.link_exit_code!==0),"unconfirmed or zero link exit");
   if(failureCode==="TEST_START")invalid(r.test_binaries.some(t=>t.test_state==="failed"&&t.test_exit_code===null),"missing failed test spawn");
   if(["accepted","incomplete_acceptance","test_error","compile_error","link_error","start_error","dependency_error","artifact_error","manifest_error"].includes(reason)&&
       cleanup.guest_stop!=="not_started"&&!stopFailed)
