@@ -82,7 +82,8 @@ jobs:
           sha256sum -c vectors/g1-candidate-20261207/SHA256SUMS
           sha256sum -c vectors/g1-result-evidence-review-20261207/corpus.sha256
           sha256sum -c vectors/g1-artifact-review-20261208/corpus.sha256
-          node --test tests/g1.test.mjs tests/g1-source-coverage.test.mjs tests/g1-result-evidence.test.mjs tests/g1-artifact.test.mjs
+          sha256sum -c vectors/g1-interface-review-20261208/corpus.sha256
+          node --test tests/g1.test.mjs tests/g1-source-coverage.test.mjs tests/g1-result-evidence.test.mjs tests/g1-artifact.test.mjs tests/g1-interface.test.mjs
       - name: Independent schema and synthetic fixture review
         working-directory: runner/contract
         run: |
@@ -93,3 +94,15 @@ jobs:
           "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-review-fixture.py
           "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-result-vectors.py
           "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-artifact-vectors.py
+          "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-interface-vectors.py
+      - name: Independent Go artifact reference and USTAR repack
+        working-directory: runner/contract
+        env:
+          GOTOOLCHAIN: local
+          GOWORK: "off"
+          GOPROXY: "off"
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          go run tools/verify-artifact-reference.go "$PWD" "$RUNNER_TEMP/forgelab-g1-go-repacked"
+          node tools/verify-go-repacked.mjs "$RUNNER_TEMP/forgelab-g1-go-repacked"

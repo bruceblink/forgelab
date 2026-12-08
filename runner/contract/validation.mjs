@@ -167,13 +167,22 @@ function structure(m){
   assert(importOK(m.module_path),"SCHEMA","module_path");
   const files=unique(m.files,file,"file"),modules=unique(m.modules,mod,"module"),archives=unique(m.archives,imp,"archive"),packages=unique(m.packages,imp,"package"),units=unique(m.compile_units,id,"compile unit"),targets=unique(m.test_targets,pkg,"test target");
   const lookup=(p,role,code="SCHEMA")=>{assert(pathOK(p),"PATH",p);const f=files.get(p);assert(f&&f.role===role,code,p);return f};
-  const folded=new Set();
+  // Check every ancestor as well as every leaf. Two distinct filenames
+  // under "app" and "App" still collide on a case-folded filesystem.
+  const folded=new Map();
   for(const f of sortBy(m.files,file)){
     assert(pathOK(f.path)&&f.path.startsWith(prefixes[f.role]+"/"),"PATH",f.path);
-    const lower=f.path.toLowerCase();
-    assert(!folded.has(lower),"PATH","case collision");folded.add(lower);
+    const segments=f.path.split("/");
+    let spelling="";
+    for(let i=0;i<segments.length;i++){
+      spelling+= (i?"/":"")+segments[i];
+      const lower=spelling.toLowerCase(),directory=i<segments.length-1;
+      const prior=folded.get(lower);
+      assert(!prior||prior.spelling===spelling,"PATH","case collision: "+spelling);
+      assert(!prior||prior.directory&&directory,"PATH","file/directory collision: "+spelling);
+      if(!prior)folded.set(lower,{spelling,directory});
+    }
   }
-  for(const p of sorted(folded)){const segments=p.split("/");for(let i=1;i<segments.length;i++)assert(!folded.has(segments.slice(0,i).join("/")),"PATH","file/directory collision")}
   assert(m.files.reduce((n,f)=>n+f.bytes,0)<=m.limits.expanded_bytes,"LIMIT","expanded bytes");
   lookup("src/go.mod","source");lookup(m.source.provenance_file,"provenance");
   lookup(m.toolchain.compiler_file,"tool");lookup(m.toolchain.linker_file,"tool");assert(m.toolchain.compiler_file!==m.toolchain.linker_file,"SCHEMA","tool identity");
@@ -187,13 +196,10 @@ function structure(m){
   distinct(m.archives.map(a=>a.file),"archive file");
   for(const a of archives.values()){
     assert(importOK(a.import_path)&&a.import_path!=="unsafe"&&!packages.has(a.import_path),"SCHEMA","archive import path");
-    lookup(a.file,"archive","ARCHIVE_MISSING");
     if(a.kind==="std")assert(a.module_path==="std"&&a.version==="go1.27.4","BINDING_MISMATCH","std archive");
     else assert(modules.get(a.module_path)?.version===a.version&&below(a.import_path,a.module_path),"SCHEMA","archive module");
     distinct(a.imports,"archive import");
-    for(const i of sorted(a.imports))assert(i==="unsafe"||archives.has(i),"IMPORT_UNBOUND",i);
   }
-  topo(new Map([...archives].map(([k,a])=>[k,a.imports.filter(i=>i!=="unsafe")])));
   const allSource=new Set(),editable=new Set();
   for(const p of packages.values()){
     assert(importOK(p.import_path)&&below(p.import_path,m.module_path)&&p.dir==="src"+p.import_path.slice(m.module_path.length)&&pathOK(p.dir),"SCHEMA","package path");
@@ -226,14 +232,6 @@ function structure(m){
     else {for(const f of u.files)lookup(f,"recipe");assert(u.compiler_path==="main","SCHEMA","testmain identity")}
     if(u.kind==="package"||u.kind==="internal_test")assert(u.compiler_path===u.package,"SCHEMA","unit compiler identity");
     if(u.kind==="external_test")assert(u.compiler_path===u.package+"_test","SCHEMA","external compiler identity");
-    for(const a of sortBy(u.imports,imp)){
-      if(a.provider==="builtin")assert(a.import_path==="unsafe"&&a.target==="unsafe","IMPORT_UNBOUND");
-      else if(a.provider==="archive")assert(a.import_path===a.target&&archives.has(a.target),"IMPORT_UNBOUND",a.target);
-      else {
-        const dep=units.get(a.target);assert(dep&&dep.compiler_path===a.import_path&&dep.kind!=="testmain","IMPORT_UNBOUND",a.target);
-        assert(!(u.kind==="internal_test"&&dep.package===u.package&&dep.kind==="package"),"IMPORT_UNBOUND","internal self copy");
-      }
-    }
   }
   let checkCount=0;
   for(const p of packages.values()){
@@ -247,25 +245,58 @@ function structure(m){
     lookup(t.linkcfg,"recipe");distinct(t.checks,"test check");checkCount+=t.checks.length;
   }
   assert(checkCount<=512,"LIMIT","checks");
-  const order=topo(new Map([...units].map(([k,u])=>[k,u.imports.filter(a=>a.provider==="unit").map(a=>a.target)])));
-  return {files,archives,packages,units,targets,order};
+  return {files,archives,packages,units,targets};
 }
-export async function manifestCandidate(raw){
+// Dependency checks are deliberately separate from Manifest structure.
+// The runtime entry sequence is verifyBinding -> verifyArtifact. A digest
+// mismatch, missing chunk or corrupt artifact must not be masked by a graph
+// error from the untrusted input. Diagnostic manifestCandidate remains strict.
+function dependencyOrder(indexes){
+  if(indexes.order)return indexes.order;
+  const {files,archives,units}=indexes;
+  for(const a of archives.values()){
+    assert(files.get(a.file)?.role==="archive","ARCHIVE_MISSING",a.file);
+    for(const i of sorted(a.imports))assert(i==="unsafe"||archives.has(i),"IMPORT_UNBOUND",i);
+  }
+  topo(new Map([...archives].map(([k,a])=>[k,a.imports.filter(i=>i!=="unsafe")])));
+  for(const u of units.values()){
+    for(const a of sortBy(u.imports,imp)){
+      if(a.provider==="builtin")assert(a.import_path==="unsafe"&&a.target==="unsafe","IMPORT_UNBOUND");
+      else if(a.provider==="archive")assert(a.import_path===a.target&&archives.has(a.target),"IMPORT_UNBOUND",a.target);
+      else {
+        const dep=units.get(a.target);assert(dep&&dep.compiler_path===a.import_path&&dep.kind!=="testmain","IMPORT_UNBOUND",a.target);
+        assert(!(u.kind==="internal_test"&&dep.package===u.package&&dep.kind==="package"),"IMPORT_UNBOUND","internal self copy");
+      }
+    }
+  }
+  indexes.order=Object.freeze(topo(new Map([...units].map(([k,u])=>[k,u.imports.filter(a=>a.provider==="unit").map(a=>a.target)]))));
+  return indexes.order;
+}
+async function prepareManifest(raw){
   const m=parseManifestBytes(raw);
   const indexes=structure(m);
   const normalized=normalize(m);
   const canonicalBytes=bytes(canonical(normalized));
+  deepFreeze(m);deepFreeze(normalized);
   const manifestSha256=await sha256(canonicalBytes);
   // Candidate identity only. No trust until registry comparison.
-  deepFreeze(m);deepFreeze(normalized);
   const result=Object.freeze({manifest:normalized,manifestSha256,
     get canonicalBytes(){return canonicalBytes.slice()},
-    order:Object.freeze([...indexes.order])});
+    // Diagnostic graph view only; execution must consume verifiedArtifact.order.
+    get order(){return dependencyOrder(indexes)}});
   candidates.set(result,indexes);
   return result;
 }
+export async function manifestCandidate(raw){
+  const c=await prepareManifest(raw);
+  dependencyOrder(indexesOf(c));
+  return c;
+}
+// Bind structure/identity only. Dependency validation and artifact release
+// follow in verifyArtifact. Never treat this object as executable input.
 export async function verifyBinding(raw,binding){
-  const c=await manifestCandidate(raw);
+  binding=structuredClone(binding);
+  const c=await prepareManifest(raw);
   assert(binding&&c.manifestSha256===binding.manifest_sha256,"MANIFEST_DIGEST");
   for(const k of ["experiment","revision","module_path"])assert(c.manifest[k]===binding[k],"BINDING_MISMATCH",k);
   for(const k of ["source","limits","editable_files"])assert(equal(c.manifest[k],binding[k]),"BINDING_MISMATCH",k);
@@ -283,6 +314,7 @@ async function providerPath(a){
 async function cfg(entries){let s="";for(const [p,a] of sortBy([...entries],x=>x[0]))s+="packagefile "+p+"="+await providerPath(a)+"\n";return bytes(s)}
 export async function verifyRecipes(c){
   const indexes=indexesOf(c);
+  dependencyOrder(indexes);
   const bind=(m,p,a)=>{const previous=m.get(p);assert(!previous||previous.provider===a.provider&&(a.provider==="archive"?previous.file===a.file:previous.id===a.id),"LINK_IDENTITY_CONFLICT",p);m.set(p,a)};
   const direct=u=>u.imports.filter(a=>a.provider!=="builtin").map(a=>[a.import_path,a.provider==="archive"?{provider:"archive",file:indexes.archives.get(a.target).file}:{provider:"unit",id:a.target}]);
   const match=async (p,b)=>{const f=indexes.files.get(p);assert(f&&f.bytes===b.byteLength&&f.sha256===await sha256(b),"RECIPE_MISMATCH",p)};
@@ -302,8 +334,21 @@ export async function moduleDigest(c,edits=[]){
   assert(Array.isArray(edits)&&edits.length<=64,"EDIT_LIMIT");
   for(const e of edits)assert(object(e)&&sameSet(Object.keys(e),["path","source"])&&c.manifest.editable_files.includes(e.path)&&scalarString(e.source),"EDIT_PATH");
   assert(new Set(edits.map(e=>e.path)).size===edits.length,"EDIT_DUPLICATE");
-  assert(edits.reduce((n,e)=>n+bytes(e.source).byteLength,0)<=65536,"EDIT_LIMIT");
-  for(const e of edits){const b=bytes(e.source);const f=lookup.get(e.path);f.bytes=b.byteLength;f.sha256=await sha256(b)}
+  // Snapshot all replacement bytes before hashing; edits and the total
+  // expanded workspace budget are separate limits. This is still a
+  // projection, not actual Guest readback or a Go source proof.
+  let editBytes=0,expanded=c.manifest.files.reduce((n,f)=>n+f.bytes,0);
+  const replacements=[];
+  for(const e of edits){
+    assert(e.source.length<=65536,"EDIT_LIMIT");
+    const b=bytes(e.source),f=lookup.get(e.path);
+    editBytes+=b.byteLength;
+    assert(editBytes<=65536,"EDIT_LIMIT");
+    expanded+=b.byteLength-f.bytes;
+    replacements.push({f,b});
+  }
+  assert(expanded<=c.manifest.limits.expanded_bytes,"EDIT_EXPANDED_LIMIT");
+  for(const {f,b} of replacements){f.bytes=b.byteLength;f.sha256=await sha256(b)}
   return sha256(bytes(canonical({module_path:c.manifest.module_path,files:sortBy(files,file)})));
 }
 export function validateRequest(req,registry,active=false){
@@ -429,9 +474,11 @@ function verifyProcessOrder(r,candidate){
       if(state!==success)ended=true;
     }
   }
-  if(candidate){
+  if(candidate&&r.compile_units.some(u=>u.state!=="not_run")){
     const byID=new Map(r.compile_units.map(u=>[u.id,u.state]));
-    prefix(candidate.order.map(id=>byID.get(id)),"compiled","compile order");
+    let order;
+    try{order=candidate.order}catch(e){if(e instanceof ContractError)fail("RESULT_INVALID","execution with invalid dependency graph");throw e}
+    prefix(order.map(id=>byID.get(id)),"compiled","compile order");
   }
   prefix(r.test_binaries.map(t=>t.link_state),"linked","link order");
   prefix(r.test_binaries.map(t=>t.test_state),"passed","test order");
@@ -469,7 +516,14 @@ export async function validateRegisteredResult(event,request,binding,candidate,o
       invalid(equal(r[k],want),"result "+k);
     if(Object.hasOwn(r,"artifact_sha256"))invalid(r.artifact_sha256===m.artifact.sha256,"artifact digest");
     if(Object.hasOwn(r,"base_module_sha256"))invalid(r.base_module_sha256===await moduleDigest(candidate),"base digest");
-    if(Object.hasOwn(r,"effective_module_sha256"))invalid(r.effective_module_sha256===await moduleDigest(candidate,req.edits),"effective digest");
+    if(Object.hasOwn(r,"effective_module_sha256")){
+      let expected;
+      try{expected=await moduleDigest(candidate,req.edits)}catch(e){
+        if(e instanceof ContractError)fail("RESULT_INVALID","invalid effective workspace: "+e.code);
+        throw e;
+      }
+      invalid(r.effective_module_sha256===expected,"effective digest");
+    }
   }
   const anyPhase=r.compile_units.some(u=>u.state!=="not_run")||r.test_binaries.some(t=>t.link_state!=="not_run"||t.test_state!=="not_run");
   invalid(!r.toolchain_verified||Boolean(m)&&Object.hasOwn(r,"base_module_sha256"),"toolchain verification without verified inputs");
@@ -731,7 +785,7 @@ export async function verifyArtifact(candidate,chunks){
       manifestSha256:candidate.manifestSha256,
       artifactSha256:artifact.sha256,baseModuleSha256,
       expandedBytes:expanded,tarBytes:input.received,
-      files:m.files,
+      files:m.files,order:candidate.order,
       readFile(path){
         assert(payloads.has(path),"FILE_MISSING",path);
         return payloads.get(path).slice();
