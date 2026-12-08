@@ -56,3 +56,7 @@ PR #36 已合并，但遗留 [P1 源码覆盖问题](https://github.com/brucebli
 ## 2026-12-08 PR #39 退出码审查修复
 
 [退出码审查证据](g1-result-exit-review-20261208/README.md)：COMPILE_EXIT/LINK_EXIT 必须具有已确认的非零退出码或 -1 信号退出。旧校验器四个 null/0 负例均失败，修复后新增 16 项回归、总计 266/266 Node 测试通过；环境及独立 Python 检查通过。前一评审记录与固定向量保持原字节。G1 尚未关闭。
+
+## 2026-12-08 G1 制品完整性与归档安全候选
+
+参考主线 `a4b94cb0f9405e4c57c7dcf01e84fc887a4c2c94`，PR #39 已合并且合并后 CI 通过。[本轮证据](g1-artifact-review-20261208/README.md)：新增 59 个固定合成 gzip/TAR 向量及信任边界检查，Node 和真实 Chromium 各 60/60 通过；独立 Python 核对全部 59 组外层身份与四个正向文件集。修复合并后的 COMPILE_SYNTAX P1，新增 6 项结果回归，总计 332/332 Node 测试。原始向量、Schema、环境锁和活动 Runner 均未改写。[替代范围矩阵](g1-replacement-coverage.md) 区分已覆盖数据层、需最终审查的 packing/interface 及后续真实证据；不声称恢复历史包或关闭 G1。

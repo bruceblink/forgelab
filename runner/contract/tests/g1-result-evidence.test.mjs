@@ -274,3 +274,45 @@ for(const phase of ["compile","link"]){
     });
   }
 }
+
+// PR #39 post-merge P1: syntax rejection precedes the rejected unit's compile.
+// The contract also permits global source preflight before any unit starts.
+test("COMPILE_SYNTAX rejects a fully compiled module",async()=>{
+  const v=cases.get("E11"),e=result(v.id),r=e.result;
+  r.exit_code=null;
+  r.test_binaries=r.test_binaries.map(({package:p})=>({package:p,link_state:"not_run",link_exit_code:null,test_state:"not_run",test_exit_code:null}));
+  error(e,"compile_error","compile","COMPILE_SYNTAX");
+  validateEventShape(e);
+  await assert.rejects(()=>check(e,observe(v)),invalid);
+});
+test("COMPILE_SYNTAX allows global preflight with no compile exit",async()=>{
+  const {e,obs}=failedStage("compile","COMPILE_SYNTAX",null);
+  e.result.compile_units=e.result.compile_units.map(({id})=>({id,state:"not_run",exit_code:null}));
+  delete e.result.effective_module_sha256;
+  await check(e,obs);
+});
+test("COMPILE_SYNTAX rejects an observed nonzero compile exit",async()=>{
+  const {e,obs}=failedStage("compile","COMPILE_SYNTAX",1);
+  await assert.rejects(()=>check(e,obs),invalid);
+});
+test("COMPILE_SYNTAX allows a failed source preflight unit with no exit",async()=>{
+  const {e,obs}=failedStage("compile","COMPILE_SYNTAX",null);
+  await check(e,obs);
+});
+
+test("COMPILE_SYNTAX cannot claim source preflight without verified input",async()=>{
+  const {e,obs}=failedStage("compile","COMPILE_SYNTAX",null),r=e.result;
+  r.compile_units=r.compile_units.map(({id})=>({id,state:"not_run",exit_code:null}));
+  r.toolchain_verified=false;
+  delete r.base_module_sha256;
+  delete r.effective_module_sha256;
+  await assert.rejects(()=>check(e,obs),invalid);
+});
+test("cleanup cannot hide compile failure after all units compiled",async()=>{
+  const v=cases.get("E11"),e=result(v.id),r=e.result;
+  r.exit_code=null;
+  r.test_binaries=r.test_binaries.map(({package:p})=>({package:p,link_state:"not_run",link_exit_code:null,test_state:"not_run",test_exit_code:null}));
+  error(e,"cleanup_error","cleanup","GUEST_STOP");
+  r.cause_reason="compile_error";r.cleanup.guest_stop="failed";
+  await assert.rejects(()=>check(e,observe(v)),invalid);
+});

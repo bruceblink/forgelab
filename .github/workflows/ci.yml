@@ -81,7 +81,8 @@ jobs:
           set -euo pipefail
           sha256sum -c vectors/g1-candidate-20261207/SHA256SUMS
           sha256sum -c vectors/g1-result-evidence-review-20261207/corpus.sha256
-          node --test tests/g1.test.mjs tests/g1-source-coverage.test.mjs tests/g1-result-evidence.test.mjs
+          sha256sum -c vectors/g1-artifact-review-20261208/corpus.sha256
+          node --test tests/g1.test.mjs tests/g1-source-coverage.test.mjs tests/g1-result-evidence.test.mjs tests/g1-artifact.test.mjs
       - name: Independent schema and synthetic fixture review
         working-directory: runner/contract
         run: |
@@ -91,3 +92,4 @@ jobs:
           "$RUNNER_TEMP/forgelab-g1-review/bin/python" -m pip check
           "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-review-fixture.py
           "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-result-vectors.py
+          "$RUNNER_TEMP/forgelab-g1-review/bin/python" tools/verify-artifact-vectors.py

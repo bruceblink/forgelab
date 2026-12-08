@@ -493,13 +493,21 @@ export async function validateRegisteredResult(event,request,binding,candidate,o
   if(["manifest_error","artifact_error","dependency_error"].includes(reason)||failureCode==="GUEST_START")
     invalid(!anyPhase,"late evidence for pre-execution failure");
   if(reason==="compile_error"){
-    invalid(!anyLink&&!anyTest,"compile failure after link/test");
+    invalid(!anyLink&&!anyTest&&!r.compile_units.every(u=>u.state==="compiled"),"compile failure after complete compilation or link/test");
     if(["COMPILE_EXIT","COMPILE_START","COMPILE_ARTIFACT"].includes(failureCode))
       invalid(r.compile_units.some(u=>u.state==="failed"),"missing failed compile unit");
   }
   if(reason==="link_error")invalid(!anyTest&&r.test_binaries.some(t=>t.link_state==="failed"),"missing failed link or test after link failure");
   // EXIT describes an observed nonzero or signal exit. A failed state
   // alone is insufficient: START and ARTIFACT have different evidence.
+  if(failureCode==="COMPILE_SYNTAX"){
+    // A trusted source parser can reject the whole module before compilation,
+    // or reject the next unit before its process starts. Never report a syntax
+    // failure after successful completion or after an actual compile exit.
+    const preflight=r.compile_units.every(u=>u.state==="not_run");
+    const unitPreflight=r.compile_units.some(u=>u.state==="failed"&&u.exit_code===null);
+    invalid(Boolean(m)&&Object.hasOwn(r,"base_module_sha256")&&(preflight||unitPreflight),"compile syntax without verified input or failed/unstarted unit");
+  }
   if(failureCode==="COMPILE_EXIT")
     invalid(r.compile_units.some(u=>u.state==="failed"&&u.exit_code!==null&&u.exit_code!==0),"unconfirmed or zero compile exit");
   if(failureCode==="LINK_EXIT")
@@ -526,4 +534,213 @@ export async function validateRegisteredResult(event,request,binding,candidate,o
   // G4 still verifies real artifact/process/cleanup facts and latches a single
   // terminal state. This data check alone cannot award successful execution.
   return {checks:evidence.checks,unknown:evidence.unknown,complete:evidence.complete};
+}
+
+// G1 artifact boundary. These functions operate only on retained bytes; no
+// filesystem extraction, mount, fetch, executable permission or Guest launch.
+const TAR_BLOCK=512, TAR_END_BLOCKS=21, GZIP_INPUT_BLOCK=4096;
+const zeros=b=>b.every(x=>x===0);
+const tarLayout=(ok,detail)=>assert(ok,"ARCHIVE_LAYOUT",detail);
+function tarText(field){
+  const end=field.indexOf(0);
+  const value=end===-1?field:field.subarray(0,end);
+  tarLayout(end===-1||zeros(field.subarray(end)),"nonzero bytes after TAR string terminator");
+  tarLayout(value.every(b=>b>=32&&b<=126),"non-ASCII TAR field");
+  return String.fromCharCode(...value);
+}
+function tarOctal(field,emptyOK=false){
+  if(emptyOK&&zeros(field))return 0;
+  const str=String.fromCharCode(...field);
+  const match=/^ *([0-7]+)[\0 ]*$/.exec(str);
+  tarLayout(match!==null,"invalid TAR numeric field");
+  const value=Number.parseInt(match[1],8);
+  tarLayout(Number.isSafeInteger(value)&&value>=0,"TAR numeric range");
+  return value;
+}
+function tarHeader(h){
+  tarLayout(h.byteLength===TAR_BLOCK,"short TAR header");
+  const checksum=tarOctal(h.subarray(148,156));
+  let sum=0;
+  for(let i=0;i<h.length;i++)sum+=i>=148&&i<156?32:h[i];
+  tarLayout(sum===checksum,"TAR header checksum");
+  // A restricted POSIX USTAR profile. No PAX/GNU extensions or ambiguous
+  // alternative name encodings; G3 must emit this same profile.
+  tarLayout(equal([...h.subarray(257,265)],[117,115,116,97,114,0,48,48]),"USTAR magic/version");
+  const type=h[156],directory=type===53;
+  tarLayout(type===0||type===48||directory,"unsupported TAR member type");
+  tarLayout(zeros(h.subarray(157,257))&&zeros(h.subarray(265,329))&&zeros(h.subarray(500,512)),"TAR special metadata");
+  tarLayout(tarOctal(h.subarray(100,108))<=0o777,"TAR special mode");
+  tarLayout(tarOctal(h.subarray(108,116))===0&&tarOctal(h.subarray(116,124))===0&&
+    tarOctal(h.subarray(136,148))===0&&tarOctal(h.subarray(329,337),true)===0&&
+    tarOctal(h.subarray(337,345),true)===0,"TAR nonzero metadata");
+  const name=tarText(h.subarray(0,100)),prefix=tarText(h.subarray(345,500));
+  tarLayout(name.length>0,"empty TAR name");
+  let path=prefix?prefix+"/"+name:name;
+  // Only the standard optional single directory marker is recognized.
+  // Never clean, URL-decode, case-fold or otherwise rewrite file paths.
+  if(directory&&path.endsWith("/"))path=path.slice(0,-1);
+  tarLayout(pathOK(path),"unsafe TAR path");
+  const size=tarOctal(h.subarray(124,136));
+  tarLayout(!directory||size===0,"nonempty TAR directory");
+  return {path,size,directory};
+}
+function ancestorsOf(files){
+  const dirs=new Set();
+  for(const f of files){
+    const parts=f.path.split("/");
+    for(let i=1;i<parts.length;i++)dirs.add(parts.slice(0,i).join("/"));
+  }
+  return dirs;
+}
+function compressedStream(raw){
+  // Feed small bounded slices. Native decompression may still allocate
+  // internally; the actual browser/Guest peak must be measured at G5.
+  let at=0;
+  return new ReadableStream({
+    pull(controller){
+      if(at===raw.byteLength){controller.close();return}
+      const end=Math.min(at+GZIP_INPUT_BLOCK,raw.byteLength);
+      controller.enqueue(raw.subarray(at,end));at=end;
+    }
+  }).pipeThrough(new DecompressionStream("gzip")).getReader();
+}
+function boundedTarReader(reader,limit){
+  let pending=new Uint8Array(),at=0,received=0,consumed=0,ended=false;
+  async function refill(){
+    while(at===pending.byteLength&&!ended){
+      let r;
+      try{r=await reader.read()}catch{fail("ARCHIVE_LAYOUT","invalid or incomplete single gzip member")}
+      if(r.done){ended=true;return false}
+      tarLayout(r.value instanceof Uint8Array,"invalid decoded byte chunk");
+      received+=r.value.byteLength;
+      pending=r.value;at=0;
+    }
+    return at<pending.byteLength;
+  }
+  return {
+    async exact(n,allowEOF=false){
+      assert(Number.isSafeInteger(n)&&n>=0&&n<=Math.max(TAR_BLOCK,32*1024*1024),"EXPANDED_LIMIT","TAR read allocation");
+      const out=new Uint8Array(n);
+      let pos=0;
+      while(pos<n){
+        if(!await refill()){
+          if(pos===0&&allowEOF)return null;
+          fail("ARCHIVE_LAYOUT","truncated TAR member or terminator");
+        }
+        const count=Math.min(n-pos,pending.byteLength-at);
+        // Count consumption, not platform-specific decompressor chunk sizes.
+        assert(consumed+count<=limit,"EXPANDED_LIMIT","decoded TAR byte budget");
+        consumed+=count;
+        out.set(pending.subarray(at,at+count),pos);
+        pos+=count;at+=count;
+      }
+      return out;
+    },
+    get received(){return received}
+  };
+}
+
+/**
+ * Check a registry-bound artifact from a complete array of indexed byte
+ * chunks. Caller owns resource retrieval, abort/deadline and same-origin
+ * restrictions. Snapshot bytes before awaiting hashes; never return an
+ * unverified archive or allow a caller to mutate verified file storage.
+ */
+export async function verifyArtifact(candidate,chunks){
+  assert(candidate&&boundCandidates.has(candidate),"MANIFEST_DIGEST","unbound Manifest");
+  const m=candidate.manifest,artifact=m.artifact,files=indexesOf(candidate).files;
+  assert(Array.isArray(chunks),"ARTIFACT_UNAVAILABLE","chunk collection");
+  assert(chunks.length<=artifact.chunks.length,"ARTIFACT_SIZE","unexpected chunk count");
+  const supplied=new Map();
+  for(const entry of chunks){
+    assert(exactKeys(entry,["index","data"])&&Number.isSafeInteger(entry.index)&&entry.index>=0&&entry.index<artifact.chunks.length,
+      "ARTIFACT_SIZE","unexpected chunk descriptor");
+    assert(!supplied.has(entry.index),"ARTIFACT_SIZE","duplicate chunk index");
+    assert(entry.data instanceof Uint8Array,"ARTIFACT_UNAVAILABLE","missing chunk bytes");
+    assert(entry.data.byteLength===artifact.chunks[entry.index].bytes,"ARTIFACT_SIZE","chunk length "+entry.index);
+    supplied.set(entry.index,entry.data);
+  }
+  assert(supplied.size===artifact.chunks.length,"ARTIFACT_UNAVAILABLE","missing chunk");
+  const raw=new Uint8Array(artifact.bytes);
+  let pos=0;
+  for(const desc of artifact.chunks){
+    raw.set(supplied.get(desc.index),pos);pos+=desc.bytes;
+  }
+  assert(pos===artifact.bytes,"ARTIFACT_SIZE","bundle length");
+  pos=0;
+  for(const desc of artifact.chunks){
+    assert(await sha256(raw.subarray(pos,pos+desc.bytes))===desc.sha256,"ARTIFACT_DIGEST","chunk "+desc.index);
+    pos+=desc.bytes;
+  }
+  assert(await sha256(raw)===artifact.sha256,"ARTIFACT_DIGEST","bundle");
+  // The deterministic G3 input profile uses an ordinary gzip header without
+  // extra metadata and mtime=0; native gzip validates CRC, ISIZE and stream
+  // termination. Single-member/trailing-byte behavior is replayed in locked
+  // Node and Chromium by the same fixed corpus.
+  tarLayout(raw.byteLength>=18&&raw[0]===31&&raw[1]===139&&raw[2]===8&&raw[3]===0&&zeros(raw.subarray(4,8)),"gzip header");
+  const directories=ancestorsOf(m.files);
+  // Expanded_bytes limits actual file payload. TAR headers, file padding,
+  // possible ancestor entries and at most one record of end padding have a
+  // separately derived ceiling (no new adjustable resource budget).
+  const tarLimit=m.limits.expanded_bytes+m.files.length*(TAR_BLOCK*2-1)+directories.size*TAR_BLOCK+TAR_END_BLOCKS*TAR_BLOCK;
+  const reader=compressedStream(raw),input=boundedTarReader(reader,tarLimit);
+  const seen=new Set(),payloads=new Map(),bad=new Map();
+  let expanded=0,success=false;
+  try{
+    for(;;){
+      const h=await input.exact(TAR_BLOCK);
+      if(zeros(h)){
+        let count=1;
+        for(;;){
+          const block=await input.exact(TAR_BLOCK,true);
+          if(block===null)break;
+          tarLayout(zeros(block),"trailing TAR member/data");
+          tarLayout(++count<=TAR_END_BLOCKS,"excess TAR end padding");
+        }
+        tarLayout(count>=2,"missing second TAR end block");
+        break;
+      }
+      const {path,size,directory}=tarHeader(h);
+      tarLayout(!seen.has(path),"duplicate TAR member: "+path);
+      seen.add(path);
+      if(directory){tarLayout(directories.has(path),"undeclared TAR directory: "+path);continue}
+      const file=files.get(path);
+      tarLayout(Boolean(file),"undeclared TAR file: "+path);
+      expanded+=size;
+      assert(expanded<=m.limits.expanded_bytes,"EXPANDED_LIMIT","file payload budget");
+      // Reject wrong lengths before allocating memory for the untrusted size.
+      // To preserve file/dependency classification, the role is fixed by the
+      // authenticated Manifest, never by a TAR member's mode or extension.
+      const code=file.role==="archive"?"ARCHIVE_DIGEST":"FILE_DIGEST";
+      assert(size===file.bytes,code,"member size "+path);
+      const payload=await input.exact(size);
+      const pad=await input.exact((TAR_BLOCK-size%TAR_BLOCK)%TAR_BLOCK);
+      tarLayout(zeros(pad),"nonzero TAR member padding");
+      if(await sha256(payload)!==file.sha256)bad.set(path,code);
+      payloads.set(path,payload);
+    }
+    // Only after EOF/CRC/ISIZE and layout checks: exact membership and
+    // digests in canonical path order. Do not release partially verified data.
+    for(const f of m.files){
+      assert(payloads.has(f.path),f.role==="archive"?"ARCHIVE_MISSING":"FILE_MISSING",f.path);
+      if(bad.has(f.path))fail(bad.get(f.path),f.path);
+    }
+    await verifyRecipes(candidate);
+    const baseModuleSha256=await moduleDigest(candidate);
+    const result=Object.freeze({
+      manifestSha256:candidate.manifestSha256,
+      artifactSha256:artifact.sha256,baseModuleSha256,
+      expandedBytes:expanded,tarBytes:input.received,
+      files:m.files,
+      readFile(path){
+        assert(payloads.has(path),"FILE_MISSING",path);
+        return payloads.get(path).slice();
+      }
+    });
+    success=true;
+    return result;
+  }finally{
+    if(!success){payloads.clear();try{await reader.cancel()}catch{/* preserve primary failure */}}
+    reader.releaseLock();
+  }
 }
