@@ -39,9 +39,9 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
 
-当前实施增量：PR #39 的注册结果/原始字节证据与退出码校验已合并；本轮补齐 gzip/TAR 制品完整性、安全成员枚举、文件预算、原始文件摘要及配方一致性，修复合并后 COMPILE_SYNTAX 证据缺陷。固定 Node 332/332、Chromium 制品检查 60/60、环境 11/11、独立 Python 复核通过。新增 [制品证据](runner/contract/vectors/g1-artifact-review-20261208/README.md) 和 [替代范围矩阵](runner/contract/vectors/g1-replacement-coverage.md)。实际合并状态以对应 PR 为准。未修改活动 Runner、共享依赖或环境锁。
+当前实施增量：PR #39 的注册结果/原始字节证据与退出码校验已合并；本轮补齐 gzip/TAR 制品完整性、安全成员枚举、文件预算、原始文件摘要及配方一致性，修复合并后 COMPILE_SYNTAX 证据缺陷。固定 Node 339/339、Chromium 制品检查 60/60、环境 11/11、独立 Python/Go 复核通过。最终接口审查补齐目录祖先大小写冲突、Registry/制品先于依赖图的门禁顺序，以及编辑后展开预算；Go 标准库重新打包 4/4 已纳入复跑和 CI。新增 [制品证据](runner/contract/vectors/g1-artifact-review-20261208/README.md) 和 [替代范围矩阵](runner/contract/vectors/g1-replacement-coverage.md)。实际合并状态以对应 PR 为准。未修改活动 Runner、共享依赖或环境锁。
 
-下一唯一任务：完成 G1 候选替代范围、packing profile、接口与剩余契约条件的最终审查；明确历史原件缺失与新基准的替代决议，核实 G0 单写入者交接。不把合成数据校验、Node/Chromium 回归或 CI 绿灯解释为真实 Guest 验收。实际 Go 元数据/来源按 G2/G3，真实执行证据按 G4/G5。G1 关闭前不进入 G2。
+下一唯一任务：完成本 PR 的确切提交审查与合并，复核 G1 候选替代范围、固定 packing profile 和接口。权威契约已明确允许经审查的新候选替代不可恢复部分；原件历史摘要不变。核实 G0 单写入者交接。不把合成数据校验、Node/Chromium 回归或 CI 绿灯解释为真实 Guest 验收。实际 Go 元数据/来源按 G2/G3，真实执行证据按 G4/G5。G1 关闭前不进入 G2。
 
 ### G2 — 固定首批实验来源与构建证据
 

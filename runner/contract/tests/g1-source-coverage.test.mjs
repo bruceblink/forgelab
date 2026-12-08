@@ -34,7 +34,9 @@ test("frozen edit byte budget is enforced by request and module projection",asyn
   const base={contract_version:lock.runtime.contract_version,run_id:"freeze-boundary",experiment:registry.experiment,
     revision:registry.revision,timeout_ms:lock.runtime.timeout_ms_min,edits:[{path,source}]};
   assert.equal(validateRequest(base,[registry]),registry);
-  await moduleDigest(c,base.edits);
+  // Request admission accepts the exact edit cap; the fixed fixture's
+  // smaller remaining workspace budget rejects this projection separately.
+  await assert.rejects(()=>moduleDigest(c,base.edits),rejected("EDIT_EXPANDED_LIMIT"));
   const over={...base,edits:[{path,source:source+"x"}]};
   assert.throws(()=>validateRequest(over,[registry]),rejected("EDIT_LIMIT"));
   await assert.rejects(()=>moduleDigest(c,over.edits),rejected("EDIT_LIMIT"));
