@@ -647,34 +647,45 @@ function ancestorsOf(files){
   return dirs;
 }
 function compressedStream(raw){
-  // Feed small bounded slices without speculative source queueing. Native
-  // decoder allocation and browser/Guest peak still require G5 measurement.
-  let at=0,stopped=false;
-  const source=new ReadableStream({
-    pull(controller){
-      if(stopped)return;
-      if(at===raw.byteLength){stopped=true;controller.close();return}
-      const end=Math.min(at+GZIP_INPUT_BLOCK,raw.byteLength);
-      const chunk=raw.subarray(at,end);at=end;
-      controller.enqueue(chunk);
-    },
-    cancel(){stopped=true}
-  },{highWaterMark:0});
+  // One explicit producer owns the decoder writer. There is no custom
+  // ReadableStream pull/enqueue or pipe cancellation race. Native decoder
+  // allocation and actual peak memory still require G5 measurement.
   const decoder=new DecompressionStream("gzip");
+  const writer=decoder.writable.getWriter();
   const reader=decoder.readable.getReader();
-  // Retain and observe the pipe promise from creation. pipeThrough hides
-  // that promise, so returning from reader.cancel alone does not prove
-  // the producer/writable has finished shutting down.
-  const completion=source.pipeTo(decoder.writable).then(()=>true,()=>false);
+  let stopped=false;
+  // Observe closed immediately, including native decoder errors that can
+  // occur between writes.
+  const writerClosed=writer.closed.then(()=>true,()=>false);
+  const completion=(async()=>{
+    try{
+      for(let at=0;at<raw.byteLength&&!stopped;){
+        const end=Math.min(at+GZIP_INPUT_BLOCK,raw.byteLength);
+        await writer.write(raw.subarray(at,end));
+        at=end;
+      }
+      if(stopped){
+        try{await writer.abort()}catch{/* preserve the parser's error */}
+        return false;
+      }
+      await writer.close();
+      return await writerClosed;
+    }catch{
+      try{await writer.abort()}catch{/* preserve decoder failure */}
+      return false;
+    }finally{writer.releaseLock()}
+  })();
   return {
     read:()=>reader.read(),
     async finish(success){
       try{
         if(!success){
-          // Stop further pulls before cancelling the decoder's readable.
-          // Cancellation propagates to the writer and then to the source.
           stopped=true;
-          try{await reader.cancel()}catch{/* keep the primary contract error */}
+          // Never cancel the native readable while a decoder write may
+          // still emit bytes. Stop all new input; drain/discard only output
+          // from bytes already submitted until the producer aborts/closes.
+          // No discarded data is stored or exposed as verified payload.
+          try{while(!(await reader.read()).done){}}catch{/* decoder error */}
         }
         const completed=await completion;
         if(success)tarLayout(completed,"incomplete gzip pipeline");

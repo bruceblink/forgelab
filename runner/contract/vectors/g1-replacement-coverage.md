@@ -20,6 +20,8 @@
 
 补充：PR #40 gzip 取消审查修复新增 1 项共享回归（68 次负向复跑），累计 Node 340/340、Chromium 61/61；见 [取消证据](g1-cancellation-review-20261208/README.md)。G0 已按项目负责人确认结束行政交接阻塞（[Issue #41](https://github.com/bruceblink/forgelab/issues/41)）；实际研发主体仍须执行写入前的环境/工作树/单写入者核查，不能视作私有状态已独立认证。
 
+PR #40 合并后遗留 P1 的关闭路径修复：使用显式 decoder writer，停止新输入并排空已提交输出，不取消原生 reader；独立原生流观测回归确认读写锁及在途写入关闭。累计 Node 341/341、Chromium 61/61；见 [专项证据](g1-decoder-shutdown-review-20261208/README.md)。保留初次取消修复的历史证据，不将新回归通过冒充原报告的未捕获异常复现。
+
 ## 关闭 G1 前必须满足
 
 1. 普通审查及 CI 对新候选确切提交通过；明确记录新独立替代范围、原件缺失状态和 packing/interface 选择。不能冒充恢复旧包，不用历史摘要替代新候选。
