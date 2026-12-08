@@ -18,7 +18,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 - 本轮参考主线：`a4b94cb0f9405e4c57c7dcf01e84fc887a4c2c94`。PR #35、#36、#38、#39 已合并；[合并后 CI](https://github.com/bruceblink/forgelab/actions/runs/47976023023) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47976023061) 已通过，核查时开放 PR 0。PR #39 合并后发现的 [P1 语法错误证据缺陷](https://github.com/bruceblink/forgelab/pull/39#discussion_r4835371734) 纳入本轮 G1 修复，实际状态以对应 PR 为准。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
-- 平台核心尚未冻结：G0 单写入者交接未核实，G1 仍是候选验证组件，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
+- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 仍是候选验证组件，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
 - DBL-0 证据闭包未完成；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
@@ -33,15 +33,18 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 退出：锁文件及检查合并，CI 通过，来源与当前研发责任明确；不得标记未核验的 dot 状态为已交接。
 
+**G0 验收记录（2026-12-08）：PASS / OWNER-CONFIRMED。** 环境冻结验收及主线 CI 已通过；项目负责人明确确认 dot 已接手，[Issue #41 交接记录](https://github.com/bruceblink/forgelab/issues/41#issuecomment-7508001088) 已记录并关闭。此为负责人确认，不是对 dot 私有任务 ID、执行环境或工作树的独立认证。dot 仍为唯一活动 Runner 研发主体；实际写入前必须核对自己的执行环境、精确 main/PR、所有权及在途写入，不启动竞争性实现。此项持续写入前检查不扩大 G0 技术冻结范围。
+
+
 ### G1 — 完成唯一契约组件
 
 保留已有三份 Schema、FL-CJSON-1、严格解析、身份/依赖图/配方校验和错误映射。原始完整评审包不可恢复的部分，使用新身份的独立候选向量，经审查明确替代范围，不改写历史摘要。关闭 Issue #37 及剩余覆盖缺口；可信 Go 元数据尚未证明的未引用源码必须拒绝。完成生产校验组件的接口、完整固定向量与 CI，不另写执行协议。
 
 退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
 
-当前实施增量：PR #39 的注册结果/原始字节证据与退出码校验已合并；本轮补齐 gzip/TAR 制品完整性、安全成员枚举、文件预算、原始文件摘要及配方一致性，修复合并后 COMPILE_SYNTAX 证据缺陷。固定 Node 339/339、Chromium 制品检查 60/60、环境 11/11、独立 Python/Go 复核通过。最终接口审查补齐目录祖先大小写冲突、Registry/制品先于依赖图的门禁顺序，以及编辑后展开预算；Go 标准库重新打包 4/4 已纳入复跑和 CI。新增 [制品证据](runner/contract/vectors/g1-artifact-review-20261208/README.md) 和 [替代范围矩阵](runner/contract/vectors/g1-replacement-coverage.md)。实际合并状态以对应 PR 为准。未修改活动 Runner、共享依赖或环境锁。
+当前实施增量：PR #39 的注册结果/原始字节证据与退出码校验已合并；本轮补齐 gzip/TAR 制品完整性、安全成员枚举、文件预算、原始文件摘要及配方一致性，修复合并后 COMPILE_SYNTAX 证据缺陷。固定 Node 340/340、Chromium 制品检查 61/61（含 68 次拒绝后复跑）、环境 11/11、独立 Python/Go 复核通过。已处理 PR #40 P1 gzip 取消竞态：显式停止 producer、观察并等待 pipeTo 完成、释放 reader，拒绝后复跑回归。最终接口审查补齐目录祖先大小写冲突、Registry/制品先于依赖图的门禁顺序，以及编辑后展开预算；Go 标准库重新打包 4/4 已纳入复跑和 CI。新增 [制品证据](runner/contract/vectors/g1-artifact-review-20261208/README.md) 和 [替代范围矩阵](runner/contract/vectors/g1-replacement-coverage.md)。实际合并状态以对应 PR 为准。未修改活动 Runner、共享依赖或环境锁。
 
-下一唯一任务：完成本 PR 的确切提交审查与合并，复核 G1 候选替代范围、固定 packing profile 和接口。权威契约已明确允许经审查的新候选替代不可恢复部分；原件历史摘要不变。核实 G0 单写入者交接。不把合成数据校验、Node/Chromium 回归或 CI 绿灯解释为真实 Guest 验收。实际 Go 元数据/来源按 G2/G3，真实执行证据按 G4/G5。G1 关闭前不进入 G2。
+下一唯一任务：完成本 PR 的确切提交审查与合并，复核 G1 候选替代范围、固定 packing profile 和接口。权威契约已明确允许经审查的新候选替代不可恢复部分；原件历史摘要不变。G0 已按负责人确认闭环；保留实际写入前的单写入者核查。不把合成数据校验、Node/Chromium 回归或 CI 绿灯解释为真实 Guest 验收。实际 Go 元数据/来源按 G2/G3，真实执行证据按 G4/G5。G1 关闭前不进入 G2。
 
 ### G2 — 固定首批实验来源与构建证据
 

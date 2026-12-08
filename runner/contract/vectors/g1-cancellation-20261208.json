@@ -1,0 +1,23 @@
+{
+  "artifact": {
+    "bytes": 18690,
+    "chunks": [
+      {
+        "bytes": 9345,
+        "index": 0,
+        "sha256": "0db400fd21da5c90dcb17e0cdf2a3c12af65663cecdad6d86bbd7ee55f6ac759"
+      },
+      {
+        "bytes": 9345,
+        "index": 1,
+        "sha256": "e0e578505b2b975ee97bcc41724156dc673ce7726f087fcca28cb406eb4077ab"
+      }
+    ],
+    "sha256": "940cb307b5885d9479bca0c225ba9cd829cd4d0bce2f1dcad9c8d127ba70881d"
+  },
+  "expected": "ARCHIVE_LAYOUT",
+  "format": "FL-CJSON-1-cancellation-20261208",
+  "manifest_sha256": "b21a259830006d11c1c15a7151fe0c996851150950212e2610ce645ebd1735ad",
+  "source_case": "A57",
+  "zero_tail_bytes": 16384
+}
