@@ -1,0 +1,5 @@
+0d590f19fc6a34a29b1de4824e2d86ee67fb2d37cd7f4acd48adb994929a77d7  runner/contract/validation.mjs
+4e90ba901b72dd383db794191c843249d180fe2a7bd1fdba8252d08669c04c25  runner/contract/tests/g1-result-evidence.test.mjs
+5494f60348e8330634ed22a81110039f1ed9d5c60b265e767d97305bf370370f  runner/platform-environment.lock.json
+c1d08c889fe68c0e028f2d505999758513cd3699a69c68d8ffebaed06c41fdf3  runner/contract/contract.md
+85ca781effc741034b0f0a3a9aa3ebc357aec0b1ba728ef220428bd99a65341c  runner/contract/vectors/g1-result-evidence-20261207.json
