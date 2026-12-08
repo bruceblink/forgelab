@@ -68,3 +68,7 @@ PR #36 已合并，但遗留 [P1 源码覆盖问题](https://github.com/brucebli
 ## 2026-12-08 G1 gzip 取消审查修复
 
 [取消回归证据](g1-cancellation-review-20261208/README.md)：PR #40 的 P1 审查报告指出 gzip 提前拒绝后的流取消竞态。本地精确旧 head 的 100 次负例压力测试未复现未捕获异常；针对已报告的风险，改为无预读队列、停止标记及显式等待 pipeTo 结束的回收路径。新增固定多块制品及 68 次负例后正常复跑，Node 340/340、真实 Chromium 61/61 通过。历史固定向量与日志不改写。G0 已按负责人确认记录交接，G1 仍需本修复提交的 CI 与普通审查。
+
+## 2026-12-08 G1 原生解压关闭路径复审修复
+
+PR #40 已合并，主线 CI 通过，但复审遗留 P1。移除自定义 ReadableStream pull/enqueue 与 pipeTo 取消路径；使用单一显式写入端，停止新输入后排空已经提交的输出，不调用原生 decoder reader.cancel。新增原生解压器观测回归：旧 head 违反关闭顺序不变量，修复后读写锁均释放且无在途写入。Node 341/341、真实 Chromium 61/61、独立参考与环境复验通过。实际未捕获 ERR_INVALID_STATE 在本地仍未复现，区分关闭路径不变量与报告异常。见 [复审证据](g1-decoder-shutdown-review-20261208/README.md)。保留 G4/G5 的真实资源与 deadline 验收，不宣称 G1 已关闭。
