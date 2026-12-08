@@ -1,0 +1,40 @@
+✖ COMPILE_SYNTAX rejects a fully compiled module (13.629008ms)
+✔ COMPILE_SYNTAX allows global preflight with no compile exit (3.360807ms)
+✖ COMPILE_SYNTAX rejects an observed nonzero compile exit (3.362877ms)
+✔ COMPILE_SYNTAX allows a failed source preflight unit with no exit (2.378718ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.047974
+
+✖ failing tests:
+
+test at runner/contract/tests/g1-result-evidence.test.mjs:280:1
+✖ COMPILE_SYNTAX rejects a fully compiled module (13.629008ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (invalid).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-g1-artifact.tjJwe3e2/repo/runner/contract/tests/g1-result-evidence.test.mjs:286:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at runner/contract/tests/g1-result-evidence.test.mjs:294:1
+✖ COMPILE_SYNTAX rejects an observed nonzero compile exit (3.362877ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (invalid).
+      at async TestContext.<anonymous> (file:///tmp/forgelab-g1-artifact.tjJwe3e2/repo/runner/contract/tests/g1-result-evidence.test.mjs:296:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

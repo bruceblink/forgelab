@@ -1,6 +1,6 @@
 # ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-07。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
+现行计划，2026-12-08。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
 ## 1. 最终产品与开发边界
 
@@ -15,7 +15,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 ## 2. 当前事实与冻结状态
 
-- 本轮参考主线：`8107a6143798471612811ac968089ab47207b5ff`。PR #35、#36、#38 已合并；[合并后 CI](https://github.com/bruceblink/forgelab/actions/runs/47814294601) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47814294594) 已通过，核查时开放 PR 0。
+- 本轮参考主线：`a4b94cb0f9405e4c57c7dcf01e84fc887a4c2c94`。PR #35、#36、#38、#39 已合并；[合并后 CI](https://github.com/bruceblink/forgelab/actions/runs/47976023023) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/47976023061) 已通过，核查时开放 PR 0。PR #39 合并后发现的 [P1 语法错误证据缺陷](https://github.com/bruceblink/forgelab/pull/39#discussion_r4835371734) 纳入本轮 G1 修复，实际状态以对应 PR 为准。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
 - 平台核心尚未冻结：G0 单写入者交接未核实，G1 仍是候选验证组件，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
@@ -39,8 +39,9 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
 
-当前实施增量：在现有唯一校验组件内补齐注册结果的集合、请求/Manifest 身份、摘要、执行顺序、实际退出和原始测试字节范围的一致性检查。新增 14 个独立固定原始证据场景及 68 项回归；PR #39 普通审查发现的 P1 退出码缺陷已补充修复和 16 项回归，本地 Node 266/266 通过，独立 Python 字节级复核通过。详见 [G1 结果证据复核](runner/contract/vectors/VALIDATION.md)；实际合并状态以对应 PR 为准。此函数仅检查可信宿主提供的观察数据，未接入活动 Runner，不授予执行验收。G1 剩余重点为实际制品外层/安全归档检查与固定负例、缺失历史评审包的明确替代范围审查、完整接口复核。Go 元数据与合法排除的来源核验按 G2/G3，实际生命周期与证据接线按 G4/G5；未完成 G1 不进入 G2。
+当前实施增量：PR #39 的注册结果/原始字节证据与退出码校验已合并；本轮补齐 gzip/TAR 制品完整性、安全成员枚举、文件预算、原始文件摘要及配方一致性，修复合并后 COMPILE_SYNTAX 证据缺陷。固定 Node 332/332、Chromium 制品检查 60/60、环境 11/11、独立 Python 复核通过。新增 [制品证据](runner/contract/vectors/g1-artifact-review-20261208/README.md) 和 [替代范围矩阵](runner/contract/vectors/g1-replacement-coverage.md)。实际合并状态以对应 PR 为准。未修改活动 Runner、共享依赖或环境锁。
 
+下一唯一任务：完成 G1 候选替代范围、packing profile、接口与剩余契约条件的最终审查；明确历史原件缺失与新基准的替代决议，核实 G0 单写入者交接。不把合成数据校验、Node/Chromium 回归或 CI 绿灯解释为真实 Guest 验收。实际 Go 元数据/来源按 G2/G3，真实执行证据按 G4/G5。G1 关闭前不进入 G2。
 
 ### G2 — 固定首批实验来源与构建证据
 
