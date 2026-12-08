@@ -647,16 +647,40 @@ function ancestorsOf(files){
   return dirs;
 }
 function compressedStream(raw){
-  // Feed small bounded slices. Native decompression may still allocate
-  // internally; the actual browser/Guest peak must be measured at G5.
-  let at=0;
-  return new ReadableStream({
+  // Feed small bounded slices without speculative source queueing. Native
+  // decoder allocation and browser/Guest peak still require G5 measurement.
+  let at=0,stopped=false;
+  const source=new ReadableStream({
     pull(controller){
-      if(at===raw.byteLength){controller.close();return}
+      if(stopped)return;
+      if(at===raw.byteLength){stopped=true;controller.close();return}
       const end=Math.min(at+GZIP_INPUT_BLOCK,raw.byteLength);
-      controller.enqueue(raw.subarray(at,end));at=end;
+      const chunk=raw.subarray(at,end);at=end;
+      controller.enqueue(chunk);
+    },
+    cancel(){stopped=true}
+  },{highWaterMark:0});
+  const decoder=new DecompressionStream("gzip");
+  const reader=decoder.readable.getReader();
+  // Retain and observe the pipe promise from creation. pipeThrough hides
+  // that promise, so returning from reader.cancel alone does not prove
+  // the producer/writable has finished shutting down.
+  const completion=source.pipeTo(decoder.writable).then(()=>true,()=>false);
+  return {
+    read:()=>reader.read(),
+    async finish(success){
+      try{
+        if(!success){
+          // Stop further pulls before cancelling the decoder's readable.
+          // Cancellation propagates to the writer and then to the source.
+          stopped=true;
+          try{await reader.cancel()}catch{/* keep the primary contract error */}
+        }
+        const completed=await completion;
+        if(success)tarLayout(completed,"incomplete gzip pipeline");
+      }finally{reader.releaseLock()}
     }
-  }).pipeThrough(new DecompressionStream("gzip")).getReader();
+  };
 }
 function boundedTarReader(reader,limit){
   let pending=new Uint8Array(),at=0,received=0,consumed=0,ended=false;
@@ -794,7 +818,7 @@ export async function verifyArtifact(candidate,chunks){
     success=true;
     return result;
   }finally{
-    if(!success){payloads.clear();try{await reader.cancel()}catch{/* preserve primary failure */}}
-    reader.releaseLock();
+    if(!success)payloads.clear();
+    await reader.finish(success);
   }
 }
