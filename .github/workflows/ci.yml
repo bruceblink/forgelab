@@ -63,6 +63,11 @@ jobs:
           python3 tests/platform-environment.test.py
           python3 tests/g2-source-inventory.test.py
           (cd docs/audits/g2-inventory-20261209 && sha256sum -c SHA256SUMS)
+      - name: Verify G2 retained historical WAL bytes
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-g2-historical-wal.py
+          python3 tests/g2-historical-wal.test.py
       - name: Verify G2 errgroup source-only input and native reference
         run: |
           set -euo pipefail
