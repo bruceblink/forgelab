@@ -88,6 +88,16 @@ jobs:
           cmp "$RUNNER_TEMP/forgelab-g2-real-module.json" docs/audits/g2-real-module-20261209.json
       - name: Verify G3 common Go module graph stage
         run: python3 -B tests/g3-module-graph.test.py
+      - name: Verify real G3 bundles and host compile-link recipes
+        run: |
+          set -euo pipefail
+          export FORGELAB_G3_TARGET_GO="$RUNNER_TEMP/forgelab-go1.27.4.linux-arm64.tar.gz"
+          export FORGELAB_G3_X_SYNC_ZIP="$RUNNER_TEMP/forgelab-x-sync-v0.7.0.zip"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' https://go.dev/dl/go1.27.4.linux-arm64.tar.gz -o "$FORGELAB_G3_TARGET_GO"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip -o "$FORGELAB_G3_X_SYNC_ZIP"
+          printf '%s  %s\n' 3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 "$FORGELAB_G3_TARGET_GO" | sha256sum -c -
+          printf '%s  %s\n' 20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22 "$FORGELAB_G3_X_SYNC_ZIP" | sha256sum -c -
+          python3 -B tests/g3-module-bundle.test.py
       - name: Replay fixed canonical and raw parser vectors
         working-directory: runner/contract/vectors/g1-reference-20261207
         env:
