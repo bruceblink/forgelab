@@ -61,6 +61,8 @@ jobs:
           set -euo pipefail
           python3 scripts/check-platform-environment.py --profile review --base "$PLATFORM_BASE"
           python3 tests/platform-environment.test.py
+          python3 tests/g2-source-inventory.test.py
+          (cd docs/audits/g2-inventory-20261209 && sha256sum -c SHA256SUMS)
       - name: Replay fixed canonical and raw parser vectors
         working-directory: runner/contract/vectors/g1-reference-20261207
         env:

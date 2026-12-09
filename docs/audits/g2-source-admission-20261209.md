@@ -56,3 +56,7 @@ bash scripts/verify-dbl-history-fixtures.sh /path/to/pr19-checkout /path/to/pr20
 go-sqldb 五个冻结 tag 无 LICENSE；项目 MIT 文件后来由 [PR #24](https://github.com/bruceblink/go-sqldb/pull/24) 合并（commit `513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe`）。不把该文件伪装成旧 tag 的内容。ForgeLab 根目录当前未发现项目级 LICENSE；errgroup vendor 中 x/sync 的 LICENSE、PATENTS、modules.txt 分别已核对 SHA-256：`2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067`、`96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc`、`d80de5596000c685fef0d623df727dcc2f6650f993b5ec34a6dc34269c1300e4`。[源码分发与发布门禁](../source-release-gate.md) 仍保留，未完成完整许可、对应源码和授权闭包。
 
 原始 metadata/test/race JSON、vet 日志、生成的两份原始 WAL 在本次隔离开发环境保留；[摘要记录](g2-source-admission-20261209.json) 绑定实际文件的 SHA-256。打包原始记录的调用未通过工具安全检查，本 PR 不提交原始日志整包或 WAL 原始字节；不声称已完成仓库持久归档。必须在后续受审查的 G2 证据变更中完成原始固定输入的持久化、逐文件来源与合法排除的证据、errgroup 迁移和真实多包 fixture 来源、依赖/许可闭包。未达标阻塞注册。G2 尚未关闭，G3/G4/G5 未开始，不修改活动 Runner、共享依赖或冻结环境，不部署或发布。
+
+## 五、逐文件来源证据补充
+
+[固定逐文件清单](g2-inventory-20261209/README.md) 补齐五个冻结数据库快照的全部跟踪文件、实际字节摘要、活动 package 与测试变体，以及 Stage 05 历史 fixture 工具的明确排除依据。共 103 条文件记录、54 条本地编译变体记录；重复生成一致，12 项来源审计回归通过。原始证据整包与历史 WAL 字节仍未持久化，errgroup 来源/迁移、许可及 Guest 验收仍待完成。

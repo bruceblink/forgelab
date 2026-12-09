@@ -52,7 +52,9 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 **G2 当前状态：PARTIAL（来源与原生参考证据已取得）。** [来源审计及历史 WAL 复跑](docs/audits/g2-source-admission-20261209.md) 记录 Stage 01–05 固定 tag/commit/tree、目标 ARM64 的实际 Go package/test 依赖元数据与开发主机 test/race/vet；五阶段均通过，无外部 Go module 依赖记录。PR #19/#20 历史 WAL 各 15 行，两次生成字节一致，冻结 Stage 05 通过原生兼容性验证；固定摘要与可执行开发复跑脚本已提供。原始 WAL 与 JSON 日志暂留隔离开发环境，本 PR 不宣称已将原始字节正式归档。errgroup 的当前 starter/solution 为命令 package，starter 测试受 negative_control 标签约束；其原生解答和预期负例已验证，尚须在现有纯 Go 库范围内完成保留教学行为的输入迁移与可信来源闭包。
 
-下一唯一任务：完成 G2 来源/文件及合法排除证据、历史 WAL 原始字节持久化、errgroup 统一输入设计与真实多包验收样例，以及许可/对应源码分发门禁核对。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
+G2 已补充 [五阶段逐文件来源清单](docs/audits/g2-inventory-20261209/README.md)：103 条固定文件记录、54 条本地编译变体记录（按快照累计），独立重复生成字节一致。Stage 05 的历史 fixture 工具由显式 Go 元数据证明排除于默认活动 package；未分类文件、未审查排除及不一致变体均拒绝。12 项来源审计回归已通过并纳入 CI。
+
+下一唯一任务：完成 errgroup 的固定来源及统一纯库输入迁移、历史 WAL 原始字节持久化、真实多包验收样例和许可/对应源码分发门禁核对。数据库固定源码清单已取得，但实际 Tag 复核、完整 archive/recipe 和真实子进程测试语义仍须按 G3/G5 验收。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
 
 ### G3 — 完成唯一通用 Module Builder
 
