@@ -60,3 +60,7 @@ go-sqldb 五个冻结 tag 无 LICENSE；项目 MIT 文件后来由 [PR #24](http
 ## 五、逐文件来源证据补充
 
 [固定逐文件清单](g2-inventory-20261209/README.md) 补齐五个冻结数据库快照的全部跟踪文件、实际字节摘要、活动 package 与测试变体，以及 Stage 05 历史 fixture 工具的明确排除依据。共 103 条文件记录、54 条本地编译变体记录；重复生成一致，12 项来源审计回归通过。原始证据整包与历史 WAL 字节仍未持久化，errgroup 来源/迁移、许可及 Guest 验收仍待完成。
+
+## 六、errgroup 纯库输入证据补充
+
+[独立迁移验收](g2-errgroup-input-20261209.md) 证明两个活动纯库 package、四个编译变体、五项原始行为测试与固定 x/sync 来源的输入候选；starter 预期失败、授权参考替换、race/vet 与 ARM64 交叉编译均按既定边界验证。未注册、未修改活动 Runner，不代表真实 Guest 或许可闭包已完成。
