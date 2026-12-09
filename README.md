@@ -27,7 +27,7 @@ flowchart LR
 
 唯一活动路线见 [线性开发计划](DEVELOPMENT_PLAN.md)：先一次性完成 G0–G6 平台闭环与冻结，之后只增加或扩展实验。基础版本与预算见 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md)。不再维护平台功能扩张路线。
 
-2026-12-08 核对参考主线 `a4b94cb0f9405e4c57c7dcf01e84fc887a4c2c94`，PR #35、#36、#38、#39 已合并；合并后 CI 通过，基础环境锁已纳入主线。当前继续 G1 制品与证据校验，活动运行时仍为旧路径。G0 技术验收及负责人确认交接通过（[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭）；G1 最终审查、G2–G6 待闭环。实际写入前由 dot 核查执行环境与单写入者状态。环境冻结不代表统一 Runner v2 已完成。
+2026-12-09 核对参考主线 `4ebf1c065a986751ecbefa97037c34cd150b8613`，PR #35、#36、#38、#39、#40、#42 已合并，主线 CI 通过。G0 技术验收及负责人确认交接已完成；G1 数据契约已验收通过。当前进入 G2 来源与构建证据审计，已验证五个冻结 Stage 的原生参考测试与两份历史 WAL 复跑，仍有完整来源、许可、原始证据归档及 errgroup 输入迁移门禁。活动运行时仍为旧路径；G2–G6 尚未闭环，环境冻结不代表统一 Runner v2 已完成。详见 [G2 来源审计](docs/audits/g2-source-admission-20261209.md)。
 
 SQLite 和 TCP/QUIC 研究原型及历史证据保留，不在平台冻结前扩展；未注册的原型不得冒充正式实验。现有源码分发、许可证、离线及真实权限门禁继续有效，不扩大公开分发。
 

@@ -85,3 +85,7 @@ DBL-1 是平台统一完整 Go Module Builder 的首批真实验证场景，而�
 ## 下一步
 
 开发顺序统一引用 [线性开发计划](../DEVELOPMENT_PLAN.md)。当前先关闭 G0/G1，再完成 G2（DBL-0 与 errgroup provenance），随后 G3/G4，最后 G5/G6 的 Stage 01/05 真实 Guest 试点与原子替换。原兼容式 PR #25 实际已合并，不构成新版实现或验收。DBL-2/3/4 后置。冻结源码、来源及业务验收条件保持不变；不另建 DBL Runner，不启动独立 go-sqldb 实施路线。
+
+## 2026-12-09 G2 来源证据增量
+
+G1 数据契约已通过最终验收；G2/DBL-0 仍为 PARTIAL。[来源审计](audits/g2-source-admission-20261209.md) 记录五个冻结 Stage 的实际 Go 1.27.4 ARM64 元数据和原生 test/race/vet。PR #19/#20 的历史 WAL 已各自生成两次、验证一致，并在冻结 Stage 05 对副本执行兼容性复验。原始日志与原始 WAL 字节仍保留于隔离开发环境；[复跑脚本](../scripts/verify-dbl-history-fixtures.sh) 使用三个精确源码快照，校验固定 helper、WAL 大小与摘要，不使用当前编码器生成历史预期。许可/对应源码、完整文件清单、errgroup 迁移、独立真实多包样例和后续 Guest 验收仍未闭环。不得据此标记 DBL-0 或 DBL-1 validated，不移动标签，不新增数据库实现。
