@@ -1,5 +1,8 @@
 # ForgeLab F3.7 — Source Closure & Release Gate
 
+> 2026-12-09 负责人现行政策：[许可来源与技术验收决议](audits/g2-owner-license-policy-20261209.md)。ForgeLab 自有源码许可声明为 GPLv3 与 AGPLv3；许可及对应源码法律合规结论作为风险记录，不再独立阻塞内部技术验收或发布流程。下文和历史预检脚本保留原始候选的实际 BLOCKED、完整性及风险诊断，不改写历史、不作为新版本的许可证审批门禁。真实技术校验、权限、鉴权和发布授权继续有效。
+
+
 Status: 2026-11-30. Main a1d1d08 remains online-only. PR #12 stays draft. F3.6 head 1940e995c56ad2f6730b50a4a4c09df079d60280 passed [CI](https://github.com/bruceblink/forgelab/actions/runs/46366978107) and [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/46366978242). F3.7 adds rebuild evidence and a read-only fail-closed preflight, not release approval or a new runtime.
 
 ## Actual source rebuild evidence

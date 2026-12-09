@@ -149,10 +149,10 @@ PR #24 已解决设计层单文件限制，不重复修复。开放的 [PR #25](
 
 ### 发布构建/注册门禁（允许受控联网，不属于用户执行）
 
-1. 对 Tag 来源重新解析冻结 Tag（annotated tag 必须解引用至 commit）；无 Tag 的来源直接核验固定 commit/tree。验证精确 commit/tree，并核查固定历史 PR、Go 1.27.4 构建环境、完整源码目录及许可证。任一漂移阻塞制品生成；绝不移动冻结 tag。DBL-0 和其他实验 provenance 证据记录应明确实际命令、commit/tree、来源许可、检查清单、go list、native test/race/vet 结果及未测项目。
+1. 对 Tag 来源重新解析冻结 Tag（annotated tag 必须解引用至 commit）；无 Tag 的来源直接核验固定 commit/tree。验证精确 commit/tree，并核查固定历史 PR、Go 1.27.4 构建环境、完整源码目录、许可来源记录。技术身份或输入漂移阻塞制品生成；绝不移动冻结 tag。DBL-0 和其他实验 provenance 证据记录应明确实际命令、commit/tree、来源许可、检查清单、go list、native test/race/vet 结果及未测项目。
 2. 从固定 Git tree 生成完整 module inventory（含文件内容与排除说明）；验证所有活动 packages、测试变体、依赖模块及 archive closure；Go 版本/目标架构与实际 archive export data 兼容。标准库/外部依赖预制允许，模块自身所有活动 package 不得预制替代 Guest compile。
 3. 固定 testmain、importcfg、linkcfg、历史 fixtures、工具与依赖文件；按目录生成制品并逐项校验；先算 artifact/chunks，再构造并规范化 Manifest，再算 manifest_sha256，最后生成 registry 与静态 release/offline cache 索引。禁止自引用哈希环。
-4. 核对完整源码分发、许可证和对应实验门禁（DBL 还须 DBL-0）。冻结标签缺 LICENSE；不能把主线后来加入的 MIT 文件冒充冻结树文件，应以 go-sqldb PR #24 / `513ba4e` 的许可 provenance 及实际授权/分发核查处理。未核验不得发布或注册为 validated。
+4. 核对完整固定源码、依赖和对应实验技术门禁（DBL 还须 DBL-0），保留许可证及对应源码分发风险记录。冻结标签缺 LICENSE；不能把主线后来加入的 MIT 文件冒充冻结树文件，应以 go-sqldb PR #24 / `513ba4e` 作为许可 provenance。按 [2026-12-09 负责人许可决议](../../docs/audits/g2-owner-license-policy-20261209.md)，ForgeLab 自有源码许可声明为 GPLv3 与 AGPLv3，许可法律审批不构成独立内部技术或发布门禁；技术输入未核验仍不得注册为 validated。第三方声明与历史证据不得改写。
 
 ### 用户离线运行（固定 registry，无远程 Tag/Go proxy）
 
@@ -261,7 +261,7 @@ result 必需公共字段：`reason,duration_ms,exit_code,toolchain_verified,com
 |---|---|---|
 | G0 | 核对最新 main、现有 dot 任务及基准差异 | 不重复 PR #24；确认当前独立研发环境与任务所有权 |
 | G1 | 冻结唯一契约、统一 schema 与向量 | 唯一 `runner/contract/contract.md`；删重复规范；完整 schema、原始固定向量或经审查的独立替代候选，跨语言字节/摘要一致，拒绝旧契约；新 API/错误语义无别名（文档对齐不等于 G1 已通过） |
-| G2 | 完成 DBL-0 与 errgroup provenance | 固定 commit/tree、工具链、真实 native 对照、依赖/许可/源码分发、历史 WAL/hex 证据；不足阻塞注册 |
+| G2 | 完成 DBL-0 与 errgroup provenance | 固定 commit/tree、工具链、真实 native 对照、源码/依赖闭包、历史 WAL/hex 证据；技术不足阻塞注册，许可和分发法律风险记录在 provenance |
 | G3 | 通用制品与构建图生成器 | 全量 module inventory、变体/依赖图、testmain/配方、bundle、registry；固定和 editable 实验只数据差异 |
 | G4 | 重构唯一 Runner | 一条 host/Worker/Guest pipeline；删除固定二进制/单文件/旧消息分支、固定 ID/CHECKS 和重复结果映射；编辑仅授权替换；旧 API 拒绝 |
 | G5 | 重新验收全部首批实验 | errgroup、Stage 01、Stage 05 与真实多包测试样例；断网、失败注入、超时/取消、资源、缓存切换、编辑与重新运行均有真实证据 |

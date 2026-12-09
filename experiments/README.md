@@ -11,7 +11,7 @@ CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改�
 每个实验须提供：
 
 1. 唯一 ID/revision、学习目标、问题说明和行为契约。
-2. 不可变来源、许可与依赖闭包；完整 Go module、测试和 fixture，固定 go.mod/go.sum（若实际需要）。数据库实现以 go-sqldb 为唯一事实来源。
+2. 不可变来源与技术依赖闭包；完整 Go module、测试和 fixture，固定 go.mod/go.sum（若实际需要）；保留许可证与分发风险记录，按 [负责人许可决议](../docs/audits/g2-owner-license-policy-20261209.md) 不作为独立法律审批门禁。数据库实现以 go-sqldb 为唯一事实来源。
 3. 经统一 Builder 生成的 Manifest、Registry 输入、编译图、授权编辑范围、制品摘要和检查定义。禁止人工伪造已生成的测试或制品证据。
 4. 真实浏览器 Unkernel Guest 的正负向、资源预算、失败分类、结果一致性和复跑记录；需要历史输入时绑定其实际来源及字节。
 5. 同一 Runner 执行，保存结构化证据及分析；性能研究需明确样本、存储语义和不确定性，不把 smoke 当作正式性能结论。
