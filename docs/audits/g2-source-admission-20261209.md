@@ -64,3 +64,7 @@ go-sqldb 五个冻结 tag 无 LICENSE；项目 MIT 文件后来由 [PR #24](http
 ## 六、errgroup 纯库输入证据补充
 
 [独立迁移验收](g2-errgroup-input-20261209.md) 证明两个活动纯库 package、四个编译变体、五项原始行为测试与固定 x/sync 来源的输入候选；starter 预期失败、授权参考替换、race/vet 与 ARM64 交叉编译均按既定边界验证。未注册、未修改活动 Runner，不代表真实 Guest 或许可闭包已完成。
+
+## 七、独立真实多包输入证据补充
+
+[独立真实多包样例](g2-real-module-20261209.md) 包含固定 Go 源码、同包和外部测试以及 package 相对路径 fixture。原生正负例、race、vet、ARM64 交叉编译通过，两个 package 的同名测试隔离及实际外部测试 ImportMap 已核对。G2 来源证据增加此 G5 验收输入，真实 Guest、历史原始字节持久化与许可闭包仍未完成。
