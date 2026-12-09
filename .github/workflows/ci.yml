@@ -63,6 +63,8 @@ jobs:
           python3 tests/platform-environment.test.py
           python3 tests/g2-source-inventory.test.py
           (cd docs/audits/g2-inventory-20261209 && sha256sum -c SHA256SUMS)
+      - name: Verify G2 Go archive auditor regressions (synthetic files)
+        run: python3 tests/g2-go-arm64.test.py
       - name: Verify G2 private raw evidence index (not raw bytes)
         run: |
           set -euo pipefail

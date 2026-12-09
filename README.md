@@ -22,7 +22,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
-- [ ] **G2 — 源码与依赖闭包（进行中）。** Stage 01–05 固定来源、[逐文件清单与测试变体](docs/audits/g2-inventory-20261209/README.md)、原生参考测试及历史 WAL 复跑证据已取得；[errgroup 纯库输入候选](docs/audits/g2-errgroup-input-20261209.md) 已通过开发期参考；[独立真实多包样例](docs/audits/g2-real-module-20261209.md) 已通过原生参考及 ARM64 交叉编译；[两份历史 WAL 原始字节](docs/audits/g2-history-wal-20261209/README.md) 已留存并原生复验；[45 份原始日志](docs/audits/g2-retention-license-20261209.md) 已在授权环境私有持久化并核验，go-sqldb MIT 与 x/sync 固定许可来源已核对；完整许可与对应源码闭包仍待完成。
+- [ ] **G2 — 源码与依赖闭包（进行中）。** Stage 01–05 固定来源、[逐文件清单与测试变体](docs/audits/g2-inventory-20261209/README.md)、原生参考测试及历史 WAL 复跑证据已取得；[errgroup 纯库输入候选](docs/audits/g2-errgroup-input-20261209.md) 已通过开发期参考；[独立真实多包样例](docs/audits/g2-real-module-20261209.md) 已通过原生参考及 ARM64 交叉编译；[两份历史 WAL 原始字节](docs/audits/g2-history-wal-20261209/README.md) 已留存并原生复验；[45 份原始日志](docs/audits/g2-retention-license-20261209.md) 已在授权环境私有持久化并核验，go-sqldb MIT 与 x/sync 固定许可来源已核对；[固定 Go ARM64 发行包和官方源码、notice 文件核查](docs/audits/g2-go-arm64-20261209.md) 已通过，完整许可与对应源码闭包仍待完成。
 - [ ] **G3 — 通用 Module Builder。** 生成真实 package/test DAG、编译配方、制品和 Registry。
 - [ ] **G4 — 统一 Runner v2。** 接入唯一 Host、Worker、Guest 编译执行及结果校验管线。
 - [ ] **G5 — 真实 Guest 验收。** 按 errgroup、独立多包样例、Stage 01、Stage 05 的顺序验证。
