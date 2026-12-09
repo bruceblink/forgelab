@@ -50,7 +50,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 退出：所有首批实验有明确来源、完整输入和许可闭包，缺失项阻塞注册。
 
-**G2 当前状态：PARTIAL（来源与原生参考证据已取得）。** [来源审计及历史 WAL 复跑](docs/audits/g2-source-admission-20261209.md) 记录 Stage 01–05 固定 tag/commit/tree、目标 ARM64 的实际 Go package/test 依赖元数据与开发主机 test/race/vet；五阶段均通过，无外部 Go module 依赖记录。PR #19/#20 历史 WAL 各 15 行，两次生成字节一致，冻结 Stage 05 通过原生兼容性验证；固定摘要与可执行开发复跑脚本已提供。两份合成历史 WAL 原始字节已在 [固定留存目录](docs/audits/g2-history-wal-20261209/README.md) 归档，并以原始摘要和 Stage 05 原生复验绑定。原始 JSON 日志整包仍留隔离开发环境，未宣称完整归档。errgroup 的当前 starter/solution 为命令 package，starter 测试受 negative_control 标签约束；其原生解答和预期负例已验证，尚须在现有纯 Go 库范围内完成保留教学行为的输入迁移与可信来源闭包。
+**G2 当前状态：PARTIAL（来源与原生参考证据已取得）。** [来源审计及历史 WAL 复跑](docs/audits/g2-source-admission-20261209.md) 记录 Stage 01–05 固定 tag/commit/tree、目标 ARM64 的实际 Go package/test 依赖元数据与开发主机 test/race/vet；五阶段均通过，无外部 Go module 依赖记录。PR #19/#20 历史 WAL 各 15 行，两次生成字节一致，冻结 Stage 05 通过原生兼容性验证；固定摘要与可执行开发复跑脚本已提供。两份合成历史 WAL 原始字节已在 [固定留存目录](docs/audits/g2-history-wal-20261209/README.md) 归档，并以原始摘要和 Stage 05 原生复验绑定。原始日志已在既有授权开发环境的持久化私有目录留存，30 份历史绑定记录、15 份补充记录共 45 份逐文件校验通过，检查点 v38 已创建并确认；[公开索引与许可来源核查](docs/audits/g2-retention-license-20261209.md) 不包含原始日志。旧 errgroup 命令 package 与 negative_control 原生证据保持不变，纯库输入迁移见下。
 
 G2 已补充 [五阶段逐文件来源清单](docs/audits/g2-inventory-20261209/README.md)：103 条固定文件记录、54 条本地编译变体记录（按快照累计），独立重复生成字节一致。Stage 05 的历史 fixture 工具由显式 Go 元数据证明排除于默认活动 package；未分类文件、未审查排除及不一致变体均拒绝。12 项来源审计回归已通过并纳入 CI。
 
@@ -58,7 +58,7 @@ G2 已补充 [errgroup 固定纯库输入迁移证据](docs/audits/g2-errgroup-i
 
 G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-20261209.md)：9 个固定输入文件、2 个活动纯库 package、7 个实际本地编译变体、5 个顶层测试和 2 个子测试。原生 test/race/vet 及两个 ARM64 测试目标交叉编译通过；实际负例验证同名测试按 package 隔离及相对路径 fixture 缺失失败。保留真实外部测试 ImportMap，证据重复生成字节一致，纳入 CI。此为 G5 输入，未注册或执行真实 Guest。
 
-下一唯一任务：完成必要原始日志证据持久化及许可/对应源码分发门禁核对。两份历史 WAL 原始输入已留存；CI 校验固定字节与历史来源，不代表真实 Guest 验收。errgroup 的真实制品与完整 Guest 验收仍分别按 G3/G5 推进。数据库固定源码清单已取得，但实际 Tag 复核、完整 archive/recipe 和真实子进程测试语义仍须按 G3/G5 验收。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
+下一唯一任务：完成首批输入的许可与对应源码闭包决议。两份历史 WAL 原始输入已留存，45 份原始日志已私有持久化并取得检查点；CI 核对公开索引及 WAL 字节，不能读取私有日志。go-sqldb 后续 MIT 许可来源及 x/sync v0.7.0 五个上游文件已核对，Go 工具链源 tag 与开发主机 notice 已取得；ForgeLab 自有源码许可/授权、目标 ARM64 发行包 notice 与对应源码门禁仍待闭合。独立备份与实际接收者下载未验证；不改变既有发布门禁。errgroup 的真实制品与完整 Guest 验收仍分别按 G3/G5 推进。数据库固定源码清单已取得，但实际 Tag 复核、完整 archive/recipe 和真实子进程测试语义仍须按 G3/G5 验收。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
 
 ### G3 — 完成唯一通用 Module Builder
 
