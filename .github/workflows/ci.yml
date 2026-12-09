@@ -86,6 +86,8 @@ jobs:
           set -euo pipefail
           python3 scripts/verify-g2-real-module.py > "$RUNNER_TEMP/forgelab-g2-real-module.json"
           cmp "$RUNNER_TEMP/forgelab-g2-real-module.json" docs/audits/g2-real-module-20261209.json
+      - name: Verify G3 common Go module graph stage
+        run: python3 -B tests/g3-module-graph.test.py
       - name: Replay fixed canonical and raw parser vectors
         working-directory: runner/contract/vectors/g1-reference-20261207
         env:
