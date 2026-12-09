@@ -66,9 +66,11 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 退出：同一构建器支持真实多文件、多 package、同包/外部测试；可重建确定性输入身份，预算和篡改负例通过。
 
-**G3 当前状态：PARTIAL / GRAPH STAGE VERIFIED LOCALLY。** [构建图阶段验收](docs/audits/g3-module-graph-20261209.md) 记录开发期通用构建组件 `runner/builder/module_graph.py`：固定输入字节、实际 Go 元数据、内部/外部测试变体、标准库与固定 vendor 依赖 archive 摘要、原始生成 testmain、完整 importcfg/linkcfg、源码与配方记录及 base_module_sha256。四个首批固定输入均实际生成，两次独立源码快照输出一致；本地 19/19 回归通过（CI 默认 17 项，另两项需要本地固定数据库 checkout）。仅修改开发期 Builder 与 CI/证据，不接线活动 Runner。此增量尚待 PR CI、审查与合并。
+**G3 当前状态：PARTIAL / BUNDLE AND HOST REFERENCE VERIFIED LOCALLY。** [构建图阶段验收](docs/audits/g3-module-graph-20261209.md) 记录开发期通用构建组件 `runner/builder/module_graph.py`：固定输入字节、实际 Go 元数据、内部/外部测试变体、标准库与固定 vendor 依赖 archive 摘要、原始生成 testmain、完整 importcfg/linkcfg、源码与配方记录及 base_module_sha256。四个首批固定输入均实际生成，两次独立源码快照输出一致；本地 19/19 回归通过（CI 默认 17 项，另两项需要本地固定数据库 checkout）。仅修改开发期 Builder 与 CI/证据，不接线活动 Runner。此增量尚待 PR CI、审查与合并。
 
-下一唯一开发任务：按本图阶段输出实际固定 archive、源码、fixture、工具及配方字节，生成可验证的完整 Bundle、Manifest 和 Registry，并由现有 G1 组件复验；不能以图摘要代替制品实际字节、完整静态预算、真实 compile/link/test 或 Guest 验收。
+[完整制品与参考编译验收](docs/audits/g3-module-bundle-20261209.md) 新增同一开发期 Builder 的实际字节装配、官方目标工具链校验、依赖 ZIP / go.sum / vendor 闭包、确定性 USTAR/gzip 分块、Manifest 与私有候选 Registry 生成；四个首批输入均通过现有 G1 完整字节/身份/配方验证，实际 35 个编译单元、11 个目标使用固定 Go 宿主工具交叉编译/链接成功。13 项制品回归通过；默认 CI 下载一次固定 Go ARM64 发行包及 x/sync ZIP，核对固定摘要后验证独立样例与 errgroup；两份实际数据库 checkout 为本地可选验收。未执行 AArch64 二进制、未发布或注册实验、未接线活动 Runner。此次实测开发 Python 3.13.17 与冻结 CI 3.13.18 有一个补丁版本差异，冻结锁未修改，待远端复验。
+
+下一唯一开发任务：完成独立冷缓存重复构建、真实来源与制品最终审查，确认 G3 完整候选字节、预算、负例和 PR CI/审查均满足退出条件后 Rebase 合并。G4/G5 仍须用真实 Unkernel Guest 编译/链接/测试，宿主构建对照不作为执行后端或 Guest 验收。
 
 ### G4 — 完成统一 Runner v2
 

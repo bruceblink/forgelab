@@ -23,7 +23,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
 - [x] **G2 — 源码与依赖闭包。** Stage 01–05 固定来源、[逐文件清单与测试变体](docs/audits/g2-inventory-20261209/README.md)、原生参考测试及历史 WAL 复跑证据已取得；[errgroup 纯库输入候选](docs/audits/g2-errgroup-input-20261209.md) 已通过开发期参考；[独立真实多包样例](docs/audits/g2-real-module-20261209.md) 已通过原生参考及 ARM64 交叉编译；[两份历史 WAL 原始字节](docs/audits/g2-history-wal-20261209/README.md) 已留存并原生复验；[45 份原始日志](docs/audits/g2-retention-license-20261209.md) 已在授权环境私有持久化并核验，go-sqldb MIT 与 x/sync 固定许可来源已核对；[固定 Go ARM64 发行包和官方源码、notice 文件核查](docs/audits/g2-go-arm64-20261209.md) 已通过，[负责人许可决议及最终技术核查](docs/audits/g2-owner-license-policy-20261209.md) 已完成；[PR #43](https://github.com/bruceblink/forgelab/pull/43) 已验收并 Rebase 合并；主线复验通过。
-- [ ] **G3 — 通用 Module Builder（进行中）。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 已完成开发期实现与本地四个固定输入的实测；19 项回归通过，完整 Bundle、Manifest、Registry 与真实 Guest 执行尚未验收。
+- [ ] **G3 — 通用 Module Builder（进行中）。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已实现；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接。13 项制品回归通过。仍待独立冷缓存复验、PR 最终审查与合并，真实 Guest 执行属于后续阶段。
 - [ ] **G4 — 统一 Runner v2。** 接入唯一 Host、Worker、Guest 编译执行及结果校验管线。
 - [ ] **G5 — 真实 Guest 验收。** 按 errgroup、独立多包样例、Stage 01、Stage 05 的顺序验证。
 - [ ] **G6 — 平台核心冻结。** 完成旧执行路径退役、版本隔离、资源与发布门禁验收。

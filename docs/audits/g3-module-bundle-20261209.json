@@ -1,0 +1,252 @@
+{
+  "all_passed": true,
+  "bundle_tests": 13,
+  "bundles": {
+    "errgroup": {
+      "artifact_sha256": "510323006cb6c5b6bab326a59c80cafdbc0ec62f312e802365ad0b5293081e6a",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "checks": 5,
+      "chunks": 3,
+      "compressed_bytes": 24199587,
+      "expanded_bytes": 92244150,
+      "files": 149,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "host_reference": {
+        "compiled_units": 4,
+        "guest_acceptance": "NOT_RUN",
+        "linked_targets": [
+          {
+            "architecture": "AArch64",
+            "bytes": 4526796,
+            "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+            "sha256": "d3d19d9cc8bea60e485fd1f4b6bb08f0912434c5628f7332a1327196484bebe5"
+          }
+        ],
+        "manifest_sha256": "079bb69e61d3d45f47bfab485360527d9c5fb2421868dac0907e0b7632d8c570",
+        "status": "HOST_REFERENCE_COMPILE_LINK_PASS",
+        "target_binary_execution": "NOT_RUN"
+      },
+      "manifest_bytes": 68364,
+      "manifest_sha256": "079bb69e61d3d45f47bfab485360527d9c5fb2421868dac0907e0b7632d8c570",
+      "order": [
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+        "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92364800,
+      "targets": 1,
+      "units": 4
+    },
+    "real-module": {
+      "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+      "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+      "checks": 5,
+      "chunks": 3,
+      "compressed_bytes": 24152471,
+      "expanded_bytes": 92159525,
+      "files": 153,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "host_reference": {
+        "compiled_units": 7,
+        "guest_acceptance": "NOT_RUN",
+        "linked_targets": [
+          {
+            "architecture": "AArch64",
+            "bytes": 4449828,
+            "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+            "sha256": "bf368a58b76773a427c0cc207206d6be4f24f1d644245ff33cec194d0a3e2813"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4449317,
+            "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+            "sha256": "b5738fbd9fc015800034833aa90c7e398a1cfc71a94881108050589c37194f67"
+          }
+        ],
+        "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "status": "HOST_REFERENCE_COMPILE_LINK_PASS",
+        "target_binary_execution": "NOT_RUN"
+      },
+      "manifest_bytes": 70691,
+      "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+      "order": [
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92282880,
+      "targets": 2,
+      "units": 7
+    },
+    "stage01": {
+      "artifact_sha256": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+      "base_module_sha256": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+      "checks": 2,
+      "chunks": 3,
+      "compressed_bytes": 24151489,
+      "expanded_bytes": 92134152,
+      "files": 141,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "host_reference": {
+        "compiled_units": 3,
+        "guest_acceptance": "NOT_RUN",
+        "linked_targets": [
+          {
+            "architecture": "AArch64",
+            "bytes": 4528591,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+            "sha256": "2b9386b1b0fdb586508ffe3b0c3ad464418373bfee8ec9fbf30037b9a0cc31ec"
+          }
+        ],
+        "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "status": "HOST_REFERENCE_COMPILE_LINK_PASS",
+        "target_binary_execution": "NOT_RUN"
+      },
+      "manifest_bytes": 64568,
+      "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+      "order": [
+        "itest:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "main:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage01/kv"
+      ],
+      "packages": 1,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92252160,
+      "targets": 1,
+      "units": 3
+    },
+    "stage05": {
+      "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+      "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "checks": 47,
+      "chunks": 3,
+      "compressed_bytes": 24187883,
+      "expanded_bytes": 92366166,
+      "files": 191,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "host_reference": {
+        "compiled_units": 21,
+        "guest_acceptance": "NOT_RUN",
+        "linked_targets": [
+          {
+            "architecture": "AArch64",
+            "bytes": 4528591,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+            "sha256": "fe3a41450a1c3e92e1eba4ab5008597d4dd98dd2242154f55c3e0e937efc728c"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4568223,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+            "sha256": "b9ed47a4671d94a65c839138beb6260141ae5ce2c69fdd96048ab9ab2d2aec75"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4528255,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage03/pager",
+            "sha256": "8b23ee11d61b793a695b8ae84c3b71b16f5f8be5b176b695b2252de5c041cf7e"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4537620,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+            "sha256": "e1df564a0a273baf6902a6d0d001b333c2b98adb6f0ebb4d955c9b732e0fceb7"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4732411,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage04/wal",
+            "sha256": "9abc8d8b28725518b6433620b23096512d2b4aee66209f374d178482f78d80ac"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4523366,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage05/codec",
+            "sha256": "253824afb92ffc4e7f9002dcebd2f9a648dd3be8691fc5fb8d498901caeeddcf"
+          },
+          {
+            "architecture": "AArch64",
+            "bytes": 4712928,
+            "package": "github.com/bruceblink/go-sqldb/stages/stage05/table",
+            "sha256": "d7809c7b07be59a25eb849f7a78930d88a97e3c907cddec9220fb3b8cf575257"
+          }
+        ],
+        "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "status": "HOST_REFERENCE_COMPILE_LINK_PASS",
+        "target_binary_execution": "NOT_RUN"
+      },
+      "manifest_bytes": 94057,
+      "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "order": [
+        "itest:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+        "main:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "main:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+        "main:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+        "main:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+        "main:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+        "main:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage05/table",
+        "main:github.com/bruceblink/go-sqldb/stages/stage05/table",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage05/table"
+      ],
+      "packages": 7,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92518400,
+      "targets": 7,
+      "units": 21
+    }
+  },
+  "environment": {
+    "cgo_enabled": false,
+    "go": "go1.27.4",
+    "goarm64": "v8.0",
+    "node": "24.22.3",
+    "python_developer": "3.13.17",
+    "python_frozen_ci": "3.13.18",
+    "target": "linux/arm64"
+  },
+  "format": "forgelab-g3-bundle-reference-v1",
+  "guest_acceptance": "NOT_RUN",
+  "independent_cold_cache": "NOT_RUN",
+  "raw_local_log_sha256": "3fa8e1faac613b319f3c6aaf4cee157b9d2039361c695b53cf8130e584739e8c",
+  "raw_log_committed": false,
+  "reference_head": "36d6abc1bcc72d1b3a1a4778ef11c62485b8c863",
+  "registry_scope": "PRIVATE_CANDIDATE",
+  "release_authorized": false,
+  "repeat_real_candidate_bytes_equal": true,
+  "status": "PARTIAL_BUNDLE_AND_HOST_REFERENCE_PASS",
+  "target_go_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+  "x_sync_source_sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22"
+}

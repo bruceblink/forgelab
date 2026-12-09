@@ -284,7 +284,7 @@ def testmain_checks(raw):
     return sorted(checks)
 
 
-def build(snapshot, descriptor, records, env):
+def build(snapshot, descriptor, records, env, payloads=None):
     module = descriptor["module_path"]
     mode = "-mod=" + descriptor["mod_mode"]
     main = json.loads(run(snapshot, env, "go", "list", mode, "-m", "-json"))
@@ -372,6 +372,8 @@ def build(snapshot, descriptor, records, env):
         archives[name] = dict(import_path=name, kind=kind, module_path=mod, version=version,
                               file=archive_path, imports=imported_paths(row))
         archive_records[name] = dict(path=archive_path, bytes=len(raw), sha256=sha(raw), role="archive")
+        if payloads is not None:
+            payloads[archive_path] = raw
     require(all(not f.endswith(".go") or r["role"] != "vendor" or f in vendor_used
                 for f, r in records.items()), "unclassified vendor Go file")
     require("runtime" in archives and deps.get("unsafe", {}).get("Standard") is True, "missing runtime/builtin")
@@ -436,9 +438,12 @@ def build(snapshot, descriptor, records, env):
                 bundle="NOT_BUILT", registration="NOT_RUN", guest_acceptance="NOT_RUN")
 
 
-def generate(root, descriptor):
+def generate(root, descriptor, *, payloads=None):
     root = Path(root).resolve(strict=True)
     records, data = read_inventory(root, descriptor)
+    require(payloads is None or (type(payloads) is dict and not payloads),
+            "materialization requires an empty output dictionary")
+    staged = {} if payloads is not None else None
     env = {**os.environ, **ENV}
     env.pop("GOROOT", None)
     require(run(root, env, "go", "env", "GOVERSION").strip() == b"go1.27.4", "wrong Go version")
@@ -450,9 +455,19 @@ def generate(root, descriptor):
             dest = snapshot / f
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(raw)
-        result = build(snapshot, descriptor, records, env)
+        result = build(snapshot, descriptor, records, env, staged)
         require(read_inventory(snapshot, descriptor)[1] == data, "Go changed fixed snapshot")
     require(read_inventory(root, descriptor)[1] == data, "source changed during graph generation")
+    if staged is not None:
+        for row in result["source_records"]:
+            staged[row["path"]] = data[row["path"].removeprefix("src/")]
+        staged.update({path: value.encode("utf-8") for path, value in result["recipes"].items()})
+        expected = unique_map(result["source_records"] + result["archive_records"]
+                              + result["recipe_records"], "path")
+        require(set(staged) == set(expected) and all(len(raw) == expected[p]["bytes"]
+                and sha(raw) == expected[p]["sha256"] for p, raw in staged.items()),
+                "materialized graph bytes differ")
+        payloads.update(staged)
     return result
 
 
