@@ -69,6 +69,11 @@ jobs:
           python3 tests/g2-errgroup-input.test.py
           python3 scripts/verify-g2-errgroup-input.py > "$RUNNER_TEMP/forgelab-g2-errgroup-input.json"
           cmp "$RUNNER_TEMP/forgelab-g2-errgroup-input.json" docs/audits/g2-errgroup-input-20261209.json
+      - name: Verify G2 independent real Go module and external tests
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-g2-real-module.py > "$RUNNER_TEMP/forgelab-g2-real-module.json"
+          cmp "$RUNNER_TEMP/forgelab-g2-real-module.json" docs/audits/g2-real-module-20261209.json
       - name: Replay fixed canonical and raw parser vectors
         working-directory: runner/contract/vectors/g1-reference-20261207
         env:

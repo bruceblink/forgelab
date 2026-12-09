@@ -56,7 +56,9 @@ G2 已补充 [五阶段逐文件来源清单](docs/audits/g2-inventory-20261209/
 
 G2 已补充 [errgroup 固定纯库输入迁移证据](docs/audits/g2-errgroup-input-20261209.md)：核验 16 个历史来源文件，确定性材料化 12 个候选文件，保留两个活动纯库 package、四个本地编译变体、五项原始测试及固定 x/sync 依赖。参考解答仅替换一个授权文件，不增加导入；starter 四项预期失败，solution 五项通过，solution race、两者 vet 及 ARM64 交叉编译通过。七项来源变换回归通过，实际迁移证据重复生成字节一致并纳入 CI。此为开发期输入候选，不是正式 Registry/Runner 输入。
 
-下一唯一任务：完成独立真实多包内外测试验收样例、历史 WAL 原始字节持久化及许可/对应源码分发门禁核对。errgroup 的真实制品与完整 Guest 验收仍分别按 G3/G5 推进。数据库固定源码清单已取得，但实际 Tag 复核、完整 archive/recipe 和真实子进程测试语义仍须按 G3/G5 验收。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
+G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-20261209.md)：9 个固定输入文件、2 个活动纯库 package、7 个实际本地编译变体、5 个顶层测试和 2 个子测试。原生 test/race/vet 及两个 ARM64 测试目标交叉编译通过；实际负例验证同名测试按 package 隔离及相对路径 fixture 缺失失败。保留真实外部测试 ImportMap，证据重复生成字节一致，纳入 CI。此为 G5 输入，未注册或执行真实 Guest。
+
+下一唯一任务：完成历史 WAL 原始字节与必要原始证据持久化及许可/对应源码分发门禁核对。errgroup 的真实制品与完整 Guest 验收仍分别按 G3/G5 推进。数据库固定源码清单已取得，但实际 Tag 复核、完整 archive/recipe 和真实子进程测试语义仍须按 G3/G5 验收。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
 
 ### G3 — 完成唯一通用 Module Builder
 

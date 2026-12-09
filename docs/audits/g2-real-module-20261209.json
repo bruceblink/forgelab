@@ -1,0 +1,418 @@
+{
+  "arm64_cross_compile": {
+    "counter": "PASS",
+    "report": "PASS"
+  },
+  "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+  "build_tags": [],
+  "editable_files": [],
+  "files": [
+    {
+      "bytes": 494,
+      "path": "src/counter/counter_test.go",
+      "sha256": "288f688ed104754e8909efc488d6424443fb19f7a42e77e15de91061f0e68c1d"
+    },
+    {
+      "bytes": 152,
+      "path": "src/counter/difference.go",
+      "sha256": "e23caae943d5e7298024cbdcffd0e982a800ac7647980e37b11d661e4083eb8f"
+    },
+    {
+      "bytes": 197,
+      "path": "src/counter/sum.go",
+      "sha256": "4d2f8089485cf1e9c9f982d6d5aaaa6906953695852286f085f7df7622b07923"
+    },
+    {
+      "bytes": 107,
+      "path": "src/go.mod",
+      "sha256": "f912cc0b2406881d8cf82fb27052e284b37a7f694714881a8cc9fb94dade8650"
+    },
+    {
+      "bytes": 57,
+      "path": "src/report/prefix.go",
+      "sha256": "2bc547429262b712a46295191ee07a048fd9af171c6b212b2baf159d5f14f373"
+    },
+    {
+      "bytes": 600,
+      "path": "src/report/public_test.go",
+      "sha256": "f348d307a272a12900dd90a3df6da0b47615ebc4030d6367410457aa1cb961d6"
+    },
+    {
+      "bytes": 284,
+      "path": "src/report/report.go",
+      "sha256": "b11486f86cff2c4b6c357e69f73b1bdbc3c1aec06efe20f638dc8c32b5e9f63f"
+    },
+    {
+      "bytes": 285,
+      "path": "src/report/report_test.go",
+      "sha256": "4d269ba4a3c566fe7220ff18a7e7176267da7a651143286c6aa9f9aca607ec68"
+    },
+    {
+      "bytes": 8,
+      "path": "src/report/testdata/expected.txt",
+      "sha256": "cac911bd53569f3b509914583ceb9b75ecee11aaff242a32297e490b9f39db61"
+    }
+  ],
+  "format": "forgelab-g2-real-module-v1",
+  "go_version": "go1.27.4",
+  "guest_acceptance": "NOT_RUN",
+  "language": "go1.27",
+  "metadata": {
+    "dependency_records": 137,
+    "external_modules": [],
+    "local_variants": [
+      {
+        "files": [
+          "difference.go",
+          "sum.go"
+        ],
+        "for_test": "",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "imports": [],
+        "name": "counter"
+      },
+      {
+        "files": [
+          "counter_test.go",
+          "difference.go",
+          "sum.go"
+        ],
+        "for_test": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter.test]",
+        "imports": [
+          "testing"
+        ],
+        "name": "counter"
+      },
+      {
+        "files": [],
+        "for_test": "",
+        "generated_testmain": true,
+        "import_map": {
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter.test]"
+        },
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter.test",
+        "imports": [
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter.test]",
+          "os",
+          "reflect",
+          "testing",
+          "testing/internal/testdeps"
+        ],
+        "name": "main"
+      },
+      {
+        "files": [
+          "prefix.go",
+          "report.go"
+        ],
+        "for_test": "",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "imports": [
+          "fmt",
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter"
+        ],
+        "name": "report"
+      },
+      {
+        "files": [
+          "prefix.go",
+          "report.go",
+          "report_test.go"
+        ],
+        "for_test": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]",
+        "imports": [
+          "fmt",
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "testing"
+        ],
+        "name": "report"
+      },
+      {
+        "files": [],
+        "for_test": "",
+        "generated_testmain": true,
+        "import_map": {
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]",
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report_test": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report_test [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]"
+        },
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test",
+        "imports": [
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]",
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report_test [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]",
+          "os",
+          "reflect",
+          "testing",
+          "testing/internal/testdeps"
+        ],
+        "name": "main"
+      },
+      {
+        "files": [
+          "public_test.go"
+        ],
+        "for_test": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "generated_testmain": false,
+        "import_map": {
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]"
+        },
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report_test [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]",
+        "imports": [
+          "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report [github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report.test]",
+          "os",
+          "testing"
+        ],
+        "name": "report_test"
+      }
+    ],
+    "packages": [
+      {
+        "external": [],
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "internal": [
+          "counter_test.go"
+        ],
+        "name": "counter",
+        "ordinary": [
+          "difference.go",
+          "sum.go"
+        ]
+      },
+      {
+        "external": [
+          "public_test.go"
+        ],
+        "import_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "internal": [
+          "report_test.go"
+        ],
+        "name": "report",
+        "ordinary": [
+          "prefix.go",
+          "report.go"
+        ]
+      }
+    ],
+    "standard_import_paths": [
+      "bufio",
+      "bytes",
+      "cmp",
+      "compress/flate",
+      "compress/gzip",
+      "context",
+      "crypto",
+      "crypto/cipher",
+      "crypto/fips140",
+      "crypto/internal/boring",
+      "crypto/internal/boring/sig",
+      "crypto/internal/constanttime",
+      "crypto/internal/entropy/v1.0.0",
+      "crypto/internal/fips140",
+      "crypto/internal/fips140/aes",
+      "crypto/internal/fips140/aes/gcm",
+      "crypto/internal/fips140/alias",
+      "crypto/internal/fips140/check",
+      "crypto/internal/fips140/drbg",
+      "crypto/internal/fips140/hmac",
+      "crypto/internal/fips140/sha256",
+      "crypto/internal/fips140/sha3",
+      "crypto/internal/fips140/sha512",
+      "crypto/internal/fips140/subtle",
+      "crypto/internal/fips140deps/byteorder",
+      "crypto/internal/fips140deps/cpu",
+      "crypto/internal/fips140deps/godebug",
+      "crypto/internal/fips140deps/time",
+      "crypto/internal/fips140only",
+      "crypto/internal/impl",
+      "crypto/internal/sysrand",
+      "crypto/sha256",
+      "crypto/subtle",
+      "encoding",
+      "encoding/base32",
+      "encoding/base64",
+      "encoding/binary",
+      "encoding/hex",
+      "encoding/json",
+      "encoding/json/internal",
+      "encoding/json/internal/jsonflags",
+      "encoding/json/internal/jsonopts",
+      "encoding/json/internal/jsonwire",
+      "encoding/json/jsontext",
+      "encoding/json/v2",
+      "errors",
+      "flag",
+      "fmt",
+      "go/ast",
+      "go/build/constraint",
+      "go/parser",
+      "go/scanner",
+      "go/token",
+      "hash",
+      "hash/crc32",
+      "internal/abi",
+      "internal/asan",
+      "internal/bisect",
+      "internal/bytealg",
+      "internal/byteorder",
+      "internal/chacha8rand",
+      "internal/coverage/rtcov",
+      "internal/cpu",
+      "internal/filepathlite",
+      "internal/fmtsort",
+      "internal/fuzz",
+      "internal/goarch",
+      "internal/godebug",
+      "internal/godebugs",
+      "internal/goexperiment",
+      "internal/goos",
+      "internal/msan",
+      "internal/oserror",
+      "internal/poll",
+      "internal/profilerecord",
+      "internal/race",
+      "internal/reflectlite",
+      "internal/runtime/atomic",
+      "internal/runtime/cgroup",
+      "internal/runtime/exithook",
+      "internal/runtime/gc",
+      "internal/runtime/gc/scan",
+      "internal/runtime/maps",
+      "internal/runtime/math",
+      "internal/runtime/pprof/label",
+      "internal/runtime/sys",
+      "internal/runtime/syscall/linux",
+      "internal/strconv",
+      "internal/stringslite",
+      "internal/sync",
+      "internal/synctest",
+      "internal/syscall/execenv",
+      "internal/syscall/unix",
+      "internal/sysinfo",
+      "internal/testlog",
+      "internal/trace/tracev2",
+      "internal/unsafeheader",
+      "io",
+      "io/fs",
+      "iter",
+      "math",
+      "math/bits",
+      "math/rand",
+      "os",
+      "os/exec",
+      "os/signal",
+      "path",
+      "path/filepath",
+      "reflect",
+      "regexp",
+      "regexp/syntax",
+      "runtime",
+      "runtime/debug",
+      "runtime/pprof",
+      "runtime/trace",
+      "slices",
+      "sort",
+      "strconv",
+      "strings",
+      "sync",
+      "sync/atomic",
+      "syscall",
+      "testing",
+      "testing/internal/testdeps",
+      "text/tabwriter",
+      "time",
+      "unicode",
+      "unicode/utf16",
+      "unicode/utf8",
+      "unsafe"
+    ]
+  },
+  "module_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module",
+  "native": {
+    "checks": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/empty": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/signed": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue": "pass"
+    },
+    "exit": 0,
+    "packages": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report": "pass"
+    }
+  },
+  "negative_missing_fixture": {
+    "checks": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/empty": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/signed": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture": "fail",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue": "pass"
+    },
+    "exit": 1,
+    "packages": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report": "fail"
+    }
+  },
+  "negative_wrong_prefix": {
+    "checks": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/empty": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/signed": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture": "fail",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI": "fail",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue": "fail"
+    },
+    "exit": 1,
+    "packages": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report": "fail"
+    }
+  },
+  "race": {
+    "checks": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/empty": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue/signed": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue": "pass"
+    },
+    "exit": 0,
+    "packages": {
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter": "pass",
+      "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report": "pass"
+    }
+  },
+  "registered_check_candidates": [
+    "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference",
+    "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue",
+    "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture",
+    "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI",
+    "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue"
+  ],
+  "registration": "NOT_REGISTERED",
+  "target": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "arm64",
+    "GOARM64": "v8.0",
+    "GOOS": "linux"
+  },
+  "vet_exit": 0
+}
