@@ -302,12 +302,21 @@ def audit(stage, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=SOURCES)
+    parser.add_argument("stage", choices=(*SOURCES, "tree-only"))
     parser.add_argument("checkout", type=Path)
+    parser.add_argument("--commit", help="fixed full commit SHA for tree-only verification")
+    parser.add_argument("--tree", help="fixed full tree SHA for tree-only verification")
     args = parser.parse_args()
     try:
-        result = audit(args.stage, args.checkout)
-        print(json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2))
+        if args.stage == "tree-only":
+            require(all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{40}", v)
+                        for v in (args.commit, args.tree)), "tree-only requires full commit and tree SHA")
+            records = inventory(args.checkout.resolve(strict=True), args.commit, args.tree)
+            print(f"FIXED GIT TREE PASS: {len(records)} tracked regular files; {args.commit}")
+        else:
+            require(args.commit is None and args.tree is None, "stage identity is fixed; overrides prohibited")
+            result = audit(args.stage, args.checkout)
+            print(json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2))
     except (AuditError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
         print(f"G2 INVENTORY BLOCKED: {e}", file=sys.stderr)
         return 1

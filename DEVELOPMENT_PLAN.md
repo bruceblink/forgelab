@@ -58,7 +58,7 @@ G2 已补充 [errgroup 固定纯库输入迁移证据](docs/audits/g2-errgroup-i
 
 G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-20261209.md)：9 个固定输入文件、2 个活动纯库 package、7 个实际本地编译变体、5 个顶层测试和 2 个子测试。原生 test/race/vet 及两个 ARM64 测试目标交叉编译通过；实际负例验证同名测试按 package 隔离及相对路径 fixture 缺失失败。保留真实外部测试 ImportMap，证据重复生成字节一致，纳入 CI。此为 G5 输入，未注册或执行真实 Guest。
 
-[负责人许可决议与最终技术核查](docs/audits/g2-owner-license-policy-20261209.md) 已记录 GPLv3 / AGPLv3 声明、固定 Go ARM64 归档与 Unkernel 许可来源、历史对应源码候选实际完整性复验和法律风险；原始预检 BLOCKED 及未验证项目保留。下一唯一任务：本 PR 的新 head 通过完整 CI 与普通审查后 Rebase 合并，正式结束 G2；合并后按顺序进入 G3。实际 Tag 再核验、完整 archive/recipe 和真实子进程测试语义分别按 G3/G5 验收。不得提前注册实验、改变冻结环境或部署。
+[负责人许可决议与最终技术核查](docs/audits/g2-owner-license-policy-20261209.md) 已记录 GPLv3 / AGPLv3 声明、固定 Go ARM64 归档与 Unkernel 许可来源、历史对应源码候选实际完整性复验和法律风险；原始预检 BLOCKED 及未验证项目保留。最终审查已修复历史 WAL 复跑仅依赖 Git status 的来源完整性缺口；17 项来源审计回归及真实固定源码 WAL 复跑通过，隐藏工作树变动在生成前拒绝，详见 [最终审查记录](docs/audits/g2-source-admission-20261209.md#十二最终审查历史-wal-复跑来源完整性)。下一唯一任务：本 PR 的新 head 通过完整 CI 与普通审查后 Rebase 合并，正式结束 G2；合并后按顺序进入 G3。实际 Tag 再核验、完整 archive/recipe 和真实子进程测试语义分别按 G3/G5 验收。不得提前注册实验、改变冻结环境或部署。
 
 ### G3 — 完成唯一通用 Module Builder
 

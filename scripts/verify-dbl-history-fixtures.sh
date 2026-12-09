@@ -6,16 +6,17 @@ if [[ $# != 3 ]]; then
   echo "usage: bash scripts/verify-dbl-history-fixtures.sh PR19_DIR PR20_DIR STAGE05_DIR" >&2
   exit 2
 fi
-export GOTOOLCHAIN=local GOWORK=off GOENV=off GOFLAGS='' GOPROXY=off GOSUMDB=off
+export GOTOOLCHAIN=local GOWORK=off GOENV=off GOFLAGS='' GOEXPERIMENT='' GOPROXY=off GOSUMDB=off
 export GOOS=linux GOARCH=amd64 CGO_ENABLED=0
-unset GOARM64
+unset GOARM64 GOROOT
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 [[ "$(go env GOVERSION)" == go1.27.4 ]]
 [[ "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" == linux/amd64 ]]
 check_source() {
   local p="$1" commit="$2" tree="$3"
-  [[ "$(git -C "$p" rev-parse HEAD)" == "$commit" ]]
-  [[ "$(git -C "$p" rev-parse HEAD^{tree})" == "$tree" ]]
-  [[ -z "$(git -C "$p" status --porcelain --untracked-files=all)" ]]
+  # The shared auditor checks every worktree file against its actual Git blob,
+  # including changes hidden by assume-unchanged or ignore configuration.
+  python3 -B "$script_dir/audit-g2-source-inventory.py" tree-only "$p" --commit "$commit" --tree "$tree"
 }
 pr19=$(cd "$1" && pwd -P)
 pr20=$(cd "$2" && pwd -P)

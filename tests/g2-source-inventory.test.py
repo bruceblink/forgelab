@@ -2,6 +2,7 @@
 """Focused offline regression tests for the G2 provenance auditor."""
 import importlib.util
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 import unittest
@@ -74,6 +75,46 @@ class InventoryTests(unittest.TestCase):
         (self.root / "lib.go").write_text("package changed\n")
         with self.assertRaisesRegex(audit.AuditError, "blob bytes differ"):
             self.records()
+
+    def tree_cli(self, *args):
+        return subprocess.run([sys.executable, "-B", str(ROOT / "scripts/audit-g2-source-inventory.py"),
+                               "tree-only", str(self.root), *args], capture_output=True, text=True,
+                              timeout=20)
+
+    def test_tree_only_cli_fixed_identity(self):
+        p = self.tree_cli("--commit", self.commit, "--tree", self.tree)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("FIXED GIT TREE PASS: 3 tracked regular files", p.stdout)
+
+    def test_tree_only_cli_requires_full_identity(self):
+        for args in ([], ["--commit", self.commit], ["--commit", "HEAD", "--tree", self.tree]):
+            p = self.tree_cli(*args)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("tree-only requires full commit and tree SHA", p.stderr)
+
+    def test_tree_only_cli_rejects_hidden_mutation(self):
+        self.git("update-index", "--assume-unchanged", "lib.go")
+        (self.root / "lib.go").write_text("package changed\n")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        p = self.tree_cli("--commit", self.commit, "--tree", self.tree)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("blob bytes differ", p.stderr)
+
+    def test_tree_only_cli_rejects_ignored_extra_source(self):
+        with (self.root / ".git/info/exclude").open("a") as f:
+            f.write("\nextra.go\n")
+        (self.root / "extra.go").write_text("package example\n")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        p = self.tree_cli("--commit", self.commit, "--tree", self.tree)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("ignored changes", p.stderr)
+
+    def test_stage_mode_does_not_accept_identity_override(self):
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/audit-g2-source-inventory.py"),
+                            "stage01", str(self.root), "--commit", self.commit, "--tree", self.tree],
+                           capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("overrides prohibited", p.stderr)
 
     def test_unclassified_go_never_disappears(self):
         row = self.metadata()
