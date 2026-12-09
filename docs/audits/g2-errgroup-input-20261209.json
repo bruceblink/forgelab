@@ -1,0 +1,833 @@
+{
+  "arm64_cross_compile": "PASS_BOTH",
+  "base_files": [
+    {
+      "bytes": 118,
+      "path": "go.mod",
+      "sha256": "179a4f583569eac19a3c7df3be0220172b2283bb43a634faf606e59820e11866"
+    },
+    {
+      "bytes": 153,
+      "path": "go.sum",
+      "sha256": "d753f67d3737286da0373b5429deb8bbcaab2ead77ada27dabb04fa06229d93d"
+    },
+    {
+      "bytes": 4377,
+      "path": "internal/acceptance/acceptance.go",
+      "sha256": "d7b9b68fd47e71e29ec1e1fb8b1838627d54311bf0b814fcb84f91a8422bc2f5"
+    },
+    {
+      "bytes": 286,
+      "path": "taskgroup/dependencies.go",
+      "sha256": "2dbf0775b44cc4c6d1183964df2970cf83e454c94e91aa24a6610d59f7404cf9"
+    },
+    {
+      "bytes": 310,
+      "path": "taskgroup/run.go",
+      "sha256": "7a5772c9af28c05bf0046a02def4707d1db2da75205eae8038568b8b9bcc248d"
+    },
+    {
+      "bytes": 562,
+      "path": "taskgroup/run_test.go",
+      "sha256": "17c4aca8c523f900c8071e90f39ad9adf8de25361d58fb4f2996ea42adf351ec"
+    },
+    {
+      "bytes": 1479,
+      "path": "vendor/golang.org/x/sync/LICENSE",
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    {
+      "bytes": 1303,
+      "path": "vendor/golang.org/x/sync/PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "bytes": 3328,
+      "path": "vendor/golang.org/x/sync/errgroup/errgroup.go",
+      "sha256": "2ca56b22d5cc2a3a6f1157a2317e28dc60b31a56dd60a4f88244b8b12e6813f2"
+    },
+    {
+      "bytes": 335,
+      "path": "vendor/golang.org/x/sync/errgroup/go120.go",
+      "sha256": "55e4414a328b990e04a502c967416cfa90bc1a8f015936c730e9eb4fc908b178"
+    },
+    {
+      "bytes": 377,
+      "path": "vendor/golang.org/x/sync/errgroup/pre_go120.go",
+      "sha256": "504e4c1ba3440409371050259dfa6630f17882ed78eda881ef05da4234f610e4"
+    },
+    {
+      "bytes": 75,
+      "path": "vendor/modules.txt",
+      "sha256": "d80de5596000c685fef0d623df727dcc2f6650f993b5ec34a6dc34269c1300e4"
+    }
+  ],
+  "base_metadata": {
+    "dependency_records": 135,
+    "external_dependency": {
+      "active_files": [
+        "errgroup.go",
+        "go120.go"
+      ],
+      "excluded_files": [
+        "pre_go120.go"
+      ],
+      "exclusion_condition": "!go1.20 is false under Go 1.27.4",
+      "import_path": "golang.org/x/sync/errgroup",
+      "module": "golang.org/x/sync",
+      "version": "v0.7.0"
+    },
+    "local_variants": [
+      {
+        "files": [
+          "acceptance.go"
+        ],
+        "for_test": "",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+        "imports": [
+          "context",
+          "errors",
+          "sync/atomic",
+          "testing",
+          "time"
+        ],
+        "name": "acceptance"
+      },
+      {
+        "files": [
+          "dependencies.go",
+          "run.go"
+        ],
+        "for_test": "",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "imports": [
+          "context",
+          "golang.org/x/sync/errgroup",
+          "sync"
+        ],
+        "name": "taskgroup"
+      },
+      {
+        "files": [
+          "dependencies.go",
+          "run.go",
+          "run_test.go"
+        ],
+        "for_test": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]",
+        "imports": [
+          "context",
+          "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "golang.org/x/sync/errgroup",
+          "sync",
+          "testing"
+        ],
+        "name": "taskgroup"
+      },
+      {
+        "files": [],
+        "for_test": "",
+        "generated_testmain": true,
+        "import_map": {
+          "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]"
+        },
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test",
+        "imports": [
+          "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]",
+          "os",
+          "reflect",
+          "testing",
+          "testing/internal/testdeps"
+        ],
+        "name": "main"
+      }
+    ],
+    "packages": [
+      "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+      "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup"
+    ],
+    "standard_import_paths": [
+      "bufio",
+      "bytes",
+      "cmp",
+      "compress/flate",
+      "compress/gzip",
+      "context",
+      "crypto",
+      "crypto/cipher",
+      "crypto/fips140",
+      "crypto/internal/boring",
+      "crypto/internal/boring/sig",
+      "crypto/internal/constanttime",
+      "crypto/internal/entropy/v1.0.0",
+      "crypto/internal/fips140",
+      "crypto/internal/fips140/aes",
+      "crypto/internal/fips140/aes/gcm",
+      "crypto/internal/fips140/alias",
+      "crypto/internal/fips140/check",
+      "crypto/internal/fips140/drbg",
+      "crypto/internal/fips140/hmac",
+      "crypto/internal/fips140/sha256",
+      "crypto/internal/fips140/sha3",
+      "crypto/internal/fips140/sha512",
+      "crypto/internal/fips140/subtle",
+      "crypto/internal/fips140deps/byteorder",
+      "crypto/internal/fips140deps/cpu",
+      "crypto/internal/fips140deps/godebug",
+      "crypto/internal/fips140deps/time",
+      "crypto/internal/fips140only",
+      "crypto/internal/impl",
+      "crypto/internal/sysrand",
+      "crypto/sha256",
+      "crypto/subtle",
+      "encoding",
+      "encoding/base32",
+      "encoding/base64",
+      "encoding/binary",
+      "encoding/hex",
+      "encoding/json",
+      "encoding/json/internal",
+      "encoding/json/internal/jsonflags",
+      "encoding/json/internal/jsonopts",
+      "encoding/json/internal/jsonwire",
+      "encoding/json/jsontext",
+      "encoding/json/v2",
+      "errors",
+      "flag",
+      "fmt",
+      "go/ast",
+      "go/build/constraint",
+      "go/parser",
+      "go/scanner",
+      "go/token",
+      "hash",
+      "hash/crc32",
+      "internal/abi",
+      "internal/asan",
+      "internal/bisect",
+      "internal/bytealg",
+      "internal/byteorder",
+      "internal/chacha8rand",
+      "internal/coverage/rtcov",
+      "internal/cpu",
+      "internal/filepathlite",
+      "internal/fmtsort",
+      "internal/fuzz",
+      "internal/goarch",
+      "internal/godebug",
+      "internal/godebugs",
+      "internal/goexperiment",
+      "internal/goos",
+      "internal/msan",
+      "internal/oserror",
+      "internal/poll",
+      "internal/profilerecord",
+      "internal/race",
+      "internal/reflectlite",
+      "internal/runtime/atomic",
+      "internal/runtime/cgroup",
+      "internal/runtime/exithook",
+      "internal/runtime/gc",
+      "internal/runtime/gc/scan",
+      "internal/runtime/maps",
+      "internal/runtime/math",
+      "internal/runtime/pprof/label",
+      "internal/runtime/sys",
+      "internal/runtime/syscall/linux",
+      "internal/strconv",
+      "internal/stringslite",
+      "internal/sync",
+      "internal/synctest",
+      "internal/syscall/execenv",
+      "internal/syscall/unix",
+      "internal/sysinfo",
+      "internal/testlog",
+      "internal/trace/tracev2",
+      "internal/unsafeheader",
+      "io",
+      "io/fs",
+      "iter",
+      "math",
+      "math/bits",
+      "math/rand",
+      "os",
+      "os/exec",
+      "os/signal",
+      "path",
+      "path/filepath",
+      "reflect",
+      "regexp",
+      "regexp/syntax",
+      "runtime",
+      "runtime/debug",
+      "runtime/pprof",
+      "runtime/trace",
+      "slices",
+      "sort",
+      "strconv",
+      "strings",
+      "sync",
+      "sync/atomic",
+      "syscall",
+      "testing",
+      "testing/internal/testdeps",
+      "text/tabwriter",
+      "time",
+      "unicode",
+      "unicode/utf16",
+      "unicode/utf8",
+      "unsafe"
+    ]
+  },
+  "build_tags": [],
+  "checks": [
+    "TestAllWorkersExit",
+    "TestCancellationPropagates",
+    "TestFirstErrorReturned",
+    "TestParentCancellation",
+    "TestSuccess"
+  ],
+  "editable_files": [
+    "src/taskgroup/run.go"
+  ],
+  "edited_metadata": {
+    "dependency_records": 135,
+    "external_dependency": {
+      "active_files": [
+        "errgroup.go",
+        "go120.go"
+      ],
+      "excluded_files": [
+        "pre_go120.go"
+      ],
+      "exclusion_condition": "!go1.20 is false under Go 1.27.4",
+      "import_path": "golang.org/x/sync/errgroup",
+      "module": "golang.org/x/sync",
+      "version": "v0.7.0"
+    },
+    "local_variants": [
+      {
+        "files": [
+          "acceptance.go"
+        ],
+        "for_test": "",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+        "imports": [
+          "context",
+          "errors",
+          "sync/atomic",
+          "testing",
+          "time"
+        ],
+        "name": "acceptance"
+      },
+      {
+        "files": [
+          "dependencies.go",
+          "run.go"
+        ],
+        "for_test": "",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "imports": [
+          "context",
+          "golang.org/x/sync/errgroup"
+        ],
+        "name": "taskgroup"
+      },
+      {
+        "files": [
+          "dependencies.go",
+          "run.go",
+          "run_test.go"
+        ],
+        "for_test": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "generated_testmain": false,
+        "import_map": {},
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]",
+        "imports": [
+          "context",
+          "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "golang.org/x/sync/errgroup",
+          "testing"
+        ],
+        "name": "taskgroup"
+      },
+      {
+        "files": [],
+        "for_test": "",
+        "generated_testmain": true,
+        "import_map": {
+          "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]"
+        },
+        "import_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test",
+        "imports": [
+          "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]",
+          "os",
+          "reflect",
+          "testing",
+          "testing/internal/testdeps"
+        ],
+        "name": "main"
+      }
+    ],
+    "packages": [
+      "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+      "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup"
+    ],
+    "standard_import_paths": [
+      "bufio",
+      "bytes",
+      "cmp",
+      "compress/flate",
+      "compress/gzip",
+      "context",
+      "crypto",
+      "crypto/cipher",
+      "crypto/fips140",
+      "crypto/internal/boring",
+      "crypto/internal/boring/sig",
+      "crypto/internal/constanttime",
+      "crypto/internal/entropy/v1.0.0",
+      "crypto/internal/fips140",
+      "crypto/internal/fips140/aes",
+      "crypto/internal/fips140/aes/gcm",
+      "crypto/internal/fips140/alias",
+      "crypto/internal/fips140/check",
+      "crypto/internal/fips140/drbg",
+      "crypto/internal/fips140/hmac",
+      "crypto/internal/fips140/sha256",
+      "crypto/internal/fips140/sha3",
+      "crypto/internal/fips140/sha512",
+      "crypto/internal/fips140/subtle",
+      "crypto/internal/fips140deps/byteorder",
+      "crypto/internal/fips140deps/cpu",
+      "crypto/internal/fips140deps/godebug",
+      "crypto/internal/fips140deps/time",
+      "crypto/internal/fips140only",
+      "crypto/internal/impl",
+      "crypto/internal/sysrand",
+      "crypto/sha256",
+      "crypto/subtle",
+      "encoding",
+      "encoding/base32",
+      "encoding/base64",
+      "encoding/binary",
+      "encoding/hex",
+      "encoding/json",
+      "encoding/json/internal",
+      "encoding/json/internal/jsonflags",
+      "encoding/json/internal/jsonopts",
+      "encoding/json/internal/jsonwire",
+      "encoding/json/jsontext",
+      "encoding/json/v2",
+      "errors",
+      "flag",
+      "fmt",
+      "go/ast",
+      "go/build/constraint",
+      "go/parser",
+      "go/scanner",
+      "go/token",
+      "hash",
+      "hash/crc32",
+      "internal/abi",
+      "internal/asan",
+      "internal/bisect",
+      "internal/bytealg",
+      "internal/byteorder",
+      "internal/chacha8rand",
+      "internal/coverage/rtcov",
+      "internal/cpu",
+      "internal/filepathlite",
+      "internal/fmtsort",
+      "internal/fuzz",
+      "internal/goarch",
+      "internal/godebug",
+      "internal/godebugs",
+      "internal/goexperiment",
+      "internal/goos",
+      "internal/msan",
+      "internal/oserror",
+      "internal/poll",
+      "internal/profilerecord",
+      "internal/race",
+      "internal/reflectlite",
+      "internal/runtime/atomic",
+      "internal/runtime/cgroup",
+      "internal/runtime/exithook",
+      "internal/runtime/gc",
+      "internal/runtime/gc/scan",
+      "internal/runtime/maps",
+      "internal/runtime/math",
+      "internal/runtime/pprof/label",
+      "internal/runtime/sys",
+      "internal/runtime/syscall/linux",
+      "internal/strconv",
+      "internal/stringslite",
+      "internal/sync",
+      "internal/synctest",
+      "internal/syscall/execenv",
+      "internal/syscall/unix",
+      "internal/sysinfo",
+      "internal/testlog",
+      "internal/trace/tracev2",
+      "internal/unsafeheader",
+      "io",
+      "io/fs",
+      "iter",
+      "math",
+      "math/bits",
+      "math/rand",
+      "os",
+      "os/exec",
+      "os/signal",
+      "path",
+      "path/filepath",
+      "reflect",
+      "regexp",
+      "regexp/syntax",
+      "runtime",
+      "runtime/debug",
+      "runtime/pprof",
+      "runtime/trace",
+      "slices",
+      "sort",
+      "strconv",
+      "strings",
+      "sync",
+      "sync/atomic",
+      "syscall",
+      "testing",
+      "testing/internal/testdeps",
+      "text/tabwriter",
+      "time",
+      "unicode",
+      "unicode/utf16",
+      "unicode/utf8",
+      "unsafe"
+    ]
+  },
+  "effective_files": [
+    {
+      "bytes": 118,
+      "path": "go.mod",
+      "sha256": "179a4f583569eac19a3c7df3be0220172b2283bb43a634faf606e59820e11866"
+    },
+    {
+      "bytes": 153,
+      "path": "go.sum",
+      "sha256": "d753f67d3737286da0373b5429deb8bbcaab2ead77ada27dabb04fa06229d93d"
+    },
+    {
+      "bytes": 4377,
+      "path": "internal/acceptance/acceptance.go",
+      "sha256": "d7b9b68fd47e71e29ec1e1fb8b1838627d54311bf0b814fcb84f91a8422bc2f5"
+    },
+    {
+      "bytes": 286,
+      "path": "taskgroup/dependencies.go",
+      "sha256": "2dbf0775b44cc4c6d1183964df2970cf83e454c94e91aa24a6610d59f7404cf9"
+    },
+    {
+      "bytes": 315,
+      "path": "taskgroup/run.go",
+      "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec"
+    },
+    {
+      "bytes": 562,
+      "path": "taskgroup/run_test.go",
+      "sha256": "17c4aca8c523f900c8071e90f39ad9adf8de25361d58fb4f2996ea42adf351ec"
+    },
+    {
+      "bytes": 1479,
+      "path": "vendor/golang.org/x/sync/LICENSE",
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    {
+      "bytes": 1303,
+      "path": "vendor/golang.org/x/sync/PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "bytes": 3328,
+      "path": "vendor/golang.org/x/sync/errgroup/errgroup.go",
+      "sha256": "2ca56b22d5cc2a3a6f1157a2317e28dc60b31a56dd60a4f88244b8b12e6813f2"
+    },
+    {
+      "bytes": 335,
+      "path": "vendor/golang.org/x/sync/errgroup/go120.go",
+      "sha256": "55e4414a328b990e04a502c967416cfa90bc1a8f015936c730e9eb4fc908b178"
+    },
+    {
+      "bytes": 377,
+      "path": "vendor/golang.org/x/sync/errgroup/pre_go120.go",
+      "sha256": "504e4c1ba3440409371050259dfa6630f17882ed78eda881ef05da4234f610e4"
+    },
+    {
+      "bytes": 75,
+      "path": "vendor/modules.txt",
+      "sha256": "d80de5596000c685fef0d623df727dcc2f6650f993b5ec34a6dc34269c1300e4"
+    }
+  ],
+  "format": "forgelab-g2-errgroup-input-v1",
+  "generated_fixed_files": [
+    {
+      "path": "taskgroup/dependencies.go",
+      "purpose": "bind existing errgroup import before any edit",
+      "sha256": "2dbf0775b44cc4c6d1183964df2970cf83e454c94e91aa24a6610d59f7404cf9"
+    }
+  ],
+  "go_version": "go1.27.4",
+  "guest_acceptance": "NOT_RUN",
+  "language": "go1.22",
+  "license_source_distribution": "NOT_CLOSED",
+  "origin_commit": "4ebf1c065a986751ecbefa97037c34cd150b8613",
+  "origin_files": [
+    {
+      "bytes": 1943,
+      "git_blob": "a4e60520daa11453cecc11ea593bfbf2c99518e5",
+      "path": "README.md",
+      "sha256": "23a7336c9728ab9fc2da37e7864659c3d4394f783f3fe18323ac18125dc251c0"
+    },
+    {
+      "bytes": 834,
+      "git_blob": "65bc25521729fb8436ce31ef556ee6f150208984",
+      "path": "contract.md",
+      "sha256": "0c3ca2133aafbe768dcc11c1d5389d271fe6ed06def82bd639b57f7ba7804777"
+    },
+    {
+      "bytes": 118,
+      "git_blob": "e866ad1b31c7824edc174917fb9ac69ab9926bf4",
+      "path": "go.mod",
+      "sha256": "179a4f583569eac19a3c7df3be0220172b2283bb43a634faf606e59820e11866"
+    },
+    {
+      "bytes": 153,
+      "git_blob": "e8ef4a360a1437536e8a3053e4ffc82fc69ce9c5",
+      "path": "go.sum",
+      "sha256": "d753f67d3737286da0373b5429deb8bbcaab2ead77ada27dabb04fa06229d93d"
+    },
+    {
+      "bytes": 4377,
+      "git_blob": "bdb31f5c4cf02a41695b03612b248a90f597edf7",
+      "path": "internal/acceptance/acceptance.go",
+      "sha256": "d7b9b68fd47e71e29ec1e1fb8b1838627d54311bf0b814fcb84f91a8422bc2f5"
+    },
+    {
+      "bytes": 597,
+      "git_blob": "47182b384fec25c7acbbeb271f47366fdc43b742",
+      "path": "problem.md",
+      "sha256": "58aa107ca2b53e5fd6277663e1eeb9fc1666998c0e65c4aef37772a978b9239d"
+    },
+    {
+      "bytes": 310,
+      "git_blob": "176234b3dde49b2dde0c9eb9f533b910060f10d2",
+      "path": "solution/main.go",
+      "sha256": "fc68d8d352f1f65a6a34e8b33c3d16181c37926e33fea46610aec881b27f5f79"
+    },
+    {
+      "bytes": 557,
+      "git_blob": "f577869fa98b3bdf3dcef3b2f2291ea7f6da5586",
+      "path": "solution/main_test.go",
+      "sha256": "430a98328c5a3e9c8e40c9b3a9dc0879b7b573a1211eb430ff29a7228a084103"
+    },
+    {
+      "bytes": 305,
+      "git_blob": "1f7bc5703cce6f47281d38386043d04f3cf8e36b",
+      "path": "starter/main.go",
+      "sha256": "0c94604a3c5a745bc2e293acc475bbbca16ea40ad81e91d1224ad4c3b1af31b9"
+    },
+    {
+      "bytes": 586,
+      "git_blob": "4f8f0cd28f2369c122d5340a5da1995dd500097d",
+      "path": "starter/main_test.go",
+      "sha256": "a8ffc2f5ec25526ace6047a42d8c24a10f771376b0e78bdab1872ae1b7fc58bb"
+    },
+    {
+      "bytes": 1479,
+      "git_blob": "6a66aea5eafe0ca6a688840c47219556c552488e",
+      "path": "vendor/golang.org/x/sync/LICENSE",
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    {
+      "bytes": 1303,
+      "git_blob": "733099041f84fa1e58611ab2e11af51c1f26d1d2",
+      "path": "vendor/golang.org/x/sync/PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "bytes": 3328,
+      "git_blob": "948a3ee63d4ffe370a795e2233634309646d69b9",
+      "path": "vendor/golang.org/x/sync/errgroup/errgroup.go",
+      "sha256": "2ca56b22d5cc2a3a6f1157a2317e28dc60b31a56dd60a4f88244b8b12e6813f2"
+    },
+    {
+      "bytes": 335,
+      "git_blob": "f93c740b638ca5afc20c86e22b5fefc7b68f6670",
+      "path": "vendor/golang.org/x/sync/errgroup/go120.go",
+      "sha256": "55e4414a328b990e04a502c967416cfa90bc1a8f015936c730e9eb4fc908b178"
+    },
+    {
+      "bytes": 377,
+      "git_blob": "88ce33434e2387b167457af3195f655e90968beb",
+      "path": "vendor/golang.org/x/sync/errgroup/pre_go120.go",
+      "sha256": "504e4c1ba3440409371050259dfa6630f17882ed78eda881ef05da4234f610e4"
+    },
+    {
+      "bytes": 75,
+      "git_blob": "c1670a2e20c25e4495d8b4161f5109f00619200c",
+      "path": "vendor/modules.txt",
+      "sha256": "d80de5596000c685fef0d623df727dcc2f6650f993b5ec34a6dc34269c1300e4"
+    }
+  ],
+  "origin_subtree": "886bd56efeea7d53f99bf9c8bee5980957aa2ee4",
+  "reference_edit": {
+    "bytes": 315,
+    "path": "src/taskgroup/run.go",
+    "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec"
+  },
+  "registration": "BLOCKED_PENDING_G2_GATES",
+  "removed_imports": {
+    "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance": [],
+    "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup": [
+      "sync"
+    ],
+    "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup [github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test]": [
+      "sync"
+    ],
+    "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup.test": []
+  },
+  "solution_native": {
+    "exit": 0,
+    "failed": [],
+    "passed": [
+      "TestAllWorkersExit",
+      "TestCancellationPropagates",
+      "TestFirstErrorReturned",
+      "TestParentCancellation",
+      "TestSuccess"
+    ],
+    "skipped": []
+  },
+  "solution_race": {
+    "exit": 0,
+    "failed": [],
+    "passed": [
+      "TestAllWorkersExit",
+      "TestCancellationPropagates",
+      "TestFirstErrorReturned",
+      "TestParentCancellation",
+      "TestSuccess"
+    ],
+    "skipped": []
+  },
+  "source_map": [
+    {
+      "action": "retain historical teaching documentation in origin tree, not build input",
+      "destination": null,
+      "origin": "README.md"
+    },
+    {
+      "action": "retain historical teaching documentation in origin tree, not build input",
+      "destination": null,
+      "origin": "contract.md"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "go.mod",
+      "origin": "go.mod"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "go.sum",
+      "origin": "go.sum"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "internal/acceptance/acceptance.go",
+      "origin": "internal/acceptance/acceptance.go"
+    },
+    {
+      "action": "retain historical teaching documentation in origin tree, not build input",
+      "destination": null,
+      "origin": "problem.md"
+    },
+    {
+      "action": "replace-package-declaration-only; authorized replacement, not active source",
+      "destination": "../solution-edit.go.txt",
+      "origin": "solution/main.go"
+    },
+    {
+      "action": "replace-package-declaration-only",
+      "destination": "taskgroup/run_test.go",
+      "origin": "solution/main_test.go"
+    },
+    {
+      "action": "replace-package-declaration-only",
+      "destination": "taskgroup/run.go",
+      "origin": "starter/main.go"
+    },
+    {
+      "action": "prove identical to solution wrapper after removing exact negative_control prefix",
+      "destination": "taskgroup/run_test.go",
+      "origin": "starter/main_test.go"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "vendor/golang.org/x/sync/LICENSE",
+      "origin": "vendor/golang.org/x/sync/LICENSE"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "vendor/golang.org/x/sync/PATENTS",
+      "origin": "vendor/golang.org/x/sync/PATENTS"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "vendor/golang.org/x/sync/errgroup/errgroup.go",
+      "origin": "vendor/golang.org/x/sync/errgroup/errgroup.go"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "vendor/golang.org/x/sync/errgroup/go120.go",
+      "origin": "vendor/golang.org/x/sync/errgroup/go120.go"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "vendor/golang.org/x/sync/errgroup/pre_go120.go",
+      "origin": "vendor/golang.org/x/sync/errgroup/pre_go120.go"
+    },
+    {
+      "action": "byte-identical-copy",
+      "destination": "vendor/modules.txt",
+      "origin": "vendor/modules.txt"
+    }
+  ],
+  "source_repository": "bruceblink/forgelab",
+  "starter_native": {
+    "exit": 1,
+    "failed": [
+      "TestAllWorkersExit",
+      "TestCancellationPropagates",
+      "TestFirstErrorReturned",
+      "TestParentCancellation"
+    ],
+    "passed": [
+      "TestSuccess"
+    ],
+    "skipped": []
+  },
+  "status": "PARTIAL",
+  "target": "linux/arm64",
+  "vet_exit": 0
+}
