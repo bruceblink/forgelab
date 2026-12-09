@@ -1,5 +1,8 @@
 # ForgeLab F3.6 — Corresponding Source Distribution
 
+> 2026-12-09 负责人现行政策：[许可来源与技术验收决议](audits/g2-owner-license-policy-20261209.md)。ForgeLab 自有源码许可声明为 GPLv3 与 AGPLv3；许可及对应源码法律合规结论作为风险记录，不再独立阻塞内部技术验收或发布流程。下文和历史预检脚本保留原始候选的实际 BLOCKED、完整性及风险诊断，不改写历史、不作为新版本的许可证审批门禁。真实技术校验、权限、鉴权和发布授权继续有效。
+
+
 Status snapshot: 2026-11-30. **Partial source candidate, not publication approval.** Main a1d1d08 remains online-only. PR #12 is a draft; the F3.5 head 819e455 passed CI and Browser Runtime. This document records the actual F3.6 engineering validation, not a finding of legal compliance.
 
 ## Distribution architecture

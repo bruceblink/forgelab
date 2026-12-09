@@ -22,7 +22,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
-- [ ] **G2 — 源码与依赖闭包（进行中）。** Stage 01–05 固定来源、[逐文件清单与测试变体](docs/audits/g2-inventory-20261209/README.md)、原生参考测试及历史 WAL 复跑证据已取得；[errgroup 纯库输入候选](docs/audits/g2-errgroup-input-20261209.md) 已通过开发期参考；[独立真实多包样例](docs/audits/g2-real-module-20261209.md) 已通过原生参考及 ARM64 交叉编译；[两份历史 WAL 原始字节](docs/audits/g2-history-wal-20261209/README.md) 已留存并原生复验；[45 份原始日志](docs/audits/g2-retention-license-20261209.md) 已在授权环境私有持久化并核验，go-sqldb MIT 与 x/sync 固定许可来源已核对；[固定 Go ARM64 发行包和官方源码、notice 文件核查](docs/audits/g2-go-arm64-20261209.md) 已通过，完整许可与对应源码闭包仍待完成。
+- [ ] **G2 — 源码与依赖闭包（进行中）。** Stage 01–05 固定来源、[逐文件清单与测试变体](docs/audits/g2-inventory-20261209/README.md)、原生参考测试及历史 WAL 复跑证据已取得；[errgroup 纯库输入候选](docs/audits/g2-errgroup-input-20261209.md) 已通过开发期参考；[独立真实多包样例](docs/audits/g2-real-module-20261209.md) 已通过原生参考及 ARM64 交叉编译；[两份历史 WAL 原始字节](docs/audits/g2-history-wal-20261209/README.md) 已留存并原生复验；[45 份原始日志](docs/audits/g2-retention-license-20261209.md) 已在授权环境私有持久化并核验，go-sqldb MIT 与 x/sync 固定许可来源已核对；[固定 Go ARM64 发行包和官方源码、notice 文件核查](docs/audits/g2-go-arm64-20261209.md) 已通过，[负责人许可决议及最终技术核查](docs/audits/g2-owner-license-policy-20261209.md) 已完成；G2 技术证据齐备，待最终 CI、审查与合并。
 - [ ] **G3 — 通用 Module Builder。** 生成真实 package/test DAG、编译配方、制品和 Registry。
 - [ ] **G4 — 统一 Runner v2。** 接入唯一 Host、Worker、Guest 编译执行及结果校验管线。
 - [ ] **G5 — 真实 Guest 验收。** 按 errgroup、独立多包样例、Stage 01、Stage 05 的顺序验证。
@@ -34,7 +34,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 基础环境状态为 ENVIRONMENT_PINNED；平台核心 CORE_FROZEN 尚未完成。版本及资源预算以 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md) 为准。唯一活动路线是按 G0–G6 顺序完成平台验收，之后只增加或扩展实验。
 
-当前实际运行时仍使用旧执行路径，包括固定测试二进制和实验专用编译配方。G1 数据契约验收不等于 Runner v2 已接线或通过真实 Guest 验收。dot 仍为唯一活动 Runner 研发主体。SQLite 和 TCP/QUIC 研究原型及历史证据保留，未经注册与验收的原型不视为正式实验；源码分发、许可证、离线及真实权限门禁继续有效。
+当前实际运行时仍使用旧执行路径，包括固定测试二进制和实验专用编译配方。G1 数据契约验收不等于 Runner v2 已接线或通过真实 Guest 验收。dot 仍为唯一活动 Runner 研发主体。SQLite 和 TCP/QUIC 研究原型及历史证据保留，未经注册与验收的原型不视为正式实验；离线、实际权限及技术门禁继续有效；开源许可与对应源码分发法律风险按负责人决议记录。
 
 ## 专业工程工作台方向
 
@@ -74,3 +74,7 @@ pnpm run dev
 从最新 `main` 创建独立分支。完成真实浏览器验收后提交 PR，经过审阅和 CI 验收，再使用 Rebase and Merge 合并。不要直接修改 `main`，不要绕过 CI，不要重写历史。提交作者使用 GitHub noreply 邮箱。
 
 统一 Go 工具链固定 `1.27.4`；语言级别来自各固定 module 的 go.mod。新版不维护旧协议兼容层。上面的本地构建命令仅对应当前尚未迁移的代码，迁移后按统一契约生成完整 Module 制品并重新验收。纯文档 PR 仍接受正常 CI 检查；不得触发生产部署。
+
+## 开源许可证
+
+ForgeLab 自有源码采用项目负责人明确声明的 GNU GPL v3 与 GNU AGPL v3 许可证体系。具体文件/模块适用范围、双许可表达式及 later 版本授权尚未明确，不擅自扩展。go-sqldb、Unkernel、Go 工具链及其他第三方代码保留各自许可证与原始声明。详见 [许可来源与技术验收决议](docs/audits/g2-owner-license-policy-20261209.md)。
