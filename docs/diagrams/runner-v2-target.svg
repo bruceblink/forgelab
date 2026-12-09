@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1268" viewBox="0 0 760 1268" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">ForgeLab Runner v2 目标架构</title>
+<desc id="diagram-desc">可信构建环境通过固定源码和冻结工具链生成 Module Builder 制品，Cloudflare Pages 同源静态交付；浏览器通过 Workspace、Host、Worker、Unkernel Guest 执行完整 Go Module，结果在宿主验证并保存至 IndexedDB。Keystone Phoenix 负责身份和权益，不执行代码。这是目标架构，不代表当前运行时已迁移。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#9aabba"/></marker></defs>
+<rect width="760" height="1268" rx="14" fill="#f8fafc"/>
+<g font-family="'Noto Sans CJK SC','WenQuanYi Zen Hei','Microsoft YaHei','PingFang SC',Arial,sans-serif" fill="#172b42"><text x="30" y="43" font-size="32" font-weight="700" fill="#172b42" text-anchor="start">Runner v2 目标架构</text>
+<text x="30" y="76" font-size="22" font-weight="400" fill="#475569" text-anchor="start">Local-first · Unkernel-only · Go 1.27.4</text>
+<rect x="22" y="99" width="716" height="392" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="44" y="136" font-size="25" font-weight="700" fill="#2563a6" text-anchor="start">可信构建与静态交付</text>
+<rect x="44" y="156" width="316" height="82" rx="12" fill="#eaf3fb" stroke="#b4cce2" stroke-width="1.5"/>
+<rect x="380" y="156" width="336" height="82" rx="12" fill="#eaf3fb" stroke="#b4cce2" stroke-width="1.5"/>
+<text x="202" y="188" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">固定实验源码</text>
+<text x="202" y="217" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">来源 · 依赖 · 许可证</text>
+<text x="548" y="188" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">冻结工具链</text>
+<text x="548" y="217" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">Go · Unkernel · 环境锁</text>
+<path d="M202 238 V251 H380 V264" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M548 238 V251 H380 V264" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="88" y="266" width="584" height="86" rx="12" fill="#eaf3fb" stroke="#b4cce2" stroke-width="1.5"/>
+<text x="380" y="299" font-size="26" font-weight="700" fill="#172b42" text-anchor="middle">通用 Module Builder</text>
+<text x="380" y="329" font-size="22" font-weight="400" fill="#475569" text-anchor="middle">Inventory · DAG · Recipe</text>
+<path d="M380 352 V369" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="88" y="372" width="584" height="94" rx="12" fill="#ffffff" stroke="#b4cce2" stroke-width="1.5"/>
+<text x="380" y="405" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">Manifest · Registry · 制品</text>
+<text x="380" y="435" font-size="22" font-weight="400" fill="#475569" text-anchor="middle">Cloudflare Pages 同源静态交付</text>
+<rect x="22" y="511" width="716" height="735" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="44" y="548" font-size="25" font-weight="700" fill="#087b78" text-anchor="start">浏览器本地执行</text>
+<path d="M380 466 V564" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="66" y="570" width="592" height="79" rx="12" fill="#e8f6f4" stroke="#92c9c4" stroke-width="1.5"/>
+<text x="362" y="601" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">Browser Workspace</text>
+<text x="362" y="631" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">实验导航 · 源码编辑 · 运行控制</text>
+<rect x="66" y="668" width="592" height="80" rx="12" fill="#e8f6f4" stroke="#92c9c4" stroke-width="1.5"/>
+<text x="362" y="699" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">Host Supervisor</text>
+<text x="362" y="729" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">请求校验 · 取消 · deadline</text>
+<rect x="66" y="767" width="592" height="80" rx="12" fill="#e8f6f4" stroke="#92c9c4" stroke-width="1.5"/>
+<text x="362" y="798" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">Dedicated Web Worker</text>
+<text x="362" y="828" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">固定资源校验 · 每次独立</text>
+<rect x="66" y="866" width="592" height="100" rx="12" fill="#dcefed" stroke="#92c9c4" stroke-width="1.5"/>
+<text x="362" y="896" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">Unkernel WASM / Linux ARM64</text>
+<text x="362" y="925" font-size="22" font-weight="400" fill="#475569" text-anchor="middle">私有 Guest · 完整 Go Module</text>
+<text x="362" y="951" font-size="22" font-weight="400" fill="#087b78" text-anchor="middle">compile → link → test</text>
+<rect x="66" y="985" width="592" height="79" rx="12" fill="#e8f6f4" stroke="#92c9c4" stroke-width="1.5"/>
+<text x="362" y="1016" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">Host Result Validator</text>
+<text x="362" y="1046" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">真实退出 · 证据 · 唯一终态</text>
+<rect x="66" y="1083" width="592" height="86" rx="12" fill="#ffffff" stroke="#b8cbd0" stroke-width="1.5"/>
+<text x="362" y="1114" font-size="25" font-weight="700" fill="#172b42" text-anchor="middle">结果展示 · IndexedDB</text>
+<text x="362" y="1144" font-size="21" font-weight="400" fill="#475569" text-anchor="middle">日志 · 检查项 · 本地历史与导出</text>
+<path d="M362 649 V665" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M362 748 V764" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M362 847 V863" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M362 966 V982" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M362 1064 V1080" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M672 418 H699 V807 H662" fill="none" stroke="#9aabba" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+
+<text x="44" y="1204" font-size="20" font-weight="400" fill="#475569" text-anchor="start">Keystone Phoenix：身份与权益，不执行代码</text>
+<text x="44" y="1230" font-size="20" font-weight="400" fill="#475569" text-anchor="start">无远程 Runner · 无宿主执行 · 无动态依赖下载</text></g>
+</svg>

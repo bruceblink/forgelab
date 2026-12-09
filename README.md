@@ -4,32 +4,37 @@ ForgeLab 是一个浏览器内运行的 Local-first 系统工程实验室。用�
 
 Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，不部署 Go API、Node Runner、容器执行池、数据库、远程执行服务或 Wisp 代理。
 
-## 目标架构概览
+## Runner v2 目标架构
 
-下图为统一 Runner v2 的目标，不代表现有运行时已经迁移。
+下图展示一次性平台闭环的目标设计，不代表当前运行时已经迁移。可信构建阶段与用户执行阶段严格隔离。Cloudflare Pages 只负责静态资源交付，Keystone Phoenix 只负责身份与权益；用户程序始终在浏览器内的 Unkernel Guest 执行。
 
-```mermaid
-flowchart LR
-    U[研究者] --> B[Browser SPA<br/>实验 UI 与 Registry]
-    S[Cloudflare Pages<br/>静态资源] --> B
-    B --> H[Host Supervisor<br/>请求校验、deadline、取消]
-    H --> W[Dedicated Web Worker<br/>每次运行独立]
-    W --> K[Unkernel WASM<br/>Linux ARM64 Guest]
-    K --> G[Guest 程序<br/>完整 Go Module compile/link/test]
-    A[同源固定资源<br/>SDK、内核、manifest、Lab Pack] --> W
-    B --> D[(IndexedDB)]
-    X[不在范围<br/>API、Node Runner、数据库、远程执行] -.-> B
-```
+![ForgeLab Runner v2 目标架构：固定源码与冻结工具链经 Module Builder 生成制品；浏览器通过 Host、Worker 和 Unkernel Guest 执行完整 Go Module，验证结果并保存本地历史。](docs/diagrams/runner-v2-target.png)
 
-详细边界、运行时序列和发布流程见 [架构设计](docs/design.md)。Runner 的输入、事件、终态和结果字段见 [统一 Runner Contract](runner/contract/contract.md)。
+[查看 SVG 架构图源文件](docs/diagrams/runner-v2-target.svg) · [详细架构设计](docs/design.md) · [统一 Runner Contract](runner/contract/contract.md)
 
-## 当前状态与冻结边界
+## 开发验收进度
 
-唯一活动路线见 [线性开发计划](DEVELOPMENT_PLAN.md)：先一次性完成 G0–G6 平台闭环与冻结，之后只增加或扩展实验。基础版本与预算见 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md)。不再维护平台功能扩张路线。
+截至 2026-12-09，G0 基础环境已冻结，G1 数据契约已验收，当前推进 G2 来源与依赖闭包。下图表示阶段验收状态，不是代码完成百分比。
 
-2026-12-09 核对参考主线 `4ebf1c065a986751ecbefa97037c34cd150b8613`，PR #35、#36、#38、#39、#40、#42 已合并，主线 CI 通过。G0 技术验收及负责人确认交接已完成；G1 数据契约已验收通过。当前进入 G2 来源与构建证据审计，已验证五个冻结 Stage 的原生参考测试与两份历史 WAL 复跑，仍有完整来源、许可、原始证据归档及 errgroup 输入迁移门禁。活动运行时仍为旧路径；G2–G6 尚未闭环，环境冻结不代表统一 Runner v2 已完成。详见 [G2 来源审计](docs/audits/g2-source-admission-20261209.md)。
+![ForgeLab 开发验收进度：G0 和 G1 已验收，G2 进行中，G3、G4、G5、G6 待执行。](docs/diagrams/development-progress.png)
 
-SQLite 和 TCP/QUIC 研究原型及历史证据保留，不在平台冻结前扩展；未注册的原型不得冒充正式实验。现有源码分发、许可证、离线及真实权限门禁继续有效，不扩大公开分发。
+[查看 SVG 进度图源文件](docs/diagrams/development-progress.svg) · [唯一开发计划](DEVELOPMENT_PLAN.md)
+
+- [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
+- [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
+- [ ] **G2 — 源码与依赖闭包（进行中）。** Stage 01–05 固定来源、原生参考测试及历史 WAL 复跑证据已取得；完整文件清单、errgroup 迁移、原始证据持久化及许可闭包待完成。
+- [ ] **G3 — 通用 Module Builder。** 生成真实 package/test DAG、编译配方、制品和 Registry。
+- [ ] **G4 — 统一 Runner v2。** 接入唯一 Host、Worker、Guest 编译执行及结果校验管线。
+- [ ] **G5 — 真实 Guest 验收。** 按 errgroup、独立多包样例、Stage 01、Stage 05 的顺序验证。
+- [ ] **G6 — 平台核心冻结。** 完成旧执行路径退役、版本隔离、资源与发布门禁验收。
+
+参考主线：[`4ebf1c065a986751ecbefa97037c34cd150b8613`](https://github.com/bruceblink/forgelab/commit/4ebf1c065a986751ecbefa97037c34cd150b8613)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48068437671) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48068437728) 已通过。G2 来源证据与进度更新由 [PR #43](https://github.com/bruceblink/forgelab/pull/43) 交付；[来源审计](docs/audits/g2-source-admission-20261209.md) 记录已取得的证据及未闭合条件。
+
+## 冻结边界
+
+基础环境状态为 ENVIRONMENT_PINNED；平台核心 CORE_FROZEN 尚未完成。版本及资源预算以 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md) 为准。唯一活动路线是按 G0–G6 顺序完成平台验收，之后只增加或扩展实验。
+
+当前实际运行时仍使用旧执行路径，包括固定测试二进制和实验专用编译配方。G1 数据契约验收不等于 Runner v2 已接线或通过真实 Guest 验收。dot 仍为唯一活动 Runner 研发主体。SQLite 和 TCP/QUIC 研究原型及历史证据保留，未经注册与验收的原型不视为正式实验；源码分发、许可证、离线及真实权限门禁继续有效。
 
 ## 专业工程工作台方向
 
