@@ -84,3 +84,7 @@ go-sqldb 五个冻结 tag 无 LICENSE；项目 MIT 文件后来由 [PR #24](http
 ## 十一、负责人许可政策决议与 G2 最终技术核查
 
 [决议](g2-owner-license-policy-20261209.md) 记录 ForgeLab 自有源码 GPLv3 / AGPLv3 声明，固定 Unkernel 源码与 21 个 vendor 文件、历史 35 分片对应源码候选实际完整性复验。历史 BLOCKED 不改写为合规通过；负责人调整未来内部门禁，许可法律审查不独立阻塞技术验收。G2 技术证据已齐备，待本增量 CI、普通审查与 Rebase 合并；不提前进入 G3 或注册实验。
+
+## 十二、最终审查：历史 WAL 复跑来源完整性
+
+在独立临时 Stage 05 checkout 使用 Git assume-unchanged 隐藏 `stages/stage01/kv/store.go` 的实际字节变动，原复跑脚本仍返回 exit 0 和 PASS。该负例实测证明仅检查 Git status/commit/tree 不足以绑定实际文件。修复复用已有逐文件来源审计器的 tree-only 模式：在生成前、验证结束后逐文件核对固定 Git blob、文件集合、类型、路径、mode 与干净状态，同时固定 GOEXPERIMENT、去除外部 GOROOT 覆盖。17 项来源审计回归全部通过（新增 5 项 CLI 回归）；真实三份固定 checkout 完成 6 次全树校验，PR #19/#20 原始 WAL 的固定大小、摘要、Stage 05 兼容性仍通过。相同隐藏变动负例现在在生成前拒绝，原始源码未改。修复后复跑脚本 SHA-256 `ba492784cadf7b0d95f5993b4981e68c35a02c8ba7340804294273ca87db4196`；历史 JSON 中旧脚本摘要及所有历史证据保持原样。此为 G2 来源证据缺陷修复，不是 G3 或 Guest 实现。
