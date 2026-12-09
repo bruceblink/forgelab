@@ -1,0 +1,417 @@
+{
+  "build_tags": [],
+  "commit": "916c2c6393ebfa68826712e44847af9d3887659e",
+  "dependency_records": 136,
+  "external_modules": [],
+  "files": [
+    {
+      "bytes": 365,
+      "git_blob": "eb0371927b0441178345ce9aa3900f2c696f96c2",
+      "mode": "100644",
+      "path": ".github/workflows/go-test.yml",
+      "role": "repository-ci",
+      "sha256": "6304d6bab98f775a650007dec6f0dff0191aed1d617cce0de0ee95508a8424b8"
+    },
+    {
+      "bytes": 3998,
+      "git_blob": "c8f5f5feb3ffdc5678c3c41dea330cba37c87c31",
+      "mode": "100644",
+      "path": "README.md",
+      "role": "documentation",
+      "sha256": "d68954e65ef8034d3a72cee60903582dd60fb151ac7160cc8f1698dc75b91588"
+    },
+    {
+      "bytes": 10935,
+      "git_blob": "2b3540a51f9bb27e9a1a68de8d946a221c2e88e6",
+      "mode": "100644",
+      "path": "docs/tutorial/DEVELOPMENT_PLAN.md",
+      "role": "documentation",
+      "sha256": "0cd85690926b2cd11dd2eb1b7971dc6dd15567f6de159fc3575c25cbd1961cd5"
+    },
+    {
+      "bytes": 2372,
+      "git_blob": "65c39a68be95b4ab5ccf7bcebc89ded3a3c07835",
+      "mode": "100644",
+      "path": "docs/tutorial/README.md",
+      "role": "documentation",
+      "sha256": "57e09facaa67a63cfbbe0aab92d4e3353575b78692aec8dbc69109673d9d4b98"
+    },
+    {
+      "bytes": 375,
+      "git_blob": "2c224f9abbee06b388bd1f9dae354f1a6ac89281",
+      "mode": "100644",
+      "path": "docs/tutorial/stage-01-memory-kv.md",
+      "role": "documentation",
+      "sha256": "3e2b0965969b379fd53859ffc1f882aa6183763a7d36cd466380c27487702819"
+    },
+    {
+      "bytes": 1504,
+      "git_blob": "630a11c146a919695d492562de27f0399c428ae9",
+      "mode": "100644",
+      "path": "docs/tutorial/stage-02-btree.md",
+      "role": "documentation",
+      "sha256": "b0e983a54c5e07b9afe552463f00f84aafd4bbab097bc390d30c256850a01b91"
+    },
+    {
+      "bytes": 67,
+      "git_blob": "7cf1fbe8a255bdb51cc2d778a765a5feb08825cb",
+      "mode": "100644",
+      "path": "go.mod",
+      "role": "module-metadata",
+      "sha256": "5982c06caa973104f6d00cd008783fec36e864bd3fab86590fe095c0ea435b1f"
+    },
+    {
+      "bytes": 629,
+      "git_blob": "2cbb98a9486d904d195edf6e7e65a29dc4a987e1",
+      "mode": "100644",
+      "path": "stages/stage01/README.md",
+      "role": "documentation",
+      "sha256": "018a5e6d2c4bdae55fae44117d0f70f166702fc3e97d415da26493d22100b700"
+    },
+    {
+      "bytes": 2410,
+      "git_blob": "50ec0ab836eb78c396e4836f1d68aa9b08e4fedd",
+      "mode": "100644",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "path": "stages/stage01/kv/store.go",
+      "role": "go-source",
+      "sha256": "9ca9cc59459b1a7c5259445d9c3df13aad25e9661b48b1222811a5807817cc64"
+    },
+    {
+      "bytes": 1333,
+      "git_blob": "881112aec8555965ad22219929404c574ca336c2",
+      "mode": "100644",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "path": "stages/stage01/kv/store_test.go",
+      "role": "internal-test",
+      "sha256": "78efd74e5428eb733c2706df09decd6d2c39f6c921b5db04b840969318cd2e79"
+    },
+    {
+      "bytes": 844,
+      "git_blob": "2b3e0a1536aee7845d2a1bdf8f12634069fe4ef4",
+      "mode": "100644",
+      "path": "stages/stage02/README.md",
+      "role": "documentation",
+      "sha256": "8306982e24ce09b64337c59fb3a718ca6bc030eae971f0f0e4e256202cceb68c"
+    },
+    {
+      "bytes": 7040,
+      "git_blob": "2b3e2b427b296265d6a894500ed4b1d8be20734a",
+      "mode": "100644",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "path": "stages/stage02/btree/tree.go",
+      "role": "go-source",
+      "sha256": "f21ff5cc5d5155a9a9f84d62fb7d1b733f9be9d68e4468f8e6951aabf56d0d4d"
+    },
+    {
+      "bytes": 2874,
+      "git_blob": "567fed58b7777f8ea3d3e8aa491b4cf249bb6885",
+      "mode": "100644",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "path": "stages/stage02/btree/tree_test.go",
+      "role": "internal-test",
+      "sha256": "e0eb30eea55134e83fa2f80961801b1b4f1b5a2b47191e87a3ba186db2cada51"
+    }
+  ],
+  "format": "forgelab-g2-frozen-source-inventory-v1",
+  "go_version": "go1.27.4",
+  "historical_fixture_tool": null,
+  "language": "go1.27",
+  "license_in_frozen_tree": false,
+  "local_compile_variants": [
+    {
+      "files": [
+        "stages/stage01/kv/store.go"
+      ],
+      "for_test": "",
+      "generated_testmain": false,
+      "import_map": {},
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "imports": [
+        "bytes",
+        "sort",
+        "sync"
+      ],
+      "name": "kv"
+    },
+    {
+      "files": [
+        "stages/stage01/kv/store.go",
+        "stages/stage01/kv/store_test.go"
+      ],
+      "for_test": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "generated_testmain": false,
+      "import_map": {},
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage01/kv [github.com/bruceblink/go-sqldb/stages/stage01/kv.test]",
+      "imports": [
+        "bytes",
+        "sort",
+        "sync",
+        "testing"
+      ],
+      "name": "kv"
+    },
+    {
+      "files": [],
+      "for_test": "",
+      "generated_testmain": true,
+      "import_map": {
+        "github.com/bruceblink/go-sqldb/stages/stage01/kv": "github.com/bruceblink/go-sqldb/stages/stage01/kv [github.com/bruceblink/go-sqldb/stages/stage01/kv.test]"
+      },
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage01/kv.test",
+      "imports": [
+        "github.com/bruceblink/go-sqldb/stages/stage01/kv [github.com/bruceblink/go-sqldb/stages/stage01/kv.test]",
+        "os",
+        "reflect",
+        "testing",
+        "testing/internal/testdeps"
+      ],
+      "name": "main"
+    },
+    {
+      "files": [
+        "stages/stage02/btree/tree.go"
+      ],
+      "for_test": "",
+      "generated_testmain": false,
+      "import_map": {},
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "imports": [
+        "bytes",
+        "sort",
+        "sync"
+      ],
+      "name": "btree"
+    },
+    {
+      "files": [
+        "stages/stage02/btree/tree.go",
+        "stages/stage02/btree/tree_test.go"
+      ],
+      "for_test": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "generated_testmain": false,
+      "import_map": {},
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage02/btree [github.com/bruceblink/go-sqldb/stages/stage02/btree.test]",
+      "imports": [
+        "bytes",
+        "fmt",
+        "math/rand",
+        "sort",
+        "sync",
+        "testing"
+      ],
+      "name": "btree"
+    },
+    {
+      "files": [],
+      "for_test": "",
+      "generated_testmain": true,
+      "import_map": {
+        "github.com/bruceblink/go-sqldb/stages/stage02/btree": "github.com/bruceblink/go-sqldb/stages/stage02/btree [github.com/bruceblink/go-sqldb/stages/stage02/btree.test]"
+      },
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage02/btree.test",
+      "imports": [
+        "github.com/bruceblink/go-sqldb/stages/stage02/btree [github.com/bruceblink/go-sqldb/stages/stage02/btree.test]",
+        "os",
+        "reflect",
+        "testing",
+        "testing/internal/testdeps"
+      ],
+      "name": "main"
+    }
+  ],
+  "module": "github.com/bruceblink/go-sqldb",
+  "packages": [
+    {
+      "GoFiles": [
+        "stages/stage01/kv/store.go"
+      ],
+      "IgnoredGoFiles": [],
+      "Imports": [
+        "bytes",
+        "sort",
+        "sync"
+      ],
+      "TestGoFiles": [
+        "stages/stage01/kv/store_test.go"
+      ],
+      "TestImports": [
+        "bytes",
+        "testing"
+      ],
+      "XTestGoFiles": [],
+      "XTestImports": [],
+      "directory": "stages/stage01/kv",
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "name": "kv"
+    },
+    {
+      "GoFiles": [
+        "stages/stage02/btree/tree.go"
+      ],
+      "IgnoredGoFiles": [],
+      "Imports": [
+        "bytes",
+        "sort",
+        "sync"
+      ],
+      "TestGoFiles": [
+        "stages/stage02/btree/tree_test.go"
+      ],
+      "TestImports": [
+        "bytes",
+        "fmt",
+        "math/rand",
+        "testing"
+      ],
+      "XTestGoFiles": [],
+      "XTestImports": [],
+      "directory": "stages/stage02/btree",
+      "import_path": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "name": "btree"
+    }
+  ],
+  "registration": "BLOCKED_PENDING_G2_GATES",
+  "repository": "bruceblink/go-sqldb",
+  "stage": "stage02",
+  "standard_import_paths": [
+    "bufio",
+    "bytes",
+    "cmp",
+    "compress/flate",
+    "compress/gzip",
+    "context",
+    "crypto",
+    "crypto/cipher",
+    "crypto/fips140",
+    "crypto/internal/boring",
+    "crypto/internal/boring/sig",
+    "crypto/internal/constanttime",
+    "crypto/internal/entropy/v1.0.0",
+    "crypto/internal/fips140",
+    "crypto/internal/fips140/aes",
+    "crypto/internal/fips140/aes/gcm",
+    "crypto/internal/fips140/alias",
+    "crypto/internal/fips140/check",
+    "crypto/internal/fips140/drbg",
+    "crypto/internal/fips140/hmac",
+    "crypto/internal/fips140/sha256",
+    "crypto/internal/fips140/sha3",
+    "crypto/internal/fips140/sha512",
+    "crypto/internal/fips140/subtle",
+    "crypto/internal/fips140deps/byteorder",
+    "crypto/internal/fips140deps/cpu",
+    "crypto/internal/fips140deps/godebug",
+    "crypto/internal/fips140deps/time",
+    "crypto/internal/fips140only",
+    "crypto/internal/impl",
+    "crypto/internal/sysrand",
+    "crypto/sha256",
+    "crypto/subtle",
+    "encoding",
+    "encoding/base32",
+    "encoding/base64",
+    "encoding/binary",
+    "encoding/hex",
+    "encoding/json",
+    "encoding/json/internal",
+    "encoding/json/internal/jsonflags",
+    "encoding/json/internal/jsonopts",
+    "encoding/json/internal/jsonwire",
+    "encoding/json/jsontext",
+    "encoding/json/v2",
+    "errors",
+    "flag",
+    "fmt",
+    "go/ast",
+    "go/build/constraint",
+    "go/parser",
+    "go/scanner",
+    "go/token",
+    "hash",
+    "hash/crc32",
+    "internal/abi",
+    "internal/asan",
+    "internal/bisect",
+    "internal/bytealg",
+    "internal/byteorder",
+    "internal/chacha8rand",
+    "internal/coverage/rtcov",
+    "internal/cpu",
+    "internal/filepathlite",
+    "internal/fmtsort",
+    "internal/fuzz",
+    "internal/goarch",
+    "internal/godebug",
+    "internal/godebugs",
+    "internal/goexperiment",
+    "internal/goos",
+    "internal/msan",
+    "internal/oserror",
+    "internal/poll",
+    "internal/profilerecord",
+    "internal/race",
+    "internal/reflectlite",
+    "internal/runtime/atomic",
+    "internal/runtime/cgroup",
+    "internal/runtime/exithook",
+    "internal/runtime/gc",
+    "internal/runtime/gc/scan",
+    "internal/runtime/maps",
+    "internal/runtime/math",
+    "internal/runtime/pprof/label",
+    "internal/runtime/sys",
+    "internal/runtime/syscall/linux",
+    "internal/strconv",
+    "internal/stringslite",
+    "internal/sync",
+    "internal/synctest",
+    "internal/syscall/execenv",
+    "internal/syscall/unix",
+    "internal/sysinfo",
+    "internal/testlog",
+    "internal/trace/tracev2",
+    "internal/unsafeheader",
+    "io",
+    "io/fs",
+    "iter",
+    "math",
+    "math/bits",
+    "math/rand",
+    "os",
+    "os/exec",
+    "os/signal",
+    "path",
+    "path/filepath",
+    "reflect",
+    "regexp",
+    "regexp/syntax",
+    "runtime",
+    "runtime/debug",
+    "runtime/pprof",
+    "runtime/trace",
+    "slices",
+    "sort",
+    "strconv",
+    "strings",
+    "sync",
+    "sync/atomic",
+    "syscall",
+    "testing",
+    "testing/internal/testdeps",
+    "text/tabwriter",
+    "time",
+    "unicode",
+    "unicode/utf16",
+    "unicode/utf8",
+    "unsafe"
+  ],
+  "tag": "stage-02-btree",
+  "target": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "arm64",
+    "GOARM64": "v8.0",
+    "GOOS": "linux"
+  },
+  "tree": "7f080771460751418c2f09401454e256fd262052"
+}
