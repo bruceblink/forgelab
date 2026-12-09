@@ -30,3 +30,7 @@ PR #40 合并后遗留 P1 的关闭路径修复：使用显式 decoder writer，
 4. G1 通过后才进入 G2。G3 使用真实 Go 元数据和同一 packing/profile 生成制品；G4 接线唯一宿主/Worker/Guest 管线；G5 实证取消、超时、损坏输入、真实进程、清理与资源峰值；G6 原子替换。
 
 本文件为候选覆盖矩阵，不是 G1 关闭声明，不修改协议、环境锁或活动 Runner。
+
+## 最终验收决议（2026-12-09）
+
+G1 数据契约已在合并主线 `4ebf1c065a986751ecbefa97037c34cd150b8613` 验收通过，详见 [PR #42 最终验收记录](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993)。上述候选阶段的待审表述保留为历史；现明确接受独立替代范围和受控 packing/interface profile。历史原始完整包仍未恢复，既有摘要不变。普通审查及两项主线 CI 通过，所有已知历史审查线程已解决。G2–G6 真实来源、构建、Guest、发布与资源门禁不变。此决议仅接受 G1 数据组件，不授予活动旧 Runner 执行验收或发布权限。

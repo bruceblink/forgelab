@@ -1,0 +1,196 @@
+{
+  "format": "forgelab-g2-source-admission-v1",
+  "status": "PARTIAL",
+  "g1_accepted_main": "4ebf1c065a986751ecbefa97037c34cd150b8613",
+  "go_version": "go1.27.4",
+  "environment_id": "forgelab-go-arm64-20261207",
+  "metadata_target": {
+    "GOOS": "linux",
+    "GOARCH": "arm64",
+    "GOARM64": "v8.0",
+    "CGO_ENABLED": 0
+  },
+  "native_host": "linux/amd64",
+  "raw_records_archived_in_repository": false,
+  "sources": [
+    {
+      "name": "stage01",
+      "repository": "bruceblink/go-sqldb",
+      "commit": "66c799227429ca9b52a291413614dd8b79a61bf1",
+      "tree": "4a3f7dcdb7507084a399ca3450fa8b16367d4a0c",
+      "tree_scope": "repository",
+      "packages": 1,
+      "dependency_records": 133,
+      "top_level_tests": 2,
+      "tests_and_subtests": 2,
+      "native_scope": "./...",
+      "test_exit": 0,
+      "race_exit": 0,
+      "vet_exit": 0,
+      "external_modules": [],
+      "raw_sha256": {
+        "packages.json": "fdee78d9217dbf1604f6f08f7182075f9d582d5e4413cbc31f3a4502b8e4650c",
+        "test-deps.json": "9709ab099cd5ec915302be5da61a8beac6d67ca9a5e7e4664e9d97ab49c9274e",
+        "native.json": "183d4b593d7453c3a047c69c8c32ff17ee3b6472f9303e1f9fdcc4ede8210f85",
+        "race.json": "7cfb8c24fdd2d8344eaaa87f4bdd10e1d78c863b7e47de16553c49139984d843",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "stage02",
+      "repository": "bruceblink/go-sqldb",
+      "commit": "916c2c6393ebfa68826712e44847af9d3887659e",
+      "tree": "7f080771460751418c2f09401454e256fd262052",
+      "tree_scope": "repository",
+      "packages": 2,
+      "dependency_records": 136,
+      "top_level_tests": 6,
+      "tests_and_subtests": 6,
+      "native_scope": "./...",
+      "test_exit": 0,
+      "race_exit": 0,
+      "vet_exit": 0,
+      "external_modules": [],
+      "raw_sha256": {
+        "packages.json": "218948f89b79f84fcbb0458d80e3f8f92de90e01a0e8dc74aa4a08c08a184afb",
+        "test-deps.json": "ae35415b17584e943cbce1c8944641d03c1836f27767212d161cba1fc1dfbca7",
+        "native.json": "59a62e268de470fcc0fa850d798a39fa09ee7be3a0ccde78ac635857f353b286",
+        "race.json": "4f57f37fa3eebe48445f84d61c849c915f62eb9491b079f7f8b1af2dae69c4b7",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "stage03",
+      "repository": "bruceblink/go-sqldb",
+      "commit": "d3b75daf9648170f815da8c3bba6f17dae9a4a48",
+      "tree": "3bd4a93db8e5b18b37ffee7127c484fbb183527e",
+      "tree_scope": "repository",
+      "packages": 3,
+      "dependency_records": 139,
+      "top_level_tests": 10,
+      "tests_and_subtests": 10,
+      "native_scope": "./...",
+      "test_exit": 0,
+      "race_exit": 0,
+      "vet_exit": 0,
+      "external_modules": [],
+      "raw_sha256": {
+        "packages.json": "d1d89feb685c12016193a3f49eb5a7e57919150da88476a87484a1bd8ea7884a",
+        "test-deps.json": "f98976af7615e071ec6346382173ddb51d3cd84b121e7ba43cdb558f3220e276",
+        "native.json": "b97c2d7cb6179b6fd50577bdfd2709361b8da9ed2aaba1a4a180a5dcc8cfc7ef",
+        "race.json": "2a8a45724da7c11a83e50fc887696bf68d948bbb222c0d96d2d2a5a1252f3b55",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "stage04",
+      "repository": "bruceblink/go-sqldb",
+      "commit": "5c3b67058f67b64d960b9ad9b29930e401f8212c",
+      "tree": "8b055d6f268c846598a5287dcd40194897389b18",
+      "tree_scope": "repository",
+      "packages": 5,
+      "dependency_records": 145,
+      "top_level_tests": 23,
+      "tests_and_subtests": 249,
+      "native_scope": "./...",
+      "test_exit": 0,
+      "race_exit": 0,
+      "vet_exit": 0,
+      "external_modules": [],
+      "raw_sha256": {
+        "packages.json": "3a53d19c53ee4f2f349ba333aae484820cb25cfe53426b8a96f9fc258174d0f6",
+        "test-deps.json": "26580f18d2c2c3fda079e2f7bf46ef7fc732ceb7cf36a6c01d649cf670277d13",
+        "native.json": "8859278b48334767668ba8f71240a34c7117c65d2a4a8ad1fd29a5f8fb8b447f",
+        "race.json": "ec6fbde514ff21c61d35d128fc7452f454463b8535f58c183582f95c4bd8c498",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "stage05",
+      "repository": "bruceblink/go-sqldb",
+      "commit": "7196d7fdfe513368f12ff87266100bc4945d2f73",
+      "tree": "aa947c406017d8fa637f31b5751331cdb3c1f998",
+      "tree_scope": "repository",
+      "packages": 7,
+      "dependency_records": 151,
+      "top_level_tests": 47,
+      "tests_and_subtests": 317,
+      "native_scope": "./...",
+      "test_exit": 0,
+      "race_exit": 0,
+      "vet_exit": 0,
+      "external_modules": [],
+      "raw_sha256": {
+        "packages.json": "99cfcb6fb85705fece98fc790e3d44b617e032bb41d0419af67e9e2044ef5749",
+        "test-deps.json": "f294c5935c82fe18826948f0f4840bf4e2c8c4c3aacb1e92b2915ea4148014ae",
+        "native.json": "95153039ec12037c60d13c586aee0b2d3fb9ac860091c51ad5c793b73aff3968",
+        "race.json": "fa3be4cc83c22334ad26cb522f3e1b8c3bc4c66fb8147329c2e62e2f2e201c34",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "errgroup",
+      "repository": "bruceblink/forgelab",
+      "commit": "4ebf1c065a986751ecbefa97037c34cd150b8613",
+      "tree": "886bd56efeea7d53f99bf9c8bee5980957aa2ee4",
+      "tree_scope": "experiments/go-errgroup-cancellation",
+      "packages": 3,
+      "dependency_records": 136,
+      "top_level_tests": 5,
+      "tests_and_subtests": 5,
+      "native_scope": "./solution",
+      "test_exit": 0,
+      "race_exit": 0,
+      "vet_exit": 0,
+      "external_modules": [
+        "golang.org/x/sync@v0.7.0"
+      ],
+      "raw_sha256": {
+        "packages.json": "5813165fc6755f995a37bc9fdb93077b2a3d833705fa5978bc23a13cbf56a835",
+        "test-deps.json": "4e6f850e31048bf009b9a16e07672e081a8e0db500d2d3599f261bfa914bfb6b",
+        "native.json": "3dcdbb9d5abcff9bba7084796b115cc06ba7fe4a37868432e374cd1d101343f3",
+        "race.json": "b53492d0016c540d9bd3af587a0e2295bd76c93861aeaa41b278bedd07fb33f2",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "starter_negative_control": {
+    "build_tag": "negative_control",
+    "exit": 1,
+    "failed": [
+      "TestCancellationPropagates",
+      "TestFirstErrorReturned",
+      "TestAllWorkersExit",
+      "TestParentCancellation"
+    ],
+    "passed": [
+      "TestSuccess"
+    ]
+  },
+  "historical_wal": [
+    {
+      "source_pr": 19,
+      "commit": "28a7f7cac901a5a1837a9d04989c61778ddea09e",
+      "tree": "4d91bdf8c59550c9b98d53670c0a92c56bc92b1f",
+      "bytes": 2501,
+      "sha256": "ce3306d62108fee8437329a8e889200c7caf1c5e35caa3ebfe5a77d1a1e46184",
+      "rows": 15,
+      "independent_generation_match": true,
+      "native_stage05_verification": "PASS"
+    },
+    {
+      "source_pr": 20,
+      "commit": "87c5e1b40bfcfed0658e2b63b303c7168ad17428",
+      "tree": "44552994bffd7896b4ae676f22b256695f5282d9",
+      "bytes": 2475,
+      "sha256": "b845e2f82982388b7dd59372b9bc1eca959a1e5a73aeaf15949c4867b19abb5a",
+      "rows": 15,
+      "independent_generation_match": true,
+      "native_stage05_verification": "PASS"
+    }
+  ],
+  "history_helper_sha256": "990e7a937ac576d9447ae14a8777856c0c439bd243bea9821f57e2ee2d734ce2",
+  "reproduction_script_sha256": "4dcd23397b5b0f921e7d6803af8dda2f77d684338444617182e6c1be6cd6637f",
+  "distribution_gate": "BLOCKED",
+  "guest_acceptance": "NOT_RUN"
+}

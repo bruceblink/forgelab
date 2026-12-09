@@ -1,6 +1,6 @@
 # ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-08。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
+现行计划，2026-12-09。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
 ## 1. 最终产品与开发边界
 
@@ -15,10 +15,10 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 ## 2. 当前事实与冻结状态
 
-- 本轮参考主线：`3205d8542384d804f252e2e35ea14038486ba919`。PR #35、#36、#38、#39、#40 已合并；[合并后 CI](https://github.com/bruceblink/forgelab/actions/runs/48012125614) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48012125623) 通过，核查时开放 PR 0、远端仅 main。PR #40 遗留 [P1 解压关闭路径问题](https://github.com/bruceblink/forgelab/pull/40#discussion_r4838763670) 由本轮 G1 专项补丁处理；不因已合并或 CI 通过而忽略审查发现。
+- 本轮参考主线：`4ebf1c065a986751ecbefa97037c34cd150b8613`。PR #35、#36、#38、#39、#40、#42 已合并；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48068437671) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48068437728) 已通过，核查时仅 main 分支。历史 P1 均已有合并修复及复验，审查线程已解决。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
-- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 仍是候选验证组件，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
+- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 已进入来源审计，G2–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
 - DBL-0 证据闭包未完成；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
@@ -42,15 +42,17 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
 
-当前实施增量：PR #39 的注册结果/原始字节证据与退出码校验已合并；本轮补齐 gzip/TAR 制品完整性、安全成员枚举、文件预算、原始文件摘要及配方一致性，修复合并后 COMPILE_SYNTAX 证据缺陷。固定 Node 341/341、Chromium 制品检查 61/61（含 68 次拒绝后复跑）、环境 11/11、独立 Python/Go 复核通过。PR #40 首次取消处理已经合并，但复审仍报告 P1。后续专项补丁移除自定义 pull/enqueue 和 pipeTo 取消路径；使用单一显式 decoder writer，拒绝后停止输入并排空已提交数据，等待写入结束再释放读写锁。真实原生流观测回归旧版本失败、新版本通过；不声称复现未捕获异常本身。最终接口审查补齐目录祖先大小写冲突、Registry/制品先于依赖图的门禁顺序，以及编辑后展开预算；Go 标准库重新打包 4/4 已纳入复跑和 CI。新增 [制品证据](runner/contract/vectors/g1-artifact-review-20261208/README.md) 和 [替代范围矩阵](runner/contract/vectors/g1-replacement-coverage.md)。实际合并状态以对应 PR 为准。未修改活动 Runner、共享依赖或环境锁。
-
-下一唯一任务：完成 P1 专项补丁的确切提交 CI、审查及合并，关闭对应缺陷后确认 G1 候选替代范围、固定 packing profile 和接口的最终验收。权威契约已明确允许经审查的新候选替代不可恢复部分；原件历史摘要不变。G0 已按负责人确认闭环；保留实际写入前的单写入者核查。不把合成数据校验、Node/Chromium 回归或 CI 绿灯解释为真实 Guest 验收。实际 Go 元数据/来源按 G2/G3，真实执行证据按 G4/G5。G1 关闭前不进入 G2。
+**G1 验收记录（2026-12-09）：PASS / DATA CONTRACT。** 验收基线 `4ebf1c065a986751ecbefa97037c34cd150b8613`，Git Tree `e4ecb701ac504098db4baefb304f2ca0a37871b9`。[最终验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 确认全部 G1 组件及独立替代向量的接受范围；PR #42 普通审查无发现，主线全量 CI 通过，实际复跑 Node 341/341、Chromium 61/61、环境 11/11、三语言基础向量 60/60、Go 独立制品 59/59、重新打包 4/4、独立 Python 复核均通过。旧完整评审包未恢复，不改写历史身份。接受当前受控 gzip/USTAR profile、分层验证接口及固定数据错误映射；不把诊断辅助函数作为执行许可。真实 Go 元数据/合法排除、来源/许可/依赖档案、真实编辑/进程观察、终态锁与资源证据仍分别按 G2–G6 验收。当前活动旧 Runner 尚未替换。唯一研发主体与写入前核查要求保持不变。
 
 ### G2 — 固定首批实验来源与构建证据
 
 完成 errgroup provenance 与 DBL-0；以 go-sqldb 为数据库实现/教学唯一事实来源，验证固定 commit/tree、Go 1.27.4 活动文件与排除原因、全部测试变体、历史 WAL/hex、依赖及许可证。不能从文件名或声明推断不活动源码；合法排除须有可信构建证据，不得静默省略。冻结 tag 不移动。
 
 退出：所有首批实验有明确来源、完整输入和许可闭包，缺失项阻塞注册。
+
+**G2 当前状态：PARTIAL（来源与原生参考证据已取得）。** [来源审计及历史 WAL 复跑](docs/audits/g2-source-admission-20261209.md) 记录 Stage 01–05 固定 tag/commit/tree、目标 ARM64 的实际 Go package/test 依赖元数据与开发主机 test/race/vet；五阶段均通过，无外部 Go module 依赖记录。PR #19/#20 历史 WAL 各 15 行，两次生成字节一致，冻结 Stage 05 通过原生兼容性验证；固定摘要与可执行开发复跑脚本已提供。原始 WAL 与 JSON 日志暂留隔离开发环境，本 PR 不宣称已将原始字节正式归档。errgroup 的当前 starter/solution 为命令 package，starter 测试受 negative_control 标签约束；其原生解答和预期负例已验证，尚须在现有纯 Go 库范围内完成保留教学行为的输入迁移与可信来源闭包。
+
+下一唯一任务：完成 G2 来源/文件及合法排除证据、历史 WAL 原始字节持久化、errgroup 统一输入设计与真实多包验收样例，以及许可/对应源码分发门禁核对。仅在 G2 验收通过后进入 G3；不生成第二套 Runner、不注册或发布未经核验的实验。
 
 ### G3 — 完成唯一通用 Module Builder
 
