@@ -50,7 +50,7 @@ G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.co
 
 ## 本地开发
 
-要求可信 Linux 构建主机、Go `1.27.4`、Node `24.22.3`、pnpm `12.24.0`、Python 3、`curl`、`sha256sum`。用户执行仍是 Unkernel，不是构建主机。构建前执行 `python3 scripts/check-platform-environment.py`，完整冻结版本与复跑方式见冻结说明。
+要求可信 Linux 构建主机、Go `1.27.4`、Node `24.22.3`、pnpm `12.24.0`、Python `3.14.11`、`curl`、`sha256sum`。用户执行仍是 Unkernel，不是构建主机。构建前执行 `python3 scripts/check-platform-environment.py`，完整冻结版本与复跑方式见冻结说明。
 
 ```sh
 bash scripts/build-browser-assets.sh

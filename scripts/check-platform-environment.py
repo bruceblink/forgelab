@@ -66,6 +66,9 @@ def verify_static(root):
     same(r["engine"], "unkernel", "user execution engine")
     same(b["go_version"], r["go_version"], "host/Guest Go version")
     require(re.fullmatch(r"[0-9a-f]{64}", b["node_linux_x64_archive_sha256"]), "invalid Node archive digest")
+    require(re.fullmatch(r"3\.14\.[0-9]+", b["python_version"]), "Python 3.14 patch pin required")
+    require("python_review_version" not in b and "python_offline_version" not in b, "obsolete split Python pins")
+    same((root / ".python-version").read_text(), b["python_version"] + "\n", "local Python pin")
     schema = read_json(root / "runner/contract/schema/manifest.schema.json")
     props, defs = schema["properties"], schema["$defs"]
     request = read_json(root / "runner/contract/schema/request.schema.json")["properties"]
@@ -128,16 +131,43 @@ def verify_static(root):
         content = (root / path).read_text()
         nodes = re.findall(r'^\s+node-version:\s*["\']?([0-9.]+)["\']?\s*$', content, re.M)
         gos = re.findall(r'^\s+go-version:\s*["\']?([0-9.]+)["\']?\s*$', content, re.M)
-        pythons = re.findall(r'^\s+python-version:\s*["\']?([0-9.]+)["\']?\s*$', content, re.M)
+        pythons = [value.strip().strip("\"'") for value in re.findall(
+            r"^\s+python-version:[ \t]*([^\n]*)$", content, re.M)]
         require(nodes and all(v == b["node_version"] for v in nodes), f"{path}: Node pin drift")
         require(gos and all("go" + v == b["go_version"] for v in gos), f"{path}: Go pin drift")
-        python_key = "python_review_version" if path.endswith("/ci.yml") else "python_offline_version"
-        same(pythons, [b[python_key]], path + " Python pin")
+        count = 2 if path.endswith("/ci.yml") else 1
+        same(pythons, [b["python_version"]] * count, path + " Python pin")
         require("pnpm install --frozen-lockfile" in content, path + ": unlocked pnpm installation")
     offline = (root / "tests/run-offline-regression.sh").read_text()
     same(literal(offline, r"playwright==([0-9.]+)", "offline Playwright pin"),
          b["playwright_python_version"], "offline Playwright pin")
     return lock
+
+
+# One specifically approved, versioned migration. No generic bypass flag.
+# The three hashes/identities below authorize only the reviewed old->new
+# lock bytes on the precise main baseline, not arbitrary future edits.
+PYTHON_31411_BASE = "cdc5c5f9e9ea62b8728b9717c67d56f361b338e9"
+PYTHON_31411_FROM = "5494f60348e8330634ed22a81110039f1ed9d5c60b265e767d97305bf370370f"
+PYTHON_31411_TO = "17675290a0f4f21c527984073c1db094bcaf7466c3003ff28b684ce817bcc144"
+
+
+def verify_lock_transition(previous, current, base):
+    if sha(previous) == sha(current):
+        return
+    require(base == PYTHON_31411_BASE
+            and sha(previous) == PYTHON_31411_FROM
+            and sha(current) == PYTHON_31411_TO, "immutable environment lock")
+    before, after = json.loads(previous), json.loads(current)
+    expected = json.loads(previous)
+    del expected["build"]["python_review_version"]
+    del expected["build"]["python_offline_version"]
+    expected["build"]["python_version"] = "3.14.11"
+    expected["environment_id"] = "forgelab-go-arm64-20261210-python31411"
+    expected["reference_commit"] = PYTHON_31411_BASE
+    expected["dependencies"]["files"]["runner/contract/tools/requirements-g1.txt"] = "e488a03a0a5fd5ac0bffb48da2b3256bd80e6c01770f977a642ce02acdec4293"
+    same(after, expected, "approved Python-only lock transition")
+    same(after["runtime"], before["runtime"], "unchanged runtime identity")
 
 
 def verify_base(root, lock, base):
@@ -154,7 +184,7 @@ def verify_base(root, lock, base):
         same(base, lock["reference_commit"], "initial freeze base")
     else:
         previous = subprocess.check_output(["git", "show", base + ":" + LOCK], cwd=root, timeout=45)
-        same(sha((root / LOCK).read_bytes()), sha(previous), "immutable environment lock")
+        verify_lock_transition(previous, (root / LOCK).read_bytes(), base)
 
 
 def verify_live(root, lock, profile, assets=False, chromium=False):
@@ -166,9 +196,8 @@ def verify_live(root, lock, profile, assets=False, chromium=False):
         same(run(root, "node", "--version"), "v" + b["node_version"], "installed Node")
     if profile in ("web", "browser"):
         same(run(root / "web", "pnpm", "--version"), b["pnpm_version"], "installed pnpm")
-    if profile in ("review", "offline"):
-        key = "python_review_version" if profile == "review" else "python_offline_version"
-        same(".".join(map(str, sys.version_info[:3])), b[key], "installed Python")
+    same(".".join(map(str, sys.version_info[:3])), b["python_version"], "installed Python")
+    same(sys.version_info.releaselevel, "final", "stable Python release")
     if assets:
         path = root / "web/public/vendor/unkernel/unkernel.wasm"
         same(sha(path.read_bytes()), r["kernel_sha256"], "actual Unkernel WASM")

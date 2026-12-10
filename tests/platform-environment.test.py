@@ -15,7 +15,7 @@ env = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(env)
 
 FILES = [
-    env.LOCK, "runner/contract/schema/manifest.schema.json",
+    env.LOCK, ".python-version", "runner/contract/schema/manifest.schema.json",
     "runner/contract/schema/request.schema.json",
     "runner/contract/tools/requirements-g1.txt", "web/package.json",
     "web/pnpm-lock.yaml", "web/pnpm-workspace.yaml",
@@ -78,6 +78,52 @@ class FreezeTests(unittest.TestCase):
     def test_reject_node_version_drift(self):
         self.replace(".github/workflows/ci.yml", 'node-version: "24.22.3"', 'node-version: "24"')
         self.assert_drift("Node pin drift")
+
+    def test_reject_local_python_drift(self):
+        self.replace(".python-version", "3.14.11", "3.14")
+        self.assert_drift("local Python pin")
+
+    def test_reject_ci_python_drift(self):
+        self.replace(".github/workflows/ci.yml", 'python-version: "3.14.11"', 'python-version: "3.13.18"')
+        self.assert_drift("Python pin")
+
+    def test_reject_browser_python_drift(self):
+        self.replace(".github/workflows/browser-runtime.yml", "python-version: '3.14.11'", "python-version: '3.12.16'")
+        self.assert_drift("Python pin")
+
+    def test_reject_floating_extra_python_pin(self):
+        path = self.root / ".github/workflows/browser-runtime.yml"
+        path.write_text(path.read_text() + "\n          python-version: latest\n")
+        self.assert_drift("Python pin")
+
+    def test_exact_approved_python_transition(self):
+        current = (self.root / env.LOCK).read_bytes()
+        old = json.loads(current)
+        old["environment_id"] = "forgelab-go-arm64-20261207"
+        old["reference_commit"] = "d93b0d4cd7419fa01da32609280489ad970e37a5"
+        del old["build"]["python_version"]
+        old["build"].update(python_offline_version="3.12.16", python_review_version="3.13.18")
+        old["dependencies"]["files"]["runner/contract/tools/requirements-g1.txt"] = "c5ca256a4d3c931ed5b5f282bbcb9823a7b4e87ff441fedfb4f2bf951ab4f2e4"
+        previous = (json.dumps(old, indent=2, sort_keys=True) + "\n").encode()
+        self.assertEqual(env.sha(previous), env.PYTHON_31411_FROM)
+        env.verify_lock_transition(previous, current, env.PYTHON_31411_BASE)
+        with self.assertRaisesRegex(env.Drift, "immutable environment lock"):
+            env.verify_lock_transition(previous, current, "0" * 40)
+        changed = json.loads(current)
+        changed["runtime"]["memory_mib"] = 1024
+        with self.assertRaisesRegex(env.Drift, "immutable environment lock"):
+            env.verify_lock_transition(previous, json.dumps(changed).encode(), env.PYTHON_31411_BASE)
+
+    def test_reject_split_python_pins(self):
+        self.update_json(env.LOCK, lambda x: x["build"].update(python_review_version="3.13.18"))
+        self.assert_drift("obsolete split Python pins")
+
+    def test_transition_does_not_accept_arbitrary_old_lock(self):
+        current = (self.root / env.LOCK).read_bytes()
+        old = json.loads(current)
+        old["build"]["python_version"] = "3.14.10"
+        with self.assertRaisesRegex(env.Drift, "immutable environment lock"):
+            env.verify_lock_transition(json.dumps(old).encode(), current, env.PYTHON_31411_BASE)
 
     def test_reject_pnpm_lock_drift(self):
         p = self.root / "web/pnpm-lock.yaml"

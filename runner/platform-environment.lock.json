@@ -8,19 +8,18 @@
     "playwright_js_version": "1.65.1",
     "playwright_python_version": "1.65.2",
     "pnpm_version": "12.24.0",
-    "python_offline_version": "3.12.16",
-    "python_review_version": "3.13.18"
+    "python_version": "3.14.11"
   },
   "dependencies": {
     "files": {
-      "runner/contract/tools/requirements-g1.txt": "c5ca256a4d3c931ed5b5f282bbcb9823a7b4e87ff441fedfb4f2bf951ab4f2e4",
+      "runner/contract/tools/requirements-g1.txt": "e488a03a0a5fd5ac0bffb48da2b3256bd80e6c01770f977a642ce02acdec4293",
       "web/pnpm-lock.yaml": "d7dddf488994df24bd5ddc1a65950f16aab893a8d6c2f2de4900aca7b1ef9dda",
       "web/pnpm-workspace.yaml": "e0c6fe7d0e4d51db2df9c543029df1ad671579f342a6f74166143e3cf17f0e40"
     },
     "web_package_without_scripts_sha256": "9ac8318b8ac6ea1b0bb29a52fb1c9486fc7026a294953cc09658dca3e0097ad0"
   },
-  "environment_id": "forgelab-go-arm64-20261207",
-  "reference_commit": "d93b0d4cd7419fa01da32609280489ad970e37a5",
+  "environment_id": "forgelab-go-arm64-20261210-python31411",
+  "reference_commit": "cdc5c5f9e9ea62b8728b9717c67d56f361b338e9",
   "runtime": {
     "canonicalization": "FL-CJSON-1",
     "cgo_enabled": false,

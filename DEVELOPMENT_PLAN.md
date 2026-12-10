@@ -18,7 +18,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 - G3 验收后的实际主线：`2e9a235c6e629bb31d021bb9c9f2002079996562`，Git Tree `33590e53d53481617e21b51ee61200a0214ce6b1`。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，源分支已删除；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G4 准备前仅 main 分支，无开放 PR。
 - G4 参考增量 [PR #45](https://github.com/bruceblink/forgelab/pull/45) 已验收并 Rebase 合并，实际 main `cdc5c5f9e9ea62b8728b9717c67d56f361b338e9`、Git Tree `732af5112992ed31e5d44a06cf71a2d94080c921`；[CI](https://github.com/bruceblink/forgelab/actions/runs/48480074703) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48480074668) 均通过。参考证据不等于正式 Runner v2 验收；当前唯一实施任务为 Issue #46。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
-- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
+- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261210-python31411`，负责人批准 Python 专项迁移；新身份待当前 PR 完整 CI 和审查验收。旧环境锁与历史绿色 CI 保留为原身份的证据。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
 - 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收、G3 通用 Module Builder 验收已通过，G4–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
 - DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
@@ -30,7 +30,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 收敛计划、架构和实验范围；固定内核、Go 工具链、构建/验证版本、依赖锁和目标预算；冻结普通 PR 中的环境锁字节。核对实际主线、PR、验收证据、研发责任及可观察的在途变更。允许独立的契约/证据/构建治理变更，不启动第二个活动运行时实现。
 
-当前环境基线：Unkernel v0.3.0-261129-61519ce；Go 1.27.4、linux/arm64、GOARM64=v8.0、CGO_ENABLED=0；Node.js 24.22.3、pnpm 12.24.0；Playwright JS 1.65.1、Chromium 159.0.8154.6/revision 1255；CI Python 3.13.18（契约复核）、3.12.16（离线测试）。构建主机与用户 Guest 分开；GitHub Actions 的 Linux 构建主机不是 ForgeLab 的用户执行后端。确切摘要与校验脚本见 [环境锁说明](docs/platform-environment.md)。
+当前环境基线：Unkernel v0.3.0-261129-61519ce；Go 1.27.4、linux/arm64、GOARM64=v8.0、CGO_ENABLED=0；Node.js 24.22.3、pnpm 12.24.0；Playwright JS 1.65.1、Chromium 159.0.8154.6/revision 1255；开发及 CI Python 统一精确固定 3.14.11（2026-12-08 正式发布，2026-12-10 负责人批准）。构建主机与用户 Guest 分开；GitHub Actions 的 Linux 构建主机不是 ForgeLab 的用户执行后端。确切摘要与校验脚本见 [环境锁说明](docs/platform-environment.md)。
 
 退出：锁文件及检查合并，CI 通过，来源与当前研发责任明确；不得将不可访问的协同工作状态标记为已核实。
 

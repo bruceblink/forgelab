@@ -27,6 +27,9 @@ jobs:
       - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: web/package.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.11'
       - run: python3 scripts/check-platform-environment.py --profile browser
       - run: bash scripts/build-browser-assets.sh
       - run: bash scripts/build-lifecycle-fixtures.sh
@@ -45,10 +48,6 @@ jobs:
       - name: Replay fixed G1 artifact vectors in Chromium (test-only loopback)
         if: matrix.negative == '0'
         run: node web/tests/g1-artifact-browser.mjs
-      - uses: actions/setup-python@v5
-        if: matrix.negative == '0'
-        with:
-          python-version: '3.12.16'
       - name: Verify G4 Supervisor and verified Guest components with real private candidates
         if: matrix.negative == '0'
         run: |
