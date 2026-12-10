@@ -98,6 +98,17 @@ jobs:
           printf '%s  %s\n' 3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 "$FORGELAB_G3_TARGET_GO" | sha256sum -c -
           printf '%s  %s\n' 20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22 "$FORGELAB_G3_X_SYNC_ZIP" | sha256sum -c -
           python3 -B tests/g3-module-bundle.test.py
+      - name: Verify G4 trusted Go edit admission
+        env:
+          GOTOOLCHAIN: local
+          GOENV: "off"
+          GOWORK: "off"
+          GOFLAGS: ""
+          GOEXPERIMENT: ""
+          GOPROXY: "off"
+          GOSUMDB: "off"
+          CGO_ENABLED: "0"
+        run: go test -count=1 -v runner/builder/editcheck/main.go runner/builder/editcheck/main_test.go
       - name: Replay fixed canonical and raw parser vectors
         working-directory: runner/contract/vectors/g1-reference-20261207
         env:

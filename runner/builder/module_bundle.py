@@ -73,6 +73,24 @@ def read_target_tools(archive):
     return result
 
 
+def build_edit_checker():
+    """Build the fixed trusted parser, not an experiment executable."""
+    source = graph.read_file(ROOT / "runner/builder/editcheck/main.go")
+    env = {**os.environ, **graph.ENV, "GO111MODULE": "off", "GOCACHEPROG": ""}
+    env.pop("GOROOT", None)
+    with tempfile.TemporaryDirectory(prefix="forgelab-editcheck-") as td:
+        root = Path(td)
+        (root / "main.go").write_bytes(source)
+        require(graph.run(root, env, "go", "env", "GOVERSION").strip() == b"go1.27.4",
+                "edit checker toolchain mismatch")
+        graph.run(root, env, "go", "build", "-trimpath", "-buildvcs=false",
+                  "-ldflags=-buildid=", "-o", "editcheck", "main.go")
+        raw = graph.read_file(root / "editcheck")
+    require(len(raw) >= 20 and raw[:6] == b"\x7fELF\x02\x01"
+            and int.from_bytes(raw[18:20], "little") == 183, "edit checker target mismatch")
+    return raw, source
+
+
 def hash1(files):
     # Go dirhash.Hash1: sorted names, per-file hex digest + two spaces +
     # filename + LF, then base64 SHA-256. Do not use ZIP metadata for h1.
@@ -232,6 +250,20 @@ def build_candidate(module_root, inventory, identity, origin_evidence, target_go
     rows = graph.unique_map(g["source_records"] + g["archive_records"] + g["recipe_records"], "path")
     for path, raw in read_target_tools(target_go).items():
         add(payloads, rows, path, raw, "tool")
+    # Editable runtime candidates must bind the trusted Go parser in their
+    # own Manifest. This is a new candidate identity; historical G3 records
+    # are not rewritten or silently substituted.
+    if identity["editable_files"]:
+        checker, checker_source = build_edit_checker()
+        add(payloads, rows, "tool/editcheck", checker, "tool")
+        add(payloads, rows, "provenance/editcheck.go", checker_source, "provenance")
+        add(payloads, rows, "provenance/editcheck.json", encoded({
+            "format": "forgelab-editcheck-v1", "source_file": "provenance/editcheck.go",
+            "source_sha256": sha(checker_source), "tool_file": "tool/editcheck",
+            "tool_sha256": sha(checker), "go": "go1.27.4", "target": "linux/arm64",
+            "goarm64": "v8.0", "cgo_enabled": False,
+            "flags": ["-trimpath", "-buildvcs=false", "-ldflags=-buildid="],
+        }), "provenance")
     modules = dependency_records(g, reviewed_data, dependencies, payloads, rows)
     add(payloads, rows, "provenance/origin.json", origin_evidence, "provenance")
     provenance = dict(format="forgelab-g3-reviewed-input-v1", source=source,

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node ../scripts/collect-browser-notices.mjs && node ../scripts/finalize-pages-preview.mjs",
-    "test": "node --test tests/host.test.mjs",
+    "test": "node --test tests/host.test.mjs tests/g4-supervisor.test.mjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {

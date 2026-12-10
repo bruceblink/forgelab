@@ -154,6 +154,7 @@ class ActualBundleTests(unittest.TestCase):
                      commit="4ebf1c065a986751ecbefa97037c34cd150b8613",
                      tree="e4ecb701ac504098db4baefb304f2ca0a37871b9"),
                 cls.err_evidence, ["src/taskgroup/run.go"])
+        cls.err_identity["revision"] = "candidate-20261210"  # includes trusted edit checker
         cls.deps = {("golang.org/x/sync", "v0.7.0"): dict(path=cls.dep, sha256=X_SYNC_SHA)}
         cls.err = cls.root / "errgroup"
         cls.err_result = bundle.build_candidate(cls.err_root, refs.describe_errgroup(), cls.err_identity,
@@ -202,6 +203,11 @@ class ActualBundleTests(unittest.TestCase):
         self.assertEqual(m["modules"][0]["module_path"], "golang.org/x/sync")
         self.assertEqual(m["modules"][0]["version"], "v0.7.0")
         self.assertEqual(m["editable_files"], ["src/taskgroup/run.go"])
+        records = {r["path"]: r for r in m["files"]}
+        self.assertEqual(records["tool/editcheck"]["role"], "tool")
+        self.assertEqual(records["provenance/editcheck.go"]["role"], "provenance")
+        self.assertEqual(records["provenance/editcheck.json"]["role"], "provenance")
+
 
     def test_repeat_real_bytes(self):
         again = self.root / "real-again"
