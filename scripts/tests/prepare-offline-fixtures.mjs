@@ -12,12 +12,11 @@ for(const version of ["v1","v2","v3"]){
   const html=await readFile(resolve(input,"index.html"),"utf8");
   assert(html.includes("</head>"));
   await writeFile(resolve(input,"index.html"),html.replace("</head>",'<meta name="forgelab-f3-test-tag" content="'+version+'"></head>'));
-  // Same URL but different real Worker bytes; append a marker only to actual
-  // Guest result messages. The acceptance code, compiler and kernel are unchanged.
-  const assets=resolve(input,"assets"),guests=(await readdir(assets)).filter(n=>/^guest-.*\.js$/.test(n));assert.equal(guests.length,1);
+  // Same URL but different actual Worker bytes. A comment changes the
+  // version hash without changing execution or raw test evidence.
+  const assets=resolve(input,"assets"),guests=(await readdir(assets)).filter(n=>/^worker-v2-.*\.js$/.test(n));assert.equal(guests.length,1);
   const guest=resolve(assets,guests[0]),code=await readFile(guest,"utf8");
-  const marker=JSON.stringify("\nF3_WORKER_VERSION="+version+"\n");
-  await writeFile(guest,'{const send=self.postMessage.bind(self);self.postMessage=(m,...args)=>{if(m?.kind==="result"&&typeof m.result?.output==="string")m.result.output+='+marker+';return send(m,...args);};}\n'+code);
+  await writeFile(guest,"/* isolated offline test generation "+version+" */\n"+code);
   const audit=execFileSync(process.execPath,[fileURLToPath(new URL("../prepare-offline-site.mjs",import.meta.url)),input,dest],{encoding:"utf8",maxBuffer:4*1024*1024});
   await writeFile(resolve(base,"inventory-"+version+".json"),audit);
 }

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,35 +19,8 @@ def load(name, path):
 
 
 builder = load("module_graph", "runner/builder/module_graph.py")
-errgroup = load("g2_errgroup", "scripts/verify-g2-errgroup-input.py")
-
-
-def read_record(name):
-    return json.loads((ROOT / "docs/audits" / name).read_bytes())
-
-
-def describe_real():
-    record = read_record("g2-real-module-20261209.json")
-    rows = [{**r, "path": r["path"].removeprefix("src/"),
-             "role": "fixture" if "/testdata/" in r["path"] else "source"}
-            for r in record["files"]]
-    return dict(module_path=record["module_path"], language=record["language"],
-                mod_mode="readonly", files=rows)
-
-
-def describe_errgroup():
-    record = read_record("g2-errgroup-input-20261209.json")
-    return dict(module_path=errgroup.MODULE, language=record["language"], mod_mode="vendor",
-                files=[{**r, "role": "vendor" if r["path"].startswith("vendor/") else "source"}
-                       for r in record["base_files"]])
-
-
-def materialize(root, data):
-    root.mkdir()
-    for name, raw in data.items():
-        dest = root / name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(raw)
+sys.path.insert(0, str(ROOT / "runner/builder"))
+from reviewed_inputs import errgroup, read_record, describe_real, describe_errgroup, materialize
 
 
 class GraphTests(unittest.TestCase):

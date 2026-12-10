@@ -39,7 +39,7 @@ jobs:
         working-directory: .
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - run: pnpm run build
+      - run: pnpm run typecheck # full verified asset build in Browser Runtime
   contract-reference:
     # Development-only corpus replay, not a production Runner or Guest gate.
     runs-on: ubuntu-24.04

@@ -6,9 +6,16 @@ dist/
 playwright-report/
 test-results/
 public/vendor/unkernel/
-public/runtime-assets/
 .cache/
 
-tests/browser/fixtures/*.test
 
+
+public/runner-v2/
+
+public/runner-notices/
+.runner-assets-*/
+
+# Historical generated outputs; forbidden by v2 static verifier.
+public/runtime-assets/
 public/go-lab/
+tests/browser/fixtures/*.test

@@ -8,7 +8,7 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 
 ## 构建与交付
 
-生产项目已保存如下构建命令（pnpm 12.24.0 修复已实际验证）：
+历史生产项目已保存如下旧构建命令（pnpm 12.24.0 修复已实际验证）；仅作历史记录，不可用于 G4 新版：
 
 ```sh
 (test "$CF_PAGES_BRANCH" = "main" || test "$CF_PAGES_BRANCH" = "preview/initial") \
@@ -20,6 +20,12 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 ```
 
 环境固定 Node 24.22.3、Go 1.27.4、SKIP_DEPENDENCY_INSTALL=1，输出目录 `web/dist`。Unkernel 固定 `v0.3.0-261129-61519ce`。正向 Browser Runtime CI artifact 包含 dist 与逐文件 SHA-256 inventory；负向矩阵不生成发布包。CI artifact 不是部署。F3.4 的草稿代码只在 CF_PAGES=1、CF_PAGES_BRANCH=preview/initial 时生成离线 dist；main 无操作。F3.5 生成浏览器许可证声明。F3.6 仅生成独立源码候选，不将其加入任何静态目录或缓存。
+
+### G4 本地参考构建（2026-12-10）
+
+新版的唯一构建入口是 `bash scripts/build-browser-assets.sh`；随后执行固定 pnpm 12.24.0 的 `install --frozen-lockfile` 和 `run build`，构建过程自动验证新 dist。所需构建解释器固定 Python 3.14.11。新版静态 inventory 为 format 2，绑定实际 Runner Contract v2、Manifest、完整 Bundle、SDK、Worker 与 notices。旧预编译构建脚本不再存在于候选实现中。负向测试通过真实请求、制品或授权源码编辑注入故障，不生成替代运行后端。
+
+此处仅更新本地参考构建规范，不代表 Cloudflare 项目的远端构建命令、生产分支或 Access 配置已修改。现有线上旧构建保持其历史版本。所有新增提交保持 [CF-Pages-Skip]；生产/预览构建配置迁移须在实际发布前另行授权和核验。
 
 ## 发布门槛与回滚
 
@@ -40,4 +46,4 @@ Public GitHub visibility update: the owner made ForgeLab public and anonymous cl
 
 ## 统一契约迁移（2026-12-03）
 
-本次读取 Pages 项目状态：生产分支 main，production_deployments_enabled=true，预览自动部署关闭（preview_deployment_setting=none），路径包含 `*`；canonical_deployment 绑定 `cc847de971aa71961d764e050a98b64830fab1a4`（ID `e5b3c3ee-b133-40f6-bb77-f493650ec8c7`）。以上旧状态记录保留为历史证据。纯文档 PR 使用 Cloudflare 官方 `[CF-Pages-Skip]` 提交前缀，不跳过 GitHub CI，不修改项目配置。新版 [统一 Runner Contract](../runner/contract/contract.md) 仅为设计基线；不得在完整 Module、离线、权限及源码分发门禁通过前部署。旧构建命令是当前代码记录，dot 迁移后须对齐新制品和静态验证。
+本次读取 Pages 项目状态：生产分支 main，production_deployments_enabled=true，预览自动部署关闭（preview_deployment_setting=none），路径包含 `*`；canonical_deployment 绑定 `cc847de971aa71961d764e050a98b64830fab1a4`（ID `e5b3c3ee-b133-40f6-bb77-f493650ec8c7`）。以上旧状态记录保留为历史证据。纯文档 PR 使用 Cloudflare 官方 `[CF-Pages-Skip]` 提交前缀，不跳过 GitHub CI，不修改项目配置。新版 [统一 Runner Contract](../runner/contract/contract.md) 仅为设计基线；不得在完整 Module、离线、权限及源码分发门禁通过前部署。旧构建命令为历史记录；G4 参考构建见上文，未修改远端配置。

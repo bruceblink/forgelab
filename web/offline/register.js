@@ -45,7 +45,7 @@
       channel.port1.onmessage=({data})=>{clearTimeout(timer);channel.port1.close();resolve(data);};
       controller.postMessage({type:"forgelab-offline-status"},[channel.port2]);
     });
-    if(info?.ready!==true||!(/^[a-f0-9]{64}$/.test(info.id)))throw Error("Version cache missing or incomplete");
+    if(info?.ready!==true||info.contract_version!==2||!(/^[a-f0-9]{64}$/.test(info.id)))throw Error("Runner v2 version cache missing or incomplete");
     const entry=app.dataset.offlineEntry;
     if(!/^\/assets\/[A-Za-z0-9_.-]+\.js$/.test(entry??""))throw Error("Invalid entry");
     document.documentElement.dataset.offlineState="ready";

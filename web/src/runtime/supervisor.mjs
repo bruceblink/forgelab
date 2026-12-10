@@ -92,6 +92,12 @@ export function createSupervisor({
   let active=false;
   return Object.freeze({
     get active(){return active;},
+    /**
+     * @param {object} request
+     * @param {(event: any) => void} [emit]
+     * @param {AbortSignal} [signal]
+     * @param {(phase: string) => void} [onPhase]
+     */
     run(request, emit=()=>{}, signal, onPhase=()=>{}) {
       let req,binding;
       const send=e=>{try{emit(e)}catch{/* a UI callback cannot prevent cleanup */}};

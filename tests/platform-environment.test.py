@@ -19,7 +19,7 @@ FILES = [
     "runner/contract/schema/request.schema.json",
     "runner/contract/tools/requirements-g1.txt", "web/package.json",
     "web/pnpm-lock.yaml", "web/pnpm-workspace.yaml",
-    "scripts/build-browser-assets.sh", "scripts/build-go-lab.sh",
+    "scripts/build-browser-assets.sh",
     ".github/workflows/ci.yml", ".github/workflows/browser-runtime.yml",
     "tests/run-offline-regression.sh",
 ]
@@ -61,10 +61,10 @@ class FreezeTests(unittest.TestCase):
         self.assert_drift("kernel_sha")
 
     def test_reject_go_archive_drift(self):
-        p = "scripts/build-go-lab.sh"
+        p = "scripts/build-browser-assets.sh"
         value = env.read_json(self.root / env.LOCK)["runtime"]["go_distribution_sha256"]
         self.replace(p, value, "0" * 64)
-        self.assert_drift("Go builder digest")
+        self.assert_drift("browser builder sha")
 
     def test_reject_guest_arch_drift(self):
         self.replace("scripts/build-browser-assets.sh", "GOARCH=arm64", "GOARCH=amd64")

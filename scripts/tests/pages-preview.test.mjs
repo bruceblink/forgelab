@@ -18,9 +18,17 @@ test("Pages preview hook is reference-only, exact branch gated, and audited",asy
   await mkdir(web);await mkdir(scripts);
   await cp(dist,join(web,"dist"),{recursive:true});
   await cp(join(root,"web/offline"),join(web,"offline"),{recursive:true});
-  for(const name of ["verify-static-site.mjs","offline-manifest.mjs","prepare-offline-site.mjs","finalize-pages-preview.mjs"]){
+  for(const name of ["verify-static-site.mjs","verify-runner-assets.mjs","offline-manifest.mjs","prepare-offline-site.mjs","finalize-pages-preview.mjs"]){
     await cp(join(root,"scripts",name),join(scripts,name));
   }
+  await mkdir(join(tmp,"runner/contract"),{recursive:true});
+  await cp(join(root,"runner/contract/validation.mjs"),join(tmp,"runner/contract/validation.mjs"));
+  await cp(join(root,"runner/contract/schema"),join(tmp,"runner/contract/schema"),{recursive:true});
+  await cp(join(root,"runner/platform-environment.lock.json"),join(tmp,"runner/platform-environment.lock.json"));
+  await mkdir(join(tmp,"docs/audits"),{recursive:true});
+  await cp(join(root,"docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"),join(tmp,"docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"));
+  await mkdir(join(web,"src/runtime"),{recursive:true});
+  await cp(join(root,"web/src/runtime/catalog.generated.mjs"),join(web,"src/runtime/catalog.generated.mjs"));
   const verify=()=>JSON.parse(execFileSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8",maxBuffer:4*1024*1024}));
   const hook=(branch,pages)=>spawnSync(process.execPath,[join(scripts,"finalize-pages-preview.mjs")],{env:{...process.env,CF_PAGES:pages,CF_PAGES_BRANCH:branch},encoding:"utf8",maxBuffer:4*1024*1024});
   const original=verify();

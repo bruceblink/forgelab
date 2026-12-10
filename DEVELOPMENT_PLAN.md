@@ -17,9 +17,10 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 - G3 验收后的实际主线：`2e9a235c6e629bb31d021bb9c9f2002079996562`，Git Tree `33590e53d53481617e21b51ee61200a0214ce6b1`。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，源分支已删除；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G4 准备前仅 main 分支，无开放 PR。
 - G4 参考增量 [PR #45](https://github.com/bruceblink/forgelab/pull/45) 已验收并 Rebase 合并，实际 main `cdc5c5f9e9ea62b8728b9717c67d56f361b338e9`、Git Tree `732af5112992ed31e5d44a06cf71a2d94080c921`；[CI](https://github.com/bruceblink/forgelab/actions/runs/48480074703) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48480074668) 均通过。参考证据不等于正式 Runner v2 验收；当前唯一实施任务为 Issue #46。
+- G4 核心增量与 Python 3.14.11 迁移 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 已完成五项 CI、当前提交普通审查与 Rebase 合并。实际 main `d95d70e0b9b4b4df5e84b7bfef4729cedc27a6dd`、Git Tree `d3a2aa205086ad1b0be6620b50bfa342ed95cc82`；分支已删除。后续产品入口与离线迁移以此基线实施。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
-- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261210-python31411`，负责人批准 Python 专项迁移；新身份待当前 PR 完整 CI 和审查验收。旧环境锁与历史绿色 CI 保留为原身份的证据。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
-- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收、G3 通用 Module Builder 验收已通过，G4–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
+- 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261210-python31411`，负责人批准 Python 专项迁移，PR #47 已验收合并；旧环境锁与历史绿色 CI 保留为原身份证据。G4 新版离线候选在本地实测 Cache.put NetworkError，改为缓存同一份已验证字节后完整 HTTP 离线矩阵通过；不等同真实 HTTPS、Pages 或生产发布验收。
+- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收、G3 通用 Module Builder 验收已通过，G4–G6 未闭合。本次 G4 产品迁移候选已替换活动旧运行时和静态构建，但尚待 PR 完整验收与合并。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
 - DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
@@ -81,9 +82,9 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 **历史参考增量（PR #45，已合并）。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 复用已验收 G3 errgroup 私有候选及现有 G1 校验器；两次独立 Chromium Worker / Unkernel Guest 在 768 MiB、单 vCPU、无内存降级配置下完成 149/149 文件实际读回、只读写入拒绝、实际 Go 1.27.4 compile/link 版本核验及一个固定普通编译单元的真实 spawn/退出/产物摘要，两次 archive 摘要相同；Guest stop 已观察、Worker terminate 已调用。真实分块篡改在浏览器/Guest 创建前拒绝。仅测试路径，不实现竞争性 Runner，不执行完整 DAG/link/test，不授予成功结果或实验注册。
 
-**G4 当前状态：PARTIAL / RUNTIME CORE VERIFIED LOCALLY。** [核心组件验收记录](docs/audits/g4-runtime-core-20261210.md) 与 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 绑定实际 Supervisor、Worker、Guest、编辑检查器与真实制品接线。37 项 Node 回归（含 27 项新 Supervisor）、22 项 Go 编辑检查子测试、19 项构建图、13 项制品回归及 10 项真实 Guest 场景在本地通过。完整 CI 与代码审查是本增量合并前门禁；合并不代表 G4 整体 PASS。
+**G4 当前状态：PARTIAL / CORE MERGED / PRODUCT CUTOVER LOCAL VERIFICATION。** [核心组件验收记录](docs/audits/g4-runtime-core-20261210.md) 与 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 绑定实际 Supervisor、Worker、Guest、编辑检查器与真实制品接线。37 项 Node 回归（含 27 项新 Supervisor）、22 项 Go 编辑检查子测试、19 项构建图、13 项制品回归及 10 项真实 Guest 场景在本地通过。核心增量已通过最新提交完整 CI 与普通审查并 Rebase 合并；合并不代表 G4 整体 PASS。
 
-下一唯一开发任务：[Issue #46](https://github.com/bruceblink/forgelab/issues/46) 的产品入口切换与旧路径退役：将固定 Registry、静态资源生成、现有 UI 和历史工作区接入已实现的 v2 核心，移除活动旧执行路径，完成新版离线、取消重跑、实际超时与输出预算、fixture 只读及资源清理验证。遵守第 5 节当前研发责任、WIP=1 与实际冲突协调；G4 未闭合不进入 G5。
+本次产品迁移候选：固定 Registry/Manifest/Bundle、Web UI、v2 工作区、唯一 Worker、统一构建与 format 2 离线缓存；删除旧活动执行路径和预编译实验构建入口。已有实际产品、生命周期、静态资源与完整 HTTP 离线验收证据。先完成此增量的完整 CI、普通审查和 Rebase 合并。下一唯一开发任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46) 的 G4 剩余验收：固定 fixture 在实际工作区的只读保护、Host 制品验证取消后的资源闭合、其余真实故障与清理验证。遵守第 5 节当前研发责任、WIP=1 与实际冲突协调；G4 未闭合不进入 G5。
 
 ### G5 — 完成首批真实验收
 
