@@ -1,0 +1,1022 @@
+{
+  "status": "G4_CORE_COMPONENT_LOCALLY_VERIFIED",
+  "date": "2026-12-10",
+  "parent_commit": "bf03e93db18aa8099dc5255191c577a8d47fcebb",
+  "parent_tree": "5a70f27cca1aa2283fdfd7857e42c67dda6fe616",
+  "issue": 46,
+  "pr": 47,
+  "source_sha256": {
+    ".github/workflows/browser-runtime.yml": "6214cee55029b537e44458267e926c10edeec8690c4c935a0e51120a29892adc",
+    ".github/workflows/ci.yml": "699ce0d31352cebcd5f11acd57b140b05affea179c55ffd72f862945539e0dc9",
+    "runner/builder/editcheck/main.go": "07ba11191e248edbf3e9c9505db1149bd84ee645d66da7f6f4b8e5888cb264f8",
+    "runner/builder/editcheck/main_test.go": "2707ae32bbf8b99531a59baf9c5afc7d0ef63f48a6a58b74d3316dccba85fb2c",
+    "runner/builder/module_bundle.py": "839a66b64fb9e2256964f7597ba76e2070ac088268b90dee4dc5527796e5c8e9",
+    "tests/build-g4-integration-corpus.py": "851228de50c92e1a0dd1351084501ad7c8edd512ad10edfe4e050e47d261939b",
+    "tests/g3-module-bundle.test.py": "43cfdfeb6badd3f0a8840071dbaae35ea8007f9ca1ae4e639424da38066981f8",
+    "web/package.json": "8eca37c20bd8578126a886f32bc3370a2c55baeb20c5c1ddea0ca9189d11d60d",
+    "web/src/runtime/supervisor.mjs": "ab50ce592d02c3003850513c69a625b46d813214ae405df1eb9558e61e04e067",
+    "web/src/runtime/verified-guest.mjs": "d07061b6281433e74f1e8f1f431ec795fe4deb6a189343c354e9ce82f776a67e",
+    "web/src/runtime/worker-v2.mjs": "b102cc6a3d29464395d1d8fecc44e700a7cf268a1d3551740d5639cd84aedb5c",
+    "web/tests/g4-runner-integration.mjs": "c76549bae5ee53505eee939be28cd2e63955589960e6ba57f907e0e124b2bafe",
+    "web/tests/g4-supervisor.test.mjs": "ee34fda330c79ab986377316ffa5173ef7681bb93982bb58be9c7629db633172"
+  },
+  "environment": {
+    "go": "1.27.4",
+    "target": "linux/arm64",
+    "node": "24.22.3",
+    "chromium": "159.0.8154.6",
+    "python_local": "3.13.17",
+    "python_ci_locked": "3.13.18",
+    "guest_memory_mib": 768,
+    "guest_vcpu": 1
+  },
+  "tests": {
+    "legacy_host": 10,
+    "supervisor": 27,
+    "native_editcheck_subtests": 22,
+    "g3_graph": 19,
+    "g3_bundle": 13,
+    "real_guest_integration": 10
+  },
+  "logs": {
+    "integration-final.log": {
+      "sha256": "143a42b2ded53cdc533f79acd5b330eef86b02e074cfebc2bb0bdeab88f89622",
+      "bytes": 36617,
+      "retention": "private developer environment"
+    },
+    "corpus-build.log": {
+      "sha256": "75b4cbc6ad28ec22a4dd155c656068d3079daa841fa0e88d5e2fd8a1fb52055f",
+      "bytes": 2298,
+      "retention": "private developer environment"
+    },
+    "node-tests.log": {
+      "sha256": "1720371e313e8df8ca1879c3553cf26a717262049f29c443721c4e31ac5d7a5f",
+      "bytes": 3012,
+      "retention": "private developer environment"
+    },
+    "editcheck-tests.log": {
+      "sha256": "0886acefb60571e8e0188d073f5cabac6cf8078e24f12c9b6d85f5073efb4e4e",
+      "bytes": 2298,
+      "retention": "private developer environment"
+    },
+    "g3-graph-tests.log": {
+      "sha256": "83bafb396570bf030e6efb0138edcfc369075e0f29e8f7aeb84a30a556b25212",
+      "bytes": 2595,
+      "retention": "private developer environment"
+    },
+    "g3-bundle-tests.log": {
+      "sha256": "eb3692b706ae56bf7323da49348e921c15eb62402067b97a067a4a70d9c85a6a",
+      "bytes": 9679,
+      "retention": "private developer environment"
+    }
+  },
+  "candidates": {
+    "errgroup-v2": {
+      "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "checks": 5,
+      "chunks": 4,
+      "compressed_bytes": 26141724,
+      "expanded_bytes": 95732548,
+      "files": 152,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 68872,
+      "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+      "order": [
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+        "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 95856640,
+      "targets": 1,
+      "units": 4
+    },
+    "real-module": {
+      "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+      "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+      "checks": 5,
+      "chunks": 3,
+      "compressed_bytes": 24152471,
+      "expanded_bytes": 92159525,
+      "files": 153,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 70691,
+      "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+      "order": [
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92282880,
+      "targets": 2,
+      "units": 7
+    },
+    "status": "G4_INTEGRATION_CORPUS_VERIFIED"
+  },
+  "integration_summary": {
+    "status": "G4_RUNTIME_COMPONENT_INTEGRATION_PASS",
+    "cases": 10,
+    "chromium": "159.0.8154.6",
+    "node": "v24.22.3",
+    "sdk_files_verified": 21,
+    "active_product_migration": "NOT_DONE",
+    "general_edit_admission": "EDIT_CHECKER_CASES_PASS",
+    "g5_acceptance": "NOT_RUN"
+  },
+  "cases": [
+    {
+      "mode": "starter",
+      "state": "failed",
+      "message": "TEST_EXIT",
+      "run_id": "g4-starter",
+      "exit_code": 1,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "failed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "failed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "failed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "failed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "passed"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "58539efb4d9a13335e57ff3b759791e6a423662fd4c057e8ad4de66ae97b7055"
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "907d4677102a3c0b665ba8fa56ebd0730d98dc5adaceaeb88dda9b2133f5d1dc"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "86f567d4b63116c810a50f082b46fba76c06135d2f4e7f60a2a4944a06962ae1"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "0ba16e01b7fc9501b59a2761254c97759500b4f48cabd8da4d82a0e3a677a902"
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "linked",
+          "link_exit_code": 0,
+          "test_state": "failed",
+          "test_exit_code": 1,
+          "sha256": "3d374e8518c89c7e725fc968ed8a2b0d37a00a65613eda3d4871840c9dd0e32e"
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 18805,
+      "output_sha256": "503cde9487b871afe5b163b95e10a5ee73843626d2406e0aa4d1e546486a9982",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "test"
+      ]
+    },
+    {
+      "mode": "multi-package",
+      "state": "succeeded",
+      "message": "accepted",
+      "run_id": "g4-multi-package",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue",
+          "state": "passed"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "0c3301088eb51e929e63be6a8359ebcfff2367c879489a48d775fcc16d547899"
+        },
+        {
+          "id": "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "c3bb331aa0abe0bebd4f8c1688e9e36039c424d66ace84eac300ca91ed3e5815"
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "1fbdb956a9109e386ea515f437bd61dc2a24b2c1ff7e0826fbc61cafafc6f346"
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "f5b5caf7a6dce00a68c1e7b8130b56938e981544a9dd07b8c4cb4a553cd6f2d3"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "b5b2c26bd7df1cfc8222cbb17f57f19bd36030e43d7a69abec57a38a6b55f464"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "736ebb76e89a7722f95b5ae087eefac58ab8913303f193857cef150d9d7cd22b"
+        },
+        {
+          "id": "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "b18a285abb6d2307f4a20b9a94b0c9229b6463f78c92492256554d06445ddbdc"
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "link_state": "linked",
+          "link_exit_code": 0,
+          "test_state": "passed",
+          "test_exit_code": 0,
+          "sha256": "f39f9ffc36b4894bbc8b0f342823e7aef3b4de39c12acf3a337125fdfa629aa6"
+        },
+        {
+          "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "link_state": "linked",
+          "link_exit_code": 0,
+          "test_state": "passed",
+          "test_exit_code": 0,
+          "sha256": "d40d915e9dd15846de5e032eb02eebaaa8b8c5176b1bbd9b378b7fc243b0a795"
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 18575,
+      "output_sha256": "3a66739554ac5618a97f0772b7a0f75cac295ea183e13337f8ef75186824c662",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "link",
+        "test",
+        "test"
+      ]
+    },
+    {
+      "mode": "tamper",
+      "state": "failed",
+      "message": "ARTIFACT_DIGEST",
+      "run_id": "g4-tamper",
+      "exit_code": null,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "not_run"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "not_started",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 311,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact"
+      ]
+    },
+    {
+      "mode": "cancel-at-compile",
+      "state": "cancelled",
+      "message": "ABORTED",
+      "run_id": "g4-cancel-at-compile",
+      "exit_code": null,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue",
+          "state": "not_run"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "interrupted",
+          "exit_code": null
+        },
+        {
+          "id": "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "not_run",
+          "exit_code": null
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        },
+        {
+          "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "unconfirmed",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 5564,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile"
+      ]
+    },
+    {
+      "mode": "rerun",
+      "state": "succeeded",
+      "message": "accepted",
+      "run_id": "g4-rerun",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestDifference",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter::TestValue",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestFixture",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestPublicAPI",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report::TestValue",
+          "state": "passed"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "0c3301088eb51e929e63be6a8359ebcfff2367c879489a48d775fcc16d547899"
+        },
+        {
+          "id": "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "c3bb331aa0abe0bebd4f8c1688e9e36039c424d66ace84eac300ca91ed3e5815"
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "1fbdb956a9109e386ea515f437bd61dc2a24b2c1ff7e0826fbc61cafafc6f346"
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "f5b5caf7a6dce00a68c1e7b8130b56938e981544a9dd07b8c4cb4a553cd6f2d3"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "b5b2c26bd7df1cfc8222cbb17f57f19bd36030e43d7a69abec57a38a6b55f464"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "736ebb76e89a7722f95b5ae087eefac58ab8913303f193857cef150d9d7cd22b"
+        },
+        {
+          "id": "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "b18a285abb6d2307f4a20b9a94b0c9229b6463f78c92492256554d06445ddbdc"
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+          "link_state": "linked",
+          "link_exit_code": 0,
+          "test_state": "passed",
+          "test_exit_code": 0,
+          "sha256": "f39f9ffc36b4894bbc8b0f342823e7aef3b4de39c12acf3a337125fdfa629aa6"
+        },
+        {
+          "package": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+          "link_state": "linked",
+          "link_exit_code": 0,
+          "test_state": "passed",
+          "test_exit_code": 0,
+          "sha256": "d40d915e9dd15846de5e032eb02eebaaa8b8c5176b1bbd9b378b7fc243b0a795"
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 18778,
+      "output_sha256": "3a66739554ac5618a97f0772b7a0f75cac295ea183e13337f8ef75186824c662",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "link",
+        "test",
+        "test"
+      ]
+    },
+    {
+      "mode": "solution",
+      "state": "succeeded",
+      "message": "accepted",
+      "run_id": "g4-solution",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "passed"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "passed"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "63074f88555a68767871103277074c29f7b8a0b9a907ebbcf3d5f75e2af50352"
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "79d9b0ef1e7ecbb47eb29232625b7e3c75b65d4f575d15f4042987fe8c31211c"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "86f567d4b63116c810a50f082b46fba76c06135d2f4e7f60a2a4944a06962ae1"
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "compiled",
+          "exit_code": 0,
+          "sha256": "219c7016914166a6c334d2c4f71afa3a2e4108fb6489024f86a0167b39ae9de1"
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "linked",
+          "link_exit_code": 0,
+          "test_state": "passed",
+          "test_exit_code": 0,
+          "sha256": "6ea3be95bdea80d09d690bde747791f84e2eec708fbff17046021afd9e9823d0"
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 15954,
+      "output_sha256": "901a4cb773f25f5218c200053c721aa206c5bf4eecbacae89927a6e7c9623b7d",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "test"
+      ]
+    },
+    {
+      "mode": "syntax",
+      "state": "failed",
+      "message": "COMPILE_SYNTAX",
+      "run_id": "g4-syntax",
+      "exit_code": null,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "not_run"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 5545,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting"
+      ]
+    },
+    {
+      "mode": "unbound-import",
+      "state": "failed",
+      "message": "IMPORT_UNBOUND",
+      "run_id": "g4-unbound-import",
+      "exit_code": null,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "not_run"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 5729,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting"
+      ]
+    },
+    {
+      "mode": "build-constraint",
+      "state": "failed",
+      "message": "EDIT_CONSTRAINT",
+      "run_id": "g4-build-constraint",
+      "exit_code": null,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "not_run"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 5613,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting"
+      ]
+    },
+    {
+      "mode": "wrong-package",
+      "state": "failed",
+      "message": "EDIT_CONSTRAINT",
+      "run_id": "g4-wrong-package",
+      "exit_code": null,
+      "checks": [
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestAllWorkersExit",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestCancellationPropagates",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestFirstErrorReturned",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestParentCancellation",
+          "state": "not_run"
+        },
+        {
+          "name": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup::TestSuccess",
+          "state": "not_run"
+        }
+      ],
+      "compile_units": [
+        {
+          "id": "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+          "state": "not_run",
+          "exit_code": null
+        },
+        {
+          "id": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "state": "not_run",
+          "exit_code": null
+        }
+      ],
+      "test_binaries": [
+        {
+          "package": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+          "link_state": "not_run",
+          "link_exit_code": null,
+          "test_state": "not_run",
+          "test_exit_code": null
+        }
+      ],
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 5583,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "worker_constructed": 1,
+      "worker_terminated": 1,
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting"
+      ]
+    }
+  ],
+  "active_product_migration": "NOT_DONE",
+  "g4_acceptance": "PARTIAL",
+  "g5_acceptance": "NOT_RUN",
+  "remote_ci": "PENDING_NEW_HEAD",
+  "review": "PENDING_NEW_HEAD",
+  "release": "NOT_AUTHORIZED"
+}

@@ -79,9 +79,11 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 退出：协议、编译图、资源及证据均接入唯一运行时，正负向测试通过。开发期不得发布新旧混合版本。
 
-**G4 当前状态：REFERENCE PREPARATION / RUNNER IMPLEMENTATION NOT STARTED IN THIS CHANGE。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 复用已验收 G3 errgroup 私有候选及现有 G1 校验器；两次独立 Chromium Worker / Unkernel Guest 在 768 MiB、单 vCPU、无内存降级配置下完成 149/149 文件实际读回、只读写入拒绝、实际 Go 1.27.4 compile/link 版本核验及一个固定普通编译单元的真实 spawn/退出/产物摘要，两次 archive 摘要相同；Guest stop 已观察、Worker terminate 已调用。真实分块篡改在浏览器/Guest 创建前拒绝。仅测试路径，不实现竞争性 Runner，不执行完整 DAG/link/test，不授予成功结果或实验注册。
+**历史参考增量（PR #45，已合并）。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 复用已验收 G3 errgroup 私有候选及现有 G1 校验器；两次独立 Chromium Worker / Unkernel Guest 在 768 MiB、单 vCPU、无内存降级配置下完成 149/149 文件实际读回、只读写入拒绝、实际 Go 1.27.4 compile/link 版本核验及一个固定普通编译单元的真实 spawn/退出/产物摘要，两次 archive 摘要相同；Guest stop 已观察、Worker terminate 已调用。真实分块篡改在浏览器/Guest 创建前拒绝。仅测试路径，不实现竞争性 Runner，不执行完整 DAG/link/test，不授予成功结果或实验注册。
 
-下一唯一开发任务：[Issue #46](https://github.com/bruceblink/forgelab/issues/46)，按契约接入 Host Supervisor 的 v2 请求/终态门禁、固定 Registry/Manifest/制品及 Worker/Guest 管线。当前主线开发会话负责实施、测试、验收、代码审查与合并，dot 为协同开发者；不再等待 dot 回执。按第 5 节核对实际 main、PR、工作树及可观察冲突后直接推进，不启动竞争性 Runner，不把参考证据当作正式实施或验收。
+**G4 当前状态：PARTIAL / RUNTIME CORE VERIFIED LOCALLY。** [核心组件验收记录](docs/audits/g4-runtime-core-20261210.md) 与 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 绑定实际 Supervisor、Worker、Guest、编辑检查器与真实制品接线。37 项 Node 回归（含 27 项新 Supervisor）、22 项 Go 编辑检查子测试、19 项构建图、13 项制品回归及 10 项真实 Guest 场景在本地通过。完整 CI 与代码审查是本增量合并前门禁；合并不代表 G4 整体 PASS。
+
+下一唯一开发任务：[Issue #46](https://github.com/bruceblink/forgelab/issues/46) 的产品入口切换与旧路径退役：将固定 Registry、静态资源生成、现有 UI 和历史工作区接入已实现的 v2 核心，移除活动旧执行路径，完成新版离线、取消重跑、实际超时与输出预算、fixture 只读及资源清理验证。遵守第 5 节当前研发责任、WIP=1 与实际冲突协调；G4 未闭合不进入 G5。
 
 ### G5 — 完成首批真实验收
 

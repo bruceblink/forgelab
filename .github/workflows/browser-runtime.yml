@@ -45,6 +45,22 @@ jobs:
       - name: Replay fixed G1 artifact vectors in Chromium (test-only loopback)
         if: matrix.negative == '0'
         run: node web/tests/g1-artifact-browser.mjs
+      - uses: actions/setup-python@v5
+        if: matrix.negative == '0'
+        with:
+          python-version: '3.13.18'
+      - name: Verify G4 Supervisor and verified Guest components with real private candidates
+        if: matrix.negative == '0'
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/forgelab-g4-go1.27.4.linux-arm64.tar.gz"
+          dependency="$RUNNER_TEMP/forgelab-g4-x-sync-v0.7.0.zip"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' https://go.dev/dl/go1.27.4.linux-arm64.tar.gz -o "$target"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip -o "$dependency"
+          printf '%s  %s\n' 3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 "$target" | sha256sum -c -
+          printf '%s  %s\n' 20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22 "$dependency" | sha256sum -c -
+          python3 -B tests/build-g4-integration-corpus.py "$target" "$dependency" "$RUNNER_TEMP/forgelab-g4-corpus"
+          node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel
       - run: pnpm run test:browser
         working-directory: web
       - name: Verify and inventory reference static site
