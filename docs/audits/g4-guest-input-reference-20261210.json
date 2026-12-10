@@ -1,0 +1,115 @@
+{
+  "active_runner_modified": false,
+  "format": "forgelab-g4-guest-input-reference-v1",
+  "g3_pr": 44,
+  "guest_acceptance": "NOT_RUN",
+  "guest_readback_file_count": 298,
+  "implementation_owner": "dot",
+  "logs_sha256": {
+    "probe-repeat.log": "c0e3e1929372f2481746b00df26f04ac7fa12a93e74c0a6a3f0793142eb1a2c9",
+    "probe.log": "c0e3e1929372f2481746b00df26f04ac7fa12a93e74c0a6a3f0793142eb1a2c9",
+    "tamper.log": "6010dd36cc9154c761e8da3ed32b60ef63f29ed6d196f7aebba911ba3a8ab967"
+  },
+  "main": "2e9a235c6e629bb31d021bb9c9f2002079996562",
+  "owner_receipt_verified": false,
+  "positive_runs": [
+    {
+      "arch": "aarch64",
+      "artifact_sha256": "510323006cb6c5b6bab326a59c80cafdbc0ec62f312e802365ad0b5293081e6a",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "chromium": "159.0.8154.6",
+      "compile": {
+        "archive_bytes": 150372,
+        "archive_sha256": "86f567d4b63116c810a50f082b46fba76c06135d2f4e7f60a2a4944a06962ae1",
+        "end_type": "exit",
+        "exit": 0,
+        "output_bytes": 0,
+        "output_truncated": false,
+        "unit": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance"
+      },
+      "configured_cpus": 1,
+      "configured_memory_mib": 768,
+      "expanded_bytes": 92244150,
+      "external_requests": 0,
+      "files": 149,
+      "guest_files_verified": 149,
+      "guest_stop": "CONFIRMED",
+      "guest_stop_kind": "stopped",
+      "manifest_sha256": "079bb69e61d3d45f47bfab485360527d9c5fb2421868dac0907e0b7632d8c570",
+      "memtotal_kib": 763004,
+      "node": "v24.22.3",
+      "observed_processors": 1,
+      "page_errors": 0,
+      "readonly_write_exit": 1,
+      "registration": "NOT_RUN",
+      "rejected_requests": 0,
+      "runner_v2_acceptance": "NOT_RUN",
+      "sdk_files_verified": 21,
+      "status": "GUEST_INPUT_AND_LEAF_COMPILE_PASS",
+      "target_test_execution": "NOT_RUN",
+      "tools": {
+        "compile": "compile version go1.27.4",
+        "link": "link version go1.27.4"
+      },
+      "worker_terminate_called": true
+    },
+    {
+      "arch": "aarch64",
+      "artifact_sha256": "510323006cb6c5b6bab326a59c80cafdbc0ec62f312e802365ad0b5293081e6a",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "chromium": "159.0.8154.6",
+      "compile": {
+        "archive_bytes": 150372,
+        "archive_sha256": "86f567d4b63116c810a50f082b46fba76c06135d2f4e7f60a2a4944a06962ae1",
+        "end_type": "exit",
+        "exit": 0,
+        "output_bytes": 0,
+        "output_truncated": false,
+        "unit": "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance"
+      },
+      "configured_cpus": 1,
+      "configured_memory_mib": 768,
+      "expanded_bytes": 92244150,
+      "external_requests": 0,
+      "files": 149,
+      "guest_files_verified": 149,
+      "guest_stop": "CONFIRMED",
+      "guest_stop_kind": "stopped",
+      "manifest_sha256": "079bb69e61d3d45f47bfab485360527d9c5fb2421868dac0907e0b7632d8c570",
+      "memtotal_kib": 763004,
+      "node": "v24.22.3",
+      "observed_processors": 1,
+      "page_errors": 0,
+      "readonly_write_exit": 1,
+      "registration": "NOT_RUN",
+      "rejected_requests": 0,
+      "runner_v2_acceptance": "NOT_RUN",
+      "sdk_files_verified": 21,
+      "status": "GUEST_INPUT_AND_LEAF_COMPILE_PASS",
+      "target_test_execution": "NOT_RUN",
+      "tools": {
+        "compile": "compile version go1.27.4",
+        "link": "link version go1.27.4"
+      },
+      "worker_terminate_called": true
+    }
+  ],
+  "probe_files": {
+    "web/tests/g4-guest-input-reference.mjs": "5a01c8eb6a949676c4b9144738c418e3d5c2ae559263e339c7235797ea89a159",
+    "web/tests/g4-guest-input-reference.worker.mjs": "19b067eb1e85d21cce056c6068f44592981b0d4d8a98bff0370008ee39e94259"
+  },
+  "publication": "NOT_AUTHORIZED",
+  "raw_logs_committed": false,
+  "registration": "NOT_RUN",
+  "runner_v2_acceptance": "NOT_RUN",
+  "same_archive": true,
+  "sdk_catalog": "docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json",
+  "source": "fixed G3 errgroup private candidate, two independent cold-cache outputs",
+  "status": "REFERENCE_PASS",
+  "tamper": {
+    "case": "one-byte change in part-00.bin, same length",
+    "expected": "fixed candidate chunk mismatch",
+    "status": "REJECTED_BEFORE_BROWSER_AND_GUEST"
+  },
+  "tree": "33590e53d53481617e21b51ee61200a0214ce6b1"
+}

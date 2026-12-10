@@ -1,6 +1,6 @@
 # ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-09。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
+现行计划，2026-12-10。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
 ## 1. 最终产品与开发边界
 
@@ -15,10 +15,10 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 ## 2. 当前事实与冻结状态
 
-- G2 验收后的实际主线：`8e884177deadbfc4fc0ff318f198b6e8a5bfe105`，Git Tree `3e2534fb07a0de18c5ff25869a173d70da80cfbd`。[PR #43](https://github.com/bruceblink/forgelab/pull/43) 已 Rebase 合并，源分支已删除；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48293139461) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48293139544) 已通过。G3 开始前仅 main 分支，无其他开放 PR。
+- G3 验收后的实际主线：`2e9a235c6e629bb31d021bb9c9f2002079996562`，Git Tree `33590e53d53481617e21b51ee61200a0214ce6b1`。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，源分支已删除；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G4 准备前仅 main 分支，无开放 PR。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
-- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收已通过，G3–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
+- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收、G3 通用 Module Builder 验收已通过，G4–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
 - DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
@@ -66,17 +66,21 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 退出：同一构建器支持真实多文件、多 package、同包/外部测试；可重建确定性输入身份，预算和篡改负例通过。
 
-**G3 当前状态：PARTIAL / BUNDLE AND HOST REFERENCE VERIFIED LOCALLY。** [构建图阶段验收](docs/audits/g3-module-graph-20261209.md) 记录开发期通用构建组件 `runner/builder/module_graph.py`：固定输入字节、实际 Go 元数据、内部/外部测试变体、标准库与固定 vendor 依赖 archive 摘要、原始生成 testmain、完整 importcfg/linkcfg、源码与配方记录及 base_module_sha256。四个首批固定输入均实际生成，两次独立源码快照输出一致；本地 19/19 回归通过（CI 默认 17 项，另两项需要本地固定数据库 checkout）。仅修改开发期 Builder 与 CI/证据，不接线活动 Runner。此增量尚待 PR CI、审查与合并。
+**G3 验收记录（2026-12-10）：PASS / MERGED。** [PR #44](https://github.com/bruceblink/forgelab/pull/44) 的验收提交 `13e5b6b52d5c3371e043d1f3d5bc2c389df1718b` 通过全部 5 项 CI 与最新提交普通审查，无未解决意见；[最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604)。Rebase 合并后实际主线及 Git Tree 见第 2 节，源分支已删除，主线复验全部通过。 [构建图阶段验收](docs/audits/g3-module-graph-20261209.md) 记录开发期通用构建组件 `runner/builder/module_graph.py`：固定输入字节、实际 Go 元数据、内部/外部测试变体、标准库与固定 vendor 依赖 archive 摘要、原始生成 testmain、完整 importcfg/linkcfg、源码与配方记录及 base_module_sha256。四个首批固定输入均实际生成，两次独立源码快照输出一致；本地 19/19 回归通过（CI 默认 17 项，另两项需要本地固定数据库 checkout）。仅修改开发期 Builder 与 CI/证据，不接线活动 Runner。上述增量已验收合并。
 
-[完整制品与参考编译验收](docs/audits/g3-module-bundle-20261209.md) 新增同一开发期 Builder 的实际字节装配、官方目标工具链校验、依赖 ZIP / go.sum / vendor 闭包、确定性 USTAR/gzip 分块、Manifest 与私有候选 Registry 生成；四个首批输入均通过现有 G1 完整字节/身份/配方验证，实际 35 个编译单元、11 个目标使用固定 Go 宿主工具交叉编译/链接成功。13 项制品回归通过；默认 CI 下载一次固定 Go ARM64 发行包及 x/sync ZIP，核对固定摘要后验证独立样例与 errgroup；两份实际数据库 checkout 为本地可选验收。未执行 AArch64 二进制、未发布或注册实验、未接线活动 Runner。此次实测开发 Python 3.13.17 与冻结 CI 3.13.18 有一个补丁版本差异，冻结锁未修改，待远端复验。
+[完整制品与参考编译验收](docs/audits/g3-module-bundle-20261209.md) 新增同一开发期 Builder 的实际字节装配、官方目标工具链校验、依赖 ZIP / go.sum / vendor 闭包、确定性 USTAR/gzip 分块、Manifest 与私有候选 Registry 生成；四个首批输入均通过现有 G1 完整字节/身份/配方验证，实际 35 个编译单元、11 个目标使用固定 Go 宿主工具交叉编译/链接成功。13 项制品回归通过；默认 CI 下载一次固定 Go ARM64 发行包及 x/sync ZIP，核对固定摘要后验证独立样例与 errgroup；两份实际数据库 checkout 为本地可选验收。未执行 AArch64 二进制、未发布或注册实验、未接线活动 Runner。此次实测开发 Python 3.13.17 与冻结 CI 3.13.18 有一个补丁版本差异，冻结锁未修改，远端 CI 已通过。
 
-下一唯一开发任务：完成独立冷缓存重复构建、真实来源与制品最终审查，确认 G3 完整候选字节、预算、负例和 PR CI/审查均满足退出条件后 Rebase 合并。G4/G5 仍须用真实 Unkernel Guest 编译/链接/测试，宿主构建对照不作为执行后端或 Guest 验收。
+[独立冷缓存验收](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 使用两套独立初始空 Go build/module cache 重建四个候选，两套各 24 个输出文件、97,005,241 字节逐字节一致，且与原固定制品身份一致（同一开发主机，未宣称跨主机可重现）。G3 已按顺序闭合。G4/G5 仍须用真实 Unkernel Guest 编译/链接/测试，宿主构建对照不作为执行后端或 Guest 验收。
 
 ### G4 — 完成统一 Runner v2
 
 一条 Host/Worker/Guest/Compiler/Result Validator 管线。所有实验通过固定 module 输入和授权编辑执行；每次新 Guest、实际 compile/link/test、唯一终态、真实退出、取消/deadline、输出预算、清理。移除旧四字段请求、固定预编译执行、单文件、固定 CHECKS 和 fallback。
 
 退出：协议、编译图、资源及证据均接入唯一运行时，正负向测试通过。开发期不得发布新旧混合版本。
+
+**G4 当前状态：REFERENCE PREPARATION / RUNNER IMPLEMENTATION NOT STARTED IN THIS CHANGE。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 复用已验收 G3 errgroup 私有候选及现有 G1 校验器；两次独立 Chromium Worker / Unkernel Guest 在 768 MiB、单 vCPU、无内存降级配置下完成 149/149 文件实际读回、只读写入拒绝、实际 Go 1.27.4 compile/link 版本核验及一个固定普通编译单元的真实 spawn/退出/产物摘要，两次 archive 摘要相同；Guest stop 已观察、Worker terminate 已调用。真实分块篡改在浏览器/Guest 创建前拒绝。仅测试路径，不实现竞争性 Runner，不执行完整 DAG/link/test，不授予成功结果或实验注册。
+
+下一唯一开发任务：由唯一活动 Runner 研发主体 dot 对齐该主线与证据，确认实际环境、独占写入与在途任务后，按契约接入 Host Supervisor 的 v2 请求/终态门禁、固定 Registry/Manifest/制品及 Worker/Guest 管线。当前会话未验证 dot 的实际接收或在途工作，不能以测试证据、评论或交接记录视为运行时实施或接收。不得启动平行活动运行时。
 
 ### G5 — 完成首批真实验收
 
