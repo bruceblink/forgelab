@@ -1,5 +1,4 @@
-import {runExperiment} from "./runtime/host.mjs";
-import {ID,REVISION,RELEASE,validateSource} from "./runtime/protocol.mjs";
+import {catalog,binding,EDIT_PATH,supervisor,requestFor} from "./runtime/product.mjs";
 import {getAuthSnapshot,initializeAuth,isAuthConfigured,hasRole,login,logout} from "./auth";
 import "./style.css";
 
@@ -8,30 +7,12 @@ type HomeMode="field"|"control";
 type AdminTab="overview"|"catalog"|"access"|"release";
 type Activity={time:string;title:string;detail:string};
 
-const DEFAULT_SOURCE = [
-  "package main",
-  "",
-  "import (",
-  '  "context"',
-  '  "golang.org/x/sync/errgroup"',
-  ")",
-  "",
-  "func run(ctx context.Context, tasks []func(context.Context) error) error {",
-  "  group, groupCtx := errgroup.WithContext(ctx)",
-  "  for _, task := range tasks {",
-  "    task := task",
-  "    group.Go(func() error { return task(groupCtx) })",
-  "  }",
-  "  return group.Wait()",
-  "}"
-].join("\n");
-
-const defaultActivities:Activity[]=[
-  {time:"Today 14:07",title:"Go errgroup cancellation",detail:"Run #11 completed · all checks passed"},
-  {time:"Today 13:42",title:"Go errgroup cancellation",detail:"Updated source in browser"},
-  {time:"Today 13:20",title:"Worker lifecycle",detail:"Compared cancellation and deadline behavior"},
-  {time:"Yesterday 17:16",title:"Go errgroup cancellation",detail:"Created experiment locally"}
-];
+const ID=binding.experiment,REVISION=binding.revision;
+const RELEASE="v0.3.0-261129-61519ce";
+const WORKSPACE_KEY="workspace-v2:"+binding.manifest_sha256;
+let starterSource="";
+type TerminalEvent={state:string;message:string;result?:{output?:string;checks?:Array<{name:string;state:string}>};error?:{error_code:string}};
+type SavedWorkspace={schema_version:2;experiment:string;revision:string;manifest_sha256:string;edit:{path:string;source:string};activities:Activity[];history:TerminalEvent[]};
 
 const app=document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML=[
@@ -45,20 +26,20 @@ app.innerHTML=[
 '  <main id="app-main" class="app-main">',
 '    <section id="personal-view" class="view" aria-labelledby="home-title">',
 '      <div class="home-mode-bar"><div><span class="eyebrow">Workspace</span><span class="mono muted">prototype surface</span></div><div class="mode-switch" role="tablist" aria-label="Personal home mode"><button type="button" data-home-mode="field" role="tab" aria-selected="true" disabled>Field Station</button><button type="button" data-home-mode="control" role="tab" aria-selected="false" disabled>Control Room Home</button></div></div>',
-'      <div class="hero-banner"><div class="hero-brand"><strong>ForgeLab</strong><span id="hero-caption">Local-first systems engineering lab · in your browser.</span></div><div class="hero-meta mono">v0.3.0 · browser runtime</div></div>',
+'      <div class="hero-banner"><div class="hero-brand"><strong>ForgeLab</strong><span id="hero-caption">Local-first systems engineering lab · in your browser.</span></div><div class="hero-meta mono">Runner v2 · browser runtime</div></div>',
 '      <div class="home-layout">',
 '        <section class="personal-panel" aria-labelledby="home-title">',
 '          <header class="space-header"><div><span class="space-symbol personal-symbol" aria-hidden="true"></span><strong>Personal</strong><span>Your local lab, in this browser.</span></div><span class="local-pill"><span class="status-dot" aria-hidden="true"></span>Local-only</span></header>',
 '          <div class="welcome-block"><p class="eyebrow">Personal space</p><h1 id="home-title" tabindex="-1">Welcome back to your Field Station</h1><p>Run, observe, and modify systems experiments in your browser. Your data stays local by default.</p></div>',
-'          <section class="resume-card" aria-labelledby="resume-title"><div class="boot-log mono" aria-label="Recent Guest boot log"><div>[00.000] boot: ForgeLab kernel (v0.3.0)</div><div>[00.120] mm: init ok</div><div>[00.264] sched: init ok</div><div>[00.410] vfs: mounting root (memfs)</div><div>[00.582] user: init (pid 1)</div><div class="log-good">[00.703] system: ready ✓</div></div><div class="resume-copy"><p class="eyebrow">Resume experiment</p><h2 id="resume-title">Go errgroup cancellation</h2><p>Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.</p><div class="resume-meta"><span class="state-chip"><span class="status-dot" aria-hidden="true"></span>In progress</span><span class="mono">75% complete</span><span class="mono">last run local</span></div><div class="step-list"><span class="step-done">✓ Setup environment</span><span class="step-done">✓ Baseline run</span><span class="step-done">✓ Adjust cancellation</span><span>○ Analyze results</span><span>○ Compare trade-offs</span></div><div class="resume-actions"><button id="run" class="primary-button" type="submit" form="run-form" disabled>Resume Experiment <span aria-hidden="true">↗</span></button><button type="button" class="quiet-button" data-view="console" aria-label="打开详情调试区" disabled>Open Experiment Detail</button></div></div></section>',
+'          <section class="resume-card" aria-labelledby="resume-title"><div class="boot-log mono" aria-label="Runtime configuration"><div>Runner contract v2</div><div>Unkernel Linux ARM64</div><div>Go 1.27.4</div><div>One fresh Guest per run</div></div><div class="resume-copy"><p class="eyebrow">Resume experiment</p><h2 id="resume-title">Go errgroup cancellation</h2><p>Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.</p><div class="resume-meta"><span class="state-chip"><span class="status-dot" aria-hidden="true"></span>In progress</span><span class="mono">Current revision v2</span><span class="mono">Local workspace</span></div><div class="step-list"><span class="step-done">✓ Setup environment</span><span class="step-done">✓ Baseline run</span><span class="step-done">✓ Adjust cancellation</span><span>○ Analyze results</span><span>○ Compare trade-offs</span></div><div class="resume-actions"><button id="run" class="primary-button" type="submit" form="run-form" disabled>Run Starter <span aria-hidden="true">↗</span></button><button type="button" class="quiet-button" data-view="console" aria-label="打开详情调试区" disabled>Open Experiment Detail</button></div></div></section>',
 '          <div class="home-grid"><section class="surface lab-shelf" aria-labelledby="labs-title"><div class="surface-heading"><div><p class="eyebrow">Experiments</p><h2 id="labs-title">Available Labs</h2><p>A small, focused set of systems labs.</p></div><span class="mono muted">4 labs</span></div><div class="lab-list"><button type="button" class="lab-row is-active" data-view="console" disabled><span><strong>Go errgroup cancellation</strong><small>Concurrency, cancellation, and error propagation</small></span><span class="row-state">In progress</span><span aria-hidden="true">→</span></button><button type="button" class="lab-row" disabled><span><strong>Worker lifecycle</strong><small>Guest deadline and Worker rebuild</small></span><span class="row-state muted">Not started</span><span aria-hidden="true">→</span></button><button type="button" class="lab-row" disabled><span><strong>Memory management</strong><small>Allocation, paging, and working sets</small></span><span class="row-state muted">Not started</span><span aria-hidden="true">→</span></button><button type="button" class="lab-row" disabled><span><strong>Filesystem lab</strong><small>Persistence, caching, and consistency</small></span><span class="row-state muted">Not started</span><span aria-hidden="true">→</span></button></div></section><section class="surface progress-card" aria-labelledby="progress-title"><div class="surface-heading"><div><p class="eyebrow">Your progress</p><h2 id="progress-title">Local progress</h2><p>Browser-only progress across experiments.</p></div><span class="mono muted">local</span></div><div class="metric-large">1 <span>/ 4 experiments in progress</span></div><div class="progress-track large"><span style="inline-size:25%"></span></div><dl class="metric-list"><div><dt>In progress</dt><dd>1</dd></div><div><dt>Completed</dt><dd>0</dd></div><div><dt>Not started</dt><dd>3</dd></div></dl></section><section class="surface storage-card" aria-labelledby="storage-title"><div class="surface-heading"><div><p class="eyebrow">Local storage</p><h2 id="storage-title">Your data stays in this browser.</h2></div><span class="storage-icon" aria-hidden="true"></span></div><p class="storage-lead">Experiments, progress, and settings are stored locally.</p><dl class="fact-list"><div><dt>Storage</dt><dd class="mono" id="storage-fact">IndexedDB · ready</dd></div><div><dt>Compute</dt><dd class="mono">in-browser wasm</dd></div><div><dt>Network</dt><dd class="mono">not required</dd></div></dl><div class="storage-actions"><button id="export-data" type="button" class="quiet-button" disabled>Export data</button><label class="quiet-button file-import" for="import-data">Import data</label><input id="import-data" type="file" accept="application/json" hidden><button id="reset-local" type="button" class="quiet-button" disabled>Reset local data</button></div><p id="storage-status" class="field-help" role="status" aria-live="polite">Local workspace is ready.</p></section></div>',
 '          <div class="field-lower-grid"><section class="surface activity-card" aria-labelledby="activity-title"><div class="surface-heading"><div><p class="eyebrow">Recent activity</p><h2 id="activity-title">Experiment timeline</h2></div><span class="mono muted">local</span><button type="button" class="quiet-button" id="clear-activity" disabled>Clear</button></div><ol id="activity-list" class="activity-list"></ol></section><section class="surface new-here"><p class="eyebrow">New here?</p><h2>Explore systems behavior with hands-on experiments.</h2><p>Progress stays in your browser. Run, modify, and inspect each experiment locally.</p><button type="button" class="quiet-button" data-view="console" disabled>Open the experiment console</button></section></div>',
-'          <section class="surface quick-workspace" aria-labelledby="quick-title"><div class="surface-heading"><div><p class="eyebrow">Local edit surface</p><h2 id="quick-title">Quick run</h2><p>Use this compact surface to keep the existing runner contract available from the home page.</p></div><button type="button" class="quiet-button" data-view="console" disabled>Open Signal Console</button></div><form id="run-form" aria-labelledby="quick-title" novalidate><div class="control-grid"><div class="field"><label for="timeout">Execution timeout (ms)</label><input id="timeout" name="timeout_ms" type="number" min="1000" max="120000" step="1" value="60000" required aria-describedby="timeout-help"><span id="timeout-help" class="field-help">1000–120000 ms.</span></div><div class="control-actions"><button id="cancel" class="secondary-button" type="button" disabled>Cancel</button><button id="reset" class="quiet-button" type="button" disabled>Reset</button></div></div></form><details id="editor-panel" class="editor-panel"><summary><span>Edit Go source</span><span class="summary-note">local practice · max 64 KiB</span></summary><div class="editor-body"><div class="editor-toolbar"><div class="editor-file"><span class="file-dot" aria-hidden="true"></span><span class="mono">main.go</span></div><div class="controls"><button id="expand-editor" class="quiet-button" type="button" disabled>Expand</button><button id="load-starter" class="quiet-button" type="button" disabled>Load starter</button><button id="load-solution" class="quiet-button" type="button" disabled>Load reference</button><button id="run-edited" class="secondary-button" type="submit" form="run-form" disabled>Compile &amp; test</button></div></div><label for="source" class="sr-only">main.go source</label><textarea id="source" name="source" class="resize-none" rows="12" spellcheck="false" maxlength="65536" autocapitalize="off" autocorrect="off" aria-describedby="source-help"></textarea><p id="source-help" class="field-help">A single Go file with a fixed import set.</p><p id="editor-error" class="error-text" role="status" aria-live="polite"></p></div></details><div class="quick-output"><section class="output-panel"><div class="output-heading"><h3>Run status</h3><span id="state" class="run-state" role="status" aria-live="polite"><span class="state-dot" aria-hidden="true"></span>idle</span></div><p id="phase" class="phase-text" role="status" aria-live="polite">Ready</p><ul id="checks" class="check-list" aria-label="Acceptance checks"></ul></section><section class="output-panel"><div class="output-heading"><h3>Run output</h3><span class="mono muted">merged stdout / stderr</span></div><pre id="output" tabindex="0" aria-label="Experiment output"></pre></section></div><details class="result-details"><summary>Structured execution result</summary><pre id="result" tabindex="0" aria-label="Structured execution result"></pre></details></section>',
+'          <section class="surface quick-workspace" aria-labelledby="quick-title"><div class="surface-heading"><div><p class="eyebrow">Local edit surface</p><h2 id="quick-title">Quick run</h2><p>Run the fixed module or apply the authorized source replacement.</p></div><button type="button" class="quiet-button" data-view="console" disabled>Open Signal Console</button></div><form id="run-form" aria-labelledby="quick-title" novalidate><div class="control-grid"><div class="field"><label for="timeout">Execution timeout (ms)</label><input id="timeout" name="timeout_ms" type="number" min="1000" max="120000" step="1" value="60000" required aria-describedby="timeout-help"><span id="timeout-help" class="field-help">1000–120000 ms.</span></div><div class="control-actions"><button id="cancel" class="secondary-button" type="button" disabled>Cancel</button><button id="reset" class="quiet-button" type="button" disabled>Reset</button></div></div></form><details id="editor-panel" class="editor-panel"><summary><span>Edit Go source</span><span class="summary-note">local practice · max 64 KiB</span></summary><div class="editor-body"><div class="editor-toolbar"><div class="editor-file"><span class="file-dot" aria-hidden="true"></span><span class="mono">taskgroup/run.go</span></div><div class="controls"><button id="expand-editor" class="quiet-button" type="button" disabled>Expand</button><button id="load-starter" class="quiet-button" type="button" disabled>Load starter</button><button id="load-solution" class="quiet-button" type="button" disabled>Load reference</button><button id="run-edited" class="secondary-button" type="submit" form="run-form" disabled>Compile &amp; test</button></div></div><label for="source" class="sr-only">taskgroup/run.go source</label><textarea id="source" name="source" class="resize-none" rows="12" spellcheck="false" maxlength="65536" autocapitalize="off" autocorrect="off" aria-describedby="source-help"></textarea><p id="source-help" class="field-help">Replace the authorized source file. The fixed module graph and tests remain unchanged.</p><p id="editor-error" class="error-text" role="status" aria-live="polite"></p></div></details><div class="quick-output"><section class="output-panel"><div class="output-heading"><h3>Run status</h3><span id="state" class="run-state" role="status" aria-live="polite"><span class="state-dot" aria-hidden="true"></span>idle</span></div><p id="phase" class="phase-text" role="status" aria-live="polite">Ready</p><ul id="checks" class="check-list" aria-label="Acceptance checks"></ul></section><section class="output-panel"><div class="output-heading"><h3>Run output</h3><span class="mono muted">merged stdout / stderr</span></div><pre id="output" tabindex="0" aria-label="Experiment output"></pre></section></div><details class="result-details"><summary>Structured execution result</summary><pre id="result" tabindex="0" aria-label="Structured execution result"></pre></details></section>',
 '        </section>',
 '      </div>',
 '    </section>',
 '    <section id="admin-view" class="view" hidden aria-labelledby="admin-title"><div class="admin-shell"><aside class="admin-nav"><div class="admin-brand"><span class="space-symbol admin-symbol" aria-hidden="true"></span><div><strong>Administrator</strong><small>Field Station Operations</small></div></div><p class="eyebrow">Control surface</p><button type="button" class="admin-tab is-active" data-admin-tab="overview" disabled>Overview</button><button type="button" class="admin-tab" data-admin-tab="catalog" disabled>Catalog</button><button type="button" class="admin-tab" data-admin-tab="access" disabled>Access</button><button type="button" class="admin-tab" data-admin-tab="release" disabled>Release</button><button type="button" class="quiet-button" data-view="home" disabled>Back to Personal</button></aside><section class="admin-content"><header class="admin-page-heading"><div><p class="eyebrow">Administrator space</p><h1 id="admin-title" aria-label="维护 ForgeLab 的内容与发布" tabindex="-1">Field Station — Operations</h1><p>Manage catalog integrity, release checks, access roles, and obligations.</p></div><span class="role-pill">Administrator</span></header><div id="admin-content"></div></section></div></section>',
-'    <section id="console-view" class="view" hidden aria-labelledby="console-title"><div class="console-shell"><aside class="console-sidebar"><div class="console-sidebar-heading"><strong>实验 / Experiments</strong><button type="button" class="icon-button" disabled>+</button></div><p class="tree-label">并发与调度 / Concurrency</p><button type="button" class="tree-item is-active" data-view="console" disabled><span class="tree-chevron">⌄</span><span><strong>exp-01: Go errgroup cancellation</strong><small>错误传播与取消</small></span><span class="tree-dot"></span></button><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>exp-02: Worker lifecycle</strong><small>超时与资源回收</small></span></button><p class="tree-label">内核与系统 / Kernel &amp; OS</p><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>Memory management</strong><small>Guest memory model</small></span></button><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>Filesystem lab</strong><small>Persistence and caching</small></span></button><div class="console-sidebar-footer"><span class="eyebrow">Current experiment</span><strong>Go errgroup cancellation</strong><span class="mono">Unkernel Linux ARM64</span></div></aside><section class="console-main"><header class="console-toolbar"><div class="file-tabs"><button type="button" class="file-tab is-active" disabled>main.go <span aria-hidden="true">×</span></button><span class="mono breadcrumb">experiments / concurrency / exp-01</span></div><div class="console-actions"><button type="button" class="quiet-button" data-view="home" disabled>Home</button><button id="console-run" type="button" class="primary-button" disabled>▶ Run</button><button id="console-cancel" type="button" class="secondary-button" disabled>Cancel</button><button id="console-reset" type="button" class="quiet-button" disabled>Reset</button></div></header><div class="console-code"><div class="line-numbers" id="line-numbers" aria-hidden="true"></div><textarea id="console-source" class="resize-none" spellcheck="false" aria-label="Signal Console Go source"></textarea></div><section class="console-bottom"><div class="console-tabs"><button type="button" class="console-tab is-active" data-console-tab="console" disabled>控制台 / Console</button><button type="button" class="console-tab" data-console-tab="evidence" disabled>测试证据 / Test Evidence</button><button type="button" class="console-tab" data-console-tab="logs" disabled>运行日志 / Logs</button></div><div class="console-panel" data-console-panel="console"><pre id="console-output" class="console-output"></pre></div><div class="console-panel" data-console-panel="evidence" hidden><ul id="console-checks" class="check-list" aria-label="Console acceptance checks"></ul></div><div class="console-panel" data-console-panel="logs" hidden><pre id="console-logs" class="console-output"></pre></div></section></section><aside class="inspector"><header class="inspector-heading"><h2 id="console-title">运行时检查 / Runtime Inspector</h2><span class="run-badge" id="console-state">idle</span></header><section class="inspector-card"><h3>Guest environment</h3><dl class="inspector-facts"><div><dt>Platform</dt><dd>Unkernel Linux ARM64</dd></div><div><dt>Kernel</dt><dd>Linux 7.3.4+ · wasm</dd></div><div><dt>Go</dt><dd>go1.27.4 linux/arm64</dd></div><div><dt>Working directory</dt><dd>/workspace/experiments/exp-01</dd></div></dl></section><section class="inspector-card"><h3>Runtime phases</h3><ol id="phase-list" class="phase-list"></ol></section><section class="inspector-card"><h3>Resource facts (Guest)</h3><dl class="inspector-facts"><div><dt>vCPU</dt><dd>1</dd></div><div><dt>Memory</dt><dd>256 MiB budget</dd></div><div><dt>Processes</dt><dd id="process-fact">0</dd></div><div><dt>Network</dt><dd>disabled</dd></div></dl></section><section class="inspector-card trace-card"><h3>Execution trace</h3><div class="trace-graph"><span>Main</span><i style="--trace-start:0%;--trace-width:92%"></i><span>worker-0</span><i style="--trace-start:12%;--trace-width:40%"></i><span>worker-1</span><i style="--trace-start:24%;--trace-width:36%"></i><span>worker-2</span><i style="--trace-start:36%;--trace-width:32%"></i><span>worker-3</span><i style="--trace-start:48%;--trace-width:28%"></i></div></section></aside></div></section>',
+'    <section id="console-view" class="view" hidden aria-labelledby="console-title"><div class="console-shell"><aside class="console-sidebar"><div class="console-sidebar-heading"><strong>实验 / Experiments</strong><button type="button" class="icon-button" disabled>+</button></div><p class="tree-label">并发与调度 / Concurrency</p><button type="button" class="tree-item is-active" data-view="console" disabled><span class="tree-chevron">⌄</span><span><strong>exp-01: Go errgroup cancellation</strong><small>错误传播与取消</small></span><span class="tree-dot"></span></button><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>exp-02: Worker lifecycle</strong><small>超时与资源回收</small></span></button><p class="tree-label">内核与系统 / Kernel &amp; OS</p><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>Memory management</strong><small>Guest memory model</small></span></button><button type="button" class="tree-item" disabled><span class="tree-chevron">›</span><span><strong>Filesystem lab</strong><small>Persistence and caching</small></span></button><div class="console-sidebar-footer"><span class="eyebrow">Current experiment</span><strong>Go errgroup cancellation</strong><span class="mono">Unkernel Linux ARM64</span></div></aside><section class="console-main"><header class="console-toolbar"><div class="file-tabs"><button type="button" class="file-tab is-active" disabled>taskgroup/run.go <span aria-hidden="true">×</span></button><span class="mono breadcrumb">experiments / concurrency / exp-01</span></div><div class="console-actions"><button type="button" class="quiet-button" data-view="home" disabled>Home</button><button id="console-run" type="button" class="primary-button" disabled>▶ Run</button><button id="console-cancel" type="button" class="secondary-button" disabled>Cancel</button><button id="console-reset" type="button" class="quiet-button" disabled>Reset</button></div></header><div class="console-code"><div class="line-numbers" id="line-numbers" aria-hidden="true"></div><textarea id="console-source" class="resize-none" spellcheck="false" aria-label="Signal Console Go source"></textarea></div><section class="console-bottom"><div class="console-tabs"><button type="button" class="console-tab is-active" data-console-tab="console" disabled>控制台 / Console</button><button type="button" class="console-tab" data-console-tab="evidence" disabled>测试证据 / Test Evidence</button><button type="button" class="console-tab" data-console-tab="logs" disabled>运行日志 / Logs</button></div><div class="console-panel" data-console-panel="console"><pre id="console-output" class="console-output"></pre></div><div class="console-panel" data-console-panel="evidence" hidden><ul id="console-checks" class="check-list" aria-label="Console acceptance checks"></ul></div><div class="console-panel" data-console-panel="logs" hidden><pre id="console-logs" class="console-output"></pre></div></section></section><aside class="inspector"><header class="inspector-heading"><h2 id="console-title">运行时检查 / Runtime Inspector</h2><span class="run-badge" id="console-state">idle</span></header><section class="inspector-card"><h3>Guest environment</h3><dl class="inspector-facts"><div><dt>Platform</dt><dd>Unkernel Linux ARM64</dd></div><div><dt>Kernel</dt><dd>Linux 7.3.4+ · wasm</dd></div><div><dt>Go</dt><dd>go1.27.4 linux/arm64</dd></div><div><dt>Working directory</dt><dd>/tmp/forgelab/input/src/taskgroup</dd></div></dl></section><section class="inspector-card"><h3>Runtime phases</h3><ol id="phase-list" class="phase-list"></ol></section><section class="inspector-card"><h3>Resource facts (Guest)</h3><dl class="inspector-facts"><div><dt>vCPU</dt><dd>1</dd></div><div><dt>Memory</dt><dd>768 MiB budget</dd></div><div><dt>Processes</dt><dd id="process-fact">0</dd></div><div><dt>Network</dt><dd>disabled</dd></div></dl></section><section class="inspector-card trace-card"><h3>Execution trace</h3><div class="trace-graph"><span>Main</span><i style="--trace-start:0%;--trace-width:92%"></i><span>worker-0</span><i style="--trace-start:12%;--trace-width:40%"></i><span>worker-1</span><i style="--trace-start:24%;--trace-width:36%"></i><span>worker-2</span><i style="--trace-start:36%;--trace-width:32%"></i><span>worker-3</span><i style="--trace-start:48%;--trace-width:28%"></i></div></section></aside></div></section>',
 '  </main>',
 '  <footer class="site-footer"><span>ForgeLab · Browser-native systems engineering lab</span><span class="mono">Runtime '+RELEASE+' · Go go1.27.4</span></footer>',
 '</div>'
@@ -93,8 +74,12 @@ const storageStatus=q<HTMLElement>("#storage-status");
 const importInput=q<HTMLInputElement>("#import-data");
 const runForm=q<HTMLFormElement>("#run-form");
 let controller:AbortController|undefined;
-let loading=false;
-let activities=[...defaultActivities];
+let loading=true;
+let initialized=false;
+let activities:Activity[]=[];
+let history:TerminalEvent[]=[];
+let legacy:Record<string,unknown>={};
+let writes=Promise.resolve();
 let consoleTab="console";
 
 function openDb():Promise<IDBDatabase>{
@@ -107,59 +92,108 @@ function openDb():Promise<IDBDatabase>{
   });
 }
 
+function activityRows(value:unknown):Activity[]{
+  if(!Array.isArray(value))return [];
+  return value.filter((item):item is Activity=>item!==null&&typeof item==="object"&&typeof item.time==="string"&&typeof item.title==="string"&&typeof item.detail==="string").slice(0,50);
+}
+function currentDraft(value:unknown):value is SavedWorkspace{
+  if(!value||typeof value!=="object")return false;
+  const data=value as SavedWorkspace;
+  if(data.schema_version!==2||data.experiment!==ID||data.revision!==REVISION||data.manifest_sha256!==binding.manifest_sha256||
+     data.edit?.path!==EDIT_PATH||typeof data.edit.source!=="string"||!Array.isArray(data.activities)||!Array.isArray(data.history))return false;
+  try{requestFor("workspace-validation",binding.limits.timeout_ms,data.edit.source);return true}catch{return false}
+}
+function setSource(value:string){source.value=value;consoleSource.value=value;renderLineNumbers();}
 async function readLocalState(){
+  let db:IDBDatabase|undefined;
+  let saved:unknown;
   try{
-    const db=await openDb();
-    const transaction=db.transaction("workspace","readonly");
-    const activitiesValue=await new Promise<unknown>((resolve,reject)=>{
-      const request=transaction.objectStore("workspace").get("activities");
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error);
-    });
-    const sourceValue=await new Promise<unknown>((resolve,reject)=>{
-      const request=transaction.objectStore("workspace").get("source");
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error);
-    });
-    if(Array.isArray(activitiesValue))activities=activitiesValue as Activity[];
-    if(typeof sourceValue==="string" && sourceValue.trim() && !isLegacySource(sourceValue)){source.value=sourceValue;consoleSource.value=sourceValue;}
-    q<HTMLElement>("#storage-fact").textContent="IndexedDB · ready";storageStatus.textContent="Local workspace is ready.";
+    db=await openDb();
+    const transaction=db.transaction("workspace","readonly"),store=transaction.objectStore("workspace");
+    const get=(key:string)=>new Promise<unknown>((resolve,reject)=>{const req=store.get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+    const values=await Promise.all([get(WORKSPACE_KEY),get("source"),get("activities")]);
+    saved=values[0];
+    if(values[1]!==undefined)legacy.source=values[1];
+    if(values[2]!==undefined)legacy.activities=values[2];
+    q<HTMLElement>("#storage-fact").textContent="IndexedDB · v2";
+    storageStatus.textContent="Local workspace is ready.";
   }catch{
-    try{const value=localStorage.getItem("forgelab.activities");if(value)activities=JSON.parse(value);}catch{}
-    q<HTMLElement>("#storage-fact").textContent="Browser storage · fallback";storageStatus.textContent="IndexedDB unavailable. Browser fallback is active.";
+    try{const raw=localStorage.getItem("forgelab."+WORKSPACE_KEY);if(raw)saved=JSON.parse(raw);const old=localStorage.getItem("forgelab.activities");if(old)legacy.activities=JSON.parse(old);}catch{}
+    q<HTMLElement>("#storage-fact").textContent="Browser storage · fallback";
+    storageStatus.textContent="IndexedDB unavailable. Versioned browser fallback is active.";
+  }finally{db?.close()}
+  if(currentDraft(saved)){
+    setSource(saved.edit.source);
+    activities=activityRows(saved.activities);
+    // Stored history is presentation/export data, never an acceptance input.
+    history=saved.history.filter(e=>e&&typeof e==="object").slice(0,10);
+  }else if(saved!==undefined){
+    legacy.unrecognized_workspace=saved;
   }
+  if(Object.keys(legacy).length)storageStatus.textContent+=" Historical workspace preserved for export; not executed.";
   renderActivities();
 }
-
-function isLegacySource(value:string){
-  return value.includes("func main()")&&!value.includes("func run(");
+function workspacePayload():SavedWorkspace{
+  return {schema_version:2,experiment:ID,revision:REVISION,manifest_sha256:binding.manifest_sha256,
+    edit:{path:EDIT_PATH,source:source.value},activities:activityRows(activities),history:history.slice(0,10)};
 }
-
-async function writeLocalState(){
+function writeLocalState(){
+  const snapshot=structuredClone(workspacePayload());
+  writes=writes.then(async()=>{
+    let db:IDBDatabase|undefined;
+    try{
+      db=await openDb();
+      await new Promise<void>((resolve,reject)=>{
+        const transaction=db!.transaction("workspace","readwrite");
+        transaction.objectStore("workspace").put(snapshot,WORKSPACE_KEY);
+        transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error);
+      });
+    }catch{
+      try{localStorage.setItem("forgelab."+WORKSPACE_KEY,JSON.stringify(snapshot));}catch{storageStatus.textContent="Local workspace save failed.";}
+    }finally{db?.close()}
+  });
+  return writes;
+}
+function exportWorkspace(){
+  const blob=new Blob([JSON.stringify({...workspacePayload(),historical:legacy,exported_at:new Date().toISOString()},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="forgelab-workspace-v2.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),0);
+  storageStatus.textContent="Workspace exported; historical data is read-only.";
+}
+async function importWorkspace(file:File){
+  if(controller||loading)return;
   try{
-    const db=await openDb();
-    await new Promise<void>((resolve,reject)=>{
-      const transaction=db.transaction("workspace","readwrite");
-      const store=transaction.objectStore("workspace");
-      store.put(activities,"activities");
-      store.put(source.value,"source");
-      transaction.oncomplete=()=>resolve();
-      transaction.onerror=()=>reject(transaction.error);
-    });
-  }catch{try{localStorage.setItem("forgelab.activities",JSON.stringify(activities));}catch{}}
+    if(file.size>2*1024*1024)throw Error("Workspace exceeds import budget");
+    const data:unknown=JSON.parse(await file.text());
+    if(!currentDraft(data))throw Error("Workspace identity mismatch. Export historical data and explicitly copy the authorized source into the v2 editor.");
+    setSource(data.edit.source);activities=activityRows(data.activities);
+    // Do not convert imported records into current accepted runs.
+    legacy.imported_history=data.history.slice(0,10);
+    renderActivities();await writeLocalState();storageStatus.textContent="Draft imported for the fixed v2 module.";
+  }catch(error){storageStatus.textContent="Import failed: "+String(error)}
 }
-
-function workspacePayload(){return {schema_version:1,experiment:ID,revision:REVISION,source:source.value,activities,exported_at:new Date().toISOString()};}
-function exportWorkspace(){const blob=new Blob([JSON.stringify(workspacePayload(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="forgelab-workspace.json";link.click();URL.revokeObjectURL(url);storageStatus.textContent="Workspace exported.";}
-async function importWorkspace(file:File){try{const data=JSON.parse(await file.text());if(data?.schema_version!==1||data.experiment!==ID||data.revision!==REVISION||typeof data.source!=="string"||!Array.isArray(data.activities))throw Error("Workspace version or experiment mismatch");validateSource(data.source);source.value=data.source;consoleSource.value=data.source;activities=data.activities.filter((item:unknown)=>item&&typeof item==="object"&&typeof (item as Activity).title==="string"&&typeof (item as Activity).detail==="string").slice(0,50) as Activity[];renderActivities();await writeLocalState();storageStatus.textContent="Workspace imported.";}catch(error){storageStatus.textContent="Import failed: "+String(error);}}
-async function resetLocalWorkspace(){try{const db=await openDb();await new Promise<void>((resolve,reject)=>{const transaction=db.transaction("workspace","readwrite");transaction.objectStore("workspace").clear();transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);});}catch{}try{localStorage.removeItem("forgelab.activities");}catch{}source.value=DEFAULT_SOURCE;consoleSource.value=DEFAULT_SOURCE;activities=[...defaultActivities];renderActivities();storageStatus.textContent="Local workspace reset.";}
-
+async function resetLocalWorkspace(){
+  if(controller||loading)return;
+  let db:IDBDatabase|undefined;
+  try{
+    await writes;db=await openDb();
+    await new Promise<void>((resolve,reject)=>{
+      const transaction=db!.transaction("workspace","readwrite");
+      transaction.objectStore("workspace").delete(WORKSPACE_KEY);
+      transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error);
+    });
+  }catch{}finally{db?.close()}
+  try{localStorage.removeItem("forgelab."+WORKSPACE_KEY)}catch{}
+  setSource(starterSource);activities=[];history=[];renderActivities();clearResults();
+  storageStatus.textContent="Current v2 workspace reset. Historical data preserved.";
+}
 function renderActivities(){
   activityList.replaceChildren();
   for(const activity of activities.slice(0,5)){
-    const item=document.createElement("li");
-    item.innerHTML='<span class="timeline-dot good-bg" aria-hidden="true"></span><div><strong>'+activity.title+'</strong><span>'+activity.detail+'</span></div><time>'+activity.time+'</time>';
-    activityList.append(item);
+    const item=document.createElement("li"),dot=document.createElement("span"),body=document.createElement("div"),
+      title=document.createElement("strong"),detail=document.createElement("span"),time=document.createElement("time");
+    dot.className="timeline-dot good-bg";title.textContent=activity.title;detail.textContent=activity.detail;time.textContent=activity.time;
+    body.append(title,detail);item.append(dot,body,time);activityList.append(item);
   }
 }
 
@@ -185,7 +219,7 @@ function setView(view:ViewName){
   q<HTMLElement>("#surface-label").textContent=view==="console"?"Signal Console":view==="admin"?"Field Station":"Field Station";
   if(view==="admin")renderAdminTab("overview");
   if(view==="console"){consoleSource.value=source.value;renderLineNumbers();renderPhaseList();}
-  history.replaceState(null,"",view==="home"?"#home":"#"+view);
+  window.history.replaceState(null,"",view==="home"?"#home":"#"+view);
 }
 
 function setHomeMode(mode:HomeMode){
@@ -205,7 +239,7 @@ function renderAdminTab(tab:AdminTab){
   const common='<div class="admin-notice"><span class="info-mark">i</span><div><strong>Role: Administrator</strong><span>Local operations surface for catalog and release management.</span></div></div>';
   const views:Record<AdminTab,string>={
     overview:common+'<div class="admin-card-grid"><article class="admin-card"><header><div><p class="eyebrow">Catalog health</p><h2>Catalog Integrity</h2></div><span class="ok-mark">✓</span></header><p>Verify lab catalog structure, metadata, and content hashes.</p><pre>&gt; experiments: 4\n&gt; references: ok\n&gt; assets (static): ok\n&gt; integrity: ✓ all match</pre></article><article class="admin-card"><header><div><p class="eyebrow">Static release checks</p><h2>Release Verification</h2></div><span class="ok-mark">✓</span></header><p>Build and validate the static site release.</p><pre>&gt; release: v0.3.0\n&gt; site build: ✓ verified\n&gt; static assets: ok\n&gt; checksums: ok</pre></article><article class="admin-card"><header><div><p class="eyebrow">Access review</p><h2>Open Access</h2></div><span class="info-mark">i</span></header><p>The demo deployment is open. Login and role gating are planned.</p><pre>&gt; access policy: public\n&gt; learner: open\n&gt; administrator: local route\n&gt; auth: planned</pre></article><article class="admin-card"><header><div><p class="eyebrow">License obligations</p><h2>Source Obligations</h2></div><span class="ok-mark">✓</span></header><p>Confirm licenses, attribution, and source availability.</p><pre>&gt; source index: available\n&gt; third-party: included\n&gt; status: review required</pre></article></div>',
-    catalog:common+'<section class="admin-table-card"><header><p class="eyebrow">Catalog</p><h2>Experiment Registry</h2><button id="refresh-catalog" class="quiet-button" type="button">Refresh catalog</button></header><table><thead><tr><th>Experiment</th><th>Revision</th><th>Assets</th><th>Status</th></tr></thead><tbody><tr><td>Go errgroup cancellation</td><td class="mono">v1</td><td class="mono">fixture.test</td><td><span class="table-status good">verified</span></td></tr><tr><td>Worker lifecycle</td><td class="mono">planned</td><td class="mono">pending</td><td><span class="table-status muted">planned</span></td></tr><tr><td>Memory management</td><td class="mono">planned</td><td class="mono">pending</td><td><span class="table-status muted">planned</span></td></tr></tbody></table><p id="admin-action-status" class="field-help">Catalog is local to this browser.</p></section>',
+    catalog:common+'<section class="admin-table-card"><header><p class="eyebrow">Catalog</p><h2>Experiment Registry</h2><button id="refresh-catalog" class="quiet-button" type="button">Refresh catalog</button></header><table><thead><tr><th>Experiment</th><th>Revision</th><th>Assets</th><th>Status</th></tr></thead><tbody><tr><td>Go errgroup cancellation</td><td class="mono">v2</td><td class="mono">Fixed Module Bundle</td><td><span class="table-status info">local candidate</span></td></tr><tr><td>Worker lifecycle</td><td class="mono">planned</td><td class="mono">pending</td><td><span class="table-status muted">planned</span></td></tr><tr><td>Memory management</td><td class="mono">planned</td><td class="mono">pending</td><td><span class="table-status muted">planned</span></td></tr></tbody></table><p id="admin-action-status" class="field-help">Catalog is local to this browser.</p></section>',
     access:common+'<section class="admin-table-card"><header><p class="eyebrow">Access</p><h2>Access Review</h2></header><div class="access-list"><div><strong>Public demo</strong><span class="table-status good">enabled</span><p>Visitors can open the static lab without an account.</p></div><div><strong>Administrator route</strong><span class="table-status info">Keystone gated</span><p>Administrator access is calculated by the Keystone permission service.</p></div><div><strong>Session provider</strong><span class="table-status good">Keystone</span><p>Protected access uses a short-lived Bearer token refreshed through the Keystone session bridge.</p></div></div></section>',
     release:common+'<section class="admin-table-card"><header><p class="eyebrow">Release</p><h2>Static Release Checks</h2><button id="run-release-check" class="primary-button" type="button">Run checks</button></header><div class="release-checks"><div><span class="check-mark"></span><span>Assets contain only positive fixtures</span><strong class="good">passed</strong></div><div><span class="check-mark"></span><span>COOP / COEP headers present</span><strong class="good">passed</strong></div><div><span class="check-mark"></span><span>Wasm MIME and file size limits</span><strong class="good">passed</strong></div><div><span class="check-mark"></span><span>License and source index</span><strong class="good">passed</strong></div></div><p id="release-status" class="field-help">Last checked locally.</p></section>'
   };
@@ -222,16 +256,16 @@ function renderLineNumbers(){
 }
 
 function renderPhaseList(active="idle",terminalState=""){
-  const phases=[["prepare","Prepare"],["compile","Go build"],["launch","Launch Guest"],["run","Run"],["test","Test"]];
+  const phases=[["loading_manifest","Manifest"],["loading_artifact","Artifact"],["guest_starting","Guest"],["workspace_verified","Workspace"],["compile","Compile"],["link","Link"],["test","Test"]];
   const activeIndex=phases.findIndex(([id])=>id===active);
-  const terminal=terminalState==="succeeded"||terminalState==="failed";
+  const terminal=["succeeded","failed","timeout","cancelled"].includes(terminalState);
   phaseList.replaceChildren();
   for(const [id,label] of phases){
     const item=document.createElement("li");
     const current=id===active;
     const complete=activeIndex>=0&&phases.findIndex(([phase])=>phase===id)<activeIndex;
     const terminalCurrent=terminal&&current;
-    const failed=terminalCurrent&&terminalState==="failed";
+    const failed=terminalCurrent&&terminalState!=="succeeded";
     item.className=failed?"phase-failed":current&&!terminal?"phase-active":current||complete?"phase-done":"";
     item.innerHTML='<span class="phase-icon">'+(failed?"×":current&&terminal?"✓":current?"●":complete?"✓":"○")+'</span><span>'+label+'</span><span class="mono">'+(failed?"failed":current&&terminal?"complete":current?"running":complete?"complete":"waiting")+'</span>';
     phaseList.append(item);
@@ -245,13 +279,13 @@ function setConsoleTab(tab:string){
 }
 
 function clearResults(){
-  checks.replaceChildren();consoleChecks.replaceChildren();output.textContent="";result.textContent="";consoleOutput.textContent="";consoleLogs.textContent="";updateState("idle");phaseText.textContent="Ready";renderPhaseList();setConsoleTab("console");
+  checks.replaceChildren();consoleChecks.replaceChildren();output.textContent="";result.textContent="";consoleOutput.textContent="";consoleLogs.textContent="";delete state.dataset.phase;updateState("idle");phaseText.textContent="Ready";renderPhaseList();setConsoleTab("console");
 }
 
 function controls(active:boolean){
-  for(const id of ["run","run-edited","load-starter","load-solution","console-run"])button(id).disabled=active||loading;
+  for(const id of ["run","run-edited","load-starter","load-solution","console-run"])button(id).disabled=active||loading||!initialized;
   button("console-cancel").disabled=!active;button("console-reset").disabled=active||loading;
-  button("cancel").disabled=!active;button("reset").disabled=active||loading;timeout.disabled=active;source.disabled=active||loading;consoleSource.disabled=active||loading;
+  button("cancel").disabled=!active;button("reset").disabled=active||loading;timeout.disabled=active;source.disabled=active||loading||!initialized;consoleSource.disabled=active||loading||!initialized;
 }
 
 function updateState(value:string){
@@ -259,39 +293,62 @@ function updateState(value:string){
 }
 
 async function loadCode(name:"starter"|"solution"){
-  if(controller||loading)return;
+  if(controller||loading||!initialized)return;
   loading=true;controls(false);editorError.textContent="";
   try{
-    const response=await fetch("/go-lab/"+name+".go.txt",{credentials:"same-origin",redirect:"error"});
-    if(!response.ok)throw Error("Current build does not include Go Lab resources");
-    const code=await response.text();validateSource(code);source.value=code;consoleSource.value=code;timeout.value="120000";editorPanel.open=true;renderLineNumbers();
-  }catch(e){editorError.textContent=String(e);}
-  finally{loading=false;controls(false);}
+    const edit=await catalog.readEditor(binding,name);
+    if(!edit||edit.path!==EDIT_PATH)throw Error("Unexpected editor path");
+    requestFor("editor-validation",binding.limits.timeout_ms,edit.source);
+    setSource(edit.source);editorPanel.open=true;await writeLocalState();
+  }catch(e){editorError.textContent=String(e)}
+  finally{loading=false;controls(false)}
 }
 
+function renderCheck(target:HTMLUListElement,check:{name:string;state:string}){
+  const li=document.createElement("li"),mark=document.createElement("span"),name=document.createElement("span"),status=document.createElement("span");
+  li.className="check-"+check.state;mark.className="check-mark";mark.setAttribute("aria-hidden","true");
+  name.textContent=check.name;status.className="mono";status.textContent=check.state;li.append(mark,name,status);target.append(li);
+}
 async function start(edited=false){
-  if(controller||loading)return;
-  if(!timeout.checkValidity()){timeout.reportValidity();return;}
-  let code:string|undefined;
+  if(controller||loading||!initialized)return;
+  if(!timeout.checkValidity()){timeout.reportValidity();return}
   editorError.textContent="";
-  if(edited){try{code=validateSource(source.value);consoleSource.value=source.value;renderLineNumbers();}catch(e){editorError.textContent=String(e);return;}}
+  const req=requestFor(crypto.randomUUID(),timeout.valueAsNumber,undefined);
+  // All edit admission, including invalid bytes and bounds, goes through
+  // the single Supervisor; public errors retain the canonical v2 shape.
+  if(edited)req.edits=[{path:EDIT_PATH,source:source.value}];
   clearResults();
   const active=new AbortController();controller=active;controls(true);setView("console");
   try{
-    await runExperiment({run_id:crypto.randomUUID(),experiment:ID,revision:REVISION,timeout_ms:timeout.valueAsNumber},
-      (event:{state:string;result?:{output?:string;checks?:Array<{name:string;state:string}>}})=>{
-        updateState(event.state);
-        const phase=event.state==="running"?"run":event.state==="succeeded"||event.state==="failed"?"test":"prepare";
-        renderPhaseList(phase,event.state==="succeeded"||event.state==="failed"?event.state:"");
-        if(event.result){
-          output.textContent=event.result.output||"";consoleOutput.textContent=event.result.output||"";consoleLogs.textContent=event.result.output||"";
-          for(const check of event.result.checks||[]){const li=document.createElement("li");li.className="check-"+check.state;li.innerHTML='<span class="check-mark" aria-hidden="true"></span><span>'+check.name+'</span><span class="mono">'+check.state+"</span>";checks.append(li);}
-          result.textContent=JSON.stringify(event,null,2);
-          activities.unshift({time:new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"}),title:"Go errgroup cancellation",detail:"Run completed · "+event.state});activities=activities.slice(0,5);renderActivities();void writeLocalState();
-        }
-      },active.signal,undefined,(phase:string)=>{state.dataset.phase=phase;phaseText.textContent=phase;renderPhaseList(phase==="compiling"||phase==="linked"?"compile":"run");},code);
-  }catch(e){updateState("failed");output.textContent=String(e);consoleOutput.textContent=String(e);}
-  finally{controller=undefined;controls(false);}
+    const terminal=await supervisor.run(req,(event:TerminalEvent)=>{
+      updateState(event.state);
+      if(event.result||event.error){
+        phaseText.textContent=event.message;
+        renderPhaseList(state.dataset.phase||"loading_manifest",event.state);
+        const text=event.result?.output??event.error?.error_code??"";
+        output.textContent=text;consoleOutput.textContent=text;consoleLogs.textContent=text;
+        checks.replaceChildren();consoleChecks.replaceChildren();
+        for(const check of event.result?.checks??[]){renderCheck(checks,check);renderCheck(consoleChecks,check)}
+        result.textContent=JSON.stringify(event,null,2);
+      }
+    },active.signal,(phase:string)=>{state.dataset.phase=phase;phaseText.textContent=phase;renderPhaseList(phase)});
+    const event=terminal as TerminalEvent;
+    history.unshift(structuredClone(event));history=history.slice(0,10);
+    activities.unshift({time:new Date().toISOString(),title:"Go errgroup cancellation",detail:"Run completed · "+event.state});
+    activities=activities.slice(0,50);renderActivities();await writeLocalState();
+  }catch(e){updateState("failed");output.textContent=String(e);consoleOutput.textContent=String(e)}
+  finally{controller=undefined;controls(false)}
+}
+async function initializeWorkspace(){
+  loading=true;controls(false);
+  try{
+    const edit=await catalog.readEditor(binding,"starter");
+    if(!edit||edit.path!==EDIT_PATH)throw Error("Unexpected starter path");
+    requestFor("starter-validation",binding.limits.timeout_ms,edit.source);
+    starterSource=edit.source;setSource(starterSource);await readLocalState();
+    initialized=true;
+  }catch(e){editorError.textContent="Fixed v2 workspace unavailable: "+String(e);phaseText.textContent="Resource verification failed"}
+  finally{loading=false;controls(false)}
 }
 
 for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view]"))item.onclick=()=>setView(item.dataset.view as ViewName);
@@ -303,10 +360,12 @@ for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view],[dat
 button("expand-editor").onclick=()=>{const expanded=editorBody.classList.toggle("is-expanded");button("expand-editor").textContent=expanded?"Collapse":"Expand";};
 button("clear-activity").onclick=()=>{activities=[];renderActivities();void writeLocalState();};
 button("export-data").onclick=exportWorkspace;button("reset-local").onclick=()=>void resetLocalWorkspace();importInput.onchange=()=>{const file=importInput.files?.[0];if(file)void importWorkspace(file);importInput.value="";};
-button("run").onclick=()=>start();button("console-run").onclick=()=>{source.value=consoleSource.value;start(true);};button("run-edited").onclick=()=>start(true);
+button("run").onclick=e=>{e.preventDefault();void start()};button("console-run").onclick=()=>{source.value=consoleSource.value;start(true);};button("run-edited").onclick=e=>{e.preventDefault();void start(true)};
 button("load-starter").onclick=()=>loadCode("starter");button("load-solution").onclick=()=>loadCode("solution");button("cancel").onclick=()=>controller?.abort();button("reset").onclick=clearResults;button("console-cancel").onclick=()=>controller?.abort();button("console-reset").onclick=clearResults;for(const tab of document.querySelectorAll<HTMLButtonElement>("[data-console-tab]"))tab.onclick=()=>setConsoleTab(tab.dataset.consoleTab||"console");
-consoleSource.oninput=()=>{source.value=consoleSource.value;renderLineNumbers();};
+consoleSource.oninput=()=>{source.value=consoleSource.value;renderLineNumbers()};
+source.oninput=()=>{consoleSource.value=source.value;renderLineNumbers()};
+source.onchange=consoleSource.onchange=()=>{if(initialized&&!loading&&!controller)void writeLocalState()};
 runForm.addEventListener("submit",event=>{event.preventDefault();start(document.activeElement===button("run-edited"));});
 addEventListener("pagehide",()=>controller?.abort());
-source.value=DEFAULT_SOURCE;consoleSource.value=DEFAULT_SOURCE;renderAuth();void initializeAuth().then(renderAuth);setConsoleTab("console");setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void readLocalState();
+renderAuth();void initializeAuth().then(renderAuth);setConsoleTab("console");setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void initializeWorkspace();
 const initialHash=location.hash.slice(1);if(initialHash==="admin"||initialHash==="console")setView(initialHash as ViewName);else setView("home");

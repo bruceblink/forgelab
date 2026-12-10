@@ -1,3 +1,25 @@
+# Runner v2 离线制品机制
+
+## 当前 G4 本地参考增量（2026-12-10）
+
+当前构建使用唯一 v2 Runner。静态制品和离线 Manifest 均为 format 2，离线 Manifest 同时绑定 contract_version=2、实验 revision、固定 Manifest/完整 Bundle/基础 Module 摘要、Unkernel SDK/Kernel、Go 工具链、编辑资源和实际 Worker 文件。按原始字节校验所有静态资源后生成整体离线发行摘要。新版缓存使用 `forgelab-offline-v2-` 命名空间，不读取旧 F3 缓存；历史缓存不作为新版回退资源。任何缺失、摘要错误、超限或版本错配均失败关闭。
+
+安装时验证响应的 MIME、隔离头及有界实际字节；缓存写入使用同一份已验证字节，而非验证后的另一条网络 tee 流。缓存读取再次验证并返回实际已验证字节。修复前在本地 Chromium 的 Unkernel WASM Cache.put 阶段实测 NetworkError，修复后首次损坏安装拒绝、重新安装成功。保留浏览器原生 waiting/activate、最后写入 Manifest marker、当前/上一版本保护和保守回收。缓存回滚为完整发行身份切换，不跨版本取文件。
+
+复跑（Python 3.14.11、Go 1.27.4、Node 24.22.3、pnpm 12.24.0、Chromium 159.0.8154.6）：
+
+```sh
+bash scripts/build-browser-assets.sh
+cd web
+pnpm install --frozen-lockfile
+pnpm run build
+cd ..
+node scripts/prepare-offline-site.mjs web/dist /tmp/forgelab-v2-offline > /tmp/forgelab-v2-inventory.json
+bash tests/run-offline-regression.sh web/dist
+```
+
+输出路径必须不存在；实际验收使用隔离浏览器与环回服务。三个 test-only 世代使用同一固定 Bundle、不同真实 Worker 文件字节及不同完整发行摘要；只追加不影响语义的注释，不修改真实测试输出。使用实际缓存 Worker 摘要和结构化 v2 结果核验版本，不注入伪造日志。当前本地 HTTP 矩阵已通过。此前一次重跑因 Chromium ProcessSingleton 的 Unix Socket 路径超限失败；短临时路径重跑完整通过。测试脚本为 Chromium 单独建立短路径临时目录，不改变构建语料目录或系统环境。真实 HTTPS/Pages、鉴权、公开分发及 G4 整体阶段验收仍需独立核查。下文 F3 记录为历史证据；其中的旧路径、命令与格式不再作为现行构建入口。
+
 # F3 — Offline artifact protocol
 
 Historical F3.1 introduced a build-time manifest generator only. It does not register a Service Worker, alter the default Vite build, change production settings, or publish an offline site.

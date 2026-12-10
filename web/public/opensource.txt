@@ -1,6 +1,6 @@
 ForgeLab third-party source and license index
 
-The P0/P1 runtime redistributes the unmodified Unkernel release
+The Runner v2 reference runtime redistributes the unmodified Unkernel release
 v0.3.0-261129-61519ce, with its SDK and embedded Linux kernel/base system.
 Upstream release:
 https://github.com/pithings/unkernel/releases/tag/v0.3.0-261129-61519ce
@@ -24,21 +24,22 @@ deployment must pass the separate license/source-distribution review
 described in docs/cloudflare.md.
 
 ForgeLab experiment source:
-https://github.com/bruceblink/forgelab/tree/a1d1d08d7c289453b82a6b9221b1c86a330bd35c/experiments/go-errgroup-cancellation
+https://github.com/bruceblink/forgelab/tree/4ebf1c065a986751ecbefa97037c34cd150b8613/experiments/go-errgroup-cancellation
 ForgeLab repository (public):
 https://github.com/bruceblink/forgelab
 The immutable experiment source reference above identifies the currently
 shipped experiment source; update it when that source changes. Repository
 visibility alone is not a license or a complete corresponding-source offer.
 
-Go lab: Go 1.27.4 compiler, linker and compiled packages from the official
-Go distribution and this repository's vendored x/sync dependency.
+Runner v2: Go 1.27.4 compiler, linker, trusted edit checker and compiled packages
+from the fixed Go distribution and the reviewed x/sync v0.7.0 dependency.
+The content-addressed Manifest binds the original source and dependency records.
 https://go.dev/dl/
 https://github.com/golang/go/tree/go1.27.4
-/go-lab/GO-LICENSE
-/go-lab/GO-PATENTS
-/go-lab/SYNC-LICENSE
-/go-lab/SYNC-PATENTS
+/runner-notices/GO-LICENSE
+/runner-notices/GO-PATENTS
+/runner-notices/SYNC-LICENSE
+/runner-notices/SYNC-PATENTS
 
 Browser dependency notices (generated from the frozen installed packages):
 /THIRD-PARTY-BROWSER.md

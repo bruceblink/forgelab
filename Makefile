@@ -2,16 +2,16 @@
 
 test:
 	cd experiments/go-errgroup-cancellation && go test -mod=vendor -race -count=100 ./solution
-	cd web && npm test
+	cd web && pnpm test
 
 assets:
 	bash scripts/build-browser-assets.sh
 
 build: assets
-	cd web && npm run build
+	cd web && pnpm run build
 
 browser-test: build
-	cd web && npm run test:browser
+	cd web && pnpm run test:browser
 
 web: assets
-	cd web && npm run dev
+	cd web && pnpm run dev

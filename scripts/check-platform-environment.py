@@ -97,23 +97,23 @@ def verify_static(root):
     same(props["editable_files"]["maxItems"], r["edit_files_max"], "editable files")
     same(request["edits"]["maxItems"], r["edit_files_max"], "request edit files")
 
-    # During G1-G6 these literals still belong to the legacy build. G6 replaces
-    # them with the actual v2 consumers; do not claim the legacy 256 MiB path
-    # has the target uniform memory budget.
+    # Check the actual single reference asset builder. It pins both
+    # source distributions and delegates target construction to the common Builder.
     browser = (root / "scripts/build-browser-assets.sh").read_text()
-    go = (root / "scripts/build-go-lab.sh").read_text()
     for field, key in (("release", "unkernel_release"), ("tar_sha", "unkernel_distribution_sha256"),
-                       ("kernel_sha", "kernel_sha256")):
+                       ("kernel_sha", "kernel_sha256"), ("sha", "go_distribution_sha256")):
         same(literal(browser, rf"^{field}=([A-Za-z0-9_.-]+)$", field), r[key], "browser builder " + field)
-    same(literal(go, r"^sha=([0-9a-f]+)$", "Go tar digest"), r["go_distribution_sha256"], "Go builder digest")
-    require(f"https://go.dev/dl/{r['go_version']}.linux-arm64.tar.gz" in go, "Go ARM64 archive URL drift")
+    require(f"https://go.dev/dl/{r['go_version']}.linux-arm64.tar.gz" in browser, "Go ARM64 archive URL drift")
     os_name, arch = r["target"].split("/")
-    for name, script in (("browser", browser), ("Go", go)):
-        same(literal(script, r'= (go[0-9.]+) \]', name + " Go guard"), r["go_version"], name + " Go guard")
-        for var, expected in (("GOOS", os_name), ("GOARCH", arch), ("GOARM64", r["goarm64"]),
-                              ("CGO_ENABLED", str(int(r["cgo_enabled"]))), ("GOTOOLCHAIN", "local")):
-            values = re.findall(rf"(?<![A-Za-z_]){var}=([A-Za-z0-9_.-]+)(?=\s|$)", script)
-            require(values and all(v == expected for v in values), name + " " + var + " drift")
+    same(literal(browser, r'= (go[0-9.]+) \]', "Go guard"), r["go_version"], "Go guard")
+    for var, expected in (("GOOS", os_name), ("GOARCH", arch), ("GOARM64", r["goarm64"]),
+                          ("CGO_ENABLED", str(int(r["cgo_enabled"]))), ("GOTOOLCHAIN", "local")):
+        values = re.findall(rf"(?<![A-Za-z_]){var}=([A-Za-z0-9_.-]+)(?=\s|$)", browser)
+        require(values and all(v == expected for v in values), "browser " + var + " drift")
+    require("runner/builder/reviewed_inputs.py" in browser and "scripts/stage-runner-assets.mjs" in browser
+            and "scripts/install-runner-assets.py" in browser, "missing common v2 builder")
+    require("go test " not in browser and "fixture.test" not in browser and "build-go-lab" not in browser,
+            "legacy executable builder")
 
     package = read_json(root / "web/package.json")
     same(package["packageManager"], "pnpm@" + b["pnpm_version"], "package manager")

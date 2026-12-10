@@ -1,41 +1,57 @@
+// Real, immutable v2 reference distribution. No synthetic executable.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp,writeFile,mkdir,rm} from "node:fs/promises";
+import {mkdtemp,writeFile,cp,rm,mkdir} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
-import {makeManifest,digest} from "../offline-manifest.mjs";
+import {join,resolve,dirname} from "node:path";
+import {makeManifest,digest,inventory} from "../offline-manifest.mjs";
 
+const root=resolve(process.env.FORGELAB_REFERENCE_DIST??"web/dist");
+const inv=()=>inventory(root);
 async function fixture(t){
-  const root=await mkdtemp(join(tmpdir(),"forgelab-manifest-"));
-  t.after(()=>rm(root,{recursive:true,force:true}));
-  await mkdir(join(root,"go-lab"));
-  const chunk=Buffer.from("test pack");
-  const m=Buffer.from(JSON.stringify({format:1,experiment:"go-errgroup-cancellation",revision:"v1",go:"go1.27.4",arch:"linux/arm64",sha256:digest(chunk),bytes:chunk.length,chunks:[{name:"part-00.bin",bytes:chunk.length,sha256:digest(chunk)}]}));
-  const data={"index.html":Buffer.from("html"),"_headers":Buffer.from("headers"),"runtime-assets/manifest.json":Buffer.from("{}"),"runtime-assets/fixture.test":Buffer.from("fixture"),"vendor/unkernel/web.mjs":Buffer.from("sdk"),"vendor/unkernel/unkernel.wasm":Buffer.from("wasm"),"go-lab/starter.go.txt":Buffer.from("starter"),"go-lab/solution.go.txt":Buffer.from("solution"),"go-lab/manifest.json":m,"go-lab/part-00.bin":chunk};
-  await writeFile(join(root,"go-lab/manifest.json"),m);await writeFile(join(root,"go-lab/part-00.bin"),chunk);
-  const files=Object.entries(data).map(([path,b])=>({path,size:b.length,sha256:digest(b)}));
-  const inv={format:1,release:"v0.3.0-261129-61519ce",build_mode:"reference",file_count:files.length,total_bytes:files.reduce((s,f)=>s+f.size,0),files};
-  return {root,inv};
+  const dir=await mkdtemp(join(tmpdir(),"forgelab-v2-offline-"));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  await cp(root,dir,{recursive:true});
+  return {root:dir,inv:inventory(dir)};
 }
-test("deterministic browser manifest, deployment metadata excluded, template bound",async t=>{
-  const {root,inv}=await fixture(t);
-  const a=await makeManifest(root,inv);
-  inv.files.reverse();const b=await makeManifest(root,inv);
-  assert.equal(a.id,b.id);assert.equal(a.id,digest(a.bytes));assert(!a.manifest.files.some(f=>f.path==="_headers"));
-  assert.notEqual(a.id,(await makeManifest(root,inv,"a".repeat(64))).id);
+test("deterministic v2 offline manifest binds runner and template",async()=>{
+  const original=inv(),a=await makeManifest(root,original);
+  const reordered=structuredClone(original);reordered.files.reverse();
+  const b=await makeManifest(root,reordered);
+  assert.equal(a.id,b.id);assert.equal(a.id,digest(a.bytes));
+  assert.equal(a.manifest.format,2);assert.equal(a.manifest.contract_version,2);
+  assert.deepEqual(a.manifest.runner,original.runner);
+  assert(!a.manifest.files.some(f=>f.path==="_headers"));
+  assert(!a.manifest.files.some(f=>/^(runtime-assets|go-lab)\//.test(f.path)));
+  assert.notEqual(a.id,(await makeManifest(root,original,"a".repeat(64))).id);
 });
-test("rejects negative-control and unsafe paths",async t=>{
-  const {root,inv}=await fixture(t);
-  await assert.rejects(makeManifest(root,{...inv,build_mode:"negative_control"}));
-  inv.files[0].path="../escape";await assert.rejects(makeManifest(root,inv),/invalid or duplicate/);
+test("rejects negative-control, old format and unsafe paths",async()=>{
+  const original=inv();
+  await assert.rejects(makeManifest(root,{...original,build_mode:"negative_control"}));
+  await assert.rejects(makeManifest(root,{...original,format:1}));
+  const invalid=structuredClone(original);invalid.files[0].path="../escape";
+  await assert.rejects(makeManifest(root,invalid),/invalid or duplicate/);
 });
-test("rejects truncated or mutated compiler chunks",async t=>{
-  const {root,inv}=await fixture(t);
-  await writeFile(join(root,"go-lab/part-00.bin"),"bad");
-  await assert.rejects(makeManifest(root,inv));
+test("rejects mutated physical chunk against a valid inventory",async t=>{
+  const f=await fixture(t),part=f.inv.runner.chunks[0].path;
+  await writeFile(join(f.root,part),"bad");
+  await assert.rejects(makeManifest(f.root,f.inv),/physical inventory mismatch/);
 });
-test("rejects incomplete inventory",async t=>{
-  const {root,inv}=await fixture(t);
-  const f=inv.files.pop();inv.file_count--;inv.total_bytes-=f.size;
-  await assert.rejects(makeManifest(root,inv),/chunk mismatch/);
+test("rejects incomplete inventory and forged runner binding",async()=>{
+  const original=inv(),missing=structuredClone(original);
+  const n=missing.files.findIndex(f=>f.path===missing.runner.chunks[0].path);
+  const [row]=missing.files.splice(n,1);missing.file_count--;missing.total_bytes-=row.size;
+  await assert.rejects(makeManifest(root,missing),/physical inventory mismatch/);
+  const forged=structuredClone(original);forged.runner.artifact_sha256="0".repeat(64);
+  await assert.rejects(makeManifest(root,forged),/runner identity differs/);
+});
+test("rejects additional legacy and mixed-identity runtime files",async t=>{
+  const f=await fixture(t);
+  const old=join(f.root,"runtime-assets","fixture.test");
+  await mkdir(dirname(old),{recursive:true});await writeFile(old,"legacy");
+  assert.throws(()=>inventory(f.root),/legacy or non-product files/);
+  await rm(dirname(old),{recursive:true});
+  const other=join(f.root,"runner-v2","0".repeat(64));
+  await mkdir(other);await writeFile(join(other,"manifest.json"),"{}");
+  assert.throws(()=>inventory(f.root),/mixed runner candidate identities/);
 });

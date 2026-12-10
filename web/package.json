@@ -5,9 +5,10 @@
   "packageManager": "pnpm@12.24.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node ../scripts/collect-browser-notices.mjs && node ../scripts/finalize-pages-preview.mjs",
-    "test": "node --test tests/host.test.mjs tests/g4-supervisor.test.mjs",
-    "test:browser": "playwright test"
+    "build": "tsc --noEmit && vite build && node ../scripts/collect-browser-notices.mjs && node ../scripts/verify-static-site.mjs dist && node ../scripts/finalize-pages-preview.mjs",
+    "test": "node --test tests/g4-supervisor.test.mjs tests/g4-asset-catalog.test.mjs",
+    "test:browser": "playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

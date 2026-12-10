@@ -4,12 +4,21 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="$(realpath "${1:-$ROOT/web/dist}")"
 BASE="$(mktemp -d)"
-trap 'rm -rf "$BASE"' EXIT
+# Chromium's Linux ProcessSingleton uses a Unix-domain socket under TMPDIR.
+# Keep its temporary root short even if the corpus is on a deep private path.
+# This is a disposable test-only path; do not change the caller's environment.
+BROWSER_TMP=""
+cleanup() {
+  rm -rf -- "$BASE"
+  if [[ -n "$BROWSER_TMP" ]]; then rm -rf -- "$BROWSER_TMP"; fi
+}
+trap cleanup EXIT
+BROWSER_TMP="$(mktemp -d /tmp/fl-offline.XXXXXXXX)"
 cd "$ROOT"
 python3 scripts/check-platform-environment.py --profile static
 python3 tests/source-candidate.test.py
 python3 tests/offline-release-gate.test.py
-node --test scripts/tests/offline-manifest.test.mjs scripts/tests/browser-notices.test.mjs
+FORGELAB_REFERENCE_DIST="$DIST" node --test scripts/tests/offline-manifest.test.mjs scripts/tests/browser-notices.test.mjs
 FORGELAB_REFERENCE_DIST="$DIST" node --test scripts/tests/pages-preview.test.mjs
 node scripts/tests/prepare-offline-fixtures.mjs "$DIST" "$BASE/versions"
 PY="${FORGELAB_TEST_PYTHON:-}"
@@ -48,4 +57,4 @@ if [[ "${FORGELAB_TEST_HTTPS:-0}" == "1" ]]; then
   done
   TLS_ARGS=(--tls-cert "$TLS/server.crt" --tls-key "$TLS/server.key")
 fi
-"$PY" -u tests/offline-browser.py --versions "$BASE/versions" --chromium "$CHROME" "${TLS_ARGS[@]}"
+TMPDIR="$BROWSER_TMP" "$PY" -u tests/offline-browser.py --versions "$BASE/versions" --chromium "$CHROME" "${TLS_ARGS[@]}"

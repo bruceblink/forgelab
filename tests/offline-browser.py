@@ -13,9 +13,17 @@ assert bool(args.tls_cert)==bool(args.tls_key),'TLS certificate and key must be 
 root=pathlib.Path(args.versions)
 state={'version':'v1','fault':None,'requests':[],'offline':False}
 stall=threading.Event(); release_stall=threading.Event()
-prefix='forgelab-f3-v1-'
+prefix='forgelab-offline-v2-'
 ids={v:hashlib.sha256((root/v/'offline-manifest.json').read_bytes()).hexdigest() for v in ('v1','v2','v3')}
-guests={v:next((root/v/'assets').glob('guest-*.js')) for v in ids}
+manifests={v:json.loads((root/v/'offline-manifest.json').read_bytes()) for v in ids}
+assert all(m['format']==2 and m['contract_version']==2 for m in manifests.values())
+runners={v:m['runner'] for v,m in manifests.items()}
+assert all(r==runners['v1'] for r in runners.values())
+runner=runners['v1']
+bundle='runner-v2/'+runner['manifest_sha256']+'/'
+part='/'+runner['chunks'][1]['path']
+first_part='/'+runner['chunks'][0]['path']
+guests={v:root/v/manifests[v]['worker'] for v in ids}
 guest_hash={v:hashlib.sha256(f.read_bytes()).hexdigest() for v,f in guests.items()}
 assert len(set(ids.values()))==3 and len(set(guest_hash.values()))==3
 assert len(set(f.name for f in guests.values()))==1
@@ -30,8 +38,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Match Pages canonical HTML routing. Never follow redirects while staging.
         if path=='/index.html':
             self.send_response(308);self.send_header('Location','/');self.send_header('Content-Length','0');self.end_headers();return
-        if fault=='redirect-asset' and path=='/go-lab/part-01.bin':
-            self.send_response(307);self.send_header('Location','/go-lab/part-00.bin');self.send_header('Content-Length','0');self.end_headers();return
+        if fault=='redirect-asset' and path==part:
+            self.send_response(307);self.send_header('Location',first_part);self.send_header('Content-Length','0');self.end_headers();return
         directory=root/v
         if fault=='stale-manifest' and path=='/offline-manifest.json':directory=root/'v1'
         f=directory/(path.lstrip('/') or 'index.html')
@@ -39,14 +47,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         b=f.read_bytes(); typ=mimetypes.guess_type(str(f))[0] or 'application/octet-stream'
         if f.suffix in ('.js','.mjs'):typ='text/javascript'
         if f.suffix=='.wasm':typ='application/wasm'
-        if fault=='corrupt' and path=='/go-lab/part-01.bin':b=bytes([b[0]^1])+b[1:]
+        if fault=='corrupt' and path==part:b=bytes([b[0]^1])+b[1:]
         self.send_response(200)
         for k,val in {'Content-Type':typ,'Content-Length':str(len(b)),'Cache-Control':'no-store','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','X-Content-Type-Options':'nosniff'}.items():
             if fault=='bad-headers' and path=='/' and k=='Cross-Origin-Embedder-Policy':continue
             self.send_header(k,val)
         self.end_headers()
         try:
-            if fault in ('interrupt','stall') and path=='/go-lab/part-01.bin':
+            if fault in ('interrupt','stall') and path==part:
                 self.wfile.write(b[:131072]);self.wfile.flush()
                 if fault=='stall':
                     stall.set()
@@ -68,6 +76,7 @@ def ready(page):
     assert page.evaluate('!!navigator.serviceWorker.controller')
     assert page.evaluate('crossOriginIsolated')
     assert page.evaluate('typeof WebAssembly.Suspending === "function" && typeof WebAssembly.promising === "function"')
+    page.wait_for_function('!!document.querySelector("#run") && !document.querySelector("#run").disabled',timeout=90000)
     v=tag(page)
     assert page.evaluate('document.documentElement.dataset.offlineVersion')==ids[v]
     return v
@@ -77,7 +86,7 @@ def check_worker(page,v):
     assert got==guest_hash[v],(got,guest_hash[v])
 def start_run(page):
     v=ready(page)
-    source=(root/v/'go-lab/solution.go.txt').read_text()
+    source=(root/v/bundle/'solution.go.txt').read_text()
     page.locator('#console-view').wait_for(state='attached')
     if not page.locator('#console-view').is_visible():page.get_by_role('button',name='打开详情调试区',exact=True).click()
     expect(page.locator('#console-view')).to_be_visible()
@@ -96,17 +105,29 @@ def finish_run(page,run):
     try:expect(page.locator('#state')).to_have_text('succeeded',timeout=125000)
     except Exception:
         log('GUEST_FAILURE',state=page.locator('#state').text_content(),result=page.locator('#result').text_content());raise
-    r=json.loads(page.locator('#result').text_content())['result']
+    event=json.loads(page.locator('#result').text_content())
+    r=event['result']; identity=runners[v]
+    assert event['contract_version']==2 and event['experiment']==identity['experiment'] and event['revision']==identity['revision']
     assert r['exit_code']==0 and len(r['checks'])==5 and all(c['state']=='passed' for c in r['checks'])
+    assert r['reason']=='accepted' and r['toolchain_verified'] and not r['output_truncated']
+    assert r['manifest_sha256']==identity['manifest_sha256'] and r['artifact_sha256']==identity['artifact_sha256']
+    assert r['base_module_sha256']==identity['base_module_sha256']
+    assert r['cleanup']=={'guest_stop':'stopped','worker_terminate':'called'}
+    assert all(u['state']=='compiled' and u['exit_code']==0 for u in r['compile_units'])
+    assert all(t['link_state']=='linked' and t['test_state']=='passed' and t['test_exit_code']==0 for t in r['test_binaries'])
     # Worker.terminate() and the DevTools removal notification are distinct.
     # Allow bounded event delivery, but still require actual worker disappearance.
     deadline=time.monotonic()+5
     while page.workers and time.monotonic()<deadline:
         page.wait_for_timeout(20)
     assert worker not in page.workers and not page.workers, 'Guest Worker did not disappear'
-    assert r['source_sha256']==hashlib.sha256(source.encode()).hexdigest()
-    assert 'compile version go1.27.4' in r['output'] and 'link version go1.27.4' in r['output']
-    assert 'F3_WORKER_VERSION='+v+'\n' in r['output'],r['output']
+    fixed=json.loads((root/v/bundle/'manifest.json').read_bytes())
+    rows=[{k:f[k] for k in ('path','bytes','sha256')} for f in fixed['files'] if f['role'] in ('source','fixture')]
+    edit=identity['editor']['path'];raw=source.encode()
+    rows=[{'path':edit,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()} if f['path']==edit else f for f in rows]
+    canonical=json.dumps({'module_path':fixed['module_path'],'files':sorted(rows,key=lambda f:f['path'])},sort_keys=True,separators=(',',':'),ensure_ascii=True).encode('ascii')
+    assert r['effective_module_sha256']==hashlib.sha256(canonical).hexdigest()
+    check_worker(page,v)
     log('real_guest_accepted',version=v,result=r)
 def run(page):finish_run(page,start_run(page))
 def update(page,version,fault,expected):
@@ -221,7 +242,7 @@ with sync_playwright() as pw:
         page=activate(ctx,tab,'v2');assert prefix+ids['v1'] in caches(page)
         offline(ctx,True);run(page);offline(ctx,False)
         state['requests'].clear();update(page,'v1','corrupt','installed')
-        assert not any(x[1]=='/go-lab/part-01.bin' for x in state['requests'])
+        assert not any(x[1]==part for x in state['requests'])
         page=activate(ctx,page,'v1');assert prefix+ids['v2'] in caches(page)
         update(page,'v3',None,'installed');page=activate(ctx,page,'v3')
         assert prefix+ids['v1'] in caches(page) and prefix+ids['v2'] not in caches(page)
@@ -233,7 +254,8 @@ with sync_playwright() as pw:
         assert page.evaluate('async()=> !(await caches.match("/api/v1/forgelab/access"))')
         log('callback_navigation_and_no_api_cache')
         # Deliberately corrupt then remove one cached resource. No network fallback.
-        n=prefix+ids['v3'];part='/go-lab/part-01.bin'
+        n=prefix+ids['v3']
+        page.evaluate('''async ({n,part})=>{const current=await caches.open(n);const old=await caches.open("forgelab-f3-v1-"+"0".repeat(64));await old.put(part,await current.match(part));}''',{'n':n,'part':part})
         page.evaluate('''async ({n,part})=>{const c=await caches.open(n);const r=await c.match(part);const b=new Uint8Array(await r.arrayBuffer());b[0]^=1;await c.put(part,new Response(b,{headers:r.headers}));}''',{'n':n,'part':part})
         before=len([r for r in state['requests'] if r[1]==part])
         assert page.evaluate('async p=> (await fetch(p)).status',part)==503

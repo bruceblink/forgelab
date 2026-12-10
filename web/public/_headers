@@ -4,7 +4,7 @@
   X-Content-Type-Options: nosniff
 /vendor/unkernel/*.wasm
   Content-Type: application/wasm
-/runtime-assets/*
+/runner-v2/*
   Cache-Control: no-cache
 
 /opensource.txt
