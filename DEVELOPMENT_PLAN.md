@@ -16,6 +16,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 ## 2. 当前事实与冻结状态
 
 - G3 验收后的实际主线：`2e9a235c6e629bb31d021bb9c9f2002079996562`，Git Tree `33590e53d53481617e21b51ee61200a0214ce6b1`。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，源分支已删除；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G4 准备前仅 main 分支，无开放 PR。
+- G4 参考增量 [PR #45](https://github.com/bruceblink/forgelab/pull/45) 已验收并 Rebase 合并，实际 main `cdc5c5f9e9ea62b8728b9717c67d56f361b338e9`、Git Tree `732af5112992ed31e5d44a06cf71a2d94080c921`；[CI](https://github.com/bruceblink/forgelab/actions/runs/48480074703) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48480074668) 均通过。参考证据不等于正式 Runner v2 验收；当前唯一实施任务为 Issue #46。
 - [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261207`，状态 ENVIRONMENT_PINNED。版本与依赖锁已纳入主线，合并后 CI 全绿。本地旧离线 Cache.put NetworkError 根因仍待核验，保留于 G5/G6；不等同生产离线发布验收。
 - 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收、G3 通用 Module Builder 验收已通过，G4–G6 未闭合。现行旧运行时仍有固定二进制、固定检查、实验专用编译配方及不同 Guest 内存模式。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
@@ -27,13 +28,13 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 ### G0 — 对齐基线与冻结环境
 
-收敛计划、架构和实验范围；固定内核、Go 工具链、构建/验证版本、依赖锁和目标预算；冻结普通 PR 中的环境锁字节。核对实际主线、PR、验收证据和唯一运行时代码写入者。允许独立的契约/证据/构建治理变更，不启动第二个活动运行时实现。
+收敛计划、架构和实验范围；固定内核、Go 工具链、构建/验证版本、依赖锁和目标预算；冻结普通 PR 中的环境锁字节。核对实际主线、PR、验收证据、研发责任及可观察的在途变更。允许独立的契约/证据/构建治理变更，不启动第二个活动运行时实现。
 
 当前环境基线：Unkernel v0.3.0-261129-61519ce；Go 1.27.4、linux/arm64、GOARM64=v8.0、CGO_ENABLED=0；Node.js 24.22.3、pnpm 12.24.0；Playwright JS 1.65.1、Chromium 159.0.8154.6/revision 1255；CI Python 3.13.18（契约复核）、3.12.16（离线测试）。构建主机与用户 Guest 分开；GitHub Actions 的 Linux 构建主机不是 ForgeLab 的用户执行后端。确切摘要与校验脚本见 [环境锁说明](docs/platform-environment.md)。
 
-退出：锁文件及检查合并，CI 通过，来源与当前研发责任明确；不得标记未核验的 dot 状态为已交接。
+退出：锁文件及检查合并，CI 通过，来源与当前研发责任明确；不得将不可访问的协同工作状态标记为已核实。
 
-**G0 验收记录（2026-12-08）：PASS / OWNER-CONFIRMED。** 环境冻结验收及主线 CI 已通过；项目负责人明确确认 dot 已接手，[Issue #41 交接记录](https://github.com/bruceblink/forgelab/issues/41#issuecomment-7508001088) 已记录并关闭。此为负责人确认，不是对 dot 私有任务 ID、执行环境或工作树的独立认证。dot 仍为唯一活动 Runner 研发主体；实际写入前必须核对自己的执行环境、精确 main/PR、所有权及在途写入，不启动竞争性实现。此项持续写入前检查不扩大 G0 技术冻结范围。
+**G0 验收记录（2026-12-08）：PASS / OWNER-CONFIRMED。** 环境冻结验收及主线 CI 已通过；项目负责人明确确认 dot 已接手，[Issue #41 交接记录](https://github.com/bruceblink/forgelab/issues/41#issuecomment-7508001088) 已记录并关闭。此为负责人确认，不是对 dot 私有任务 ID、执行环境或工作树的独立认证。该交接为当时组织决议；现行研发责任以第 5 节 2026-12-10 负责人新决议为准。实际写入前核对自己的执行环境、精确 main/PR、工作树和可观察的在途变更，不启动竞争性实现。此项持续检查不扩大 G0 技术冻结范围。
 
 
 ### G1 — 完成唯一契约组件
@@ -42,7 +43,7 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 退出：候选替代范围确认、完整契约与生产验证组件可复核，旧协议拒绝；运行时的实际统一接线及故障证据在 G4/G5 验收。G1 不以单个候选 PR 合并判定关闭。
 
-**G1 验收记录（2026-12-09）：PASS / DATA CONTRACT。** 验收基线 `4ebf1c065a986751ecbefa97037c34cd150b8613`，Git Tree `e4ecb701ac504098db4baefb304f2ca0a37871b9`。[最终验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 确认全部 G1 组件及独立替代向量的接受范围；PR #42 普通审查无发现，主线全量 CI 通过，实际复跑 Node 341/341、Chromium 61/61、环境 11/11、三语言基础向量 60/60、Go 独立制品 59/59、重新打包 4/4、独立 Python 复核均通过。旧完整评审包未恢复，不改写历史身份。接受当前受控 gzip/USTAR profile、分层验证接口及固定数据错误映射；不把诊断辅助函数作为执行许可。真实 Go 元数据/合法排除、来源/许可/依赖档案、真实编辑/进程观察、终态锁与资源证据仍分别按 G2–G6 验收。当前活动旧 Runner 尚未替换。唯一研发主体与写入前核查要求保持不变。
+**G1 验收记录（2026-12-09）：PASS / DATA CONTRACT。** 验收基线 `4ebf1c065a986751ecbefa97037c34cd150b8613`，Git Tree `e4ecb701ac504098db4baefb304f2ca0a37871b9`。[最终验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 确认全部 G1 组件及独立替代向量的接受范围；PR #42 普通审查无发现，主线全量 CI 通过，实际复跑 Node 341/341、Chromium 61/61、环境 11/11、三语言基础向量 60/60、Go 独立制品 59/59、重新打包 4/4、独立 Python 复核均通过。旧完整评审包未恢复，不改写历史身份。接受当前受控 gzip/USTAR profile、分层验证接口及固定数据错误映射；不把诊断辅助函数作为执行许可。真实 Go 元数据/合法排除、来源/许可/依赖档案、真实编辑/进程观察、终态锁与资源证据仍分别按 G2–G6 验收。当前活动旧 Runner 尚未替换。写入前核查按第 5 节现行协同规则执行。
 
 ### G2 — 固定首批实验来源与构建证据
 
@@ -80,7 +81,7 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 **G4 当前状态：REFERENCE PREPARATION / RUNNER IMPLEMENTATION NOT STARTED IN THIS CHANGE。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 复用已验收 G3 errgroup 私有候选及现有 G1 校验器；两次独立 Chromium Worker / Unkernel Guest 在 768 MiB、单 vCPU、无内存降级配置下完成 149/149 文件实际读回、只读写入拒绝、实际 Go 1.27.4 compile/link 版本核验及一个固定普通编译单元的真实 spawn/退出/产物摘要，两次 archive 摘要相同；Guest stop 已观察、Worker terminate 已调用。真实分块篡改在浏览器/Guest 创建前拒绝。仅测试路径，不实现竞争性 Runner，不执行完整 DAG/link/test，不授予成功结果或实验注册。
 
-下一唯一开发任务：由唯一活动 Runner 研发主体 dot 对齐该主线与证据，确认实际环境、独占写入与在途任务后，按契约接入 Host Supervisor 的 v2 请求/终态门禁、固定 Registry/Manifest/制品及 Worker/Guest 管线。当前会话未验证 dot 的实际接收或在途工作，不能以测试证据、评论或交接记录视为运行时实施或接收。不得启动平行活动运行时。
+下一唯一开发任务：[Issue #46](https://github.com/bruceblink/forgelab/issues/46)，按契约接入 Host Supervisor 的 v2 请求/终态门禁、固定 Registry/Manifest/制品及 Worker/Guest 管线。当前主线开发会话负责实施、测试、验收、代码审查与合并，dot 为协同开发者；不再等待 dot 回执。按第 5 节核对实际 main、PR、工作树及可观察冲突后直接推进，不启动竞争性 Runner，不把参考证据当作正式实施或验收。
 
 ### G5 — 完成首批真实验收
 
@@ -110,6 +111,10 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 ## 5. 交付与状态纪律
 
-Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。dot 为唯一活动运行时代码写入者；不把 GitHub 评论或计划视为已接收。单主题独立 PR、实际验收、CI/审查、Rebase Merge、删除已合并源分支（须有实际权限）；不直接写 main，不绕过门禁，不重写历史。未经授权不部署或发布，不扩大公开分发；非发布 PR 沿用 [CF-Pages-Skip]，不跳过 GitHub CI。
+**现行研发责任（2026-12-10，负责人新决议）。** 项目负责人明确：“dot目前只是协同开发，解除这个阻塞”。当前主线开发会话负责组织 ForgeLab 的实施、测试、验收、代码审查和合并；dot 为协同开发者，不再是唯一运行时代码写入者。此决议替代历史独占研发安排，解除等待 dot 接收回执、私有任务状态或工作树移交的阻塞，详见 [Issue #46 负责人决议](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7576813114)。不要求 dot 停止全部协同活动，也不宣称已核实其不可见私有状态。
+
+WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的非竞争性协同贡献。每次写入前核对实际 main、开放 PR、分支、自己的工作树及可观察的在途变更；若发现同一实现任务或文件存在实际竞争写入，先协调冲突或暂避相应修改。无实际冲突证据时直接推进，不设额外交接门禁。仅保留一个活动 Runner、一个执行契约及一个集成路径。
+
+Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。单主题独立 PR、实际验收、CI/审查、Rebase Merge、删除已合并源分支（须有实际权限）；不直接写 main，不绕过门禁，不重写历史。未经授权不部署或发布，不扩大公开分发；非发布 PR 沿用 [CF-Pages-Skip]，不跳过 GitHub CI。
 
 当前只处理 A 的首个未闭合门禁。后续计划更新只记录事实进度、阻塞与实验顺序，不新增并行平台路线。

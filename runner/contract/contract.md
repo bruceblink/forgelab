@@ -1,10 +1,10 @@
 # ForgeLab Unified Runner Contract — 统一完整 Go Module 执行规范
 
 - 状态：现行权威设计基线（DESIGN BASELINE）；2026-12-03 统一重构决议。不是已实现或已验收的运行时。
-- 审查基准：2026-12-03；ForgeLab PR #24 / `cc847de971aa71961d764e050a98b64830fab1a4`。2026-12-03 已重新核对远端 main 与开放 PR #25（`ba710fe5aa22d6e96eb32dc2c08d3f0eceb367d1`）。dot 实施前仍须重新核对。
+- 审查基准：2026-12-03；ForgeLab PR #24 / `cc847de971aa71961d764e050a98b64830fab1a4`。2026-12-03 已重新核对远端 main 与开放 PR #25（`ba710fe5aa22d6e96eb32dc2c08d3f0eceb367d1`）。后续实施前仍须重新核对。
 - 唯一权威路径：`runner/contract/contract.md`。统一协议 `contract_version=2`，Manifest `schema_version=2`，规范化算法 `FL-CJSON-1`。版本号仅用于拒绝不匹配的协议/缓存，不代表同时维护 v1/v2。
 - 依据用户最新决策：允许破坏性重构；不保留旧固定二进制模式、单文件编译器、Execution Profile 分派、协议兼容层和运行时降级路径。所有实验统一在完整 Go Module 管线编译、链接、测试；保留教学功能和历史验收证据，不保留旧执行实现。
-- Go 1.27.4、Local-first、Unkernel-only、固定依赖闭包；不改冻结 tag，不部署或发布，不启动并行运行时代码写入。用户已授权本次纯文档 PR 提交与合并；实施另按门禁。dot 是唯一运行时研发责任主体。
+- Go 1.27.4、Local-first、Unkernel-only、固定依赖闭包；不改冻结 tag，不部署或发布，不启动竞争性运行时实现。历史文档 PR 的授权不构成发布授权；实施另按门禁。现行研发责任及协同规则见第 11 节。
 
 ## 0. 证据、决议与待核验项
 
@@ -30,7 +30,7 @@
 | C07 | compileGuest 的 compile/link/setup 异常均可被归为 compile_error；清理失败覆盖原因 | 分阶段分类并保留 cause_reason；删除旧模式分支 |
 | C08 | 缺乏固定字节、负向与跨语言测试 | 随附向量文件；生产历史 WAL 另行固化 |
 
-PR #24 已解决设计层单文件限制，不重复修复。开放的 [PR #25](https://github.com/bruceblink/forgelab/pull/25) 仍保留旧单文件兼容分支，将多个源文件传给固定 package/compiler recipe，未达到本规范的全量 package/测试变体依赖图；不得作为完整 Module 验收证据，也不得按原设计合并。由 dot 对齐新主线后重构或替换；本次文档 PR 不修改该分支。当前没有 DBL 注册条目，没有真实 Stage 01/05 Guest 证据。DBL-0 的依赖闭包、许可证、实际 native 测试与历史 WAL 证据未闭合。
+PR #24 已解决设计层单文件限制，不重复修复。开放的 [PR #25](https://github.com/bruceblink/forgelab/pull/25) 仍保留旧单文件兼容分支，将多个源文件传给固定 package/compiler recipe，未达到本规范的全量 package/测试变体依赖图；不得作为完整 Module 验收证据，也不得按原设计合并。该段为当时的设计审查记录；后续实施方应对齐实际主线后重构或替换，不把历史分支状态当作当前事实。当前没有 DBL 注册条目，没有真实 Stage 01/05 Guest 证据。DBL-0 的依赖闭包、许可证、实际 native 测试与历史 WAL 证据未闭合。
 
 **重要边界修正：**冻结 Stage 01 tree 实际只有 `go.mod`、`stages/stage01/kv/store.go` 与 `store_test.go` 等构建相关文件，只有一个 package。完整性不等于文件或 package 数量下限；不得为满足多包验收篡改冻结源码。Stage 05 tree 包含 KV、B+Tree、Pager、WAL、Durable KV、Codec、Table 等七个 package 及 `testdata/history_check.go`。独立多文件、多包样例用于验证编译器通用能力，Stage 05 用真实完整 graph 验证。Stage 01 仍须执行其完整 module 及注册测试。
 
@@ -59,7 +59,7 @@ PR #24 已解决设计层单文件限制，不重复修复。开放的 [PR #25](
 - 编辑替换只应用在一次性 Guest 的私有源码工作区。固定输入全部校验后复制；对编辑文件核验实际 UTF-8 字节、长度和摘要，再用 Go 1.27.4 对应可信解析/构建约束逻辑检查 package identity、build constraints、导入和不支持指令。不得改变 package 声明、活动文件选择、构建约束、固定依赖图或 test recipe；新增 import 只允许已经显式绑定在相应编译单元中的 provider，允许删除/不使用原 import。非法/不支持编辑按第 8 节映射；实际语法错误为 compile_error/COMPILE_SYNTAX（若在编译前可信解析时发现）或 COMPILE_EXIT（若由实际编译进程报告）。编辑内容不改变固定 Manifest、source provenance 或输入 artifact 摘要；另记录实际有效 Module 摘要。禁止因编辑重建外部依赖或接受用户指定 flags。此规则是初始受控多文件编辑能力，不承诺任意 Module/graph 编辑。
 - 固定实验以 `editable_files:[]` 注册；可编辑实验以非空 allowlist 注册。errgroup 的 starter、解答与参考运行均由统一入口完成；默认 starter 可预期测试失败，参考解答可由 UI 提供经审核的固定替换文件，仍走完全相同编译路径。不得用预制实验二进制替代参考执行。
 
-候选注册：`go-errgroup-cancellation/v2`（迁移旧教学行为，重新固定源码/依赖/fixture，实际 revision 由 dot 核对）；`go-sqldb-stage-01-memory-kv/v1`（commit `66c799227429ca9b52a291413614dd8b79a61bf1`、tree `4a3f7dcdb7507084a399ca3450fa8b16367d4a0c`、tag `stage-01-memory-kv`）；`go-sqldb-stage-05-table/v1`（commit `7196d7fdfe513368f12ff87266100bc4945d2f73`、tree `aa947c406017d8fa637f31b5751331cdb3c1f998`、tag `stage-05-table`）。后两项未经 DBL-0 证据闭包和真实 Guest 验收不得标记 validated。初次 DBL revision 可为 v1；它是实验版本，不是旧 Runner 协议。
+候选注册：`go-errgroup-cancellation/v2`（迁移旧教学行为，重新固定源码/依赖/fixture，实际 revision 由主线实施方核对）；`go-sqldb-stage-01-memory-kv/v1`（commit `66c799227429ca9b52a291413614dd8b79a61bf1`、tree `4a3f7dcdb7507084a399ca3450fa8b16367d4a0c`、tag `stage-01-memory-kv`）；`go-sqldb-stage-05-table/v1`（commit `7196d7fdfe513368f12ff87266100bc4945d2f73`、tree `aa947c406017d8fa637f31b5751331cdb3c1f998`、tag `stage-05-table`）。后两项未经 DBL-0 证据闭包和真实 Guest 验收不得标记 validated。初次 DBL revision 可为 v1；它是实验版本，不是旧 Runner 协议。
 
 ## 3. Manifest v2 字段契约
 
@@ -255,11 +255,13 @@ result 必需公共字段：`reason,duration_ms,exit_code,toolchain_verified,com
 6. errgroup 迁移：统一请求/Manifest/结果；starter 预期失败、正确解答成功、语法错误失败、完整 module 与固定依赖编译、取消/超时/重跑。旧四字段请求与 `{request,source}` 必须被拒绝；旧验收数字只作历史基线，不能算作新版通过。固定实验拒绝任何 edits；可编辑实验验证多个授权文件、重复路径/未授权/超限/未声明 import、实际 digest 改变、空 edits 等价及编辑不篡改原始 bundle。禁止注册旧 fixture.test 执行模式。
 7. 真实 Browser Runtime：迁移 errgroup 与两个 stage 各自完整 module compile/link/test、实际工具链、资源/时间测量；至少一套独立多 package、多文件、同包/外包测试（固定 synthetic **真实 Go** 样例，另于本稿非执行占位 bundle）；实际失败注入与 worker 重建；离线冷/热缓存且无动态依赖网络；记录 Chromium/环境、版本、commit、命令、artifact/manifest/test binary digest、结果和失败日志。未执行不计通过。Stage 02–04 不单独注册，Stage 06+ 不进入实现；Stage 05 依赖前序 package 的完整编译与测试是其 module 闭包，不等同推进 DBL-2。
 
-## 11. dot 单写入者实施交接与替换门禁
+## 11. 协同开发与唯一 Runner 替换门禁
+
+2026-12-10 负责人新决议：dot 仅为协同开发者，当前主线开发会话负责实施、验收、审查与合并。原 dot 独占写入安排不再生效，实施无需等待 dot 接收回执或其私有工作树状态。以 [现行开发计划第 5 节](../../DEVELOPMENT_PLAN.md#5-交付与状态纪律) 和 [Issue #46 负责人决议](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7576813114) 为研发责任依据。WIP=1 指唯一活动主线实施主题和集成 PR；协调实际重叠修改，不建立竞争性 Runner、第二执行后端或平行协议。本次责任调整不改变任何请求、Manifest、Registry、执行语义、环境锁、资源预算或技术验收门禁。
 
 | 顺序 | 工作 | 完成条件 |
 |---|---|---|
-| G0 | 核对最新 main、现有 dot 任务及基准差异 | 不重复 PR #24；确认当前独立研发环境与任务所有权 |
+| G0 | 核对最新 main、现有协同任务及基准差异 | 不重复 PR #24；确认当前独立研发环境与任务所有权 |
 | G1 | 冻结唯一契约、统一 schema 与向量 | 唯一 `runner/contract/contract.md`；删重复规范；完整 schema、原始固定向量或经审查的独立替代候选，跨语言字节/摘要一致，拒绝旧契约；新 API/错误语义无别名（文档对齐不等于 G1 已通过） |
 | G2 | 完成 DBL-0 与 errgroup provenance | 固定 commit/tree、工具链、真实 native 对照、源码/依赖闭包、历史 WAL/hex 证据；技术不足阻塞注册，许可和分发法律风险记录在 provenance |
 | G3 | 通用制品与构建图生成器 | 全量 module inventory、变体/依赖图、testmain/配方、bundle、registry；固定和 editable 实验只数据差异 |
@@ -267,6 +269,6 @@ result 必需公共字段：`reason,duration_ms,exit_code,toolchain_verified,com
 | G5 | 重新验收全部首批实验 | errgroup、Stage 01、Stage 05 与真实多包测试样例；断网、失败注入、超时/取消、资源、缓存切换、编辑与重新运行均有真实证据 |
 | G6 | 原子替换审查 | 提交完整 diff、测试命令/CI、失败/未测项、资源边界；检索无活跃旧路径/旧 contract 引用；运行时代码按后续授权及门禁推送/合并；未经授权不部署、发布或改 tag |
 
-不将本稿或任何交接消息视作 dot 已接收。实现应按可审查步骤推进，但不得发布新旧混合版本。旧运行结果和历史设计仅作为只读工程证据，不构成当前规范。
+不将本稿、Issue 或交接消息视为实际协同任务回执，也不以缺少 dot 回执阻塞主线实施。实现应按可审查步骤推进，但不得发布新旧混合版本。旧运行结果和历史设计仅作为只读工程证据，不构成当前规范。
 
-待核验与设计选择：ASCII 限制、静态上限、每 package 独立 test binary、固定 recipe 参数、测试日志范围传输和特殊 Go 构建特性限制是统一设计决议；具体 Go 1.27.4 测试 recipe、Guest 资源、历史 WAL 字节与许可结论须实证。若真实 stage 需要额外功能，提交契约修订而非静默跳过。文档对齐仅采用既有评审输入及本次远端只读核查，不表示新运行时已实现，也不视为 dot 已接收。
+待核验与设计选择：ASCII 限制、静态上限、每 package 独立 test binary、固定 recipe 参数、测试日志范围传输和特殊 Go 构建特性限制是统一设计决议；具体 Go 1.27.4 测试 recipe、Guest 资源、历史 WAL 字节与许可结论须实证。若真实 stage 需要额外功能，提交契约修订而非静默跳过。历史设计对齐记录不表示新运行时已经实现；研发责任调整也不构成技术验收。
