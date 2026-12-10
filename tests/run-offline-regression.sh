@@ -6,6 +6,7 @@ DIST="$(realpath "${1:-$ROOT/web/dist}")"
 BASE="$(mktemp -d)"
 trap 'rm -rf "$BASE"' EXIT
 cd "$ROOT"
+python3 scripts/check-platform-environment.py --profile static
 python3 tests/source-candidate.test.py
 python3 tests/offline-release-gate.test.py
 node --test scripts/tests/offline-manifest.test.mjs scripts/tests/browser-notices.test.mjs
@@ -17,6 +18,8 @@ if [[ -z "$PY" ]]; then
   PY="$BASE/venv/bin/python"
   "$PY" -m pip install --disable-pip-version-check playwright==1.65.2
 fi
+# A caller-supplied Playwright interpreter may not bypass the frozen Python pin.
+"$PY" -c 'import sys; from pathlib import Path; sys.exit(0 if sys.version_info.releaselevel == "final" and ".".join(map(str, sys.version_info[:3])) == Path(".python-version").read_text().strip() else "offline Python pin mismatch")'
 CHROME="${FORGELAB_TEST_CHROMIUM:-}"
 if [[ -z "$CHROME" ]]; then
   "$PY" -m playwright install chromium

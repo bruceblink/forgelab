@@ -32,6 +32,9 @@ jobs:
       - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: web/package.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
       - run: python3 scripts/check-platform-environment.py --profile web
         working-directory: .
       - run: pnpm install --frozen-lockfile
@@ -53,7 +56,7 @@ jobs:
           node-version: "24.22.3"
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13.18"
+          python-version: "3.14.11"
       - name: Enforce frozen platform environment
         env:
           PLATFORM_BASE: ${{ github.event.pull_request.base.sha || '' }}

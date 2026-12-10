@@ -113,7 +113,8 @@ def compare(arm, src, headers):
 
 
 def audit(arm64, source, lock):
-    require(lock["environment_id"] == "forgelab-go-arm64-20261207"
+    require(lock["environment_id"] in ("forgelab-go-arm64-20261207",
+                                       "forgelab-go-arm64-20261210-python31411")
             and lock["runtime"]["go_version"] == VERSION
             and lock["runtime"]["target"] == "linux/arm64"
             and lock["runtime"]["go_distribution_sha256"] == TARGET_SHA, "environment lock mismatch")

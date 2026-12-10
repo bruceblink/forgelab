@@ -1,0 +1,109 @@
+{
+  "base": "cdc5c5f9e9ea62b8728b9717c67d56f361b338e9",
+  "date": "2026-12-10",
+  "dependency": {
+    "package": "rpds-py",
+    "requirements_sha256": "e488a03a0a5fd5ac0bffb48da2b3256bd80e6c01770f977a642ce02acdec4293",
+    "version": "2026.9.1",
+    "versions_changed": false,
+    "wheel": "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "wheel_sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd"
+  },
+  "environment": {
+    "current_id": "forgelab-go-arm64-20261210-python31411",
+    "current_lock_sha256": "17675290a0f4f21c527984073c1db094bcaf7466c3003ff28b684ce817bcc144",
+    "previous_id": "forgelab-go-arm64-20261207",
+    "previous_lock_sha256": "5494f60348e8330634ed22a81110039f1ed9d5c60b265e767d97305bf370370f",
+    "runtime_unchanged": true
+  },
+  "format": "forgelab-python-migration-v1",
+  "full_new_environment_ci": "PENDING",
+  "full_new_environment_offline_regression": "PENDING",
+  "g4_acceptance": "NOT_CLAIMED",
+  "g4_candidate_identities": {
+    "errgroup-v2": {
+      "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "checks": 5,
+      "chunks": 4,
+      "compressed_bytes": 26141724,
+      "expanded_bytes": 95732548,
+      "files": 152,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 68872,
+      "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+      "order": [
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+        "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 95856640,
+      "targets": 1,
+      "units": 4
+    },
+    "real-module": {
+      "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+      "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+      "checks": 5,
+      "chunks": 3,
+      "compressed_bytes": 24152471,
+      "expanded_bytes": 92159525,
+      "files": 153,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 70691,
+      "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+      "order": [
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92282880,
+      "targets": 2,
+      "units": 7
+    },
+    "status": "G4_INTEGRATION_CORPUS_VERIFIED"
+  },
+  "logs_sha256": {
+    "bundle_tests": "20c6ebb8998c3aff8d16d3ef76e681572954ebf2b25a8df3a708a70700de475f",
+    "corpus_build": "75b4cbc6ad28ec22a4dd155c656068d3079daa841fa0e88d5e2fd8a1fb52055f"
+  },
+  "pre_migration_head": "e7aebaa72b0ccd00b5151b8fa9295baa62b92d40",
+  "publication": "NOT_AUTHORIZED",
+  "python": {
+    "distribution_bytes": 111537528,
+    "distribution_sha256": "ded22299dc644bb22b77e27ab224515d19b8488b8bae5693b1504c1fe0926636",
+    "local_distribution": "https://github.com/actions/python-versions/releases/download/3.14.11-48195171397/python-3.14.11-linux-24.04-x64.tar.gz",
+    "official_release": "https://www.python.org/downloads/release/python-31411/",
+    "release": "final",
+    "system_interpreter_changed": false,
+    "version": "3.14.11"
+  },
+  "status": "LOCAL_VERIFICATION_PASS_CI_PENDING",
+  "verified": {
+    "actual_chromium": "159.0.8154.6",
+    "environment_regressions": 18,
+    "g1_independent_tools": 5,
+    "g2_historical_go_archive_record": "EXACT_MATCH",
+    "g2_regressions": 47,
+    "g3_bundle_regressions": 13,
+    "g3_graph_regressions": 19,
+    "g4_candidate_bytes_equal": 50439953,
+    "g4_candidate_files_equal": 14,
+    "python_playwright": "1.65.2"
+  }
+}
