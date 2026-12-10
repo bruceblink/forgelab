@@ -14,21 +14,21 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 ## 开发验收进度
 
-截至 2026-12-09，G0 基础环境、G1 数据契约与 G2 来源和依赖证据均已验收，当前推进 G3 通用 Module Builder。下图表示阶段验收状态，不是代码完成百分比。
+截至 2026-12-10，G0 基础环境、G1 数据契约、G2 来源和依赖证据及 G3 通用 Module Builder 均已验收，当前进入 G4 统一 Runner v2。下图表示阶段验收状态，不是代码完成百分比。
 
-![ForgeLab 开发验收进度：G0、G1、G2 已验收，G3 进行中，G4、G5、G6 待执行。](docs/diagrams/development-progress.png)
+![ForgeLab 开发验收进度：G0、G1、G2、G3 已验收，G4 进行中，G5、G6 待执行。](docs/diagrams/development-progress.png)
 
 [查看 SVG 进度图源文件](docs/diagrams/development-progress.svg) · [唯一开发计划](DEVELOPMENT_PLAN.md)
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
 - [x] **G2 — 源码与依赖闭包。** Stage 01–05 固定来源、[逐文件清单与测试变体](docs/audits/g2-inventory-20261209/README.md)、原生参考测试及历史 WAL 复跑证据已取得；[errgroup 纯库输入候选](docs/audits/g2-errgroup-input-20261209.md) 已通过开发期参考；[独立真实多包样例](docs/audits/g2-real-module-20261209.md) 已通过原生参考及 ARM64 交叉编译；[两份历史 WAL 原始字节](docs/audits/g2-history-wal-20261209/README.md) 已留存并原生复验；[45 份原始日志](docs/audits/g2-retention-license-20261209.md) 已在授权环境私有持久化并核验，go-sqldb MIT 与 x/sync 固定许可来源已核对；[固定 Go ARM64 发行包和官方源码、notice 文件核查](docs/audits/g2-go-arm64-20261209.md) 已通过，[负责人许可决议及最终技术核查](docs/audits/g2-owner-license-policy-20261209.md) 已完成；[PR #43](https://github.com/bruceblink/forgelab/pull/43) 已验收并 Rebase 合并；主线复验通过。
-- [ ] **G3 — 通用 Module Builder（进行中）。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已实现；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接。13 项制品回归通过。仍待独立冷缓存复验、PR 最终审查与合并，真实 Guest 执行属于后续阶段。
-- [ ] **G4 — 统一 Runner v2。** 接入唯一 Host、Worker、Guest 编译执行及结果校验管线。
+- [x] **G3 — 通用 Module Builder。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已验收；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接；19 项构建图、13 项制品回归、独立冷缓存 24 对输出均通过。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，主线复验通过。
+- [ ] **G4 — 统一 Runner v2（进行中）。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 已完成两次固定候选文件读回、只读挂载、工具版本及单编译单元实测。完整 Host、Worker、Guest 及结果校验管线仍待唯一研发主体实施；本次未改动活动 Runner。
 - [ ] **G5 — 真实 Guest 验收。** 按 errgroup、独立多包样例、Stage 01、Stage 05 的顺序验证。
 - [ ] **G6 — 平台核心冻结。** 完成旧执行路径退役、版本隔离、资源与发布门禁验收。
 
-G2 验收主线：[`8e884177deadbfc4fc0ff318f198b6e8a5bfe105`](https://github.com/bruceblink/forgelab/commit/8e884177deadbfc4fc0ff318f198b6e8a5bfe105)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48293139461) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48293139544) 已通过。G2 已由 [PR #43](https://github.com/bruceblink/forgelab/pull/43) 完成交付；[来源审计](docs/audits/g2-source-admission-20261209.md) 保留历史证据与未测边界。
+G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.com/bruceblink/forgelab/commit/2e9a235c6e629bb31d021bb9c9f2002079996562)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G3 [最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604) 与 [冷缓存复验](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 可独立复核。
 
 ## 冻结边界
 
