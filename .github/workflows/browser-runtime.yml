@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-python@v5
         if: matrix.negative == '0'
         with:
-          python-version: '3.13.18'
+          python-version: '3.12.16'
       - name: Verify G4 Supervisor and verified Guest components with real private candidates
         if: matrix.negative == '0'
         run: |
@@ -66,10 +66,6 @@ jobs:
       - name: Verify and inventory reference static site
         if: matrix.negative == '0'
         run: node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
-      - uses: actions/setup-python@v5
-        if: matrix.negative == '0'
-        with:
-          python-version: '3.12.16'
       - run: python3 scripts/check-platform-environment.py --profile offline
         if: matrix.negative == '0'
       - name: Offline artifact reliability (isolated loopback, not deployed)

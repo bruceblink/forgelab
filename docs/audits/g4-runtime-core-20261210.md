@@ -32,3 +32,7 @@ Host Supervisor 使用已验收契约组件执行请求门禁、固定 Registry/
 机器可读记录：[g4-runtime-core-20261210.json](g4-runtime-core-20261210.json)。包含实际源码摘要、制品身份、编译及测试摘要、退出码、清理记录与私有原始日志摘要。复跑入口为 `tests/build-g4-integration-corpus.py` 与 `web/tests/g4-runner-integration.mjs`；正向 Browser Runtime CI 执行同一真实集成。未公开上传私有候选或原始日志。各浏览器场景创建新 Supervisor；同一 Supervisor 取消后再次运行的产品回归仍待补足。
 
 本次仅验收可独立验证的核心组件，不切换产品入口，不激活第二执行路径。原 Web 入口、静态构建及离线机制仍待迁移。Guest 私有工作区中的 fixture 独立只读保护尚待落实；取消期间宿主异步制品校验的资源闭合、真实 v2 deadline 与溢出测试待完成。G4 整体、G5 产品验收、G6 冻结、实验注册及部署均未授权或未执行。新提交须通过完整 CI 与代码审查后方可合并；不降低任何阶段验收门禁。
+
+## CI 配置修正
+
+首次远端 CI（提交 e64830eb0e5cb734e06c679d6133c25b787b9f70）在冻结环境门禁拒绝 Browser Runtime 工作流新增的第二个 Python pin。修正为提前安装已有 Python 3.12.16，保持唯一固定版本；契约审查仍使用 Python 3.13.18。未修改环境锁、检查器、运行时代码或本地真实 Guest 证据。修正后的新提交仍须通过远端完整 CI。

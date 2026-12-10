@@ -6,7 +6,7 @@
   "issue": 46,
   "pr": 47,
   "source_sha256": {
-    ".github/workflows/browser-runtime.yml": "6214cee55029b537e44458267e926c10edeec8690c4c935a0e51120a29892adc",
+    ".github/workflows/browser-runtime.yml": "7dc7cb102a36780078483a58c22433c4cc310b26e06a384c646713c2c844215a",
     ".github/workflows/ci.yml": "699ce0d31352cebcd5f11acd57b140b05affea179c55ffd72f862945539e0dc9",
     "runner/builder/editcheck/main.go": "07ba11191e248edbf3e9c9505db1149bd84ee645d66da7f6f4b8e5888cb264f8",
     "runner/builder/editcheck/main_test.go": "2707ae32bbf8b99531a59baf9c5afc7d0ef63f48a6a58b74d3316dccba85fb2c",
@@ -28,7 +28,8 @@
     "python_local": "3.13.17",
     "python_ci_locked": "3.13.18",
     "guest_memory_mib": 768,
-    "guest_vcpu": 1
+    "guest_vcpu": 1,
+    "python_browser_ci_locked": "3.12.16"
   },
   "tests": {
     "legacy_host": 10,
@@ -1018,5 +1019,15 @@
   "g5_acceptance": "NOT_RUN",
   "remote_ci": "PENDING_NEW_HEAD",
   "review": "PENDING_NEW_HEAD",
-  "release": "NOT_AUTHORIZED"
+  "release": "NOT_AUTHORIZED",
+  "ci_configuration_correction": {
+    "failed_commit": "e64830eb0e5cb734e06c679d6133c25b787b9f70",
+    "runs": [
+      48500398017,
+      48500398041
+    ],
+    "cause": "Added a second Python pin to Browser Runtime workflow; frozen environment checker correctly rejected it.",
+    "correction": "Move the existing Python 3.12.16 setup before G4 integration; retain one frozen pin. No runtime source or local test evidence changed.",
+    "verification": "Local static frozen environment check PASS; corrected-head full CI remains required."
+  }
 }
