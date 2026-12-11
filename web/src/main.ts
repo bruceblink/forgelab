@@ -10,6 +10,10 @@ type Activity={time:string;title:string;detail:string};
 const ID=binding.experiment,REVISION=binding.revision;
 const RELEASE="v0.3.0-261129-61519ce";
 const WORKSPACE_KEY="workspace-v2:"+binding.manifest_sha256;
+// Old fallback snapshots lack a commit-order marker. Keep that key readable
+// for recovery/export; new failed commits use an explicit pending key.
+const FALLBACK_KEY="forgelab."+WORKSPACE_KEY;
+const PENDING_KEY="forgelab.pending."+WORKSPACE_KEY;
 let starterSource="";
 type TerminalEvent={state:string;message:string;result?:{output?:string;checks?:Array<{name:string;state:string}>};error?:{error_code:string}};
 type SavedWorkspace={schema_version:2;experiment:string;revision:string;manifest_sha256:string;edit:{path:string;source:string};activities:Activity[];history:TerminalEvent[]};
@@ -87,7 +91,9 @@ function openDb():Promise<IDBDatabase>{
     if(!("indexedDB" in window)){reject(Error("IndexedDB unavailable"));return;}
     const request=indexedDB.open("forgelab",1);
     request.onupgradeneeded=()=>request.result.createObjectStore("workspace");
-    request.onsuccess=()=>resolve(request.result);
+    let blocked=false;
+    request.onblocked=()=>{blocked=true;reject(Error("IndexedDB open blocked"));};
+    request.onsuccess=()=>{if(blocked)request.result.close();else resolve(request.result);};
     request.onerror=()=>reject(request.error??Error("IndexedDB unavailable"));
   });
 }
@@ -107,6 +113,7 @@ function setSource(value:string){source.value=value;consoleSource.value=value;re
 async function readLocalState(){
   let db:IDBDatabase|undefined;
   let saved:unknown;
+  let primaryReadable=false;
   try{
     db=await openDb();
     const transaction=db.transaction("workspace","readonly"),store=transaction.objectStore("workspace");
@@ -115,13 +122,36 @@ async function readLocalState(){
     saved=values[0];
     if(values[1]!==undefined)legacy.source=values[1];
     if(values[2]!==undefined)legacy.activities=values[2];
-    q<HTMLElement>("#storage-fact").textContent="IndexedDB · v2";
-    storageStatus.textContent="Local workspace is ready.";
-  }catch{
-    try{const raw=localStorage.getItem("forgelab."+WORKSPACE_KEY);if(raw)saved=JSON.parse(raw);const old=localStorage.getItem("forgelab.activities");if(old)legacy.activities=JSON.parse(old);}catch{}
-    q<HTMLElement>("#storage-fact").textContent="Browser storage · fallback";
-    storageStatus.textContent="IndexedDB unavailable. Versioned browser fallback is active.";
-  }finally{db?.close()}
+    primaryReadable=true;
+  }catch{}finally{db?.close()}
+  const readFallback=(key:string,archiveKey:string):unknown=>{
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw===null)return undefined;
+      try{return JSON.parse(raw)}catch{legacy[archiveKey]=raw;return undefined;}
+    }catch{storageStatus.textContent+=" Browser fallback could not be read.";return undefined;}
+  };
+  q<HTMLElement>("#storage-fact").textContent=primaryReadable?"IndexedDB · v2":"Browser storage · fallback";
+  storageStatus.textContent=primaryReadable?"Local workspace is ready.":"IndexedDB unavailable. Versioned browser fallback is active.";
+  const pending=readFallback(PENDING_KEY,"invalid_pending");
+  const fallback=readFallback(FALLBACK_KEY,"invalid_fallback");
+  if(!primaryReadable){try{const old=localStorage.getItem("forgelab.activities");if(old)legacy.activities=JSON.parse(old);}catch{}}
+  if(currentDraft(pending)){
+    if(saved!==undefined)legacy.indexeddb_before_recovery=saved;
+    saved=pending;
+    q<HTMLElement>("#storage-fact").textContent="Browser storage · recovery";
+    storageStatus.textContent+=" Pending draft recovered.";
+  }else if(pending!==undefined)legacy.unrecognized_pending=pending;
+  // A pre-fix fallback has no ordering information. Prefer a valid primary
+  // or pending draft; retain the old copy for explicit export/recovery.
+  if(currentDraft(fallback)&&!currentDraft(saved)){
+    if(saved!==undefined)legacy.unrecognized_workspace=saved;
+    saved=fallback;
+    storageStatus.textContent+=" Historical fallback draft recovered.";
+  }else if(fallback!==undefined){
+    legacy.previous_fallback=fallback;
+    storageStatus.textContent+=" Historical fallback available for export; commit order is unknown.";
+  }
   if(currentDraft(saved)){
     setSource(saved.edit.source);
     activities=activityRows(saved.activities);
@@ -137,10 +167,28 @@ function workspacePayload():SavedWorkspace{
   return {schema_version:2,experiment:ID,revision:REVISION,manifest_sha256:binding.manifest_sha256,
     edit:{path:EDIT_PATH,source:source.value},activities:activityRows(activities),history:history.slice(0,10)};
 }
-function writeLocalState(){
+function writeLocalState():Promise<boolean>{
   const snapshot=structuredClone(workspacePayload());
-  writes=writes.then(async()=>{
+  const operation=writes.then(async()=>{
+    let serialized:string;
+    try{serialized=JSON.stringify(snapshot)}
+    catch{
+      storageStatus.textContent="Local workspace save failed. Stored history is not JSON serializable.";
+      return false;
+    }
+    let pending:string|null;
+    try{
+      pending=localStorage.getItem(PENDING_KEY);
+      // If an earlier save is pending, replace it BEFORE the primary commit.
+      // A crash between commit and cleanup then leaves the same snapshot in
+      // both stores, rather than letting an older pending draft mask it.
+      if(pending!==null)localStorage.setItem(PENDING_KEY,serialized);
+    }catch{
+      storageStatus.textContent="Local workspace save failed. Pending recovery could not be synchronized; export the current draft before reloading.";
+      return false;
+    }
     let db:IDBDatabase|undefined;
+    let primarySaved=false;
     try{
       db=await openDb();
       await new Promise<void>((resolve,reject)=>{
@@ -148,11 +196,36 @@ function writeLocalState(){
         transaction.objectStore("workspace").put(snapshot,WORKSPACE_KEY);
         transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error);
       });
+      primarySaved=true;
+    }catch{}finally{db?.close()}
+    if(primarySaved){
+      try{
+        const current=localStorage.getItem(PENDING_KEY);
+        if(current!==null){
+          if(current!==serialized)throw Error("Pending draft changed");
+          localStorage.removeItem(PENDING_KEY);
+        }
+        q<HTMLElement>("#storage-fact").textContent="IndexedDB · v2";
+        storageStatus.textContent="Local workspace saved.";
+        return true;
+      }catch{
+        storageStatus.textContent="IndexedDB saved, but pending recovery cleanup could not be confirmed. Export the current draft before reloading.";
+        return false;
+      }
+    }
+    try{
+      localStorage.setItem(PENDING_KEY,serialized);
+      q<HTMLElement>("#storage-fact").textContent="Browser storage · fallback";
+      storageStatus.textContent="Local workspace saved to browser fallback.";
+      return true;
     }catch{
-      try{localStorage.setItem("forgelab."+WORKSPACE_KEY,JSON.stringify(snapshot));}catch{storageStatus.textContent="Local workspace save failed.";}
-    }finally{db?.close()}
+      storageStatus.textContent="Local workspace save failed. Export the current draft before reloading.";
+      return false;
+    }
   });
-  return writes;
+  // A rejected save must not poison the write queue.
+  writes=operation.then(()=>{},()=>{});
+  return operation;
 }
 function exportWorkspace(){
   const blob=new Blob([JSON.stringify({...workspacePayload(),historical:legacy,exported_at:new Date().toISOString()},null,2)],{type:"application/json"});
@@ -161,7 +234,8 @@ function exportWorkspace(){
   storageStatus.textContent="Workspace exported; historical data is read-only.";
 }
 async function importWorkspace(file:File){
-  if(controller||loading)return;
+  if(controller||loading||!initialized)return;
+  loading=true;controls(false);
   try{
     if(file.size>2*1024*1024)throw Error("Workspace exceeds import budget");
     const data:unknown=JSON.parse(await file.text());
@@ -169,23 +243,30 @@ async function importWorkspace(file:File){
     setSource(data.edit.source);activities=activityRows(data.activities);
     // Do not convert imported records into current accepted runs.
     legacy.imported_history=data.history.slice(0,10);
-    renderActivities();await writeLocalState();storageStatus.textContent="Draft imported for the fixed v2 module.";
+    renderActivities();
+    if(await writeLocalState())storageStatus.textContent="Draft imported for the fixed v2 module. "+storageStatus.textContent;
   }catch(error){storageStatus.textContent="Import failed: "+String(error)}
+  finally{loading=false;controls(false)}
 }
 async function resetLocalWorkspace(){
-  if(controller||loading)return;
+  if(controller||loading||!initialized)return;
+  loading=true;controls(false);
   let db:IDBDatabase|undefined;
   try{
     await writes;db=await openDb();
+    // Do not delete the primary if fallback storage is already inaccessible.
+    localStorage.getItem(PENDING_KEY);localStorage.getItem(FALLBACK_KEY);
     await new Promise<void>((resolve,reject)=>{
       const transaction=db!.transaction("workspace","readwrite");
       transaction.objectStore("workspace").delete(WORKSPACE_KEY);
       transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error);
     });
-  }catch{}finally{db?.close()}
-  try{localStorage.removeItem("forgelab."+WORKSPACE_KEY)}catch{}
-  setSource(starterSource);activities=[];history=[];renderActivities();clearResults();
-  storageStatus.textContent="Current v2 workspace reset. Historical data preserved.";
+    localStorage.removeItem(PENDING_KEY);localStorage.removeItem(FALLBACK_KEY);
+    setSource(starterSource);activities=[];history=[];renderActivities();clearResults();
+    storageStatus.textContent="Current v2 workspace reset. Historical data preserved.";
+  }catch{
+    storageStatus.textContent="Workspace reset incomplete. Current draft retained in memory; export it before reloading.";
+  }finally{db?.close();loading=false;controls(false)}
 }
 function renderActivities(){
   activityList.replaceChildren();
@@ -285,6 +366,7 @@ function clearResults(){
 function controls(active:boolean){
   for(const id of ["run","run-edited","load-starter","load-solution","console-run"])button(id).disabled=active||loading||!initialized;
   button("console-cancel").disabled=!active;button("console-reset").disabled=active||loading;
+  button("reset-local").disabled=active||loading||!initialized;importInput.disabled=active||loading||!initialized;button("clear-activity").disabled=active||loading||!initialized;
   button("cancel").disabled=!active;button("reset").disabled=active||loading;timeout.disabled=active;source.disabled=active||loading||!initialized;consoleSource.disabled=active||loading||!initialized;
 }
 
@@ -358,7 +440,7 @@ for(const item of document.querySelectorAll<HTMLButtonElement>("[data-home-mode]
 for(const item of document.querySelectorAll<HTMLButtonElement>("[data-admin-tab]"))item.onclick=()=>renderAdminTab(item.dataset.adminTab as AdminTab);
 for(const item of document.querySelectorAll<HTMLButtonElement>("[data-view],[data-home-mode],[data-admin-tab],#expand-editor,#clear-activity,#export-data,#reset-local,#auth-action,[data-console-tab]"))item.disabled=false;
 button("expand-editor").onclick=()=>{const expanded=editorBody.classList.toggle("is-expanded");button("expand-editor").textContent=expanded?"Collapse":"Expand";};
-button("clear-activity").onclick=()=>{activities=[];renderActivities();void writeLocalState();};
+button("clear-activity").onclick=()=>{if(controller||loading||!initialized)return;activities=[];renderActivities();void writeLocalState();};
 button("export-data").onclick=exportWorkspace;button("reset-local").onclick=()=>void resetLocalWorkspace();importInput.onchange=()=>{const file=importInput.files?.[0];if(file)void importWorkspace(file);importInput.value="";};
 button("run").onclick=e=>{e.preventDefault();void start()};button("console-run").onclick=()=>{source.value=consoleSource.value;start(true);};button("run-edited").onclick=e=>{e.preventDefault();void start(true)};
 button("load-starter").onclick=()=>loadCode("starter");button("load-solution").onclick=()=>loadCode("solution");button("cancel").onclick=()=>controller?.abort();button("reset").onclick=clearResults;button("console-cancel").onclick=()=>controller?.abort();button("console-reset").onclick=clearResults;for(const tab of document.querySelectorAll<HTMLButtonElement>("[data-console-tab]"))tab.onclick=()=>setConsoleTab(tab.dataset.consoleTab||"console");
