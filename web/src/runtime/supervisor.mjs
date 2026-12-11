@@ -35,7 +35,9 @@ function errorCode(error, fallback) {
   return error instanceof ContractError && terminalCodes.has(error.code) ? error.code : fallback;
 }
 function requestIdentity(req) {
-  const scalar = v => typeof v === "string" ? v : "";
+  // Invalid request identities still have to satisfy the event schema.
+  // Do not echo unpaired UTF-16 surrogates or repair them into another ID.
+  const scalar = v => typeof v === "string" && v.isWellFormed() ? v : "";
   return {contract_version:2,run_id:scalar(req?.run_id),experiment:scalar(req?.experiment),
           revision:scalar(req?.revision)};
 }
