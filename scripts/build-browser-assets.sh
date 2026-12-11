@@ -41,6 +41,12 @@ else
   selection=(--product-only)
 fi
 python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus" "${selection[@]}"
+# The full existing CI corpus includes both reviewed candidates. Exercise
+# the same private multi-asset staging/verifier before installing the
+# still-single product authority; no extra corpus or execution backend.
+if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
+  node --test scripts/tests/g5-multi-assets.test.mjs
+fi
 node scripts/stage-runner-assets.mjs "$corpus" "$tmp/stage"
 python3 -B scripts/install-runner-assets.py "$tmp/stage" "$tmp/package/dist" "$tmp/go.tar.gz" "$tmp/x-sync.zip"
 if find "$root/web/public" -type f -size +26214400c -print -quit | grep -q .; then

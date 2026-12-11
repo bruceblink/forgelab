@@ -98,7 +98,9 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 严格依次验收 errgroup、独立真实多包样例、DBL-1 Stage 01、Stage 05。保留现有 UI 与 IndexedDB，完成阅读→编辑→运行→故障分析→重跑→保存/导出。覆盖断网、资源损坏、取消、超时、输出上限、清理与缓存身份，记录实际 Chromium、Guest、工具链、制品和运行证据。Stage 05 试点不代表 Stage 02–04 已独立注册。
 
-**G5 当前状态：PARTIAL / ERRGROUP LEARNING LOOP LOCAL PASS。** [errgroup 学习闭环实测](docs/audits/g5-errgroup-learning-loop-20261211.md) 和 [机器可读真实终态](docs/audits/g5-errgroup-learning-loop-20261211.json) 绑定已验收 G4 主线 c1660c8488aeb7bd544484dbb3dc1d37246b0189 与新增测试。真实 Chromium 159.0.8154.6 / Unkernel 三次独立 Guest：starter exit 1（1 pass、4 fail），授权编辑 exit 0（5/5），新上下文导入后显式重跑 exit 0（5/5）；实际测试证据、日志、IndexedDB 保存、导出/刷新、历史隔离、编辑摘要及 Worker 生命周期均核验。staged Web 46/46、G1 341/341、保留的静态 inventory 40 文件复验通过。其他故障/离线矩阵复用准确 G4 主线已有证据，当前候选仍须完整 CI、代码审查、Rebase 与主线复验后才正式验收 errgroup。唯一下一顺序为独立真实多包样例（在 errgroup 正式验收后），Stage 01/05 未启动，不并行注册。
+**G5 当前状态：PARTIAL / ERRGROUP PASS / MULTI-ASSET SET LOCAL PASS。** [errgroup 学习闭环实测](docs/audits/g5-errgroup-learning-loop-20261211.md) 和 [机器可读真实终态](docs/audits/g5-errgroup-learning-loop-20261211.json) 绑定已验收 G4 主线及新增测试。[PR #55 最终验收](https://github.com/bruceblink/forgelab/pull/55#issuecomment-7626513249)：实际 main `e0f4cadf74ff4834be75b3c76649eae5f23dccc8` / Tree `f47cbe0028d68ddb99ccebb5aca939605b2ae28c`，PR 和准确主线 CI 各 5/5，G1 341/341、staged Web 46/46、真实 Guest 13/13、产品 27/27、负向生命周期 11/11、完整 HTTP 离线矩阵及冻结环境均通过。新增学习闭环三次实际 Guest，主线 starter exit 1、两次授权编辑/导入后重跑 exit 0，检查 1/5、5/5、5/5，保存/导出/刷新恢复及历史隔离通过。G5.1 正式 PASS。
+
+G5.2 第一增量：[多实验制品暂存及验证](docs/audits/g5-multi-asset-set-20261212.md) 复用既有两个真实候选和同一 Builder/验证器，私有双条目集合 7/7 回归通过，固定实验无编辑权限，跨身份替换、重复/缺失/额外目录、失败不生成部分集合均拒绝。Web 46/46、G1 341/341、离线清单/许可证 6/6、Pages 预览 1/1、静态构建通过；现有正式 errgroup catalog 及 40 文件静态 inventory 原字节不变。完整 corpus 构建纳入新增回归，仍待此增量的完整 CI、Rebase 与主线复验。随后按唯一实施主题迁移离线发行身份和产品选择/工作区，再正式接入并真实验收固定多包样例。当前未改变生产 Registry，未完成 G5.2 产品 Guest 验收，不提前进入 Stage 01/05 或 G6。
 
 退出：首批实验实际共享同一 Builder/Runner，真实浏览器矩阵全部通过。
 
