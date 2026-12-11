@@ -21,9 +21,9 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 
 环境固定 Node 24.22.3、Go 1.27.4、SKIP_DEPENDENCY_INSTALL=1，输出目录 `web/dist`。Unkernel 固定 `v0.3.0-261129-61519ce`。正向 Browser Runtime CI artifact 包含 dist 与逐文件 SHA-256 inventory；负向矩阵不生成发布包。CI artifact 不是部署。F3.4 的草稿代码只在 CF_PAGES=1、CF_PAGES_BRANCH=preview/initial 时生成离线 dist；main 无操作。F3.5 生成浏览器许可证声明。F3.6 仅生成独立源码候选，不将其加入任何静态目录或缓存。
 
-### G4 本地参考构建（2026-12-10）
+### G4 本地参考构建与 G5.2 离线清单迁移（2026-12-12）
 
-新版的唯一构建入口是 `bash scripts/build-browser-assets.sh`；随后执行固定 pnpm 12.24.0 的 `install --frozen-lockfile` 和 `run build`，构建过程自动验证新 dist。所需构建解释器固定 Python 3.14.11。新版静态 inventory 为 format 2，绑定实际 Runner Contract v2、Manifest、完整 Bundle、SDK、Worker 与 notices。旧预编译构建脚本不再存在于候选实现中。负向测试通过真实请求、制品或授权源码编辑注入故障，不生成替代运行后端。
+新版的唯一构建入口是 `bash scripts/build-browser-assets.sh`；随后执行固定 pnpm 12.24.0 的 `install --frozen-lockfile` 和 `run build`，构建过程自动验证新 dist。所需构建解释器固定 Python 3.14.11。G5.2 候选将静态 inventory 和离线 Manifest 迁移为 format 3，使用 runners 集合绑定实际 Runner Contract v2 的全部审核身份、Manifest、完整 Bundle、SDK、Worker 与 notices；当前正式产品仍仅 errgroup，未注册第二实验。旧预编译构建脚本不再存在于候选实现中。负向测试通过真实请求、制品或授权源码编辑注入故障，不生成替代运行后端。
 
 此处仅更新本地参考构建规范，不代表 Cloudflare 项目的远端构建命令、生产分支或 Access 配置已修改。现有线上旧构建保持其历史版本。所有新增提交保持 [CF-Pages-Skip]；生产/预览构建配置迁移须在实际发布前另行授权和核验。
 

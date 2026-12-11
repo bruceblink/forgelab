@@ -16,9 +16,15 @@ stall=threading.Event(); release_stall=threading.Event()
 prefix='forgelab-offline-v2-'
 ids={v:hashlib.sha256((root/v/'offline-manifest.json').read_bytes()).hexdigest() for v in ('v1','v2','v3')}
 manifests={v:json.loads((root/v/'offline-manifest.json').read_bytes()) for v in ids}
-assert all(m['format']==2 and m['contract_version']==2 for m in manifests.values())
-runners={v:m['runner'] for v,m in manifests.items()}
-assert all(r==runners['v1'] for r in runners.values())
+assert all(m['format']==3 and m['contract_version']==2 and 'runner' not in m for m in manifests.values())
+assert all(m['runners']==manifests['v1']['runners'] for m in manifests.values())
+# This existing learning/runtime regression selects the errgroup identity
+# explicitly, rather than treating the first member as execution authority.
+def errgroup(m):
+    matches=[r for r in m['runners'] if (r['experiment'],r['revision'])==('go-errgroup-cancellation','v2')]
+    assert len(matches)==1, 'exact errgroup identity required'
+    return matches[0]
+runners={v:errgroup(m) for v,m in manifests.items()}
 runner=runners['v1']
 bundle='runner-v2/'+runner['manifest_sha256']+'/'
 part='/'+runner['chunks'][1]['path']
