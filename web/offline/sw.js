@@ -1,4 +1,4 @@
-/* Runner v2 offline release worker. One active worker owns exactly one verified cache. */
+/* Runner v2, offline format 3. One active worker owns exactly one verified release cache. */
 const ID='__MANIFEST_SHA256__', PREFIX='forgelab-offline-v2-', NAME=PREFIX+ID;
 const META='forgelab-offline-metadata-v2', MANIFEST='/offline-manifest.json', LEDGER='/__runner_v2_ledger__';
 const MAX_FILE=25*1024*1024, MAX_TOTAL=256*1024*1024, MAX_MANIFEST=256*1024;
@@ -19,7 +19,7 @@ const fetchStatic=(p,signal)=>fetch(url(p==='/index.html'?'/':p),{cache:'no-stor
 async function manifestFrom(response){
   const b=await bounded(response,MAX_MANIFEST);assert(await sha(b)===ID,'manifest digest mismatch');
   const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));
-  assert(m.format===2&&m.contract_version===2&&m.release==='v0.3.0-261129-61519ce'&&m.build_mode==='reference'&&hex.test(m.worker_template_sha256),'manifest schema');
+  assert(m.format===3&&!Object.hasOwn(m,'runner')&&m.contract_version===2&&m.release==='v0.3.0-261129-61519ce'&&m.build_mode==='reference'&&hex.test(m.worker_template_sha256),'manifest schema');
   assert(Array.isArray(m.files)&&m.files.length>0&&m.files.length<=4096,'manifest count');
   let total=0;const map=new Map();
   for(const f of m.files){
@@ -28,35 +28,51 @@ async function manifestFrom(response){
     assert(Number.isSafeInteger(f.size)&&f.size>=0&&f.size<=MAX_FILE&&hex.test(f.sha256),'invalid asset descriptor');
     total+=f.size;assert(total<=MAX_TOTAL,'manifest size cap');map.set(p,f);
   }
-  const r=m.runner;
-  assert(r?.contract_version===2&&r.experiment==='go-errgroup-cancellation'&&r.revision==='v2'&&
-    hex.test(r.manifest_sha256)&&hex.test(r.artifact_sha256)&&hex.test(r.base_module_sha256),'runner identity');
-  assert(r.unkernel?.release===m.release&&hex.test(r.unkernel.distribution_sha256)&&hex.test(r.unkernel.kernel_sha256)&&
-    r.toolchain?.version==='go1.27.4'&&r.toolchain.target==='linux/arm64'&&r.toolchain.goarm64==='v8.0'&&
-    r.toolchain.cgo_enabled===false&&hex.test(r.toolchain.distribution_sha256),'runtime identity');
+  assert(Array.isArray(m.runners)&&m.runners.length>0&&m.runners.length<=m.files.length,'runner identity set');
   assert(typeof m.worker==='string'&&/^assets\/worker-v2-[A-Za-z0-9_-]+\.js$/.test(m.worker),'worker identity');
-  const base='/runner-v2/'+r.manifest_sha256+'/', namespace=[base+'manifest.json',base+'starter.go.txt',base+'solution.go.txt'];
-  assert(map.get(base+'manifest.json')?.sha256===r.manifest_sha256,'Manifest binding');
-  assert(Array.isArray(r.chunks)&&r.chunks.length>0&&r.chunks.length<=12,'chunk collection');
-  let compressed=0;
-  for(const [i,c] of r.chunks.entries()){
-    const p=base+'part-'+String(i).padStart(2,'0')+'.bin',f=map.get(p);
-    assert('/'+c.path===p&&Number.isSafeInteger(c.bytes)&&c.bytes>0&&c.bytes<=8388608&&
-      hex.test(c.sha256)&&f?.size===c.bytes&&f.sha256===c.sha256,'chunk binding');
-    compressed+=c.bytes;namespace.push(p);
+  const identities=new Set(),digests=new Set(),namespace=new Set();
+  const identity=s=>typeof s==='string'&&/^[\x20-\x7e]+$/.test(s);
+  const pathOK=p=>typeof p==='string'&&p.length>0&&p.length<=512&&p.split('/').every(s=>/^[A-Za-z0-9._-]+$/.test(s)&&s!=='.'&&s!=='..'&&!s.endsWith('.'));
+  const digestOK=s=>typeof s==='string'&&hex.test(s);
+  for(const r of m.runners){
+    assert(r?.contract_version===2&&identity(r.experiment)&&identity(r.revision)&&identity(r.module_path)&&
+      digestOK(r.manifest_sha256)&&digestOK(r.artifact_sha256)&&digestOK(r.base_module_sha256),'runner identity');
+    const logical=JSON.stringify([r.experiment,r.revision]);
+    assert(!identities.has(logical)&&!digests.has(r.manifest_sha256),'duplicate runner identity');
+    identities.add(logical);digests.add(r.manifest_sha256);
+    assert(r.unkernel?.release===m.release&&digestOK(r.unkernel.distribution_sha256)&&digestOK(r.unkernel.kernel_sha256)&&
+      r.toolchain?.version==='go1.27.4'&&r.toolchain.target==='linux/arm64'&&r.toolchain.goarm64==='v8.0'&&
+      r.toolchain.cgo_enabled===false&&digestOK(r.toolchain.distribution_sha256),'runtime identity');
+    assert(r.unkernel.kernel_sha256===m.runners[0].unkernel.kernel_sha256&&
+      r.unkernel.distribution_sha256===m.runners[0].unkernel.distribution_sha256&&
+      r.toolchain.distribution_sha256===m.runners[0].toolchain.distribution_sha256,'mixed runtime identity');
+    const base='/runner-v2/'+r.manifest_sha256+'/';
+    assert(map.get(base+'manifest.json')?.sha256===r.manifest_sha256,'Manifest binding');
+    namespace.add(base+'manifest.json');
+    assert(Array.isArray(r.chunks)&&r.chunks.length>0&&r.chunks.length<=12,'chunk collection');
+    let compressed=0;
+    for(const [i,c] of r.chunks.entries()){
+      const p=base+'part-'+String(i).padStart(2,'0')+'.bin',f=map.get(p);
+      assert('/'+c.path===p&&Number.isSafeInteger(c.bytes)&&c.bytes>0&&c.bytes<=8388608&&
+        digestOK(c.sha256)&&f?.size===c.bytes&&f.sha256===c.sha256,'chunk binding');
+      compressed+=c.bytes;namespace.add(p);
+    }
+    assert(compressed<=96*1024*1024,'compressed budget');
+    if(r.editor!==null){
+      assert(r.editor&&pathOK(r.editor.path)&&r.editor.path.startsWith('src/'),'editor binding');
+      for(const name of ['starter','solution']){
+        const e=r.editor[name],p=base+name+'.go.txt',f=map.get(p);
+        assert(e&&Number.isSafeInteger(e.bytes)&&e.bytes>=0&&e.bytes<=65536&&digestOK(e.sha256)&&
+          f?.size===e.bytes&&f.sha256===e.sha256,'editor digest binding');
+        namespace.add(p);
+      }
+    }
   }
-  assert(compressed<=96*1024*1024,'compressed budget');
-  assert(r.editor?.path==='src/taskgroup/run.go','editor binding');
-  for(const name of ['starter','solution']){
-    const e=r.editor[name],f=map.get(base+name+'.go.txt');
-    assert(e&&Number.isSafeInteger(e.bytes)&&e.bytes>=0&&e.bytes<=65536&&hex.test(e.sha256)&&
-      f?.size===e.bytes&&f.sha256===e.sha256,'editor digest binding');
-  }
-  assert([...map.keys()].filter(p=>p.startsWith('/runner-v2/')).length===namespace.length&&
-    namespace.every(p=>map.has(p)),'mixed runner namespace');
+  assert([...map.keys()].filter(p=>p.startsWith('/runner-v2/')).length===namespace.size&&
+    [...namespace].every(p=>map.has(p)),'mixed runner namespace');
   for(const p of ['/index.html','/offline-register.js','/vendor/unkernel/web.mjs','/vendor/unkernel/unkernel.wasm','/THIRD-PARTY-BROWSER.md','/'+m.worker])
     assert(map.has(p),'missing required '+p);
-  assert(map.get('/vendor/unkernel/unkernel.wasm').sha256===r.unkernel.kernel_sha256,'kernel identity');
+  assert(map.get('/vendor/unkernel/unkernel.wasm').sha256===m.runners[0].unkernel.kernel_sha256,'kernel identity');
   return {map,bytes:b};
 }
 async function verifyResponse(r,p,f){

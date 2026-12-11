@@ -1,8 +1,8 @@
 # Runner v2 离线制品机制
 
-## 当前 G4 本地参考增量（2026-12-10）
+## 当前 G5.2 离线发行身份迁移候选（2026-12-12）
 
-当前构建使用唯一 v2 Runner。静态制品和离线 Manifest 均为 format 2，离线 Manifest 同时绑定 contract_version=2、实验 revision、固定 Manifest/完整 Bundle/基础 Module 摘要、Unkernel SDK/Kernel、Go 工具链、编辑资源和实际 Worker 文件。按原始字节校验所有静态资源后生成整体离线发行摘要。新版缓存使用 `forgelab-offline-v2-` 命名空间，不读取旧 F3 缓存；历史缓存不作为新版回退资源。任何缺失、摘要错误、超限或版本错配均失败关闭。
+当前构建仍使用唯一 Runner Contract v2。静态 inventory 和离线 Manifest 迁移为 format 3，使用唯一 `runners` 数组绑定全部编译时审核的实验身份、revision、固定 Manifest/完整 Bundle/基础 Module 摘要、Unkernel SDK/Kernel、Go 工具链、可选编辑资源和实际 Worker 文件。固定实验的 editor 为 null；禁止重复身份、跨命名空间拼接及额外文件。按原始字节校验全部制品和静态资源后生成完整离线发行摘要。正式产品 catalog 仍只包含 errgroup；本增量的双制品验证仅限私有候选，不注册第二实验。format 3 是离线/静态清单的破坏性结构版本变更，不改变 Runner Contract v2；新 Worker 拒绝 format 2 及混合 envelope。保留 `forgelab-offline-v2-` 缓存命名空间和原 ledger（它们标识 Runner Contract v2），旧 Worker 仅能服务其自身完整旧发行，不读取旧 F3 或跨版本缓存。任何缺失、摘要错误、超限或版本错配均失败关闭。
 
 安装时验证响应的 MIME、隔离头及有界实际字节；缓存写入使用同一份已验证字节，而非验证后的另一条网络 tee 流。缓存读取再次验证并返回实际已验证字节。修复前在本地 Chromium 的 Unkernel WASM Cache.put 阶段实测 NetworkError，修复后首次损坏安装拒绝、重新安装成功。保留浏览器原生 waiting/activate、最后写入 Manifest marker、当前/上一版本保护和保守回收。缓存回滚为完整发行身份切换，不跨版本取文件。
 
@@ -18,7 +18,7 @@ node scripts/prepare-offline-site.mjs web/dist /tmp/forgelab-v2-offline > /tmp/f
 bash tests/run-offline-regression.sh web/dist
 ```
 
-输出路径必须不存在；实际验收使用隔离浏览器与环回服务。三个 test-only 世代使用同一固定 Bundle、不同真实 Worker 文件字节及不同完整发行摘要；只追加不影响语义的注释，不修改真实测试输出。使用实际缓存 Worker 摘要和结构化 v2 结果核验版本，不注入伪造日志。当前本地 HTTP 矩阵已通过。此前一次重跑因 Chromium ProcessSingleton 的 Unix Socket 路径超限失败；短临时路径重跑完整通过。测试脚本为 Chromium 单独建立短路径临时目录，不改变构建语料目录或系统环境。真实 HTTPS/Pages、鉴权、公开分发及 G4 整体阶段验收仍需独立核查。下文 F3 记录为历史证据；其中的旧路径、命令与格式不再作为现行构建入口。
+输出路径必须不存在；实际验收使用隔离浏览器与环回服务。三个 test-only 世代使用同一固定 Bundle、不同真实 Worker 文件字节及不同完整发行摘要；只追加不影响语义的注释，不修改真实测试输出。使用实际缓存 Worker 摘要和结构化 v2 结果核验版本，不注入伪造日志。G4 历史本地 HTTP 矩阵已通过；format 3 候选须复跑完整 HTTP 矩阵。此次新增双制品实际 Chromium 安装和断网读回测试，旧 format 2 到 format 3 的跨格式实机更新未验证。此前一次重跑因 Chromium ProcessSingleton 的 Unix Socket 路径超限失败；短临时路径重跑完整通过。测试脚本为 Chromium 单独建立短路径临时目录，不改变构建语料目录或系统环境。真实 HTTPS/Pages、鉴权和公开分发仍需独立核查；G4 已正式验收，G5.2 产品 Guest 验收仍待完成。下文 F3 记录为历史证据；其中的旧路径、命令与格式不再作为现行构建入口。
 
 # F3 — Offline artifact protocol
 

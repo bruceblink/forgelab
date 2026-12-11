@@ -68,7 +68,9 @@ jobs:
         if: matrix.negative == '0'
       - name: Offline artifact reliability (isolated loopback, not deployed)
         if: matrix.negative == '0'
-        run: bash tests/run-offline-regression.sh web/dist
+        run: |
+          FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus" FORGELAB_REFERENCE_DIST="$PWD/web/dist" node --test scripts/tests/g5-offline-set.test.mjs
+          bash tests/run-offline-regression.sh web/dist
       - name: Archive verified static site (not deployed)
         if: matrix.negative == '0'
         uses: actions/upload-artifact@v4
