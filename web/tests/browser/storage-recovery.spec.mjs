@@ -23,9 +23,19 @@ const readStores=(page)=>page.evaluate(async ({workspaceKey,pendingKey,oldKey})=
 },{workspaceKey,pendingKey,oldKey});
 const faults=async page=>{
   await page.addInitScript(({pendingKey})=>{
+    const open=IDBFactory.prototype.open;
+    const getItem=Storage.prototype.getItem;
     const transaction=IDBDatabase.prototype.transaction;
     const setItem=Storage.prototype.setItem;
     const removeItem=Storage.prototype.removeItem;
+    IDBFactory.prototype.open=function(...args){
+      if(window.__failOpen)throw new DOMException("Injected unavailable IndexedDB","SecurityError");
+      return open.apply(this,args);
+    };
+    Storage.prototype.getItem=function(key){
+      if(this===localStorage&&key===pendingKey&&window.__failRead)throw new DOMException("Injected inaccessible fallback","SecurityError");
+      return getItem.call(this,key);
+    };
     IDBDatabase.prototype.transaction=function(stores,mode,...args){
       const tx=transaction.call(this,stores,mode,...args);
       if(mode==="readwrite"&&window.__failWrite)queueMicrotask(()=>tx.abort());
@@ -154,4 +164,79 @@ test("workspace recovers an old fallback only when no valid primary or pending d
   await page.locator("#export-data").click();
   const exported=JSON.parse(await readFile(await (await dl).path(),"utf8"));
   expect(exported.historical.unrecognized_pending).toEqual(invalid);
+});
+
+test("workspace resets both fallback records when IndexedDB cannot open, without claiming primary deletion",async({page})=>{
+  await faults(page);
+  await page.addInitScript(()=>window.__failOpen=true);
+  await ready(page);
+  const pending=draft("fallback only"),old=draft("older fallback");
+  await importDraft(page,pending);
+  await expect(page.locator("#storage-status")).toContainText("saved to browser fallback");
+  await page.evaluate(({oldKey,old})=>{
+    localStorage.setItem(oldKey,JSON.stringify(old));
+    localStorage.setItem("forgelab.activities",JSON.stringify([{title:"historical"}]));
+    localStorage.setItem("unrelated","keep");
+  },{oldKey,old});
+  await reload(page);
+  await expect(page.locator("#source")).toHaveValue(pending.edit.source);
+  await page.locator("#reset-local").click();
+  await expect(page.locator("#storage-status")).toHaveText("Browser fallback reset. IndexedDB unavailable; primary reset not confirmed. Historical data preserved.");
+  await expect(page.locator("#source")).toHaveValue(starter);
+  expect(await page.evaluate(({pendingKey,oldKey})=>({
+    pending:localStorage.getItem(pendingKey),old:localStorage.getItem(oldKey),
+    historical:localStorage.getItem("forgelab.activities"),unrelated:localStorage.getItem("unrelated")
+  }),{pendingKey,oldKey})).toEqual({pending:null,old:null,historical:'[{"title":"historical"}]',unrelated:"keep"});
+  await reload(page);
+  await expect(page.locator("#source")).toHaveValue(starter);
+});
+
+test("workspace rejects reset when fallback cannot be read, preserving accessible primary",async({page})=>{
+  await faults(page);await ready(page);
+  const original=draft("primary"),pending=draft("pending");
+  await importDraft(page,original);
+  await page.evaluate(()=>window.__failWrite=true);
+  await importDraft(page,pending);
+  await page.evaluate(()=>{window.__failWrite=false;window.__failRead=true});
+  await page.locator("#reset-local").click();
+  await expect(page.locator("#storage-status")).toContainText("Workspace reset incomplete.");
+  await expect(page.locator("#source")).toHaveValue(pending.edit.source);
+  await page.evaluate(()=>window.__failRead=false);
+  expect(await readStores(page)).toEqual({primary:original,pending,old:null});
+});
+
+test("workspace rejects fallback-only reset when fallback removal fails",async({page})=>{
+  await faults(page);
+  await page.addInitScript(()=>window.__failOpen=true);
+  await ready(page);
+  const pending=draft("keep failed reset"),old=draft("older");
+  await importDraft(page,pending);
+  await page.evaluate(({oldKey,old})=>{localStorage.setItem(oldKey,JSON.stringify(old));window.__failCleanup=true;},{oldKey,old});
+  await page.locator("#reset-local").click();
+  await expect(page.locator("#storage-status")).toContainText("Workspace reset incomplete.");
+  await expect(page.locator("#source")).toHaveValue(pending.edit.source);
+  expect(await page.evaluate(({pendingKey,oldKey})=>({pending:JSON.parse(localStorage.getItem(pendingKey)),old:JSON.parse(localStorage.getItem(oldKey))}),{pendingKey,oldKey})).toEqual({pending,old});
+  await page.evaluate(()=>window.__failCleanup=false);
+  await page.locator("#reset-local").click();
+  await expect(page.locator("#storage-status")).toContainText("Browser fallback reset.");
+  await reload(page);
+  await expect(page.locator("#source")).toHaveValue(starter);
+});
+
+test("workspace reports an unconfirmed primary reset when an existing IndexedDB is temporarily unavailable",async({page})=>{
+  await faults(page);await ready(page);
+  const original=draft("existing primary"),pending=draft("fallback");
+  await importDraft(page,original);
+  await page.evaluate(()=>window.__failOpen=true);
+  await importDraft(page,pending);
+  await page.locator("#reset-local").click();
+  await expect(page.locator("#storage-status")).toContainText("primary reset not confirmed");
+  await expect(page.locator("#source")).toHaveValue(starter);
+  await page.evaluate(()=>window.__failOpen=false);
+  expect(await readStores(page)).toEqual({primary:original,pending:null,old:null});
+  await reload(page);
+  await expect(page.locator("#source")).toHaveValue(original.edit.source);
+  await page.locator("#reset-local").click();
+  await expect(page.locator("#storage-status")).toHaveText("Current v2 workspace reset. Historical data preserved.");
+  expect(await readStores(page)).toEqual({primary:null,pending:null,old:null});
 });

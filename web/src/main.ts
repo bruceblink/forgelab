@@ -253,17 +253,26 @@ async function resetLocalWorkspace(){
   loading=true;controls(false);
   let db:IDBDatabase|undefined;
   try{
-    await writes;db=await openDb();
+    await writes;
     // Do not delete the primary if fallback storage is already inaccessible.
     localStorage.getItem(PENDING_KEY);localStorage.getItem(FALLBACK_KEY);
-    await new Promise<void>((resolve,reject)=>{
-      const transaction=db!.transaction("workspace","readwrite");
-      transaction.objectStore("workspace").delete(WORKSPACE_KEY);
-      transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error);
-    });
+    // Failure to open the primary does not prevent an explicit reset of the
+    // accessible fallback. A failed primary delete transaction still aborts
+    // the reset, preserving fallback recovery and the current in-memory draft.
+    try{db=await openDb()}catch{}
+    if(db){
+      await new Promise<void>((resolve,reject)=>{
+        const transaction=db!.transaction("workspace","readwrite");
+        transaction.objectStore("workspace").delete(WORKSPACE_KEY);
+        transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error);
+      });
+    }
     localStorage.removeItem(PENDING_KEY);localStorage.removeItem(FALLBACK_KEY);
+    if(localStorage.getItem(PENDING_KEY)!==null||localStorage.getItem(FALLBACK_KEY)!==null)throw Error("Fallback reset not confirmed");
     setSource(starterSource);activities=[];history=[];renderActivities();clearResults();
-    storageStatus.textContent="Current v2 workspace reset. Historical data preserved.";
+    q<HTMLElement>("#storage-fact").textContent=db?"IndexedDB · v2":"Browser storage · fallback";
+    storageStatus.textContent=db?"Current v2 workspace reset. Historical data preserved.":
+      "Browser fallback reset. IndexedDB unavailable; primary reset not confirmed. Historical data preserved.";
   }catch{
     storageStatus.textContent="Workspace reset incomplete. Current draft retained in memory; export it before reloading.";
   }finally{db?.close();loading=false;controls(false)}
