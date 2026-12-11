@@ -646,7 +646,7 @@ function ancestorsOf(files){
   }
   return dirs;
 }
-function compressedStream(raw){
+function compressedStream(raw,signal){
   // One explicit producer owns the decoder writer. There is no custom
   // ReadableStream pull/enqueue or pipe cancellation race. Native decoder
   // allocation and actual peak memory still require G5 measurement.
@@ -659,12 +659,12 @@ function compressedStream(raw){
   const writerClosed=writer.closed.then(()=>true,()=>false);
   const completion=(async()=>{
     try{
-      for(let at=0;at<raw.byteLength&&!stopped;){
+      for(let at=0;at<raw.byteLength&&!stopped&&!signal?.aborted;){
         const end=Math.min(at+GZIP_INPUT_BLOCK,raw.byteLength);
         await writer.write(raw.subarray(at,end));
         at=end;
       }
-      if(stopped){
+      if(stopped||signal?.aborted){
         try{await writer.abort()}catch{/* preserve the parser's error */}
         return false;
       }
@@ -693,12 +693,14 @@ function compressedStream(raw){
     }
   };
 }
-function boundedTarReader(reader,limit){
+function boundedTarReader(reader,limit,signal){
   let pending=new Uint8Array(),at=0,received=0,consumed=0,ended=false;
   async function refill(){
+    signal?.throwIfAborted();
     while(at===pending.byteLength&&!ended){
       let r;
-      try{r=await reader.read()}catch{fail("ARCHIVE_LAYOUT","invalid or incomplete single gzip member")}
+      try{r=await reader.read()}catch{signal?.throwIfAborted();fail("ARCHIVE_LAYOUT","invalid or incomplete single gzip member")}
+      signal?.throwIfAborted();
       if(r.done){ended=true;return false}
       tarLayout(r.value instanceof Uint8Array,"invalid decoded byte chunk");
       received+=r.value.byteLength;
@@ -708,6 +710,7 @@ function boundedTarReader(reader,limit){
   }
   return {
     async exact(n,allowEOF=false){
+      signal?.throwIfAborted();
       assert(Number.isSafeInteger(n)&&n>=0&&n<=Math.max(TAR_BLOCK,32*1024*1024),"EXPANDED_LIMIT","TAR read allocation");
       const out=new Uint8Array(n);
       let pos=0;
@@ -731,11 +734,14 @@ function boundedTarReader(reader,limit){
 
 /**
  * Check a registry-bound artifact from a complete array of indexed byte
- * chunks. Caller owns resource retrieval, abort/deadline and same-origin
- * restrictions. Snapshot bytes before awaiting hashes; never return an
+ * chunks. Caller owns retrieval, deadline and same-origin restrictions.
+ * Optional AbortSignal stops verification at cooperative observation points;
+ * the returned promise settles only after decoder reader/writer shutdown.
+ * Snapshot bytes before awaiting hashes; never return an
  * unverified archive or allow a caller to mutate verified file storage.
  */
-export async function verifyArtifact(candidate,chunks){
+export async function verifyArtifact(candidate,chunks,{signal}={}){
+  signal?.throwIfAborted();
   assert(candidate&&boundCandidates.has(candidate),"MANIFEST_DIGEST","unbound Manifest");
   const m=candidate.manifest,artifact=m.artifact,files=indexesOf(candidate).files;
   assert(Array.isArray(chunks),"ARTIFACT_UNAVAILABLE","chunk collection");
@@ -758,10 +764,14 @@ export async function verifyArtifact(candidate,chunks){
   assert(pos===artifact.bytes,"ARTIFACT_SIZE","bundle length");
   pos=0;
   for(const desc of artifact.chunks){
-    assert(await sha256(raw.subarray(pos,pos+desc.bytes))===desc.sha256,"ARTIFACT_DIGEST","chunk "+desc.index);
+    const digest=await sha256(raw.subarray(pos,pos+desc.bytes));
+    signal?.throwIfAborted();
+    assert(digest===desc.sha256,"ARTIFACT_DIGEST","chunk "+desc.index);
     pos+=desc.bytes;
   }
-  assert(await sha256(raw)===artifact.sha256,"ARTIFACT_DIGEST","bundle");
+  const digest=await sha256(raw);
+  signal?.throwIfAborted();
+  assert(digest===artifact.sha256,"ARTIFACT_DIGEST","bundle");
   // The deterministic G3 input profile uses an ordinary gzip header without
   // extra metadata and mtime=0; native gzip validates CRC, ISIZE and stream
   // termination. Single-member/trailing-byte behavior is replayed in locked
@@ -772,7 +782,7 @@ export async function verifyArtifact(candidate,chunks){
   // possible ancestor entries and at most one record of end padding have a
   // separately derived ceiling (no new adjustable resource budget).
   const tarLimit=m.limits.expanded_bytes+m.files.length*(TAR_BLOCK*2-1)+directories.size*TAR_BLOCK+TAR_END_BLOCKS*TAR_BLOCK;
-  const reader=compressedStream(raw),input=boundedTarReader(reader,tarLimit);
+  const reader=compressedStream(raw,signal),input=boundedTarReader(reader,tarLimit,signal);
   const seen=new Set(),payloads=new Map(),bad=new Map();
   let expanded=0,success=false;
   try{
@@ -805,7 +815,9 @@ export async function verifyArtifact(candidate,chunks){
       const payload=await input.exact(size);
       const pad=await input.exact((TAR_BLOCK-size%TAR_BLOCK)%TAR_BLOCK);
       tarLayout(zeros(pad),"nonzero TAR member padding");
-      if(await sha256(payload)!==file.sha256)bad.set(path,code);
+      const digest=await sha256(payload);
+      signal?.throwIfAborted();
+      if(digest!==file.sha256)bad.set(path,code);
       payloads.set(path,payload);
     }
     // Only after EOF/CRC/ISIZE and layout checks: exact membership and
@@ -815,7 +827,9 @@ export async function verifyArtifact(candidate,chunks){
       if(bad.has(f.path))fail(bad.get(f.path),f.path);
     }
     await verifyRecipes(candidate);
+    signal?.throwIfAborted();
     const baseModuleSha256=await moduleDigest(candidate);
+    signal?.throwIfAborted();
     const result=Object.freeze({
       manifestSha256:candidate.manifestSha256,
       artifactSha256:artifact.sha256,baseModuleSha256,
@@ -830,6 +844,10 @@ export async function verifyArtifact(candidate,chunks){
     return result;
   }finally{
     if(!success)payloads.clear();
-    await reader.finish(success);
+    try{await reader.finish(success)}
+    finally{
+      // Abort during native close also must not expose the result.
+      if(signal?.aborted){payloads.clear();signal.throwIfAborted()}
+    }
   }
 }

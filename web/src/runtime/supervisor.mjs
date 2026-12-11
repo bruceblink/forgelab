@@ -118,6 +118,7 @@ export function createSupervisor({
       const loaderAbort=new AbortController();
       let worker,timer,candidate=null,admitted=false,commandSent=false,locked=false,validating=false;
       let expectedEffective=null,artifact=null,workerDone=false;
+      let verification=null;
       let result=initialResult(binding), raw=new Uint8Array(MAX_OUTPUT),size=0,truncated=false,ranges=[];
       let schedule=[],cursor=0,inflight=null,hardError=null;
       let resolveRun;
@@ -189,6 +190,11 @@ export function createSupervisor({
             event.state=errorResult(r,"WORKER_TERMINATE");event.message=r.error_code;
           }
         }
+        // When cancellation or deadline latches during host verification,
+        // keep the admission slot until its actual native decoder shutdown.
+        // Network loaders remain abortable by loaderAbort; a caller-supplied
+        // noncooperative loader must not hold terminal delivery forever.
+        if(verification)await verification.catch(()=>{});
         try {
           // Validate the actual cleanup outcome, not the predicted API call.
           await validateRegisteredResult(event,req,binding,candidate,observation);
@@ -392,7 +398,10 @@ export function createSupervisor({
           // Snapshot loader-owned buffers; never detach mutable caller storage.
           if(!Array.isArray(chunks))throw new ContractError("ARTIFACT_UNAVAILABLE");
           const snapshotChunks=chunks.map(c=>({index:c.index,data:c.data instanceof Uint8Array?Uint8Array.from(c.data):c.data}));
-          const v=await verifyArtifact(candidate,snapshotChunks);
+          if(interrupted()||validating)return;
+          let v;
+          verification=verifyArtifact(candidate,snapshotChunks,{signal:loaderAbort.signal});
+          try{v=await verification}finally{verification=null}
           if(interrupted()||validating)return;
           artifact={artifactSha256:v.artifactSha256,baseModuleSha256:v.baseModuleSha256,order:[...v.order]};
           Object.assign(result,{artifact_sha256:v.artifactSha256,base_module_sha256:v.baseModuleSha256});

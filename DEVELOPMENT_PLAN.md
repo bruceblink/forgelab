@@ -82,9 +82,13 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 **历史参考增量（PR #45，已合并）。** [真实 Guest 输入接线参考](docs/audits/g4-guest-input-reference-20261210.md) 复用已验收 G3 errgroup 私有候选及现有 G1 校验器；两次独立 Chromium Worker / Unkernel Guest 在 768 MiB、单 vCPU、无内存降级配置下完成 149/149 文件实际读回、只读写入拒绝、实际 Go 1.27.4 compile/link 版本核验及一个固定普通编译单元的真实 spawn/退出/产物摘要，两次 archive 摘要相同；Guest stop 已观察、Worker terminate 已调用。真实分块篡改在浏览器/Guest 创建前拒绝。仅测试路径，不实现竞争性 Runner，不执行完整 DAG/link/test，不授予成功结果或实验注册。
 
-**G4 当前状态：PARTIAL / CORE MERGED / PRODUCT CUTOVER LOCAL VERIFICATION。** [核心组件验收记录](docs/audits/g4-runtime-core-20261210.md) 与 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 绑定实际 Supervisor、Worker、Guest、编辑检查器与真实制品接线。37 项 Node 回归（含 27 项新 Supervisor）、22 项 Go 编辑检查子测试、19 项构建图、13 项制品回归及 10 项真实 Guest 场景在本地通过。核心增量已通过最新提交完整 CI 与普通审查并 Rebase 合并；合并不代表 G4 整体 PASS。
+**G4 当前状态：PARTIAL / CORE MERGED / PRODUCT AND WORKSPACE CLOSURE VERIFIED LOCALLY。** [核心组件验收记录](docs/audits/g4-runtime-core-20261210.md) 与 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 绑定实际 Supervisor、Worker、Guest、编辑检查器与真实制品接线。37 项 Node 回归（含 27 项新 Supervisor）、22 项 Go 编辑检查子测试、19 项构建图、13 项制品回归及 10 项真实 Guest 场景在本地通过。核心增量已通过最新提交完整 CI 与普通审查并 Rebase 合并；合并不代表 G4 整体 PASS。
 
-本次产品迁移候选：固定 Registry/Manifest/Bundle、Web UI、v2 工作区、唯一 Worker、统一构建与 format 2 离线缓存；删除旧活动执行路径和预编译实验构建入口。已有实际产品、生命周期、静态资源与完整 HTTP 离线验收证据。先完成此增量的完整 CI、普通审查和 Rebase 合并。下一唯一开发任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46) 的 G4 剩余验收：固定 fixture 在实际工作区的只读保护、Host 制品验证取消后的资源闭合、其余真实故障与清理验证。遵守第 5 节当前研发责任、WIP=1 与实际冲突协调；G4 未闭合不进入 G5。
+[PR #48](https://github.com/bruceblink/forgelab/pull/48) 产品迁移候选：固定 Registry/Manifest/Bundle、Web UI、v2 工作区、唯一 Worker、统一构建与 format 2 离线缓存；删除旧活动执行路径和预编译实验构建入口。原提交 f671d2afe2a74fddfa46aa13fdcc28f16d593663 的五项 CI 已通过，普通自动审查无法完成，未合并。现将同一 G4 范围的实际工作区与 Host 解压资源闭合修复纳入该 PR，不建立第二集成分支。
+
+[2026-12-11 实际工作区与资源闭合验证](docs/audits/g4-workspace-closure-20261211.md)：Guest 实际源码/fixture 只读挂载、有效字节读回及固定非特权测试身份验证通过；Host 取消/deadline 等待真实原生解码器关闭后才释放 admission。独立复跑 G1 341/341、Web 41/41、真实 Guest 集成 10/10；实际生命周期、输出边界和完整 HTTP 离线复验通过。未证明 OS 物理资源回收、通用权限逃逸或实际 HTTPS/Pages/鉴权。
+
+下一唯一开发任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46)：完成 PR #48 最新提交完整 CI、普通审查与 Rebase 合并，核对实际 main/tree 及主线复验，逐项判定 G4 退出条件，未完成项继续处理。遵守第 5 节当前研发责任、WIP=1 与实际冲突协调；G4 未正式闭合不进入 G5。
 
 ### G5 — 完成首批真实验收
 

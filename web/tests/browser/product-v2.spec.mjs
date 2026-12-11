@@ -184,3 +184,79 @@ test("product enforces a real loading deadline without a Guest",async({page,cont
     console.log("PRODUCT_V2_LOADING_DEADLINE_PASS",expired.duration_ms);
   }finally{release()}
 });
+
+// Use the actual browser's native decoder on the real product artifact.
+// Delay completion of the first write only, to prove terminal/admission
+// closure; never fabricate a decoder read, Guest result or test output.
+test("product cancels actual artifact decoding before reopening admission",async({page})=>{
+  test.setTimeout(300000);
+  await page.addInitScript(()=>{
+    const Native=globalThis.DecompressionStream;
+    let release,entered=false,held=false;
+    const gate=new Promise(resolve=>{release=resolve});
+    const records=[];
+    window.__g4DecoderTrace={
+      status:()=>({entered,records:records.map(r=>({writes:r.writes,active:r.active,
+        readerReleases:r.readerReleases,writerReleases:r.writerReleases,cancels:r.cancels,
+        readableLocked:r.readable.locked,writableLocked:r.writable.locked}))}),
+      release:()=>release()
+    };
+    globalThis.DecompressionStream=class{
+      constructor(format){
+        const native=new Native(format),readable=native.readable,writable=native.writable;
+        const r={readable,writable,writes:0,active:0,readerReleases:0,writerReleases:0,cancels:0};
+        records.push(r);
+        const getReader=readable.getReader.bind(readable),getWriter=writable.getWriter.bind(writable);
+        readable.getReader=(...args)=>{
+          const reader=getReader(...args),cancel=reader.cancel.bind(reader),unlock=reader.releaseLock.bind(reader);
+          reader.cancel=(...a)=>{r.cancels++;return cancel(...a)};
+          reader.releaseLock=()=>{r.readerReleases++;return unlock()};
+          return reader;
+        };
+        writable.getWriter=(...args)=>{
+          const writer=getWriter(...args),write=writer.write.bind(writer),unlock=writer.releaseLock.bind(writer);
+          writer.write=async(...a)=>{
+            r.writes++;r.active++;
+            try{
+              const result=await write(...a);
+              if(!held){held=true;entered=true;await gate}
+              return result;
+            }finally{r.active--}
+          };
+          writer.releaseLock=()=>{r.writerReleases++;return unlock()};
+          return writer;
+        };
+        this.readable=readable;this.writable=writable;
+      }
+    };
+  });
+  const workers=[];page.on("worker",w=>workers.push(w.url()));
+  await ready(page);await start(page);
+  try{
+    await expect.poll(()=>page.evaluate(()=>window.__g4DecoderTrace.status().entered),{timeout:30000}).toBe(true);
+    const before=await page.evaluate(()=>window.__g4DecoderTrace.status().records[0]);
+    expect(before.active).toBe(1);
+    await page.locator("#console-cancel").click();
+    await expect.poll(()=>page.workers().length).toBe(0);
+    // Terminal publication and UI unlock are deferred until decoder
+    // cleanup, not merely until Worker.terminate() is called.
+    await expect(page.locator("#console-state")).toHaveText("running");
+    await expect(page.locator("#console-run")).toBeDisabled();
+    await page.evaluate(()=>window.__g4DecoderTrace.release());
+    const cancelled=await terminal(page,"cancelled");
+    expect(cancelled.error_code).toBe("ABORTED");
+    expect(cancelled.artifact_sha256).toBeUndefined();
+    expect(cancelled.cleanup).toEqual({guest_stop:"not_started",worker_terminate:"called"});
+    const after=await page.evaluate(()=>window.__g4DecoderTrace.status().records[0]);
+    expect(after).toEqual({writes:before.writes,active:0,readerReleases:1,writerReleases:1,cancels:0,
+      readableLocked:false,writableLocked:false});
+    await expect(page.locator("#console-run")).toBeEnabled();
+    await page.locator("#console-source").fill(await source("solution"));
+    await page.locator("#console-run").click();
+    const rerun=await terminal(page,"succeeded");
+    expect(rerun.checks.every(c=>c.state==="passed")).toBe(true);
+    await expect.poll(()=>page.workers().length).toBe(0);
+    expect(workers).toHaveLength(2);
+    console.log("PRODUCT_V2_NATIVE_DECODER_CANCEL_CLOSURE_PASS",JSON.stringify(after));
+  }finally{await page.evaluate(()=>window.__g4DecoderTrace.release()).catch(()=>{})}
+});

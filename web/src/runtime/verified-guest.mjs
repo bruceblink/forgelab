@@ -5,6 +5,8 @@ import {ContractError,validateRequest,verifyBinding,verifyArtifact,moduleDigest,
 
 const INPUT="/tmp/forgelab/input", OUT="/tmp/forgelab/out", MOUNT="/mnt/forgelab";
 const MAX_OUTPUT=65536;
+// Fixed guest-local test identity. Not a user request option.
+const TEST_UID=65534,TEST_USER="forgelab-runner";
 const encoder=new TextEncoder(), decoder=new TextDecoder("utf-8",{fatal:true});
 const hex=/^[a-f0-9]{64}$/;
 const env=Object.freeze({LANG:"C",LC_ALL:"C",TZ:"UTC",GOMAXPROCS:"1",GOOS:"linux",
@@ -107,6 +109,15 @@ export async function runVerifiedGuest(command,{createKernel,checkSupport,readKe
       return replacement?{...f,bytes:replacement.data.length,sha256:replacement.sha256}:f;
     });
     const editedChecks=edits.size?checksumMount(mount,effectiveRows,"effective"):[];
+    // The actual package working directories are mounted read-only after
+    // edit admission. A read-only transport mount alone is insufficient:
+    // cp -R creates writable copies in the private Guest workspace.
+    const effectiveSources=Object.create(null);
+    for(const f of effectiveRows){
+      if(!f.path.startsWith("src/"))continue;
+      const replacement=edits.get(f.path);
+      put(effectiveSources,f.path.slice(4),replacement?replacement.data:verified.readFile(f.path));
+    }
 
     code="ARTIFACT_UNAVAILABLE";
     const kernel=await readKernel();
@@ -173,9 +184,74 @@ export async function runVerifiedGuest(command,{createKernel,checkSupport,readKe
           "trusted edit checker");
       }
       check(r.stdout.trim()==="OK","EDIT_CONTENT","missing trusted edit verdict");
-      await bbOK(["cp",from,INPUT+"/"+path]);
+      // No writable replacement at the execution path. The complete
+      // effective read-only source tree is installed only after all edits
+      // have passed the trusted parser.
     }
-    if(edits.size)await readback(editedChecks,"EDIT_CONTENT");
+    code="FILE_DIGEST";
+    // Discard the verified temporary writable source copy; no shadow source
+    // directory remains under the actual mount. Tools/recipes stay in input.
+    await bbOK(["rm","-rf",INPUT+"/src"]);
+    await bbOK(["mkdir","-p",INPUT+"/src"]);
+    await vm.mount(INPUT+"/src",effectiveSources,{readOnly:true});
+    // A positive write control distinguishes EROFS from a missing applet
+    // or unsupported dd option. The path is private and never a fixture.
+    const control=OUT+"/readonly-probe";
+    await bbOK(["dd","if=/dev/zero","of="+control,"bs=1","count=1","conv=notrunc"]);
+    check((await bbOK(["stat","-c","%s",control])).trim()==="1","FILE_DIGEST","write control");
+    await bbOK(["rm",control]);
+    // Prove the actual source mount rejects writes, even from the trusted
+    // root preflight. Choose the fixed go.mod and one representative actual
+    // fixture (if present), not a detached test-only directory.
+    const sourceProbe=await bb(["dd","if=/dev/zero","of="+INPUT+"/src/go.mod","bs=1","count=1","conv=notrunc"]);
+    check(sourceProbe.exitCode!==0&&/Read-only file system/.test(sourceProbe.stderr),
+      "FILE_DIGEST","effective source write denial not observed");
+    const fixture=effectiveRows.find(f=>f.role==="fixture");
+    if(fixture){
+      const probe=await bb(["dd","if=/dev/zero","of="+INPUT+"/"+fixture.path,"bs=1","count=1","conv=notrunc"]);
+      check(probe.exitCode!==0&&/Read-only file system/.test(probe.stderr),
+        "FILE_DIGEST","effective fixture write denial not observed");
+    }
+    // Recheck every effective byte at the actual execution paths after
+    // mounting and negative write probes. No digest assertion from host
+    // construction alone is accepted as a workspace observation.
+    await readback(edits.size?editedChecks:originalChecks,edits.size?"EDIT_CONTENT":"FILE_DIGEST");
+    code="TOOLCHAIN_MISMATCH";
+    await bbOK(["chmod","755","/tmp/forgelab",INPUT,OUT]);
+    // The frozen base image has only its minimal built-in account set.
+    // Create the fixed unprivileged identity inside this disposable Guest.
+    // Never add a host account or persist Guest identity across runs.
+    const passwd=await bbOK(["cat","/etc/passwd"]);
+    const groups=await bbOK(["cat","/etc/group"]);
+    const uid=passwd.split("\n").filter(row=>row.split(":")[2]===String(TEST_UID));
+    const gid=groups.split("\n").filter(row=>row.split(":")[2]===String(TEST_UID));
+    check(uid.length===0&&gid.length===0,"TOOLCHAIN_MISMATCH","unexpected fixed test account collision");
+    await bbOK(["addgroup","-g",String(TEST_UID),TEST_USER]);
+    await bbOK(["adduser","-D","-H","-u",String(TEST_UID),"-G",TEST_USER,"-s","/bin/false",TEST_USER]);
+    const testUser={user:TEST_UID};
+    check((await bbOK(["id","-u"],"TOOLCHAIN_MISMATCH",testUser)).trim()===String(TEST_UID),
+      "TOOLCHAIN_MISMATCH","test uid");
+    const status=await bbOK(["cat","/proc/self/status"],"TOOLCHAIN_MISMATCH",testUser);
+    check(/^Uid:\s+65534\s+65534\s+65534\s+65534\s*$/m.test(status)&&
+      /^CapEff:\s+0+\s*$/m.test(status)&&/^CapPrm:\s+0+\s*$/m.test(status),
+      "TOOLCHAIN_MISMATCH","test process privileges");
+    const temp=await bbOK(["mktemp","-d","/tmp/forgelab-test.XXXXXX"],"TOOLCHAIN_MISMATCH",testUser);
+    check(/^\/tmp\/forgelab-test\.[A-Za-z0-9]+$/.test(temp.trim()),"TOOLCHAIN_MISMATCH","test temp directory");
+    const privateFile=temp.trim()+"/write-probe";
+    await bbOK(["dd","if=/dev/zero","of="+privateFile,"bs=1","count=1","conv=notrunc"],"TOOLCHAIN_MISMATCH",testUser);
+    check((await bbOK(["stat","-c","%s",privateFile],"TOOLCHAIN_MISMATCH",testUser)).trim()==="1",
+      "TOOLCHAIN_MISMATCH","test user cannot write its own temporary directory");
+    await bbOK(["rm",privateFile],"TOOLCHAIN_MISMATCH",testUser);
+    await bbOK(["rmdir",temp.trim()],"TOOLCHAIN_MISMATCH",testUser);
+    if(fixture){
+      const original=await bbOK(["sha256sum",INPUT+"/"+fixture.path],"FILE_DIGEST",testUser);
+      check(original.trim().split(/\s+/)[0]===fixture.sha256,"FILE_DIGEST","fixture not readable by test uid");
+      const probe=await bb(["dd","if=/dev/zero","of="+INPUT+"/"+fixture.path,"bs=1","count=1","conv=notrunc"],testUser);
+      check(probe.exitCode!==0&&/Read-only file system|Permission denied/.test(probe.stderr),
+        "FILE_DIGEST","test process fixture write denial not observed");
+      const retained=await bbOK(["sha256sum",INPUT+"/"+fixture.path],"FILE_DIGEST",testUser);
+      check(retained.trim().split(/\s+/)[0]===fixture.sha256,"FILE_DIGEST","fixture changed after write probe");
+    }
     emit({kind:"workspace",base_module_sha256:verified.baseModuleSha256,effective_module_sha256:effective});
     workspace=true;
 
@@ -187,7 +263,7 @@ export async function runVerifiedGuest(command,{createKernel,checkSupport,readKe
     }
     async function stage(phase,id,file,args,cwd,generated){
       let proc;
-      try{proc=await vm.spawn(file,args,{cwd,env,pty:false})}
+      try{proc=await vm.spawn(file,args,{cwd,env,pty:false,...(phase==="test"?{user:TEST_UID}:{})})}
       catch{emit({kind:"stage_end",phase,id,exit_code:null});return false}
       emit({kind:"stage_start",phase,id});const start=output.size;
       async function drain(stream){
