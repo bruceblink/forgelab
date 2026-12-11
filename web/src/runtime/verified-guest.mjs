@@ -1,6 +1,6 @@
 // G4 verified Guest execution component. One fresh Unkernel Guest per run.
 // No experiment-specific commands or precompiled experiment test binaries.
-import {ContractError,validateRequest,verifyBinding,verifyArtifact,moduleDigest,sha256}
+import {ContractError,validateRequest,verifyBinding,verifyArtifact,moduleDigest,sha256,canonical}
   from "../../../runner/contract/validation.mjs";
 
 const INPUT="/tmp/forgelab/input", OUT="/tmp/forgelab/out", MOUNT="/mnt/forgelab";
@@ -71,15 +71,22 @@ function createOutput(emit){
 }
 
 /** Trusted Worker-side implementation. No host execution. */
-export async function runVerifiedGuest(command,{createKernel,checkSupport,readKernel,emit}){
+export async function runVerifiedGuest(command,{registry,createKernel,checkSupport,readKernel,emit}){
   const output=createOutput(emit);
   let vm,starting=false,workspace=false,stopped=false;
   let code="GUEST_START", failed=false;
   let candidate,verified;
   try{
+    code="RESULT_INVALID";
     check(command?.kind==="run","RESULT_INVALID","invalid internal dispatch");
-    const {request,binding,manifest,chunks}=command;
-    validateRequest(request,[binding]);
+    const {request,manifest,chunks}=command;
+    let binding;
+    try{
+      binding=validateRequest(request,registry);
+      // Compare the whole dispatch binding, not just experiment/revision.
+      // Only the independent fixed entry is passed to verification.
+      check(canonical(command.binding)===canonical(binding),"RESULT_INVALID","Worker Registry binding mismatch");
+    }catch{fail("RESULT_INVALID","Worker Registry admission rejected")}
     candidate=await verifyBinding(manifest,binding);
     verified=await verifyArtifact(candidate,chunks);
     const m=candidate.manifest;

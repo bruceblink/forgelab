@@ -90,7 +90,9 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 [PR #48 最终验收](https://github.com/bruceblink/forgelab/pull/48#issuecomment-7610938660)：独立代码审查、PR 全部五项 CI、Rebase 合并、实际 main 5a4f0721af9c2f59a32599a063a88cab997798d0、Git Tree 9961139c9315e4590866cb4e2d2b81f56d0a9848、源分支不存在及合并后的 [CI](https://github.com/bruceblink/forgelab/actions/runs/48718377793) / [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48718377634) 全部五项作业通过。该增量已验收；G4 整体仍为 PARTIAL。
 
-下一唯一开发任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46)：逐项判定 G4 退出条件。本次窄范围修复为 [异常存储恢复](docs/audits/g4-storage-recovery-20261211.md)，保持原 v2 工作区 payload 与 IndexedDB schema，不扩展 Runner 或平台功能。候选已完成本地回归，尚须当前 PR 独立审查、完整 CI、Rebase 合并及主线复验。强制终止后的 Guest stop unconfirmed 不等于物理资源回收；G4 未正式闭合不进入 G5。
+[PR #49 主线验收](https://github.com/bruceblink/forgelab/pull/49#issuecomment-7614248717)：实际 main fe22659626919b331405927475841c08ae527100，Git Tree c7396512d44b1658c33f7dc0f048469cdb8eb9a8；[CI](https://github.com/bruceblink/forgelab/actions/runs/48736118058) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48736118075) 共五项作业通过，产品浏览器 22/22、真实 Guest 集成 10/10、完整 HTTP 离线矩阵通过。该异常存储恢复增量已合并；[合并后实质审查意见](https://github.com/bruceblink/forgelab/pull/49#discussion_r4884679029) 指出 IndexedDB 无法打开时 fallback-only 重置仍不完整，保留为 G4 后续缺陷，不标记解决。
+
+下一唯一实施任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46) 的 G4 退出审计。[Worker Registry 授权闭合](docs/audits/g4-worker-registry-20261211.md) 修复实际 Worker 使用消息 binding 充当授权来源的契约缺陷；产品 Worker 与 Host 使用同一构建时固定 Registry 的独立快照，私有集成样例仅在测试环境提供固定测试 Registry。候选完成本地验证，尚须本次 PR 独立审查、完整 CI、Rebase 合并及主线复验。后续处理已记录的 fallback-only 重置问题。现行契约允许强制终止后的 Guest stop unconfirmed；Worker terminate called 不等于 OS 物理资源回收，不能额外宣称此类证明。G4 未正式闭合不进入 G5。
 
 ### G5 — 完成首批真实验收
 
