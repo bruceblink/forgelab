@@ -164,6 +164,27 @@ test("invalid request classes preserve v2 error priority and never construct Wor
     assert.equal(e.error.error_code,code);assert(!e.result);terminal(h,"failed",code);
   }
 });
+test("malformed Unicode in any request identity returns exactly one canonical rejection",async()=>{
+  const high=String.fromCharCode(0xd800),low=String.fromCharCode(0xdc00);
+  for(const field of ["run_id","experiment","revision"]){
+    for(const invalid of [high,low,"prefix"+high+"suffix"]){
+      const req={...clone(request),run_id:"valid-"+String.fromCodePoint(0x1f600),[field]:invalid};
+      const h=harness(),e=await h.run(req);
+      assert.deepEqual(e,{
+        contract_version:2,run_id:field==="run_id"?"":req.run_id,
+        experiment:field==="experiment"?"":req.experiment,
+        revision:field==="revision"?"":req.revision,
+        state:"failed",message:"REQUEST_SCHEMA",
+        error:{reason:"request_error",error_code:"REQUEST_SCHEMA"}
+      });
+      assert.deepEqual(h.events,[e]);
+      assert.equal(h.created,0);assert.equal(h.terminated,0);
+      assert.equal(h.supervisor.active,false);
+      validateEventShape(e);
+    }
+  }
+});
+
 test("single active run reserves admission before async loader and allows fresh run",async()=>{
   const h=harness(),{run}=await begin(h);
   const busy=await h.supervisor.run({...request,run_id:"other"},()=>{});
