@@ -322,3 +322,105 @@ test("preflight verified edit projection does not imply actual Guest edit admiss
   assert(!e.result.effective_module_sha256);assert(!e.result.toolchain_verified);
   assert.notEqual(await moduleDigest(candidate,req.edits),base);
 });
+
+// Cancellation boundary uses a real native gzip decoder with a test-only
+// completion barrier. No fake decoder or simulated Guest result is used.
+function observeNativeDecoder(){
+  const Native=globalThis.DecompressionStream,entered=deferred(),release=deferred(),records=[];
+  let held=false;
+  class ObservedDecoder{
+    constructor(format){
+      const native=new Native(format),readable=native.readable,writable=native.writable;
+      const record={readable,writable,writes:0,activeWrites:0,readerReleases:0,writerReleases:0,readableCancels:0};
+      records.push(record);
+      const getReader=readable.getReader.bind(readable),getWriter=writable.getWriter.bind(writable);
+      readable.getReader=(...args)=>{
+        const reader=getReader(...args),cancel=reader.cancel.bind(reader),unlock=reader.releaseLock.bind(reader);
+        reader.cancel=(...a)=>{record.readableCancels++;return cancel(...a)};
+        reader.releaseLock=()=>{record.readerReleases++;return unlock()};
+        return reader;
+      };
+      writable.getWriter=(...args)=>{
+        const writer=getWriter(...args),write=writer.write.bind(writer),unlock=writer.releaseLock.bind(writer);
+        writer.write=async(...a)=>{
+          record.writes++;record.activeWrites++;
+          try{
+            const completed=await write(...a);
+            if(!held){held=true;entered.resolve();await release.promise}
+            return completed;
+          }finally{record.activeWrites--}
+        };
+        writer.releaseLock=()=>{record.writerReleases++;return unlock()};
+        return writer;
+      };
+      this.readable=readable;this.writable=writable;
+    }
+  }
+  globalThis.DecompressionStream=ObservedDecoder;
+  return {entered:entered.promise,release:()=>release.resolve(),records,restore(){release.resolve();globalThis.DecompressionStream=Native}};
+}
+function assertDecoderClosed(record){
+  assert.equal(record.readableCancels,0,"no unsafe native readable cancellation");
+  assert.equal(record.activeWrites,0,"native write still in flight");
+  assert.equal(record.readerReleases,1);
+  assert.equal(record.writerReleases,1);
+  assert.equal(record.readable.locked,false);
+  assert.equal(record.writable.locked,false);
+}
+
+test("artifact verifier aborts during actual gzip write, closes both locks, and returns no bytes",async()=>{
+  const trace=observeNativeDecoder(),a=new AbortController();
+  try{
+    const p=verifyArtifact(candidate,chunks(),{signal:a.signal});
+    // Attach the rejection observation before requesting abort.
+    const rejection=assert.rejects(p,{name:"AbortError"});
+    await trace.entered;
+    a.abort();
+    const record=trace.records[0];
+    assert.equal(record.activeWrites,1);
+    trace.release();
+    await rejection;
+    assertDecoderClosed(record);
+    const retry=await verifyArtifact(candidate,chunks());
+    assert.equal(retry.artifactSha256,verified.artifactSha256);
+    assertDecoderClosed(trace.records[1]);
+  }finally{trace.restore()}
+});
+
+for(const kind of ["cancel","deadline"]){
+  test(kind+" while verifying artifact retains the single admission until native cleanup",async()=>{
+    const trace=observeNativeDecoder(),a=new AbortController(),h=harness();
+    try{
+      const run=h.run(clone(request),a.signal);
+      await trace.entered;
+      const record=trace.records[0],writesAtCancellation=record.writes;
+      if(kind==="cancel")a.abort();
+      else{h.setTime(request.timeout_ms);h.fire()}
+      // Terminal is latched and Worker termination attempted, but no public
+      // terminal or second admission may occur until the real decoder closes.
+      await turn();
+      assert.equal(h.terminated,1);
+      assert.equal(h.created,1);
+      assert.equal(h.supervisor.active,true);
+      assert.equal(h.worker.command,undefined);
+      assert.deepEqual(h.events.map(e=>e.state),["queued","running"]);
+      const denied=await h.supervisor.run({...request,run_id:"during-closure"});
+      assert.equal(denied.error.error_code,"RUN_BUSY");
+      trace.release();
+      const e=await run;
+      assertDecoderClosed(record);
+      assert.equal(record.writes,writesAtCancellation,"new compressed input after cancellation");
+      assert.equal(e.result.artifact_sha256,undefined);
+      assert.equal(e.result.cleanup.guest_stop,"not_started");
+      assert.equal(e.result.cleanup.worker_terminate,"called");
+      assert.equal(h.supervisor.active,false);
+      terminal(h,kind==="cancel"?"cancelled":"timeout",kind==="cancel"?"ABORTED":"DEADLINE");
+      const fresh=h.run({...request,run_id:"fresh-after-closure"});
+      while(h.created<2||h.worker.command?.request.run_id!=="fresh-after-closure")await turn();
+      replay(h);
+      assert.equal((await fresh).state,"succeeded");
+      assert.equal(h.terminated,2);
+      assertDecoderClosed(trace.records[1]);
+    }finally{trace.restore()}
+  });
+}

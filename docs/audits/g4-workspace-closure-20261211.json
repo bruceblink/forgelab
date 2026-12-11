@@ -1,0 +1,534 @@
+{
+  "actual_fixture_records": [
+    {
+      "bytes": 8,
+      "path": "src/report/testdata/expected.txt",
+      "role": "fixture",
+      "sha256": "cac911bd53569f3b509914583ceb9b75ecee11aaff242a32297e490b9f39db61"
+    }
+  ],
+  "actual_guest_recheck": [
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 23356,
+      "error_code": "TEST_EXIT",
+      "exit_code": 1,
+      "mode": "starter",
+      "state": "failed"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 24993,
+      "error_code": null,
+      "exit_code": 0,
+      "mode": "multi-package",
+      "state": "succeeded"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "not_started",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 403,
+      "error_code": "ARTIFACT_DIGEST",
+      "exit_code": null,
+      "mode": "tamper",
+      "state": "failed"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "unconfirmed",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 8897,
+      "error_code": "ABORTED",
+      "exit_code": null,
+      "mode": "cancel-at-compile",
+      "state": "cancelled"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 23225,
+      "error_code": null,
+      "exit_code": 0,
+      "mode": "rerun",
+      "state": "succeeded"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 19062,
+      "error_code": null,
+      "exit_code": 0,
+      "mode": "solution",
+      "state": "succeeded"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 6955,
+      "error_code": "COMPILE_SYNTAX",
+      "exit_code": null,
+      "mode": "syntax",
+      "state": "failed"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 7364,
+      "error_code": "IMPORT_UNBOUND",
+      "exit_code": null,
+      "mode": "unbound-import",
+      "state": "failed"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 6655,
+      "error_code": "EDIT_CONSTRAINT",
+      "exit_code": null,
+      "mode": "build-constraint",
+      "state": "failed"
+    },
+    {
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "duration_ms": 6706,
+      "error_code": "EDIT_CONSTRAINT",
+      "exit_code": null,
+      "mode": "wrong-package",
+      "state": "failed"
+    }
+  ],
+  "base_head": "f671d2afe2a74fddfa46aa13fdcc28f16d593663",
+  "base_tree": "a10f145b2121c544a90c62d0242dea7dc2777093",
+  "date": "2026-12-11",
+  "environment": {
+    "chromium": "159.0.8154.6",
+    "go": "1.27.4",
+    "node": "24.22.3",
+    "python": "3.14.11",
+    "runtime_lock_unchanged": true,
+    "unkernel": "v0.3.0-261129-61519ce"
+  },
+  "fixture_protection": {
+    "actual_uid_and_capability_checks": true,
+    "effective_file_readback_after_mount": true,
+    "general_guest_privilege_escape_proof": false,
+    "guest_local_account": "forgelab-runner",
+    "physical_resource_reclamation_claimed": false,
+    "readonly": true,
+    "root_dd_positive_control": true,
+    "root_source_and_fixture_EROFS": true,
+    "unprivileged_fixture_read_and_write_denial": true,
+    "unprivileged_private_temp_write": true,
+    "unprivileged_test_uid": 65534,
+    "workspace_mount": "/tmp/forgelab/input/src"
+  },
+  "format": "forgelab-g4-workspace-closure-verification-v1",
+  "g4_acceptance": "NOT_CLAIMED",
+  "g5_acceptance": "NOT_RUN",
+  "issue": 46,
+  "limitations": [
+    "Initial source mount shape had an extra files directory, corrected to a flat FsTree root.",
+    "Frozen base Guest has no uid 65534 account: real PtyError no user 65534. Fixed guest-local account is created before nonprivileged test process; no host account or environment version change.",
+    "Current full recheck transport interrupted while Chromium was running; recovered complete 10/10 report and observed no remaining test processes. Do not count an incomplete transport response as test success.",
+    "Forced Worker termination records unconfirmed Guest stop, not OS reclamation.",
+    "No general privilege-escape proof, live HTTPS/Pages/Keystone or distribution acceptance.",
+    "Current exact-head CI and ordinary review must pass before merge; G4 acceptance and G5 start remain pending."
+  ],
+  "native_decoder_cancellation": {
+    "active": 0,
+    "cancels": 0,
+    "readableLocked": false,
+    "readerReleases": 1,
+    "writableLocked": false,
+    "writerReleases": 1,
+    "writes": 1
+  },
+  "offline_http": {
+    "events": [
+      "first_install_fail_closed",
+      "first_install_retry",
+      "canonical_html_route_verified",
+      "install_v1",
+      "cold_offline_restart",
+      "guest_worker_observed",
+      "real_guest_accepted",
+      "update_redundant",
+      "update_redundant",
+      "guest_worker_observed",
+      "real_guest_accepted",
+      "update_redundant",
+      "update_redundant",
+      "update_redundant",
+      "update_redundant",
+      "quota_rejected_candidate",
+      "guest_worker_observed",
+      "update_installed",
+      "real_guest_accepted",
+      "two_tabs_waiting_verified",
+      "activate",
+      "guest_worker_observed",
+      "real_guest_accepted",
+      "update_installed",
+      "activate",
+      "update_installed",
+      "activate",
+      "cleanup_verified",
+      "callback_navigation_and_no_api_cache",
+      "at_rest_corruption_fail_closed",
+      "evicted_entry_fail_closed",
+      "canonical_html_route_verified",
+      "install_v1",
+      "crash_mid_install",
+      "guest_worker_observed",
+      "real_guest_accepted",
+      "crash_recovered_previous",
+      "update_installed",
+      "activate",
+      "crash_retry_verified",
+      "PASS"
+    ],
+    "exit_code": 0,
+    "live_https": "NOT_RUN",
+    "real_guest_acceptances": 5,
+    "release_ids": {
+      "v1": "b00287d4723d42d6ad7e9e2b320a5a4ea07893a1f854fb64426ee19cf790f7a3",
+      "v2": "23812fb8e5424676d70d05bc619d6cefe57555be4d2053dd1a44a6c031d4b2ad",
+      "v3": "587b757f8a15b600d03fa536066774ce889fab3e331a0b1eb8df5242f3751a5a"
+    },
+    "status": "PASS",
+    "worker_sha256": {
+      "v1": "0ea5ab86a367f078cc385a1c4090ba3976d406ff7c2ebf45dc8fe39dfdb51921",
+      "v2": "845fc95879929c0484df1e0350673da7307bc533431c775d15f6b53cbe0d0a92",
+      "v3": "4535b0f54606ce21f0581f8af577dae99e2077385cbb1cc82b4cc8ec27a8f6bb"
+    }
+  },
+  "overflow_retained_bytes": 65536,
+  "pr": 48,
+  "private_evidence": {
+    "logs_sha256": {
+      "cancel-closure-node.log": "54a2222bc01f49402c213c0a10bbdf6350f6f440139fe5ee811d91452d38aced",
+      "closure-browser-test.log": "190319862d0e2adf4737cec3b8c49509c0f3756464e64e89df95baee21ba957b",
+      "closure-build.log": "7a527f41d84f6c3ea5ccf99a2eb84bdb7b6e19af2dba37cd5ad17aa59636ab91",
+      "closure-g1-node.log": "3dbd130cb8f75bdf9231af52022c668b245b82d330e04286b2424d4c2d2a4946",
+      "closure-lifecycle-recheck.log": "7ac0d8d2d8b0b28780d1f86c538b17fdc12f3e9535faa81e641bbf29574c1934",
+      "closure-offline-full.log": "d1e47b51cc4fa5a87ab339003be268d418f99bcbc638a21f9374d26a4af038d6",
+      "closure-recheck-g1.log": "93170e1e179debbc042359481a17074ca19cb6bc7bf442d70ac8e3c79e065f94",
+      "closure-recheck-integration.log": "bbb15558557c9fb677029ee6f7d6c4d64a6aa84a8dfede4c51344fab96d6fd53",
+      "closure-recheck-web.log": "d25b42d49f9ad253986140cd7cf6adfd9662a0ef18574db5246cee5f441bb4d6",
+      "closure-static-inventory.json": "ccffbe62b0678f4f48d58aafd30465cac164dafc15caccdccb9da8a2074b3b55",
+      "closure-web-node.log": "1e7c9cf9f913d605229eea962f57002f20dd4e1edcba9e9491dad8ecc8139374",
+      "readonly-account-diagnostic.log": "a7c911d37dec1d343f4f75d9da87a217d4a9a3604b0b677b69e7c41554fc1aa2",
+      "readonly-workspace-diagnostic.log": "3ce811e36131c8a2189262195dfbc8f87e4e7cb7616002ec3e58db18512b8d36",
+      "readonly-workspace-final-integration.log": "911d9c17b406ca3ab89f5171e6a008acd2785a3daa807dc41ec8300a200209b3",
+      "readonly-workspace-integration.log": "6ecf52540c60e97537b55effbe60260d6abab15306999e160dbf82e01a2b0af9"
+    },
+    "patch_sha256": "1e5f3452e954ed7dde98ce2042e3409041d34add526b170352324ed97bb43351",
+    "prior_local_record_sha256": "c11e7e5f3cef7c8a87d2665fd164a30bd41164328227596a510bb2e338214748"
+  },
+  "publication": "NOT_AUTHORIZED",
+  "running_deadline_ms": 60004,
+  "static_inventory": {
+    "build_mode": "reference",
+    "file_count": 40,
+    "files": [
+      {
+        "path": "THIRD-PARTY-BROWSER.md",
+        "sha256": "910375881080fcd31552c3f7aeb3cfa45297298713b1ecc79775f1bce6cc9f00",
+        "size": 110888
+      },
+      {
+        "path": "_headers",
+        "sha256": "a900680714eb698f94e016ecb76abae97026bc10e86588caea289ae9266c2f84",
+        "size": 279
+      },
+      {
+        "path": "assets/index-BKgz3z2U.js",
+        "sha256": "ea80966c5a57c953569bfe36ef3817421e7b1a505e72487b4cb9ce4f6715ed7b",
+        "size": 123229
+      },
+      {
+        "path": "assets/index-fbijGZ4_.css",
+        "sha256": "a9ff409ab2d1ac6c93decf0dfd1450df48c09f606b1dd2def2112f367dc1cdde",
+        "size": 32634
+      },
+      {
+        "path": "assets/worker-v2-DLZvZdiT.js",
+        "sha256": "811f401fa5349c32f066e5ae677b35367caf912e290cd6ea6685ca3bdf4b30d0",
+        "size": 39942
+      },
+      {
+        "path": "forge-mountain-banner.png",
+        "sha256": "6acde96b33d90751d1130874075cc1eec309f00e2005a475bdeaec12867a47e9",
+        "size": 2026701
+      },
+      {
+        "path": "index.html",
+        "sha256": "65873ab991edf269a5823d23d0af94e410a64a6f42848329c53847b97f2b574f",
+        "size": 569
+      },
+      {
+        "path": "opensource.txt",
+        "sha256": "1fbbe7a8c4ff36a56001a5882f9d4d0eb58d158cb27bb48bac252ec9eb2489e1",
+        "size": 2270
+      },
+      {
+        "path": "runner-notices/GO-LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "size": 1453
+      },
+      {
+        "path": "runner-notices/GO-PATENTS",
+        "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "size": 1303
+      },
+      {
+        "path": "runner-notices/SYNC-LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "size": 1479
+      },
+      {
+        "path": "runner-notices/SYNC-PATENTS",
+        "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "size": 1303
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/manifest.json",
+        "sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "size": 68872
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-00.bin",
+        "sha256": "f35741ad3636fb814f9c8afd05c1aa021b8de9c9f88a2c24bcecd08bb027938e",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-01.bin",
+        "sha256": "8764757c72392a29f911aa485ef9b5cf82e1aad22bef5952ec8a93a40c1a22bf",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-02.bin",
+        "sha256": "dce11fed1fcacfa4241cec470057af642549026fc3022b58784528f681964dba",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-03.bin",
+        "sha256": "d154650c71f4cdec8f6f087867e9c5f6ba41a59a07de3bf2c5c68b17f31c925b",
+        "size": 975900
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/solution.go.txt",
+        "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec",
+        "size": 315
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/starter.go.txt",
+        "sha256": "7a5772c9af28c05bf0046a02def4707d1db2da75205eae8038568b8b9bcc248d",
+        "size": 310
+      },
+      {
+        "path": "vendor/unkernel/LICENSE",
+        "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c",
+        "size": 18002
+      },
+      {
+        "path": "vendor/unkernel/LICENSE-MIT",
+        "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e",
+        "size": 1083
+      },
+      {
+        "path": "vendor/unkernel/THIRD-PARTY.md",
+        "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4",
+        "size": 7117
+      },
+      {
+        "path": "vendor/unkernel/_chunks/cli-imports.mjs",
+        "sha256": "36f7f2687a3ef7e3014afc0d5c010f1655a86c9b18e7292a5dc0cf26e34eb460",
+        "size": 1053
+      },
+      {
+        "path": "vendor/unkernel/_chunks/client.mjs",
+        "sha256": "c9cc231ed46a169b6a5dadf040dd5e19ecde25152bb0b09ad1ead1425c44075b",
+        "size": 179350
+      },
+      {
+        "path": "vendor/unkernel/_chunks/core.mjs",
+        "sha256": "e5c345150e7538a7b06712b0c01ddeaac1cbaf8af93d8be25aec03ed34528fc9",
+        "size": 1067724
+      },
+      {
+        "path": "vendor/unkernel/_chunks/index.d.mts",
+        "sha256": "c3f643b658fe0b81453b4b9caf88f896b938aa94675886ee4a91b11b101f4112",
+        "size": 432950
+      },
+      {
+        "path": "vendor/unkernel/_chunks/node.mjs",
+        "sha256": "15f141ddb114dee6284d790a44e96b2864708bd4cbb034439677c570f8b8e1b4",
+        "size": 588703
+      },
+      {
+        "path": "vendor/unkernel/_chunks/rolldown-runtime.mjs",
+        "sha256": "4b292861a6f77cc1c93684dd21d7538f51ab2bef9620069486d9869ca39f86d5",
+        "size": 382
+      },
+      {
+        "path": "vendor/unkernel/_chunks/vk-host.mjs",
+        "sha256": "31144191d1f426a40633952cde4cca66d71a5c77cc34a6741b12bc51e058561e",
+        "size": 410
+      },
+      {
+        "path": "vendor/unkernel/_chunks/vk-shader.mjs",
+        "sha256": "10fa58e384c1786282a938145f8f36b36bc9b2e70d73c48134b0c0c018afb4e7",
+        "size": 43
+      },
+      {
+        "path": "vendor/unkernel/cli.d.mts",
+        "sha256": "f4c5cf9bb78e85f15dc27180260637cf24b2a24bc39e0788783a3accc4dde614",
+        "size": 9
+      },
+      {
+        "path": "vendor/unkernel/cli.mjs",
+        "sha256": "aa035b3903b6f3361c48b3050ef24d66b61ee2232794a872a95ffb7fd0615ab7",
+        "size": 42790
+      },
+      {
+        "path": "vendor/unkernel/kwvk-naga.wasm",
+        "sha256": "03231fb0ca6ce2214b9152739e6589c7713c6c2dba1f1226d0fb974ca8731f63",
+        "size": 1478539
+      },
+      {
+        "path": "vendor/unkernel/node.d.mts",
+        "sha256": "a0872df8ce4e0dd61af6687ca8e13e079416ff2f9b69d09a009ab53bd9d1bec7",
+        "size": 24619
+      },
+      {
+        "path": "vendor/unkernel/node.mjs",
+        "sha256": "56ef41e574c5c77f152b39621298b489dd80cfa99d58d593d1ba35321ab21c36",
+        "size": 8019
+      },
+      {
+        "path": "vendor/unkernel/unkernel.wasm",
+        "sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+        "size": 13481795
+      },
+      {
+        "path": "vendor/unkernel/virgl.mjs",
+        "sha256": "ab244c6bbd34b22a36a3042b01acb92412d109ef7f6ca61c41abc1b2d8276115",
+        "size": 112812
+      },
+      {
+        "path": "vendor/unkernel/virgl.wasm",
+        "sha256": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979",
+        "size": 490165
+      },
+      {
+        "path": "vendor/unkernel/web.d.mts",
+        "sha256": "b200ec61c93378b262eaff4b4fc4e668fad68a40f8cc41a28fa32b4f31ec31e3",
+        "size": 60127
+      },
+      {
+        "path": "vendor/unkernel/web.mjs",
+        "sha256": "561651a4f4669f4ab76a9767cf2d4d8665ce1d1873eb39d8820769435d0147c5",
+        "size": 680891
+      }
+    ],
+    "format": 2,
+    "release": "v0.3.0-261129-61519ce",
+    "runner": {
+      "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "chunks": [
+        {
+          "bytes": 8388608,
+          "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-00.bin",
+          "sha256": "f35741ad3636fb814f9c8afd05c1aa021b8de9c9f88a2c24bcecd08bb027938e"
+        },
+        {
+          "bytes": 8388608,
+          "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-01.bin",
+          "sha256": "8764757c72392a29f911aa485ef9b5cf82e1aad22bef5952ec8a93a40c1a22bf"
+        },
+        {
+          "bytes": 8388608,
+          "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-02.bin",
+          "sha256": "dce11fed1fcacfa4241cec470057af642549026fc3022b58784528f681964dba"
+        },
+        {
+          "bytes": 975900,
+          "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-03.bin",
+          "sha256": "d154650c71f4cdec8f6f087867e9c5f6ba41a59a07de3bf2c5c68b17f31c925b"
+        }
+      ],
+      "contract_version": 2,
+      "editor": {
+        "path": "src/taskgroup/run.go",
+        "solution": {
+          "bytes": 315,
+          "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec"
+        },
+        "starter": {
+          "bytes": 310,
+          "sha256": "7a5772c9af28c05bf0046a02def4707d1db2da75205eae8038568b8b9bcc248d"
+        }
+      },
+      "experiment": "go-errgroup-cancellation",
+      "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+      "module_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation",
+      "revision": "v2",
+      "toolchain": {
+        "cgo_enabled": false,
+        "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+        "goarm64": "v8.0",
+        "language": "go1.22",
+        "target": "linux/arm64",
+        "version": "go1.27.4"
+      },
+      "unkernel": {
+        "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+        "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+        "release": "v0.3.0-261129-61519ce"
+      }
+    },
+    "total_bytes": 47229854,
+    "worker": "assets/worker-v2-DLZvZdiT.js"
+  },
+  "status": "LOCAL_TECHNICAL_VERIFICATION_PASS_CI_REVIEW_PENDING",
+  "test_counts": {
+    "actual_guest_integration": 10,
+    "g1_node": 341,
+    "native_chromium_cancel": 1,
+    "product_lifecycle": 4,
+    "supervisor": 30,
+    "web_node": 41
+  },
+  "tested_code_tree": "a470a536b2945b288cd313b80c841c41cde0f338",
+  "tested_source_sha256": {
+    "runner/contract/validation.mjs": "c0fc727cd5913ec7c342c8774feff95ae8a78554b310259d2f2d46be9889352c",
+    "web/src/runtime/supervisor.mjs": "0d62383eb2c5171f9045bc2ebad86dd8e8ce0fa5fbd156be88624d7fad52bdf1",
+    "web/src/runtime/verified-guest.mjs": "19519dd1e8b4349ef3c49a5cd82e1b9613c91eb06a1b071f07038ebbc370cfb9",
+    "web/tests/browser/product-v2.spec.mjs": "c81f455d8b47db94ed409fb99a71f5ca997b16cd04d75469fcf625b1ded60473",
+    "web/tests/g4-supervisor.test.mjs": "6b7ddb16db628c0927b58e153aea8ab333786765b01f375949a3cac705c48d0a"
+  }
+}
