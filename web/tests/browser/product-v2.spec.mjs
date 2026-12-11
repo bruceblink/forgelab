@@ -231,7 +231,18 @@ test("product cancels actual artifact decoding before reopening admission",async
     };
   });
   const workers=[];page.on("worker",w=>workers.push(w.url()));
-  await ready(page);await start(page);
+  await ready(page);
+  await page.evaluate(()=>{
+    const node=document.querySelector("#state");
+    const observer=new MutationObserver(()=>{
+      if(node.textContent.trim()==="running"){
+        window.__g4DecoderTrace.runningObserved=performance.now();
+        observer.disconnect();
+      }
+    });
+    observer.observe(node,{childList:true,subtree:true,characterData:true});
+  });
+  await start(page);
   try{
     await expect.poll(()=>page.evaluate(()=>window.__g4DecoderTrace.status().entered),{timeout:30000}).toBe(true);
     const before=await page.evaluate(()=>window.__g4DecoderTrace.status().records[0]);
@@ -242,8 +253,19 @@ test("product cancels actual artifact decoding before reopening admission",async
     // cleanup, not merely until Worker.terminate() is called.
     await expect(page.locator("#console-state")).toHaveText("running");
     await expect(page.locator("#console-run")).toBeDisabled();
-    await page.evaluate(()=>window.__g4DecoderTrace.release());
+    // Deliberately retain the test barrier a little longer. The native
+    // decoder already has real work in flight; this is not a fake clock.
+    // Record a lower bound from the observed running state to gate release.
+    const elapsedLowerBound=await page.evaluate(async()=>{
+      const trace=window.__g4DecoderTrace;
+      if(!Number.isFinite(trace.runningObserved))throw Error("running observation missing");
+      await new Promise(resolve=>setTimeout(resolve,250));
+      const lower=Math.floor(performance.now()-trace.runningObserved);
+      trace.release();
+      return lower;
+    });
     const cancelled=await terminal(page,"cancelled");
+    expect(cancelled.duration_ms).toBeGreaterThanOrEqual(elapsedLowerBound-1);
     expect(cancelled.error_code).toBe("ABORTED");
     expect(cancelled.artifact_sha256).toBeUndefined();
     expect(cancelled.cleanup).toEqual({guest_stop:"not_started",worker_terminate:"called"});

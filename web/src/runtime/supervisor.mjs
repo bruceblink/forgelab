@@ -114,7 +114,8 @@ export function createSupervisor({
         validateEventShape(e);send(e);return Promise.resolve(e);
       }
       active=true;
-      const base=requestIdentity(req), start=now(), deadline=start+req.timeout_ms;
+      const base=requestIdentity(req);
+      let start,deadline;
       const loaderAbort=new AbortController();
       let worker,timer,candidate=null,admitted=false,commandSent=false,locked=false,validating=false;
       let expectedEffective=null,artifact=null,workerDone=false;
@@ -175,6 +176,13 @@ export function createSupervisor({
         loaderAbort.abort();
         if(worker)worker.onmessage=worker.onerror=worker.onmessageerror=null;
       }
+      function publishTerminal(event) {
+        // Host monotonic elapsed time includes all cleanup and validation
+        // before publication, not just the earlier terminal decision.
+        event.result.duration_ms=Math.max(0,Math.round(now()-start));
+        validateEventShape(event);
+        active=false;send(event);resolveRun(event);
+      }
       async function commit(prepared) {
         if(locked)return;
         // The caller has already applied the cancel/deadline priority.
@@ -209,10 +217,9 @@ export function createSupervisor({
             fallback.event.state=errorResult(r,"WORKER_TERMINATE");
             fallback.event.message=r.error_code;
           }
-          validateEventShape(fallback.event);
-          active=false;send(fallback.event);resolveRun(fallback.event);return;
+          publishTerminal(fallback.event);return;
         }
-        active=false;send(event);resolveRun(event);
+        publishTerminal(event);
       }
       function force(code) {
         if(locked)return;
@@ -416,7 +423,9 @@ export function createSupervisor({
         }catch(e){if(!interrupted())void finish(errorCode(e,commandSent?"WORKER_LOST":"RESULT_INVALID"))}
       }
 
-      lifecycle("queued");lifecycle("running");
+      lifecycle("queued");
+      start=now();deadline=start+req.timeout_ms;
+      lifecycle("running");
       if(interrupted())return pending;
       signal?.addEventListener("abort",onAbort,{once:true});
       timer=setTimer(onDeadline,Math.max(0,deadline-now()));
