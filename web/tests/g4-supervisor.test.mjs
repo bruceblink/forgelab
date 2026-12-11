@@ -35,7 +35,7 @@ function harness(options={}){
   const worker={
     onmessage:null,onerror:null,onmessageerror:null,
     postMessage(data){this.command=data;ready.resolve(data)},
-    terminate(){terminated++;if(options.terminateThrows)throw Error("terminate failure")}
+    terminate(){terminated++;time+=options.terminateDelayMs??0;if(options.terminateThrows)throw Error("terminate failure")}
   };
   const supervisor=createSupervisor({
     registry:options.registry??[registry],
@@ -118,6 +118,38 @@ test("fixed G1 raw evidence: actual supervisor derives acceptance, terminates be
   assert.deepEqual(e.result.cleanup,{guest_stop:"stopped",worker_terminate:"called"});
   await verify(e,request,evidenceBytes,checks.ranges);
 });
+test("terminal duration includes Worker termination on success and explicit cleanup failure",async()=>{
+  for(const terminateThrows of [false,true]){
+    const h=harness({terminateDelayMs:75,terminateThrows}),{run}=await begin(h);
+    h.setTime(125);replay(h);
+    const e=await run;
+    assert.equal(e.result.duration_ms,200);
+    assert.equal(e.state,terminateThrows?"failed":"succeeded");
+    if(terminateThrows){
+      assert.equal(e.result.error_code,"WORKER_TERMINATE");
+      assert.equal(e.result.cause_reason,"accepted");
+    }else assert.equal(e.result.reason,"accepted");
+    assert.equal(h.terminated,1);
+  }
+});
+
+test("queued callback time is excluded from running deadline and elapsed duration",async()=>{
+  const h=harness();
+  const run=h.supervisor.run(clone(request),event=>{
+    h.events.push(event);
+    if(event.state==="queued")h.setTime(400);
+  });
+  await h.ready;
+  assert.equal(h.timer.ms,request.timeout_ms);
+  h.setTime(400+request.timeout_ms-1);h.fire();
+  assert.equal(h.timer.ms,1);
+  assert.equal(h.terminated,0);
+  h.setTime(400+request.timeout_ms);h.fire();
+  const e=await run;
+  assert.equal(e.result.duration_ms,request.timeout_ms);
+  terminal(h,"timeout","DEADLINE");
+});
+
 test("invalid request classes preserve v2 error priority and never construct Worker",async()=>{
   for(const [req,code] of [
     [{run_id:"r",experiment:request.experiment,revision:request.revision,timeout_ms:1000},"REQUEST_SCHEMA"],
@@ -407,8 +439,12 @@ for(const kind of ["cancel","deadline"]){
       assert.deepEqual(h.events.map(e=>e.state),["queued","running"]);
       const denied=await h.supervisor.run({...request,run_id:"during-closure"});
       assert.equal(denied.error.error_code,"RUN_BUSY");
+      // Decoder closure delays terminal publication after the latch.
+      const deliveryTime=kind==="cancel"?250:request.timeout_ms+250;
+      h.setTime(deliveryTime);
       trace.release();
       const e=await run;
+      assert.equal(e.result.duration_ms,deliveryTime,"duration includes actual closure before terminal publication");
       assertDecoderClosed(record);
       assert.equal(record.writes,writesAtCancellation,"new compressed input after cancellation");
       assert.equal(e.result.artifact_sha256,undefined);
