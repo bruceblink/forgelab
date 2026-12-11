@@ -88,7 +88,9 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 [2026-12-11 实际工作区与资源闭合验证](docs/audits/g4-workspace-closure-20261211.md)：Guest 实际源码/fixture 只读挂载、有效字节读回及固定非特权测试身份验证通过；Host 取消/deadline 等待真实原生解码器关闭后才释放 admission。独立复跑 G1 341/341、Web 41/41、真实 Guest 集成 10/10；实际生命周期、输出边界和完整 HTTP 离线复验通过。未证明 OS 物理资源回收、通用权限逃逸或实际 HTTPS/Pages/鉴权。
 
-下一唯一开发任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46)：完成 PR #48 最新提交完整 CI、普通审查与 Rebase 合并，核对实际 main/tree 及主线复验，逐项判定 G4 退出条件，未完成项继续处理。遵守第 5 节当前研发责任、WIP=1 与实际冲突协调；G4 未正式闭合不进入 G5。
+[PR #48 最终验收](https://github.com/bruceblink/forgelab/pull/48#issuecomment-7610938660)：独立代码审查、PR 全部五项 CI、Rebase 合并、实际 main 5a4f0721af9c2f59a32599a063a88cab997798d0、Git Tree 9961139c9315e4590866cb4e2d2b81f56d0a9848、源分支不存在及合并后的 [CI](https://github.com/bruceblink/forgelab/actions/runs/48718377793) / [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48718377634) 全部五项作业通过。该增量已验收；G4 整体仍为 PARTIAL。
+
+下一唯一开发任务仍为 [Issue #46](https://github.com/bruceblink/forgelab/issues/46)：逐项判定 G4 退出条件。本次窄范围修复为 [异常存储恢复](docs/audits/g4-storage-recovery-20261211.md)，保持原 v2 工作区 payload 与 IndexedDB schema，不扩展 Runner 或平台功能。候选已完成本地回归，尚须当前 PR 独立审查、完整 CI、Rebase 合并及主线复验。强制终止后的 Guest stop unconfirmed 不等于物理资源回收；G4 未正式闭合不进入 G5。
 
 ### G5 — 完成首批真实验收
 
@@ -121,6 +123,8 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 **现行研发责任（2026-12-10，负责人新决议）。** 项目负责人明确：“dot目前只是协同开发，解除这个阻塞”。当前主线开发会话负责组织 ForgeLab 的实施、测试、验收、代码审查和合并；dot 为协同开发者，不再是唯一运行时代码写入者。此决议替代历史独占研发安排，解除等待 dot 接收回执、私有任务状态或工作树移交的阻塞，详见 [Issue #46 负责人决议](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7576813114)。不要求 dot 停止全部协同活动，也不宣称已核实其不可见私有状态。
 
 WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的非竞争性协同贡献。每次写入前核对实际 main、开放 PR、分支、自己的工作树及可观察的在途变更；若发现同一实现任务或文件存在实际竞争写入，先协调冲突或暂避相应修改。无实际冲突证据时直接推进，不设额外交接门禁。仅保留一个活动 Runner、一个执行契约及一个集成路径。
+
+2026-12-11 负责人明确不再依赖 Codex 进行代码审查。当前主线开发会话进行独立审查，保留现有技术验收和 CI 门禁。
 
 Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。单主题独立 PR、实际验收、CI/审查、Rebase Merge、删除已合并源分支（须有实际权限）；不直接写 main，不绕过门禁，不重写历史。未经授权不部署或发布，不扩大公开分发；非发布 PR 沿用 [CF-Pages-Skip]，不跳过 GitHub CI。
 
