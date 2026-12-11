@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createSupervisor} from "../src/runtime/supervisor.mjs";
+import {runVerifiedGuest} from "../src/runtime/verified-guest.mjs";
 import {verifyBinding,verifyArtifact,moduleDigest,validateRegisteredResult,validateEventShape,ContractError}
   from "../../runner/contract/validation.mjs";
 
@@ -424,3 +425,38 @@ for(const kind of ["cancel","deadline"]){
     }finally{trace.restore()}
   });
 }
+
+// Fixed Registry admission is an independent Worker-side boundary. These
+// negative cases must not reach artifact validation or any Guest/SDK call.
+test("Worker rejects unknown and contradictory dispatch before loading kernel",async()=>{
+  const cases=[
+    {request:{...request,experiment:"not-registered"},binding:{...registry,experiment:"not-registered"}},
+    {request:clone(request),binding:{...registry,unexpected:true}},
+    {request:clone(request),binding:{...registry,manifest_sha256:"0".repeat(64)}},
+    {request:clone(request),binding:{...registry,limits:{...registry.limits,timeout_ms:1000}}},
+    {request:clone(request),binding:undefined},
+    {request:{...request,contract_version:1},binding:clone(registry)}
+  ];
+  for(const input of cases){
+    const events=[],calls=[];
+    const forbidden=async()=>{calls.push("unexpected SDK call");throw Error("unexpected SDK call")};
+    await runVerifiedGuest({kind:"run",...input,manifest:null,chunks:[]},{
+      registry:[registry],createKernel:forbidden,checkSupport:forbidden,readKernel:forbidden,emit:e=>events.push(e)
+    });
+    assert.deepEqual(calls,[]);
+    assert.deepEqual(events,[{kind:"preflight_failure",code:"RESULT_INVALID"},
+      {kind:"done",raw:new Uint8Array(),ranges:[],truncated:false}]);
+  }
+});
+test("Host records Worker Registry rejection without Guest or stage evidence",async()=>{
+  const h=harness(),{run}=await begin(h);
+  h.send({kind:"preflight_failure",code:"RESULT_INVALID"});
+  h.send({kind:"done",raw:new Uint8Array(),ranges:[],truncated:false});
+  const e=await run;
+  terminal(h,"failed","RESULT_INVALID");
+  assert.equal(e.result.cleanup.guest_stop,"not_started");
+  assert.equal(e.result.toolchain_verified,false);
+  assert(e.result.compile_units.every(u=>u.state==="not_run"));
+  assert.equal(e.result.exit_code,null);
+  assert.equal(h.terminated,1);
+});

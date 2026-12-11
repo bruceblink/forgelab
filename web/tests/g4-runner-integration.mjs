@@ -1,7 +1,7 @@
 // G4 integration: real Supervisor + dedicated Worker + verified Guest component.
 // Serve private fixed candidates on loopback only. No product deployment or G5 claim.
 import {createServer} from "node:http";
-import {readFileSync,lstatSync} from "node:fs";
+import {readFileSync,lstatSync,readdirSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {once} from "node:events";
 import {resolve,join} from "node:path";
@@ -79,8 +79,24 @@ for(const [path,row] of Object.entries(sdk.vendor_files)){
 assert.equal(sha(resources.get("/vendor/unkernel/unkernel.wasm").body),lock.runtime.kernel_sha256);
 for(const path of ["runner/contract/validation.mjs","runner/contract/schema/manifest.schema.json",
   "runner/contract/schema/request.schema.json","runner/contract/schema/event.schema.json","runner/contract/schema/error-map.json",
-  "web/src/runtime/supervisor.mjs","web/src/runtime/verified-guest.mjs","web/src/runtime/worker-v2.mjs"])
+  "web/src/runtime/supervisor.mjs","web/src/runtime/verified-guest.mjs","web/src/runtime/worker-v2.mjs","web/src/runtime/asset-catalog.mjs"])
   add("/"+path,read(path),path.endsWith(".json")?"application/json":"text/javascript");
+// Compile the private test authority into a fixed module BEFORE the
+// loopback server starts. Only the test fixture serves these bytes; the
+// actual product bundle imports its own generated catalog at build time.
+const privateCatalog=candidates.map(c=>({binding:c.binding,editor:null}));
+add("/web/src/runtime/catalog.generated.mjs",Buffer.from("export default "+JSON.stringify(privateCatalog)+";\n"),"text/javascript");
+const productEntries=(await import(new URL("web/src/runtime/catalog.generated.mjs",repo))).default;
+assert.equal(productEntries.length,1);
+assert.deepEqual(productEntries[0].binding,candidates.find(c=>c.id==="errgroup-v2").binding);
+assert(!productEntries.some(e=>e.binding.experiment===sourceIdentity["real-module"].experiment));
+const assets=new URL("web/dist/assets/",repo);
+const workerFiles=readdirSync(assets).filter(p=>/^worker-v2-[A-Za-z0-9_-]+\.js$/.test(p));
+assert.equal(workerFiles.length,1,"built product Worker required");
+const workerFile=workerFiles[0],productWorker="/assets/"+workerFile;
+const productWorkerBytes=regular(resolve(assets.pathname),workerFile,25*1024*1024);
+add(productWorker,productWorkerBytes,"text/javascript");
+console.log(JSON.stringify({product_worker:workerFile,worker_sha256:sha(productWorkerBytes),private_registry_entries:privateCatalog.length,product_registry_entries:productEntries.length}));
 add("/",Buffer.from("<!doctype html><title>ForgeLab G4 actual integration</title>"),"text/html");
 const rejected=[];
 const server=createServer((req,res)=>{
@@ -104,7 +120,7 @@ try{
     return route.continue();
   });
   await page.goto(origin+"/");
-  const records=await page.evaluate(async ({candidates,fixedEdit})=>{
+  const records=await page.evaluate(async ({candidates,fixedEdit,productWorker})=>{
     const {createSupervisor}=await import("/web/src/runtime/supervisor.mjs");
     if(!crossOriginIsolated)throw Error("cross-origin isolation");
     const results=[];
@@ -124,9 +140,13 @@ try{
       {id:"errgroup-v2",mode:"starter"},{id:"real-module",mode:"multi-package"},
       {id:"errgroup-v2",mode:"tamper"},{id:"real-module",mode:"cancel-at-compile"},{id:"real-module",mode:"rerun"},
       ...["solution","syntax","unbound-import","build-constraint","wrong-package"]
-        .map(mode=>({id:"errgroup-v2",mode}))
+        .map(mode=>({id:"errgroup-v2",mode})),
+      {id:"real-module",mode:"product-unregistered"},
+      {id:"errgroup-v2",mode:"product-binding-mismatch"},
+      {id:"errgroup-v2",mode:"product-solution"}
     ]){
       let constructed=0,terminated=0;
+      const workerMessages=[];
       const binding=candidates.find(c=>c.id===id).binding,controller=new AbortController();
       const supervisor=createSupervisor({
         registry:candidates.map(c=>c.binding),
@@ -140,7 +160,19 @@ try{
         },
         createWorker(){
           constructed++;
-          const w=new Worker("/web/src/runtime/worker-v2.mjs",{type:"module"});
+          const w=new Worker(mode.startsWith("product-")?productWorker:"/web/src/runtime/worker-v2.mjs",{type:"module"});
+          w.addEventListener("message",({data})=>workerMessages.push({kind:data.kind,...(data.code?{code:data.code}:{})}));
+          if(mode==="product-binding-mismatch"){
+            const post=w.postMessage.bind(w);
+            w.postMessage=(command,transfer)=>{
+              // Same exact registered identity and valid artifact; only
+              // the supplied binding is different. Old verifyBinding
+              // ignored unknown binding fields. The new authority must
+              // reject the entire contradictory dispatch.
+              command.binding={...command.binding,unexpected:true};
+              post(command,transfer);
+            };
+          }
           const terminate=w.terminate.bind(w);
           w.terminate=()=>{terminated++;return terminate()};
           return w;
@@ -149,8 +181,8 @@ try{
       const events=[],phases=[];
       const req={contract_version:2,run_id:"g4-"+mode,experiment:binding.experiment,
         revision:binding.revision,timeout_ms:120000,edits:[]};
-      if(["solution","syntax","unbound-import","build-constraint","wrong-package"].includes(mode)){
-        const source=mode==="solution"?fixedEdit.source:mode==="syntax"?"package taskgroup\nfunc Broken( {":
+      if(["solution","product-solution","syntax","unbound-import","build-constraint","wrong-package"].includes(mode)){
+        const source=mode==="solution"||mode==="product-solution"?fixedEdit.source:mode==="syntax"?"package taskgroup\nfunc Broken( {":
           mode==="unbound-import"?'package taskgroup\nimport "net/http"\n':
           mode==="build-constraint"?"//go:build windows\n\n"+fixedEdit.source:
           fixedEdit.source.replace("package taskgroup","package main");
@@ -159,10 +191,10 @@ try{
       const terminal=await supervisor.run(req,e=>events.push(e),controller.signal,p=>{
         phases.push(p);if(mode==="cancel-at-compile"&&p==="compile")controller.abort();
       });
-      results.push({id,mode,terminal,events:events.map(e=>e.state),phases,constructed,terminated,active:supervisor.active});
+      results.push({id,mode,terminal,events:events.map(e=>e.state),phases,workerMessages,constructed,terminated,active:supervisor.active});
     }
     return results;
-  },{candidates,fixedEdit});
+  },{candidates,fixedEdit,productWorker});
   for(const r of records){
     assert.equal(r.constructed,1);assert.equal(r.terminated,1);assert.equal(r.active,false);
     assert.deepEqual(r.events,["queued","running",r.terminal.state]);
@@ -170,7 +202,15 @@ try{
     assert.equal(result.cleanup.worker_terminate,"called");
     assert.equal(result.compile_units.length,b.units.length);assert.equal(result.test_binaries.length,b.targets.length);
     assert.equal(result.checks.length,b.checks.length);
-    if(r.mode==="tamper"){
+    if(["product-unregistered","product-binding-mismatch"].includes(r.mode)){
+      assert.equal(e.state,"failed");assert.equal(result.error_code,"RESULT_INVALID");
+      assert.equal(result.cleanup.guest_stop,"not_started");
+      assert.equal(result.toolchain_verified,false);assert.equal(result.exit_code,null);
+      assert(result.compile_units.every(u=>u.state==="not_run"));
+      assert(result.test_binaries.every(t=>t.link_state==="not_run"&&t.test_state==="not_run"));
+      assert.deepEqual(r.workerMessages,[{kind:"preflight_failure",code:"RESULT_INVALID"},{kind:"done"}]);
+      assert(!r.phases.includes("guest_starting"));
+    }else if(r.mode==="tamper"){
       assert.equal(e.state,"failed");assert.equal(result.error_code,"ARTIFACT_DIGEST");
       assert.equal(result.cleanup.guest_stop,"not_started");assert(!result.artifact_sha256);
     }else if(r.mode==="cancel-at-compile"){
@@ -188,7 +228,7 @@ try{
       assert.equal(result.manifest_sha256,fixed[r.id].manifest_sha256);
       assert.equal(result.artifact_sha256,fixed[r.id].artifact_sha256);
       assert.equal(result.base_module_sha256,fixed[r.id].base_module_sha256);
-      if(r.mode==="solution"){
+      if(r.mode==="solution"||r.mode==="product-solution"){
         assert.equal(result.effective_module_sha256,"4b8d2b450a55155f759814e9ddd32d30b55b5e5375bd8806a2e5b756f93f0cc8");
         assert.notEqual(result.effective_module_sha256,result.base_module_sha256);
       }else assert.equal(result.effective_module_sha256,result.base_module_sha256);
@@ -211,5 +251,5 @@ try{
   assert(rejected.every(p=>p==="/favicon.ico"),JSON.stringify(rejected));
   console.log(JSON.stringify({status:"G4_RUNTIME_COMPONENT_INTEGRATION_PASS",cases:records.length,
     chromium:browser.version(),node:process.version,sdk_files_verified:Object.keys(sdk.vendor_files).length,
-    active_product_migration:"NOT_DONE",general_edit_admission:"EDIT_CHECKER_CASES_PASS",g5_acceptance:"NOT_RUN"}));
+    product_worker_authority:"NEGATIVE_AND_REGISTERED_POSITIVE_PASS",general_edit_admission:"EDIT_CHECKER_CASES_PASS",g5_acceptance:"NOT_RUN"}));
 }finally{try{await browser?.close()}finally{server.closeAllConnections();await new Promise(r=>server.close(r))}}
