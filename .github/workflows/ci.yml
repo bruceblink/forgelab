@@ -101,6 +101,11 @@ jobs:
           printf '%s  %s\n' 3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 "$FORGELAB_G3_TARGET_GO" | sha256sum -c -
           printf '%s  %s\n' 20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22 "$FORGELAB_G3_X_SYNC_ZIP" | sha256sum -c -
           python3 -B tests/g3-module-bundle.test.py
+          export FORGELAB_G5_STAGE01_CHECKOUT="$RUNNER_TEMP/forgelab-stage01-fixed"
+          git init --quiet "$FORGELAB_G5_STAGE01_CHECKOUT"
+          git -C "$FORGELAB_G5_STAGE01_CHECKOUT" fetch --quiet --no-tags --depth=1 https://github.com/bruceblink/go-sqldb.git 66c799227429ca9b52a291413614dd8b79a61bf1
+          git -C "$FORGELAB_G5_STAGE01_CHECKOUT" checkout --quiet --detach FETCH_HEAD
+          python3 -B tests/g5-stage01-admission.test.py
       - name: Verify G4 trusted Go edit admission
         env:
           GOTOOLCHAIN: local
