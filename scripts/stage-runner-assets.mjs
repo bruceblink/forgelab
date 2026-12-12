@@ -1,5 +1,5 @@
 // Stage reviewed v2 candidates using one build-time verifier and one catalog.
-// The product CLI selects exactly the reviewed G5.2 experiment set.
+// The product CLI selects exactly the reviewed G5.3 experiment set.
 // Explicit reviewed subsets are used only by build-time tests;
 // no runtime or network input can select its entries.
 import {readFile,lstat,readdir,mkdir,mkdtemp,writeFile,rename,rm,realpath}
@@ -9,7 +9,9 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 import {verifyBinding,verifyArtifact,sha256} from "../runner/contract/validation.mjs";
 
 const repo=fileURLToPath(new URL("../",import.meta.url));
-const fixed=JSON.parse(await readFile(join(repo,"docs/audits/g4-runtime-core-20261210.json"))).candidates;
+const stage01Record=JSON.parse(await readFile(join(repo,"docs/audits/g5-stage01-admission-20261212.json")));
+const fixed={...JSON.parse(await readFile(join(repo,"docs/audits/g4-runtime-core-20261210.json"))).candidates,
+  "stage01":stage01Record.candidate};
 const origin=JSON.parse(await readFile(join(repo,"docs/audits/g2-errgroup-input-20261209.json")));
 const reviewed={
   "errgroup-v2":{
@@ -21,6 +23,11 @@ const reviewed={
     experiment:"g3-real-module-reference",revision:"candidate-20261209",
     commit:"8e884177deadbfc4fc0ff318f198b6e8a5bfe105",tree:"3e2534fb07a0de18c5ff25869a173d70da80cfbd",
     editable:[]
+  },
+  "stage01":{
+    experiment:"go-sqldb-stage01",revision:"candidate-20261209",
+    repository:stage01Record.source.repository,stage_tag:stage01Record.source.tag,
+    commit:stage01Record.source.commit,tree:stage01Record.source.tree,editable:[]
   }
 };
 const check=(ok,detail)=>{if(!ok)throw Error(detail)};
@@ -62,8 +69,9 @@ async function prepare(root,id){
   check(manifest.equals(Buffer.from(c.canonicalBytes)),"noncanonical product Manifest");
   const m=c.manifest;
   check(m.experiment===spec.experiment&&m.revision===spec.revision&&
-    m.source.repository==="bruceblink/forgelab"&&m.source.commit===spec.commit&&
-    m.source.tree===spec.tree&&exact(m.editable_files,spec.editable),"unexpected reviewed product identity");
+    m.source.repository===(spec.repository??"bruceblink/forgelab")&&m.source.commit===spec.commit&&
+    m.source.tree===spec.tree&&exact(m.editable_files,spec.editable)&&
+    (spec.stage_tag===undefined||m.source.stage_tag===spec.stage_tag),"unexpected reviewed product identity");
   const names=m.artifact.chunks.map(d=>"part-"+String(d.index).padStart(2,"0")+".bin");
   check(exact((await readdir(candidate)).sort(),["manifest.json","registry.json","verification.json",...names].sort()),
     "unexpected candidate file set");
@@ -137,10 +145,10 @@ export async function stageReviewedAssetSet(corpus,destination,selection){
     registration:"NOT_RUN",publication:"NOT_AUTHORIZED"};
 }
 
-// This is the sole product registration selection. Both Host and Worker
-// import the same generated catalog, whose exact bytes the installer checks.
+// This is the sole product registration selection. Host and Worker import
+// the same generated catalog, whose exact bytes the installer checks.
 export async function stageRunnerAssets(corpus,destination){
-  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2","real-module"]);
+  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2","real-module","stage01"]);
   return {...staged,status:"PRODUCT_ASSET_SET_STAGE_VERIFIED",registration:"COMPILED_CANDIDATE"};
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

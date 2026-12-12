@@ -109,16 +109,24 @@ const experimentSelects=[q<HTMLSelectElement>("#experiment-select"),q<HTMLSelect
 function titleFor(experiment:string){
   if(experiment==="go-errgroup-cancellation")return "Go errgroup cancellation";
   if(experiment==="g3-real-module-reference")return "Independent Go multi-package module";
+  if(experiment==="go-sqldb-stage01")return "DBL-1 Stage 01 — Memory KV";
   return experiment;
+}
+function descriptionFor(experiment:string){
+  if(experiment==="go-errgroup-cancellation")
+    return "Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.";
+  if(experiment==="g3-real-module-reference")
+    return "Run the fixed multi-package module and inspect its package-scoped test evidence.";
+  if(experiment==="go-sqldb-stage01")
+    return "Inspect the fixed in-memory key-value store, CRUD copy semantics, sorted bounded scans, and real Guest test evidence.";
+  return "Run the registered fixed module and inspect its verified test evidence.";
 }
 const experimentTitle=titleFor(ID);
 function renderExperiment(){
   q<HTMLElement>("#resume-title").textContent=experimentTitle;
   q<HTMLElement>("#current-experiment-title").textContent=experimentTitle;
   q<HTMLElement>("#experiment-revision").textContent="Current revision "+REVISION;
-  q<HTMLElement>("#experiment-description").textContent=isDefault?
-    "Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.":
-    "Run the fixed multi-package module and inspect its package-scoped test evidence.";
+  q<HTMLElement>("#experiment-description").textContent=descriptionFor(ID);
   q<HTMLElement>("#registered-count").textContent=catalog.registry.length+" registered";
   const count=q<HTMLElement>("#registered-progress"),caption=document.createElement("span");
   caption.textContent=" registered experiment"+(catalog.registry.length===1?"":"s");

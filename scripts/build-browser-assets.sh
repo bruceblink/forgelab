@@ -38,7 +38,18 @@ if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
 else
   corpus="$tmp/corpus"
 fi
-python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus"
+if [[ -n "${FORGELAB_G5_STAGE01_CHECKOUT:-}" ]]; then
+  stage01_checkout="$FORGELAB_G5_STAGE01_CHECKOUT"
+else
+  stage01_checkout="$tmp/go-sqldb-stage01"
+  git init --quiet "$stage01_checkout"
+  git -C "$stage01_checkout" fetch --quiet --no-tags --depth=1 \
+    https://github.com/bruceblink/go-sqldb.git \
+    66c799227429ca9b52a291413614dd8b79a61bf1
+  git -C "$stage01_checkout" checkout --quiet --detach FETCH_HEAD
+fi
+python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus" \
+  --stage01-checkout "$stage01_checkout"
 # Both builds generate the same reviewed product set. The positive CI
 # job additionally exercises its asset-set regression before installation.
 if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then

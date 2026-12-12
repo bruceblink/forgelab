@@ -14,6 +14,10 @@
 - Base Module SHA-256: a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce
 - 141 files / 92,134,152 expanded bytes / 24,151,489 compressed bytes / 3 chunks / 3 compile units / 1 target / 2 checks.
 
+## 独立许可证来源与产品 notice
+
+G2 固定 Stage 01 源码树没有 LICENSE 文件。不能把后续许可文件伪装成冻结源码的一部分。项目后续 MIT 许可来自 go-sqldb commit 513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe，其父提交为 Stage 05 commit 7196d7fdfe513368f12ff87266100bc4945d2f73。实际 LICENSE Git blob 为 b18b11fb480d93b5a81f5c9c525ac231798ef213，1067 bytes，SHA-256 50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7。原文独立保存在 g5-stage01-go-sqldb-license.txt，机器记录绑定来源。产品构建将它作为 runner-notices/SQLDB-LICENSE 单独分发，不修改 Stage 01 Manifest 或 Artifact。该 notice 不等同于完整对应源码交付，也不解除 docs/source-release-gate.md 的历史发布边界。
+
 ## 实际验证
 
 Go 1.27.4 linux/amd64、Node 24.22.3、Python 3.14.4（本地实际版本，非冻结 3.14.11）。固定 ARM64 Go 发行包与 x/sync ZIP 复用现有摘要校验。实际独立 Stage 01 构建一次，完整三候选构建一次，Stage 01 身份均与 G3 记录一致；原 errgroup-v2、real-module 的三个身份摘要仍与 G4 审计记录一致。新增 5/5 测试通过，耗时 65.217 秒，原始本地测试日志 SHA-256 为 0755187c671ecd84eebb447c1f386f08945fea4b84910a9ac7681cd5b27c146f。未声明本地冻结工具链验收通过。

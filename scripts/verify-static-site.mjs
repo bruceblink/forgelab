@@ -29,6 +29,9 @@ export async function verifyStaticSite(directory,catalog=entries){
   const names=new Map(files.map(f=>[f.path,f]));
   for(const p of ["index.html","_headers","opensource.txt","THIRD-PARTY-BROWSER.md"])
     assert(names.has(p),"missing "+p);
+  const openSource=await readFile(resolve(root,"opensource.txt"),"utf8");
+  assert(openSource.includes("66c799227429ca9b52a291413614dd8b79a61bf1")
+    &&openSource.includes("/runner-notices/SQLDB-LICENSE"),"missing Stage 01 source/license provenance");
   assert(!files.some(f=>/^(api\/|runner\/|tests\/|node_modules\/|runtime-assets\/|go-lab\/)|\.test$|\.tgz$/.test(f.path)),"legacy or non-product files present");
   assert(!files.some(f=>/(?:^|\/)(?:source-candidate\.index\.json|source-part-\d{5}\.bin)$/.test(f.path)),"source candidate must stay outside runtime distribution");
   const worker=files.filter(f=>/^assets\/worker-v2-[A-Za-z0-9_-]+\.js$/.test(f.path));
@@ -44,7 +47,8 @@ export async function verifyStaticSite(directory,catalog=entries){
     "GO-LICENSE":"911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
     "GO-PATENTS":"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     "SYNC-LICENSE":"2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
-    "SYNC-PATENTS":"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    "SYNC-PATENTS":"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "SQLDB-LICENSE":"50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7"
   };
   assert.deepEqual(files.filter(f=>f.path.startsWith("runner-notices/")).map(f=>f.path.slice("runner-notices/".length)).sort(),
     Object.keys(notices).sort(),"unexpected Go notice set");
