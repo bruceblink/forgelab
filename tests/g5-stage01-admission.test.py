@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """G5.3 fixed Stage 01 source and private corpus admission regressions."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -86,6 +87,20 @@ class Stage01Admission(unittest.TestCase):
         finally:
             extra.unlink()
         reviewed.admit_stage01(self.clone)
+
+    def test_later_mit_license_is_bound_separately_from_frozen_source(self):
+        record = reviewed.read_record("g5-stage01-admission-20261212.json")
+        license_record = record["license"]
+        raw = (ROOT / "docs/audits/g5-stage01-go-sqldb-license.txt").read_bytes()
+        self.assertEqual(license_record["commit"], "513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe")
+        self.assertEqual(license_record["parent_commit"], "7196d7fdfe513368f12ff87266100bc4945d2f73")
+        self.assertEqual(len(raw), license_record["bytes"])
+        self.assertEqual(reviewed.bundle.sha(raw), license_record["sha256"])
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+        self.assertEqual(blob, license_record["git_blob"])
+        self.assertFalse(any(row["path"] == "LICENSE" for row in
+                             json.loads((ROOT / "docs/audits/g2-inventory-20261209/stage01.json").read_bytes())["files"]))
+        self.assertTrue(license_record["included_separately_from_frozen_module_artifact"])
 
     def test_output_cannot_modify_source_or_replace_existing_directory(self):
         for path in (self.clone / "candidate", ROOT / "candidate"):

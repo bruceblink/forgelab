@@ -1,0 +1,46 @@
+{
+  "candidate": {
+    "artifact_sha256": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+    "base_module_sha256": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+    "checks": 2,
+    "chunks": 3,
+    "compressed_bytes": 24151489,
+    "expanded_bytes": 92134152,
+    "files": 141,
+    "format": "forgelab-g3-private-candidate-v1",
+    "guest_acceptance": "NOT_RUN",
+    "manifest_bytes": 64568,
+    "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+    "order": [
+      "itest:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "main:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "pkg:github.com/bruceblink/go-sqldb/stages/stage01/kv"
+    ],
+    "packages": 1,
+    "publication": "NOT_AUTHORIZED",
+    "registration": "NOT_RUN",
+    "status": "G1_BYTES_VERIFIED",
+    "tar_bytes": 92252160,
+    "targets": 1,
+    "units": 3
+  },
+  "format": "forgelab-g5-stage01-reviewed-candidate-v1",
+  "license": {
+    "bytes": 1067,
+    "commit": "513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe",
+    "git_blob": "b18b11fb480d93b5a81f5c9c525ac231798ef213",
+    "included_separately_from_frozen_module_artifact": true,
+    "notice_file": "SQLDB-LICENSE",
+    "parent_commit": "7196d7fdfe513368f12ff87266100bc4945d2f73",
+    "path": "LICENSE",
+    "repository": "bruceblink/go-sqldb",
+    "sha256": "50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7"
+  },
+  "source": {
+    "commit": "66c799227429ca9b52a291413614dd8b79a61bf1",
+    "license_in_frozen_tree": false,
+    "repository": "bruceblink/go-sqldb",
+    "tag": "stage-01-memory-kv",
+    "tree": "4a3f7dcdb7507084a399ca3450fa8b16367d4a0c"
+  }
+}

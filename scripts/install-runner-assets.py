@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web/public"
 CATALOG = ROOT / "web/src/runtime/catalog.generated.mjs"
 SDK_RECORD = ROOT / "docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"
+SQLDB_LICENSE = ROOT / "docs/audits/g5-stage01-go-sqldb-license.txt"
+SQLDB_RECORD = ROOT / "docs/audits/g5-stage01-admission-20261212.json"
 
 
 def require(ok, message):
@@ -52,7 +54,7 @@ def verify_sdk(root):
 
 def extract_notices(target_go, dependency, dest):
     # Inputs have independently fixed distribution identities. Copy only
-    # the four upstream notices, never unpack arbitrary archive paths.
+    # the selected upstream notices; never unpack arbitrary archive paths.
     go = file_bytes(target_go, 67129258)
     require(len(go) == 67129258 and sha(go) == "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92", "Go archive drift")
     dep = file_bytes(dependency, 26990)
@@ -70,6 +72,18 @@ def extract_notices(target_go, dependency, dest):
             members = [m for m in archive.infolist() if m.filename == "golang.org/x/sync@v0.7.0/" + name]
             require(len(members) == 1 and 0 < members[0].file_size <= 65536, "x/sync notice drift")
             (dest / ("SYNC-" + name)).write_bytes(archive.read(members[0]))
+    record = json.loads(SQLDB_RECORD.read_bytes())["license"]
+    license_bytes = file_bytes(SQLDB_LICENSE, 65536)
+    require(record["repository"] == "bruceblink/go-sqldb" and record["path"] == "LICENSE"
+            and record["commit"] == "513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe"
+            and record["parent_commit"] == "7196d7fdfe513368f12ff87266100bc4945d2f73"
+            and record["git_blob"] == "b18b11fb480d93b5a81f5c9c525ac231798ef213"
+            and record["bytes"] == len(license_bytes) == 1067
+            and record["sha256"] == sha(license_bytes) == "50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7",
+            "go-sqldb MIT license source identity drift")
+    git_blob = hashlib.sha1(b"blob " + str(len(license_bytes)).encode("ascii") + b"\0" + license_bytes).hexdigest()
+    require(git_blob == record["git_blob"], "go-sqldb MIT license Git blob drift")
+    (dest / "SQLDB-LICENSE").write_bytes(license_bytes)
 
 
 def main():

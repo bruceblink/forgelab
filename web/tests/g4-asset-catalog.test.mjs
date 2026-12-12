@@ -114,5 +114,5 @@ test("real staged product candidate through catalog and existing G1 verifier",as
       assert.equal(await sha256(new TextEncoder().encode(solution.source)),entries[index].editor.solution.sha256);
     }
   }
-  if(product)assert.equal(actual.registry.length,2);
+  if(product)assert.equal(actual.registry.length,3);
 });
