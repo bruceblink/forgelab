@@ -55,7 +55,9 @@ jobs:
         run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel
       - name: Actual v2 product and workspace acceptance
         if: matrix.negative == '0'
-        run: pnpm run test:browser
+        run: |
+          pnpm run test:browser
+          FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus" node --test ../scripts/tests/g5-workspace-selection.test.mjs
         working-directory: web
       - name: Actual v2 product negative and lifecycle acceptance
         if: matrix.negative == '1'

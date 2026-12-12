@@ -19,11 +19,11 @@
 *{box-sizing:border-box}
 html{min-block-size:100%;background:var(--bg)}
 body{margin:0;min-block-size:100dvh;background:var(--bg);color:var(--text);font-family:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;font-size:1rem;line-height:1.5}
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button,a{color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:default}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
 a{text-decoration:none}
 [hidden]{display:none!important}
 .mono{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;letter-spacing:-.02em}
@@ -379,3 +379,9 @@ pre{margin:0;min-block-size:6rem;max-block-size:20rem;overflow:auto;scrollbar-gu
 .storage-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-block-start:1rem}
 .storage-actions .quiet-button{font-size:.7rem;padding:.4rem .55rem}
 .file-import{cursor:pointer}
+
+/* The registered workspace selector is bounded by its parent on narrow screens. */
+#experiment-select,#console-experiment-select{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;padding:.42rem .5rem;border:1px solid var(--line-strong);border-radius:.35rem;background:var(--surface-soft);color:var(--text);font-size:.78rem;margin-block:.25rem .5rem}
+#experiment-select:disabled,#console-experiment-select:disabled{opacity:.6}
+.tree-item.workspace-tree-item{display:block;overflow-wrap:anywhere}
+#experiment-breadcrumb{min-inline-size:0;overflow-wrap:anywhere}
