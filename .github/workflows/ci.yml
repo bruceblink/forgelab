@@ -106,6 +106,11 @@ jobs:
           git -C "$FORGELAB_G5_STAGE01_CHECKOUT" fetch --quiet --no-tags --depth=1 https://github.com/bruceblink/go-sqldb.git 66c799227429ca9b52a291413614dd8b79a61bf1
           git -C "$FORGELAB_G5_STAGE01_CHECKOUT" checkout --quiet --detach FETCH_HEAD
           python3 -B tests/g5-stage01-admission.test.py
+          export FORGELAB_G5_STAGE05_CHECKOUT="$RUNNER_TEMP/forgelab-stage05-fixed"
+          git init --quiet "$FORGELAB_G5_STAGE05_CHECKOUT"
+          git -C "$FORGELAB_G5_STAGE05_CHECKOUT" fetch --quiet --no-tags --depth=1 https://github.com/bruceblink/go-sqldb.git 7196d7fdfe513368f12ff87266100bc4945d2f73
+          git -C "$FORGELAB_G5_STAGE05_CHECKOUT" checkout --quiet --detach FETCH_HEAD
+          python3 -B tests/g5-stage05-admission.test.py
       - name: Verify G4 trusted Go edit admission
         env:
           GOTOOLCHAIN: local

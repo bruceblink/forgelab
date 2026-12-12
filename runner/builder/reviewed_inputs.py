@@ -64,11 +64,12 @@ def identity(name, source, evidence, editable=(), revision="candidate-20261209")
                 timeout_ms=120000)
 
 
-def admit_stage01(checkout):
-    """Admit only the clean, frozen Stage 01 source recorded in G2."""
-    raw = (ROOT / "docs/audits/g2-inventory-20261209/stage01.json").read_bytes()
+def admit_database_source(stage, checkout):
+    """Admit only explicitly reviewed, clean database snapshots recorded in G2."""
+    bundle.require(stage in ("stage01", "stage05"), "unsupported reviewed database stage")
+    raw = (ROOT / "docs/audits/g2-inventory-20261209" / (stage + ".json")).read_bytes()
     fixed = json.loads(raw)
-    tag, commit, tree, _ = source_auditor.SOURCES["stage01"]
+    tag, commit, tree, _ = source_auditor.SOURCES[stage]
     bundle.require((fixed["repository"], fixed["tag"], fixed["commit"], fixed["tree"]) ==
                    ("bruceblink/go-sqldb", tag, commit, tree), "database source identity drift")
     bundle.require(fixed["module"] == source_auditor.MODULE and not fixed["external_modules"],
@@ -96,12 +97,21 @@ def admit_stage01(checkout):
                    "database checkout changed during admission")
     inventory = dict(module_path=fixed["module"], language=fixed["language"],
                      mod_mode="readonly", files=rows)
-    ident = identity("go-sqldb-stage01",
+    ident = identity("go-sqldb-" + stage,
                      dict(repository=fixed["repository"], stage_tag=tag, commit=commit, tree=tree), raw)
     return data, inventory, ident, raw
 
 
-def build_stage01(checkout, target, destination, node="node"):
+def admit_stage01(checkout):
+    return admit_database_source("stage01", checkout)
+
+
+def admit_stage05(checkout):
+    return admit_database_source("stage05", checkout)
+
+
+def build_database_stage(stage, checkout, target, destination, node="node"):
+    bundle.require(stage in ("stage01", "stage05"), "unsupported reviewed database stage")
     root = Path(checkout).resolve(strict=True)
     destination = Path(destination).absolute()
     destination = destination.parent.resolve(strict=True) / destination.name
@@ -109,30 +119,44 @@ def build_stage01(checkout, target, destination, node="node"):
                    and destination != ROOT and ROOT not in destination.parents,
                    "private candidate must remain outside both repositories")
     bundle.require(not destination.exists() and not destination.is_symlink(), "output exists")
-    with tempfile.TemporaryDirectory(prefix=".forgelab-stage01-", dir=destination.parent) as td:
-        data, inventory, ident, raw = admit_stage01(root)
+    with tempfile.TemporaryDirectory(prefix=".forgelab-" + stage + "-", dir=destination.parent) as td:
+        data, inventory, ident, raw = admit_database_source(stage, root)
         source = Path(td) / "input"
         materialize(source, data)
         staged = Path(td) / "candidate"
         result = bundle.build_candidate(source, inventory, ident, raw, target, {}, staged, node=node)
-        reviewed = read_record("g3-module-bundle-20261209.json")["bundles"]["stage01"]
+        reviewed = read_record("g3-module-bundle-20261209.json")["bundles"][stage]
         expected = {k: v for k, v in reviewed.items() if k != "host_reference"}
-        bundle.require(result == expected, "Stage 01 candidate differs from reviewed G3 identity")
+        bundle.require(result == expected, stage + " candidate differs from reviewed G3 identity")
         bundle.require(not destination.exists() and not destination.is_symlink(), "output changed")
         staged.rename(destination)
         return result
 
 
-def build_corpus(target, dependency, destination, node, stage01_checkout=None):
+def build_stage01(checkout, target, destination, node="node"):
+    return build_database_stage("stage01", checkout, target, destination, node)
+
+
+def build_stage05(checkout, target, destination, node="node"):
+    return build_database_stage("stage05", checkout, target, destination, node)
+
+
+def build_corpus(target, dependency, destination, node, stage01_checkout=None,
+                 stage05_checkout=None):
     destination = destination.absolute()
     destination = destination.parent.resolve(strict=True) / destination.name
     bundle.require(ROOT != destination and ROOT not in destination.parents,
                    "private candidate corpus must remain outside repository")
     bundle.require(not destination.exists() and not destination.is_symlink(), "output exists")
-    if stage01_checkout is not None:
-        stage01_checkout = Path(stage01_checkout).resolve(strict=True)
-        bundle.require(destination != stage01_checkout and stage01_checkout not in destination.parents,
-                       "private corpus must remain outside database checkout")
+    bundle.require(stage05_checkout is None or stage01_checkout is not None,
+                   "Stage 05 private corpus requires the Stage 01 checkout")
+    checkouts = {}
+    for stage, checkout in (("stage01", stage01_checkout), ("stage05", stage05_checkout)):
+        if checkout is not None:
+            root = Path(checkout).resolve(strict=True)
+            bundle.require(destination != root and root not in destination.parents,
+                           "private corpus must remain outside database checkout")
+            checkouts[stage] = root
     target = target.resolve(strict=True)
     dependency = dependency.resolve(strict=True)
     result = {"status": "G4_INTEGRATION_CORPUS_VERIFIED"}
@@ -163,8 +187,8 @@ def build_corpus(target, dependency, destination, node, stage01_checkout=None):
         bundle.require(len(solution) == expected["bytes"] and bundle.sha(solution) == expected["sha256"],
                        "fixed reference edit drift")
         (staged / "solution-edit.go.txt").write_bytes(solution)
-        if stage01_checkout is not None:
-            result["stage01"] = build_stage01(stage01_checkout, target, staged / "stage01", node)
+        for stage, checkout in checkouts.items():
+            result[stage] = build_database_stage(stage, checkout, target, staged / stage, node)
         bundle.require(not destination.exists() and not destination.is_symlink(), "output changed")
         staged.rename(destination)
     return result
@@ -178,8 +202,11 @@ def main():
     p.add_argument("--node", default="node")
     p.add_argument("--stage01-checkout", type=Path,
                    help="include a private candidate from the frozen Stage 01 checkout")
+    p.add_argument("--stage05-checkout", type=Path,
+                   help="include a private Stage 05 candidate (requires Stage 01 checkout)")
     a = p.parse_args()
-    print(json.dumps(build_corpus(a.target_go, a.x_sync_zip, a.output, a.node, a.stage01_checkout),
+    print(json.dumps(build_corpus(a.target_go, a.x_sync_zip, a.output, a.node,
+                                  a.stage01_checkout, a.stage05_checkout),
                      sort_keys=True))
     return 0
 
