@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""G5.4 private Stage 05 source admission through the common Module Builder."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "runner/builder"))
+import reviewed_inputs as reviewed
+
+
+class Stage05Admission(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stage01 = Path(os.environ["FORGELAB_G5_STAGE01_CHECKOUT"]).resolve(strict=True)
+        cls.stage05 = Path(os.environ["FORGELAB_G5_STAGE05_CHECKOUT"]).resolve(strict=True)
+        cls.target = Path(os.environ["FORGELAB_G3_TARGET_GO"]).resolve(strict=True)
+        cls.dependency = Path(os.environ["FORGELAB_G3_X_SYNC_ZIP"]).resolve(strict=True)
+        cls.temp = tempfile.TemporaryDirectory(prefix="forgelab-g5-stage05-tests-")
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.root = Path(cls.temp.name)
+        cls.clone = cls.root / "upstream-copy"
+        subprocess.run(["git", "clone", "--quiet", "--no-hardlinks", "--no-checkout",
+                        str(cls.stage05), str(cls.clone)], check=True)
+        cls.tag, cls.commit, cls.tree, _ = reviewed.source_auditor.SOURCES["stage05"]
+        subprocess.run(["git", "-C", str(cls.clone), "checkout", "--quiet", "--detach",
+                        cls.commit], check=True)
+
+    def test_four_candidate_corpus_preserves_all_reviewed_identities(self):
+        out = self.root / "corpus"
+        result = reviewed.build_corpus(self.target, self.dependency, out, "node",
+                                       self.stage01, self.stage05)
+        names = {"errgroup-v2", "real-module", "stage01", "stage05"}
+        self.assertEqual(set(result), names | {"status"})
+        self.assertEqual({p.name for p in out.iterdir()}, names | {"solution-edit.go.txt"})
+        prior = reviewed.read_record("g4-runtime-core-20261210.json")["candidates"]
+        for name in ("errgroup-v2", "real-module"):
+            for key in ("manifest_sha256", "artifact_sha256", "base_module_sha256"):
+                self.assertEqual(result[name][key], prior[name][key], (name, key))
+        fixed = reviewed.read_record("g3-module-bundle-20261209.json")["bundles"]
+        for name in ("stage01", "stage05"):
+            self.assertEqual(result[name], {k: v for k, v in fixed[name].items() if k != "host_reference"})
+        stage = result["stage05"]
+        self.assertEqual((stage["packages"], stage["units"], stage["targets"], stage["checks"]),
+                         (7, 21, 7, 47))
+        manifest = json.loads((out / "stage05" / "manifest.json").read_bytes())
+        self.assertEqual(manifest["editable_files"], [])
+        self.assertEqual(manifest["source"]["repository"], "bruceblink/go-sqldb")
+        self.assertEqual(manifest["source"]["stage_tag"], self.tag)
+        self.assertEqual(manifest["source"]["commit"], self.commit)
+        self.assertEqual(manifest["source"]["tree"], self.tree)
+        self.assertFalse(any("history_check.go" in row["path"] for row in manifest["files"]))
+        self.assertEqual(stage["registration"], "NOT_RUN")
+        self.assertEqual(stage["guest_acceptance"], "NOT_RUN")
+        self.assertEqual(stage["publication"], "NOT_AUTHORIZED")
+        print("G5_STAGE05_PRIVATE_CORPUS_PASS", json.dumps(stage, sort_keys=True), flush=True)
+
+    def test_inventory_and_historical_helper_exclusion(self):
+        files, inventory, ident, evidence = reviewed.admit_stage05(self.stage05)
+        rows = {r["path"]: r for r in inventory["files"]}
+        self.assertEqual(len(files), 38)
+        self.assertEqual(len([r for r in rows.values() if r["role"] == "source"]), 23)
+        self.assertEqual(len([r for r in rows.values() if r["role"] == "excluded"]), 15)
+        helper = rows["stages/stage05/testdata/history_check.go"]
+        self.assertEqual((helper["role"], helper["reason"]), ("excluded", "historical-fixture-tool"))
+        self.assertEqual(helper["sha256"], "990e7a937ac576d9447ae14a8777856c0c439bd243bea9821f57e2ee2d734ce2")
+        self.assertEqual(reviewed.bundle.sha(files[helper["path"]]), helper["sha256"])
+        self.assertEqual(inventory["mod_mode"], "readonly")
+        self.assertEqual(ident["editable_files"], [])
+        self.assertEqual(ident["origin_evidence_sha256"], reviewed.bundle.sha(evidence))
+
+    def test_unsupported_stage_and_wrong_commit_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unsupported reviewed database stage"):
+            reviewed.admit_database_source("stage02", self.stage05)
+        out = self.root / "wrong"
+        with self.assertRaisesRegex(ValueError, "commit mismatch"):
+            reviewed.build_stage05(self.stage01, self.target, out)
+        self.assertFalse(out.exists())
+
+    def test_dirty_helper_and_extra_file_rejected(self):
+        out = self.root / "bad"
+        path = self.clone / "stages/stage05/testdata/history_check.go"
+        original = path.read_bytes()
+        try:
+            path.write_bytes(original + b"\n// drift\n")
+            with self.assertRaisesRegex(ValueError, "checkout has tracked"):
+                reviewed.build_stage05(self.clone, self.target, out)
+            self.assertFalse(out.exists())
+        finally:
+            path.write_bytes(original)
+        extra = self.clone / "unexpected.go"
+        try:
+            extra.write_text("package unexpected\n")
+            with self.assertRaisesRegex(ValueError, "checkout has tracked"):
+                reviewed.build_stage05(self.clone, self.target, out)
+            self.assertFalse(out.exists())
+        finally:
+            extra.unlink()
+        reviewed.admit_stage05(self.clone)
+
+    def test_private_output_guards(self):
+        out = self.root / "requires-stage01"
+        with self.assertRaisesRegex(ValueError, "requires the Stage 01 checkout"):
+            reviewed.build_corpus(self.target, self.dependency, out, "node", stage05_checkout=self.stage05)
+        self.assertFalse(out.exists())
+        with self.assertRaisesRegex(ValueError, "outside database checkout"):
+            reviewed.build_corpus(self.target, self.dependency, self.clone / "corpus", "node",
+                                  self.stage01, self.clone)
+        self.assertFalse((self.clone / "corpus").exists())
+        for path in (self.clone / "candidate", ROOT / "candidate"):
+            with self.assertRaisesRegex(ValueError, "outside both repositories"):
+                reviewed.build_stage05(self.clone, self.target, path)
+            self.assertFalse(path.exists())
+        existing = self.root / "existing"
+        existing.mkdir()
+        with self.assertRaisesRegex(ValueError, "output exists"):
+            reviewed.build_stage05(self.stage05, self.target, existing)
+        self.assertEqual(list(existing.iterdir()), [])
+
+    def test_identity_mismatch_is_not_promoted(self):
+        out = self.root / "mismatch"
+        # A test double only injects the post-build mismatch. The actual
+        # four-candidate test above independently builds and verifies bytes.
+        with patch.object(reviewed.bundle, "build_candidate", return_value={"status": "changed"}):
+            with self.assertRaisesRegex(ValueError, "candidate differs from reviewed G3 identity"):
+                reviewed.build_stage05(self.stage05, self.target, out)
+        self.assertFalse(out.exists())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
