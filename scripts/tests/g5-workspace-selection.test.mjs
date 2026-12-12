@@ -1,13 +1,11 @@
-// Test-only private dual-candidate product build. Uses the actual product
-// entry, workspace storage, compiled catalog, Supervisor and Guest Worker.
+// Actual compiled dual-candidate product, served only on an isolated loopback.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFile,mkdtemp,mkdir,cp,rm,symlink} from "node:fs/promises";
+import {readFile,mkdtemp,rm} from "node:fs/promises";
 import {join,resolve,extname} from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createRequire} from "node:module";
-import {execFileSync} from "node:child_process";
 import {createServer} from "node:http";
 import {stageReviewedAssetSet} from "../stage-runner-assets.mjs";
 import {verifyStaticSite} from "../verify-static-site.mjs";
@@ -21,14 +19,14 @@ const require=createRequire(new URL("../../web/package.json",import.meta.url));
 const {chromium}=require("playwright");
 const {expect}=require("@playwright/test");
 
-test("G5.2 actual private two-candidate product workspace isolation",{timeout:300000},async t=>{
+test("G5.2 actual registered two-candidate product workspace isolation",{timeout:300000},async t=>{
   assert(process.env.FORGELAB_G4_CORPUS,"FORGELAB_G4_CORPUS must name the real built corpus");
   const tmp=await mkdtemp(join(tmpdir(),"fl-g5-workspace-"));
   t.after(()=>rm(tmp,{recursive:true,force:true}));
-  const staged=join(tmp,"stage"),web=join(tmp,"web"),contract=join(tmp,"runner/contract");
+  const staged=join(tmp,"stage"),dist=join(repo,"web/dist");
   await stageReviewedAssetSet(resolve(process.env.FORGELAB_G4_CORPUS),staged,["errgroup-v2","real-module"]);
   const catalog=(await import(pathToFileURL(join(staged,"catalog.generated.mjs")).href)).default;
-  assert.equal(compiled.length,1);assert.deepEqual(catalog[0],compiled[0]);
+  assert.equal(compiled.length,2);assert.deepEqual(catalog,compiled);
   const [editable,fixed]=catalog.map(e=>e.binding);
   assert.equal(fixed.editable_files.length,0);assert.equal(catalog[1].editor,null);
   const registry=createAssetCatalog(catalog).registry,selection=createWorkspaceSelection(registry);
@@ -43,23 +41,7 @@ test("G5.2 actual private two-candidate product workspace isolation",{timeout:30
   assert.throws(()=>selection.route("#home/"+"f".repeat(64)),/not registered/);
   assert.throws(()=>createWorkspaceSelection([a,{...b,manifest_sha256:a.manifest_sha256}]),/duplicate/);
 
-  await mkdir(web,{recursive:true});await mkdir(contract,{recursive:true});
-  for(const name of ["src","public","index.html","package.json","tsconfig.json","vite.config.ts"]){
-    await cp(join(repo,"web",name),join(web,name),{recursive:true});
-  }
-  await cp(join(repo,"runner/contract/validation.mjs"),join(contract,"validation.mjs"));
-  await cp(join(repo,"runner/contract/schema"),join(contract,"schema"),{recursive:true});
-  await cp(join(staged,"catalog.generated.mjs"),join(web,"src/runtime/catalog.generated.mjs"));
-  await rm(join(web,"public/runner-v2"),{recursive:true});
-  await cp(join(staged,"public/runner-v2"),join(web,"public/runner-v2"),{recursive:true});
-  await symlink(join(repo,"web/node_modules"),join(web,"node_modules"),"dir");
-  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith("VITE_")));
-  execFileSync(process.execPath,[join(repo,"web/node_modules/typescript/bin/tsc"),"--noEmit"],{cwd:web,env,stdio:"pipe"});
-  execFileSync(process.execPath,[join(repo,"web/node_modules/vite/bin/vite.js"),"build"],{cwd:web,env,stdio:"pipe"});
-  const dist=join(web,"dist");
-  // Notices are for the identical unchanged dependency/SDK set.
-  await cp(join(repo,"web/dist/THIRD-PARTY-BROWSER.md"),join(dist,"THIRD-PARTY-BROWSER.md"));
-  const inv=await verifyStaticSite(dist,catalog);
+  const inv=await verifyStaticSite(dist);
   assert.equal(inv.runners.length,2);
   const allowed=new Set(inv.files.map(f=>f.path));
   const mime={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".wasm":"application/wasm",".json":"application/json",".css":"text/css",".png":"image/png",".txt":"text/plain",".md":"text/plain"};
@@ -226,7 +208,7 @@ test("G5.2 actual private two-candidate product workspace isolation",{timeout:30
     assert(requests.includes(fixedPrefix+"manifest.json"));
     assert(!requests.some(p=>p.startsWith(fixedPrefix)&&(p.endsWith("starter.go.txt")||p.endsWith("solution.go.txt"))));
     console.log("G5_WORKSPACE_SELECTION_PASS "+JSON.stringify({chromium:browser.version(),
-      scope:"private dual-candidate product build",productionRegistryUnchanged:true,registration:"NOT_RUN",
+      scope:"actual compiled product build on loopback",productionRegistryMatchesReviewedSet:true,registration:"COMPILED_CANDIDATE",
       worker:inv.worker,files:inv.file_count,bytes:inv.total_bytes,manifest:fixed.manifest_sha256,
       artifact:result.artifact_sha256,base:result.base_module_sha256,run_id:event.run_id,duration_ms:result.duration_ms,
       exit:result.exit_code,units:result.compile_units.length,targets:result.test_binaries.length,checks:result.checks.length,

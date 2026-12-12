@@ -1,5 +1,5 @@
 // Real reviewed inputs, built by the existing common Module Builder.
-// Only private staging is exercised; the actual product catalog stays single.
+// The production selection is the entire reviewed pair; subsets are test-only.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile,writeFile,mkdir,mkdtemp,rename,rm,stat,cp} from "node:fs/promises";
@@ -19,17 +19,20 @@ const ids=["errgroup-v2","real-module"];
 const code=e=>e.code==="ARTIFACT_DIGEST";
 const missing=async path=>assert.rejects(stat(path),{code:"ENOENT"});
 
-test("G5.2 reviewed real asset set and unchanged single product authority",async t=>{
+test("G5.2 reviewed real asset set and exact compiled product authority",async t=>{
   assert(corpus,"FORGELAB_G4_CORPUS must name the real built corpus");
   const tmp=await mkdtemp(join(tmpdir(),"forgelab-g5-multi-assets-"));
   t.after(()=>rm(tmp,{recursive:true,force:true}));
-  const single=join(tmp,"single"),dual=join(tmp,"dual");
-  const singleSummary=await stageRunnerAssets(resolve(corpus),single);
-  assert.equal(singleSummary.status,"PRIVATE_PRODUCT_ASSET_STAGE_VERIFIED");
-  assert.deepEqual(await readFile(join(single,"catalog.generated.mjs")),originalCatalog);
-  assert.deepEqual(await readCatalog(single),compiled);
-  const baseline=await verifyRunnerAssets(join(single,"public"));
-  assert.equal(baseline.manifest_sha256,reviewed[ids[0]].manifest_sha256);
+  const product=join(tmp,"product"),dual=join(tmp,"dual"),single=join(tmp,"single");
+  const productSummary=await stageRunnerAssets(resolve(corpus),product);
+  assert.equal(productSummary.status,"PRODUCT_ASSET_SET_STAGE_VERIFIED");
+  assert.deepEqual(await readFile(join(product,"catalog.generated.mjs")),originalCatalog);
+  assert.deepEqual(await readCatalog(product),compiled);
+  const baseline=await verifyRunnerAssets(join(product,"public"));
+  assert.equal(baseline.length,2);
+  await stageReviewedAssetSet(resolve(corpus),single,[ids[0]]);
+  const singleCatalog=await readCatalog(single);
+  assert.deepEqual(singleCatalog,[compiled[0]]);
   // Reversed selection still stages in the fixed reviewed order.
   const summary=await stageReviewedAssetSet(resolve(corpus),dual,[...ids].reverse());
   const entries=await readCatalog(dual),root=join(dual,"public");
@@ -37,11 +40,11 @@ test("G5.2 reviewed real asset set and unchanged single product authority",async
   assert.equal(summary.registration,"NOT_RUN");
   assert.equal(summary.publication,"NOT_AUTHORIZED");
   assert.equal(entries.length,2);
-  assert.deepEqual(entries[0],compiled[0]);
+  assert.deepEqual(entries,compiled);
   assert.equal(entries[1].editor,null);
   assert.deepEqual(entries[1].binding.editable_files,[]);
   const verified=await verifyRunnerAssetSet(root,entries);
-  assert.deepEqual(verified[0],baseline);
+  assert.deepEqual(verified,baseline);
   for(const [i,id] of ids.entries()){
     const v=verified[i],f=reviewed[id];
     assert.equal(v.manifest_sha256,f.manifest_sha256);
@@ -63,11 +66,12 @@ test("G5.2 reviewed real asset set and unchanged single product authority",async
       artifact:v.artifact_sha256,base:v.base_module_sha256,chunks:v.chunks.length,editor:v.editor?.path??null,
       packages:entries[i].binding.packages.length,units:entries[i].binding.units.length,
       targets:entries[i].binding.targets.length,checks:entries[i].binding.checks.length})),
-    productionCatalogUnchanged:true,registration:"NOT_RUN"
+    productionCatalogMatchesReviewedSet:true,registration:"COMPILED_CANDIDATE"
   }));
 
-  await t.test("single product verifier rejects the two-identity private directory",async()=>{
-    await assert.rejects(verifyRunnerAssets(root),/mixed runner candidate identities/);
+  await t.test("product verifier rejects incomplete sets and a subset cannot authorize the full set",async()=>{
+    await assert.rejects(verifyRunnerAssets(join(single,"public")),/mixed runner candidate identities/);
+    await assert.rejects(verifyRunnerAssetSet(root,singleCatalog),/mixed runner candidate identities/);
   });
   await t.test("duplicate identities and digests, unsafe and unknown selections fail before staging",async()=>{
     const dest=join(tmp,"unreviewed");

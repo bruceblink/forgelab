@@ -63,7 +63,7 @@ def identity(name, source, evidence, editable=(), revision="candidate-20261209")
                 timeout_ms=120000)
 
 
-def build_corpus(target, dependency, destination, node, product_only=False):
+def build_corpus(target, dependency, destination, node):
     destination = destination.absolute()
     destination = destination.parent.resolve(strict=True) / destination.name
     bundle.require(ROOT != destination and ROOT not in destination.parents,
@@ -76,14 +76,13 @@ def build_corpus(target, dependency, destination, node, product_only=False):
         tmp = Path(td)
         staged = tmp / "corpus"
         staged.mkdir()
-        if not product_only:
-            real_raw = (ROOT / "docs/audits/g2-real-module-20261209.json").read_bytes()
-            real_identity = identity("g3-real-module-reference",
-                dict(repository="bruceblink/forgelab", stage_tag="", commit=G2_MAIN, tree=G2_TREE),
-                real_raw)
-            result["real-module"] = bundle.build_candidate(
-                ROOT / "runner/contract/fixtures/real-go-module", describe_real(), real_identity,
-                real_raw, target, {}, staged / "real-module", node=node)
+        real_raw = (ROOT / "docs/audits/g2-real-module-20261209.json").read_bytes()
+        real_identity = identity("g3-real-module-reference",
+            dict(repository="bruceblink/forgelab", stage_tag="", commit=G2_MAIN, tree=G2_TREE),
+            real_raw)
+        result["real-module"] = bundle.build_candidate(
+            ROOT / "runner/contract/fixtures/real-go-module", describe_real(), real_identity,
+            real_raw, target, {}, staged / "real-module", node=node)
         err_raw = (ROOT / "docs/audits/g2-errgroup-input-20261209.json").read_bytes()
         inputs, solution = errgroup.derive(errgroup.origin(ROOT))
         source = tmp / "errgroup"
@@ -111,9 +110,8 @@ def main():
     p.add_argument("x_sync_zip", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--node", default="node")
-    p.add_argument("--product-only", action="store_true")
     a = p.parse_args()
-    print(json.dumps(build_corpus(a.target_go, a.x_sync_zip, a.output, a.node, a.product_only),
+    print(json.dumps(build_corpus(a.target_go, a.x_sync_zip, a.output, a.node),
                      sort_keys=True))
     return 0
 

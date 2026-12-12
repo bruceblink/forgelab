@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.14.11'
       - run: python3 scripts/check-platform-environment.py --profile browser
-      - name: Build the single verified v2 reference candidate
+      - name: Build the reviewed v2 product asset set
         run: |
           set -euo pipefail
           if [[ "$FORGELAB_NEGATIVE_CONTROL" == "0" ]]; then

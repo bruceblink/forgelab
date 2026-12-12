@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trusted build only. One verified v2 candidate; no precompiled experiment or fallback.
+# Trusted build only. One reviewed product asset set; no precompiled experiment or fallback.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 [ "$(GOTOOLCHAIN=local go env GOVERSION)" = go1.27.4 ] || { echo "Go 1.27.4 required" >&2; exit 1; }
@@ -35,15 +35,12 @@ done
 export GOOS=linux GOARCH=arm64 GOARM64=v8.0 CGO_ENABLED=0 GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOFLAGS=
 if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
   corpus="$FORGELAB_G4_CORPUS"
-  selection=()
 else
   corpus="$tmp/corpus"
-  selection=(--product-only)
 fi
-python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus" "${selection[@]}"
-# The full existing CI corpus includes both reviewed candidates. Exercise
-# the same private multi-asset staging/verifier before installing the
-# still-single product authority; no extra corpus or execution backend.
+python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus"
+# Both builds generate the same reviewed product set. The positive CI
+# job additionally exercises its asset-set regression before installation.
 if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
   node --test scripts/tests/g5-multi-assets.test.mjs
 fi

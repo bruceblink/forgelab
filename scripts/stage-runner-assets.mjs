@@ -1,6 +1,6 @@
 // Stage reviewed v2 candidates using one build-time verifier and one catalog.
-// The production CLI remains errgroup-only until G5.2 product/offline cutover.
-// The explicit reviewed set is used by the private multi-asset regression;
+// The product CLI selects exactly the reviewed G5.2 experiment set.
+// Explicit reviewed subsets are used only by build-time tests;
 // no runtime or network input can select its entries.
 import {readFile,lstat,readdir,mkdir,mkdtemp,writeFile,rename,rm,realpath}
   from "node:fs/promises";
@@ -137,12 +137,11 @@ export async function stageReviewedAssetSet(corpus,destination,selection){
     registration:"NOT_RUN",publication:"NOT_AUTHORIZED"};
 }
 
-// The existing product build deliberately selects only the approved errgroup
-// identity. Multi-asset offline and UI admission are a later atomic increment.
+// This is the sole product registration selection. Both Host and Worker
+// import the same generated catalog, whose exact bytes the installer checks.
 export async function stageRunnerAssets(corpus,destination){
-  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2"]);
-  return {status:"PRIVATE_PRODUCT_ASSET_STAGE_VERIFIED",...staged.candidates[0],
-    active_product_migration:"NOT_DONE",registration:staged.registration,publication:staged.publication};
+  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2","real-module"]);
+  return {...staged,status:"PRODUCT_ASSET_SET_STAGE_VERIFIED",registration:"COMPILED_CANDIDATE"};
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
   try{

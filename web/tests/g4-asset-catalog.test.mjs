@@ -100,11 +100,19 @@ test("real staged product candidate through catalog and existing G1 verifier",as
   const {default:entries}=product?await import("../src/runtime/catalog.generated.mjs"):
     await import(pathToFileURL(join(resolve(staged),"catalog.generated.mjs")).href);
   const actual=createAssetCatalog(entries,{fetcher:async path=>new Response(await readFile(join(dir,path.slice(1))))});
-  const b=actual.registry[0],manifest=await actual.readManifest(b),c=await verifyBinding(manifest,b);
-  const v=await verifyArtifact(c,await actual.readChunks(b,c.manifest));
-  assert.equal(v.manifestSha256,b.manifest_sha256);
-  assert.equal(v.artifactSha256,c.manifest.artifact.sha256);
-  const starter=await actual.readEditor(b,"starter"),solution=await actual.readEditor(b,"solution");
-  assert.deepEqual(new TextEncoder().encode(starter.source),v.readFile(starter.path));
-  assert.equal(await sha256(new TextEncoder().encode(solution.source)),entries[0].editor.solution.sha256);
+  for(const [index,b] of actual.registry.entries()){
+    const manifest=await actual.readManifest(b),c=await verifyBinding(manifest,b);
+    const v=await verifyArtifact(c,await actual.readChunks(b,c.manifest));
+    assert.equal(v.manifestSha256,b.manifest_sha256);
+    assert.equal(v.artifactSha256,c.manifest.artifact.sha256);
+    if(entries[index].editor===null){
+      assert.deepEqual(b.editable_files,[]);
+      for(const name of ["starter","solution"])await assert.rejects(actual.readEditor(b,name),code("EDIT_PATH"));
+    }else{
+      const starter=await actual.readEditor(b,"starter"),solution=await actual.readEditor(b,"solution");
+      assert.deepEqual(new TextEncoder().encode(starter.source),v.readFile(starter.path));
+      assert.equal(await sha256(new TextEncoder().encode(solution.source)),entries[index].editor.solution.sha256);
+    }
+  }
+  if(product)assert.equal(actual.registry.length,2);
 });
