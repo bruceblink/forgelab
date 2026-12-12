@@ -1,6 +1,5 @@
 // Verify staged assets against one trusted build-generated catalog.
-// The single-entry product wrapper is retained until the atomic G5.2
-// offline/UI cutover; it cannot admit a second production identity yet.
+// The product authority is the complete generated catalog, never disk discovery.
 import {readFile,readdir,lstat} from "node:fs/promises";
 import {resolve,join} from "node:path";
 import {verifyBinding,verifyArtifact,sha256} from "../runner/contract/validation.mjs";
@@ -80,8 +79,5 @@ export async function verifyRunnerAssetSet(dir,catalog){
 }
 
 export async function verifyRunnerAssets(dir){
-  check(entries.length===1,"unexpected compiled catalog size");
-  const {binding:b}=entries[0];
-  check(b.experiment==="go-errgroup-cancellation"&&b.revision==="v2","unexpected product revision");
-  return (await verifyRunnerAssetSet(dir,entries))[0];
+  return verifyRunnerAssetSet(dir,entries);
 }

@@ -7,6 +7,7 @@ import {once} from "node:events";
 import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
+import {canonical,verifyBinding,verifyArtifact} from "../../runner/contract/validation.mjs";
 
 const repo=new URL("../../",import.meta.url),read=p=>readFileSync(new URL(p,repo));
 const sha=b=>createHash("sha256").update(b).digest("hex");
@@ -87,9 +88,28 @@ for(const path of ["runner/contract/validation.mjs","runner/contract/schema/mani
 const privateCatalog=candidates.map(c=>({binding:c.binding,editor:null}));
 add("/web/src/runtime/catalog.generated.mjs",Buffer.from("export default "+JSON.stringify(privateCatalog)+";\n"),"text/javascript");
 const productEntries=(await import(new URL("web/src/runtime/catalog.generated.mjs",repo))).default;
-assert.equal(productEntries.length,1);
-assert.deepEqual(productEntries[0].binding,candidates.find(c=>c.id==="errgroup-v2").binding);
-assert(!productEntries.some(e=>e.binding.experiment===sourceIdentity["real-module"].experiment));
+assert.equal(productEntries.length,2);
+for(const c of candidates)assert.deepEqual(productEntries.find(e=>e.binding.experiment===c.binding.experiment)?.binding,c.binding);
+// The earlier unregistered candidate is now registered. Retain the
+// independent Worker authority negative with a valid, test-only alternate
+// revision of the same real fixed artifact. Verify its full bytes first;
+// it must pass Host admission and be rejected only by the actual Worker.
+const real=candidates.find(c=>c.id==="real-module");
+const alternate=JSON.parse(resources.get(real.prefix+"/manifest.json").body);
+alternate.revision="unregistered-test-20261212";
+const alternateManifest=Buffer.from(canonical(alternate));
+const alternateBinding={...real.binding,revision:alternate.revision,manifest_sha256:sha(alternateManifest)};
+const alternateCandidate=await verifyBinding(alternateManifest,alternateBinding);
+const aliasPrefix="/candidates/unregistered";
+const aliasChunks=alternate.artifact.chunks.map(c=>({index:c.index,data:resources.get(
+  real.prefix+"/part-"+String(c.index).padStart(2,"0")+".bin").body}));
+const aliasVerified=await verifyArtifact(alternateCandidate,aliasChunks);
+assert.equal(aliasVerified.artifactSha256,fixed["real-module"].artifact_sha256);
+assert.equal(aliasVerified.baseModuleSha256,fixed["real-module"].base_module_sha256);
+assert(!productEntries.some(e=>e.binding.experiment===alternateBinding.experiment&&e.binding.revision===alternateBinding.revision));
+add(aliasPrefix+"/manifest.json",alternateManifest,"application/json");
+for(const {index,data} of aliasChunks)add(aliasPrefix+"/part-"+String(index).padStart(2,"0")+".bin",data,"application/octet-stream");
+candidates.push({id:"unregistered",prefix:aliasPrefix,binding:alternateBinding});
 const assets=new URL("web/dist/assets/",repo);
 const workerFiles=readdirSync(assets).filter(p=>/^worker-v2-[A-Za-z0-9_-]+\.js$/.test(p));
 assert.equal(workerFiles.length,1,"built product Worker required");
@@ -141,7 +161,8 @@ try{
       {id:"errgroup-v2",mode:"tamper"},{id:"real-module",mode:"cancel-at-compile"},{id:"real-module",mode:"rerun"},
       ...["solution","syntax","unbound-import","build-constraint","wrong-package"]
         .map(mode=>({id:"errgroup-v2",mode})),
-      {id:"real-module",mode:"product-unregistered"},
+      {id:"unregistered",mode:"product-unregistered"},
+      {id:"real-module",mode:"product-fixed"},
       {id:"errgroup-v2",mode:"product-binding-mismatch"},
       {id:"errgroup-v2",mode:"product-solution"}
     ]){
@@ -251,5 +272,5 @@ try{
   assert(rejected.every(p=>p==="/favicon.ico"),JSON.stringify(rejected));
   console.log(JSON.stringify({status:"G4_RUNTIME_COMPONENT_INTEGRATION_PASS",cases:records.length,
     chromium:browser.version(),node:process.version,sdk_files_verified:Object.keys(sdk.vendor_files).length,
-    product_worker_authority:"NEGATIVE_AND_REGISTERED_POSITIVE_PASS",general_edit_admission:"EDIT_CHECKER_CASES_PASS",g5_acceptance:"NOT_RUN"}));
+    product_worker_authority:"NEGATIVE_AND_REGISTERED_POSITIVE_PASS",unregistered_valid_alias_verified:true,registered_product_fixed:true,general_edit_admission:"EDIT_CHECKER_CASES_PASS",g5_acceptance:"NOT_RUN"}));
 }finally{try{await browser?.close()}finally{server.closeAllConnections();await new Promise(r=>server.close(r))}}
