@@ -48,8 +48,15 @@ else
     66c799227429ca9b52a291413614dd8b79a61bf1
   git -C "$stage01_checkout" checkout --quiet --detach FETCH_HEAD
 fi
+# An explicitly retained CI corpus may also carry the private Stage 05
+# test candidate. The sole product staging selection below stays unchanged.
+private_args=()
+if [[ -n "${FORGELAB_G5_STAGE05_CHECKOUT:-}" ]]; then
+  test -n "${FORGELAB_G4_CORPUS:-}" || { echo "Stage 05 test requires a retained private corpus" >&2; exit 1; }
+  private_args=(--stage05-checkout "$FORGELAB_G5_STAGE05_CHECKOUT")
+fi
 python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus" \
-  --stage01-checkout "$stage01_checkout"
+  --stage01-checkout "$stage01_checkout" "${private_args[@]}"
 # Both builds generate the same reviewed product set. The positive CI
 # job additionally exercises its asset-set regression before installation.
 if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
