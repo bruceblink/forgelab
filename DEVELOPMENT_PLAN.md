@@ -128,6 +128,8 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6.1 候选：注册声明与展示数据分离。** [实施与本地证据](docs/audits/g6-reviewed-declarations-20261213.md)。新建 experiments/product-registry.json 作为唯一已审核产品构建选择和展示元数据声明，引用历史候选摘要/参考编辑证据；构建期校验固定来源、身份、重复项、路径及权限，运行时仍仅信任原生成 Registry。四个已验收实验的生成 Registry 完整字节不变；本地 Node 5/5、真实制品集合 7/7、Web 46/46、TypeScript/静态构建、真实 Chromium 展示 1/1 通过。待完整 PR/main CI 及审查。该增量仅解除暂存选择和展示的硬编码；来源准入与源码获取、静态来源/notice 约束、其余产品特定代码与测试仍需收敛。不得提前冻结核心，不启动 B。
 
+**G6 源码选择增量（候选，待验收）。** 产品构建通过同一已审核声明解析器选择固定 go-sqldb 输入、获取精确 commit，并要求完整 checkout 集合；继续核对 Git tree、逐文件来源和历史 G3 候选身份。保留 G5 历史私有回放接口，不新增产品实验、不改变生成 Registry 或 Runner。真实四制品、Browser Runtime 和现行门禁须在准确候选上复验；本地 Sprite 传输故障使本轮尚无本地复验结论。不据此宣告 CORE_FROZEN。G2 历史 inventory 路径、两种本地 module 准入、静态来源与 notice 仍待通用化。
+
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 
 ## 4. B：冻结后的唯一日常开发路线

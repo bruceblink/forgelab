@@ -33,8 +33,7 @@ class Stage05Admission(unittest.TestCase):
 
     def test_four_candidate_corpus_preserves_all_reviewed_identities(self):
         out = self.root / "corpus"
-        result = reviewed.build_corpus(self.target, self.dependency, out, "node",
-                                       self.stage01, self.stage05)
+        result = reviewed.build_product_corpus(self.target, self.dependency, out, "node")
         names = {"errgroup-v2", "real-module", "stage01", "stage05"}
         self.assertEqual(set(result), names | {"status"})
         self.assertEqual({p.name for p in out.iterdir()}, names | {"solution-edit.go.txt"})
@@ -59,6 +58,48 @@ class Stage05Admission(unittest.TestCase):
         self.assertEqual(stage["guest_acceptance"], "NOT_RUN")
         self.assertEqual(stage["publication"], "NOT_AUTHORIZED")
         print("G5_STAGE05_PRIVATE_CORPUS_PASS", json.dumps(stage, sort_keys=True), flush=True)
+
+    def test_product_source_selection_and_overrides(self):
+        sources = reviewed.reviewed_database_sources()
+        self.assertEqual(list(sources), ["stage01", "stage05"])
+        for stage, entry in sources.items():
+            tag, commit, tree, _ = reviewed.source_auditor.SOURCES[stage]
+            self.assertEqual(entry["source"], dict(repository="bruceblink/go-sqldb",
+                                                    stage_tag=tag, commit=commit, tree=tree))
+        # Local checkout overrides must not trigger fetch or mutate their trees.
+        with patch.object(reviewed, "reviewed_database_sources", return_value=sources), \
+                patch.object(reviewed.subprocess, "run") as git:
+            actual = reviewed.fetch_database_checkouts(self.root / "unused")
+            git.assert_not_called()
+        self.assertEqual(actual, {"stage01": self.stage01, "stage05": self.stage05})
+        self.assertFalse((self.root / "unused").exists())
+
+    def test_fetch_commands_pin_reviewed_commit(self):
+        sources = reviewed.reviewed_database_sources()
+        with patch.dict(os.environ, {"FORGELAB_G5_STAGE01_CHECKOUT": "",
+                                     "FORGELAB_G5_STAGE05_CHECKOUT": ""}), \
+                patch.object(reviewed, "reviewed_database_sources", return_value=sources), \
+                patch.object(reviewed.subprocess, "run") as git:
+            paths = reviewed.fetch_database_checkouts(self.root)
+        self.assertEqual(list(paths), list(sources))
+        self.assertEqual(git.call_count, 3 * len(sources))
+        for i, (stage, entry) in enumerate(sources.items()):
+            argv = git.call_args_list[3 * i + 1].args[0]
+            self.assertEqual(argv, ["git", "-C", str(self.root / stage), "fetch",
+                                   "--quiet", "--no-tags", "--depth=1",
+                                   "https://github.com/bruceblink/go-sqldb.git",
+                                   entry["source"]["commit"]])
+
+    def test_product_checkout_set_must_match_reviewed_declarations(self):
+        for checkouts in ({"stage01": self.stage01},
+                          {"stage01": self.stage01, "stage05": self.stage05,
+                           "stage02": self.stage01},
+                          {"stage01": self.stage01, "stage05": None}):
+            out = self.root / "invalid-product-corpus"
+            with self.assertRaisesRegex(ValueError, "checkout set differs"):
+                reviewed.build_corpus(self.target, self.dependency, out, "node",
+                                      database_checkouts=checkouts)
+            self.assertFalse(out.exists())
 
     def test_inventory_and_historical_helper_exclusion(self):
         files, inventory, ident, evidence = reviewed.admit_stage05(self.stage05)
