@@ -40,6 +40,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm run typecheck # full verified asset build in Browser Runtime
+      - name: Verify reviewed experiment declarations
+        run: node --test scripts/tests/reviewed-experiments.test.mjs
+        working-directory: .
   contract-reference:
     # Development-only corpus replay, not a production Runner or Guest gate.
     runs-on: ubuntu-24.04

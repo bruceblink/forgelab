@@ -98,7 +98,7 @@ G2 已补充 [独立真实多包验收样例](docs/audits/g2-real-module-2026120
 
 严格依次验收 errgroup、独立真实多包样例、DBL-1 Stage 01、Stage 05。保留现有 UI 与 IndexedDB，完成阅读→编辑→运行→故障分析→重跑→保存/导出。覆盖断网、资源损坏、取消、超时、输出上限、清理与缓存身份，记录实际 Chromium、Guest、工具链、制品和运行证据。Stage 05 试点不代表 Stage 02–04 已独立注册。
 
-**G5 当前状态：PARTIAL / ERRGROUP PASS / MULTI-ASSET SET PASS / OFFLINE RELEASE SET PASS / WORKSPACE SELECTION PASS / G5.2 PASS / STAGE01 PRIVATE SOURCE ADMISSION PASS / G5.3 PASS / STAGE05 PRIVATE SOURCE ADMISSION PASS / STAGE05 PRIVATE GUEST PASS / STAGE05 PRODUCT CANDIDATE LOCAL PASS。** [errgroup 学习闭环实测](docs/audits/g5-errgroup-learning-loop-20261211.md) 和 [机器可读真实终态](docs/audits/g5-errgroup-learning-loop-20261211.json) 绑定已验收 G4 主线及新增测试。[PR #55 最终验收](https://github.com/bruceblink/forgelab/pull/55#issuecomment-7626513249)：实际 main `e0f4cadf74ff4834be75b3c76649eae5f23dccc8` / Tree `f47cbe0028d68ddb99ccebb5aca939605b2ae28c`，PR 和准确主线 CI 各 5/5，G1 341/341、staged Web 46/46、真实 Guest 13/13、产品 27/27、负向生命周期 11/11、完整 HTTP 离线矩阵及冻结环境均通过。新增学习闭环三次实际 Guest，主线 starter exit 1、两次授权编辑/导入后重跑 exit 0，检查 1/5、5/5、5/5，保存/导出/刷新恢复及历史隔离通过。G5.1 正式 PASS。
+**G5 当前状态：PASS / G5.1 PASS / G5.2 PASS / G5.3 PASS / G5.4 PASS。** [errgroup 学习闭环实测](docs/audits/g5-errgroup-learning-loop-20261211.md) 和 [机器可读真实终态](docs/audits/g5-errgroup-learning-loop-20261211.json) 绑定已验收 G4 主线及新增测试。[PR #55 最终验收](https://github.com/bruceblink/forgelab/pull/55#issuecomment-7626513249)：实际 main `e0f4cadf74ff4834be75b3c76649eae5f23dccc8` / Tree `f47cbe0028d68ddb99ccebb5aca939605b2ae28c`，PR 和准确主线 CI 各 5/5，G1 341/341、staged Web 46/46、真实 Guest 13/13、产品 27/27、负向生命周期 11/11、完整 HTTP 离线矩阵及冻结环境均通过。新增学习闭环三次实际 Guest，主线 starter exit 1、两次授权编辑/导入后重跑 exit 0，检查 1/5、5/5、5/5，保存/导出/刷新恢复及历史隔离通过。G5.1 正式 PASS。
 
 G5.2 第一增量：[多实验制品暂存及验证](docs/audits/g5-multi-asset-set-20261212.md) 复用既有两个真实候选和同一 Builder/验证器，私有双条目集合 7/7 回归通过，固定实验无编辑权限，跨身份替换、重复/缺失/额外目录、失败不生成部分集合均拒绝。Web 46/46、G1 341/341、离线清单/许可证 6/6、Pages 预览 1/1、静态构建通过；现有正式 errgroup catalog 及 40 文件静态 inventory 原字节不变。完整 corpus 构建纳入新增回归。[PR #56 最终验收](https://github.com/bruceblink/forgelab/pull/56#issuecomment-7629693609)：实际 main cac148eca0825e4ab160142bbd42d9a0543d4718 / Tree a2c8167d33d058b2598ad84e8ed13aca31d16bfb，准确 PR/主线 CI 各五项通过，真实双制品 7/7，原有产品、Guest 和离线矩阵无回归。基础增量 PASS。
 
@@ -118,13 +118,15 @@ G5.4 第一增量：[Stage 05 固定源码准入与私有制品](docs/audits/g5-
 
 G5.4 第二增量：[Stage 05 真实私有 Guest 预验收](docs/audits/g5-stage05-private-guest-20261213.md) / [机器记录](docs/audits/g5-stage05-private-guest-20261213.json)。本地真实 Chromium/Unkernel 五项通过；两次完整运行各 21 编译单元、7 测试目标、47 检查，耗时 96513ms/94673ms，编译及测试二进制摘要一致。实际产品 Worker 拒绝未注册 Stage 05，篡改、编译取消、恢复均符合契约。产品 Registry 仍为三项，原有制品集合测试 7/7。正式 CI 从固定源码重建四候选并保留原有全部门禁。[PR #64 正式退出回执](https://github.com/bruceblink/forgelab/pull/64#issuecomment-7666033286)：准确主线 0c2334f5e50fa5c1f3deb1375fb418d05f3e4472 / Tree 21572cf6da7d5e80e6d4c9d6d355592366caf051；集成 PR/main 各五项作业通过，主线两次私有 Guest 77340ms/78606ms，均 47/47，原有产品及离线矩阵通过。G5.4.2 PASS。
 
-G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-registration-20261213.md) / [机器记录](docs/audits/g5-stage05-registration-20261213.json)。本地四实验 Registry、原有三身份不变、Web 46/46、制品集合 7/7、实际产品 Guest 5/5、四工作区 1/1、离线集合 6/6、实际 Stage 05 加载期限及重跑 1/1；四实验实际离线运行全部 exit 0，Stage 05 47 检查通过。三个固定缓存负例均拒绝，无应用资源网络回退。新增完整产品生命周期矩阵；现有运行时契约与预算不变。G5.4 PARTIAL；待完整冻结 PR CI、Rebase、准确主线复验与退出回执。不启动 G6。
+G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-registration-20261213.md) / [机器记录](docs/audits/g5-stage05-registration-20261213.json)。本地四实验 Registry、原有三身份不变、Web 46/46、制品集合 7/7、实际产品 Guest 5/5、四工作区 1/1、离线集合 6/6、实际 Stage 05 加载期限及重跑 1/1；四实验实际离线运行全部 exit 0，Stage 05 47 检查通过。三个固定缓存负例均拒绝，无应用资源网络回退。新增完整产品生命周期矩阵；现有运行时契约与预算不变。[PR #66 正式退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)：准确主线 d66495d7a5d28dbf45436bb61d842c623bff3995 / Tree 4e08f12c6b81db57a4c92b451ee0f88ab173357b；PR/main 各五项作业通过，正向 33/33、负向 17/17、原 Guest 19/19、Stage 05 Guest 5/5，四实验离线和生命周期通过。Stage 05 主线完整运行 73845ms/76379ms、工作区 73489ms、离线 74502ms，均 47/47；离线 56 文件/120017723 bytes、17 个 Manifest/chunk 资源、0 应用请求/0 成功响应、19 个被阻断更新探测。G5.4.3 / G5.4 / G5 技术退出 PASS。
 
 退出：首批实验实际共享同一 Builder/Runner，真实浏览器矩阵全部通过。
 
 ### G6 — 原子切换与平台核心冻结
 
 退役活动旧执行路径，确认单一 Registry、唯一协议和统一预算；历史结果只读，版本缓存不混用。核对现有离线、鉴权和实际发布边界：不新增产品功能，不降低来源/制品完整性、Access 或权限门禁；许可证与对应源码分发法律风险按负责人决议记录，不作为独立内部门禁。当前生产版本和发布授权仍须实际核对；核心验收不是部署授权。
+
+**G6.1 候选：注册声明与展示数据分离。** [实施与本地证据](docs/audits/g6-reviewed-declarations-20261213.md)。新建 experiments/product-registry.json 作为唯一已审核产品构建选择和展示元数据声明，引用历史候选摘要/参考编辑证据；构建期校验固定来源、身份、重复项、路径及权限，运行时仍仅信任原生成 Registry。四个已验收实验的生成 Registry 完整字节不变；本地 Node 5/5、真实制品集合 7/7、Web 46/46、TypeScript/静态构建、真实 Chromium 展示 1/1 通过。待完整 PR/main CI 及审查。该增量仅解除暂存选择和展示的硬编码；来源准入与源码获取、静态来源/notice 约束、其余产品特定代码与测试仍需收敛。不得提前冻结核心，不启动 B。
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 

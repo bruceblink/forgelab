@@ -1,4 +1,5 @@
 import {catalog,workspaces,supervisor} from "./runtime/product.mjs";
+import productRegistry from "../../experiments/product-registry.json";
 import {getAuthSnapshot,initializeAuth,isAuthConfigured,hasRole,login,logout} from "./auth";
 import "./style.css";
 
@@ -106,30 +107,24 @@ let writes=Promise.resolve();
 let consoleTab="console";
 let currentView:ViewName="home";
 const experimentSelects=[q<HTMLSelectElement>("#experiment-select"),q<HTMLSelectElement>("#console-experiment-select")];
-function titleFor(experiment:string){
-  if(experiment==="go-errgroup-cancellation")return "Go errgroup cancellation";
-  if(experiment==="g3-real-module-reference")return "Independent Go multi-package module";
-  if(experiment==="go-sqldb-stage01")return "DBL-1 Stage 01 — Memory KV";
-  if(experiment==="go-sqldb-stage05")return "DBL-1 Stage 05 — Table / Schema / Codec";
-  return experiment;
+// Presentation is compiled from the reviewed declarations. It is not Runner
+// authority; all requests and workspaces still use the generated Registry.
+const presentation=new Map(productRegistry.entries.map(entry=>[
+  JSON.stringify([entry.experiment,entry.revision]),entry
+] as const));
+function titleFor(experiment:string,revision:string){
+  return presentation.get(JSON.stringify([experiment,revision]))?.title??experiment;
 }
-function descriptionFor(experiment:string){
-  if(experiment==="go-errgroup-cancellation")
-    return "Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.";
-  if(experiment==="g3-real-module-reference")
-    return "Run the fixed multi-package module and inspect its package-scoped test evidence.";
-  if(experiment==="go-sqldb-stage01")
-    return "Inspect the fixed in-memory key-value store, CRUD copy semantics, sorted bounded scans, and real Guest test evidence.";
-  if(experiment==="go-sqldb-stage05")
-    return "Inspect the fixed database module: ordered keys, paging, WAL recovery, durable KV, row codecs, and table semantics.";
-  return "Run the registered fixed module and inspect its verified test evidence.";
+function descriptionFor(experiment:string,revision:string){
+  return presentation.get(JSON.stringify([experiment,revision]))?.description??
+    "Run the registered fixed module and inspect its verified test evidence.";
 }
-const experimentTitle=titleFor(ID);
+const experimentTitle=titleFor(ID,REVISION);
 function renderExperiment(){
   q<HTMLElement>("#resume-title").textContent=experimentTitle;
   q<HTMLElement>("#current-experiment-title").textContent=experimentTitle;
   q<HTMLElement>("#experiment-revision").textContent="Current revision "+REVISION;
-  q<HTMLElement>("#experiment-description").textContent=descriptionFor(ID);
+  q<HTMLElement>("#experiment-description").textContent=descriptionFor(ID,REVISION);
   q<HTMLElement>("#registered-count").textContent=catalog.registry.length+" registered";
   const count=q<HTMLElement>("#registered-progress"),caption=document.createElement("span");
   caption.textContent=" registered experiment"+(catalog.registry.length===1?"":"s");
@@ -141,7 +136,7 @@ function renderExperiment(){
       info=document.createElement("span"),status=document.createElement("span");
     row.type="button";row.className="lab-row"+(item===binding?" is-active":"");
     row.dataset.workspace=item.manifest_sha256;
-    name.textContent=titleFor(item.experiment);description.textContent=item.revision;
+    name.textContent=titleFor(item.experiment,item.revision);description.textContent=item.revision;
     info.append(name,description);status.className="row-state";status.textContent=item===binding?"Selected":"Registered";
     row.append(info,status);row.onclick=()=>{if(item===binding)setView("console");else void switchExperiment(item.manifest_sha256,"console")};
     list.append(row);
@@ -151,13 +146,13 @@ function renderExperiment(){
   for(const item of catalog.registry){
     const row=document.createElement("button");
     row.type="button";row.className="tree-item workspace-tree-item"+(item===binding?" is-active":"");
-    row.dataset.workspace=item.manifest_sha256;row.textContent=titleFor(item.experiment);
+    row.dataset.workspace=item.manifest_sha256;row.textContent=titleFor(item.experiment,item.revision);
     row.onclick=()=>void switchExperiment(item.manifest_sha256,"console");sidebar.insertBefore(row,footer);
   }
   for(const select of experimentSelects){
     select.replaceChildren();
     for(const item of catalog.registry){
-      const option=document.createElement("option");option.value=item.manifest_sha256;option.textContent=titleFor(item.experiment)+" ("+item.revision+")";
+      const option=document.createElement("option");option.value=item.manifest_sha256;option.textContent=titleFor(item.experiment,item.revision)+" ("+item.revision+")";
       select.append(option);
     }
     select.value=binding.manifest_sha256;
@@ -460,7 +455,7 @@ function renderAdminTab(tab:AdminTab){
     rows.replaceChildren();
     for(const item of catalog.registry){
       const tr=document.createElement("tr");
-      for(const value of [titleFor(item.experiment),item.revision,"Fixed Module Bundle","Registered"]){
+      for(const value of [titleFor(item.experiment,item.revision),item.revision,"Fixed Module Bundle","Registered"]){
         const td=document.createElement("td");td.textContent=value;tr.append(td);
       }
       rows.append(tr);

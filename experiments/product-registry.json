@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "errgroup-v2",
+      "experiment": "go-errgroup-cancellation",
+      "revision": "v2",
+      "source": {
+        "repository": "bruceblink/forgelab",
+        "stage_tag": "",
+        "commit": "4ebf1c065a986751ecbefa97037c34cd150b8613",
+        "tree": "e4ecb701ac504098db4baefb304f2ca0a37871b9"
+      },
+      "editable_files": [
+        "src/taskgroup/run.go"
+      ],
+      "candidate": {
+        "record": "g4-runtime-core-20261210.json",
+        "keys": [
+          "candidates",
+          "errgroup-v2"
+        ]
+      },
+      "reference_edit": {
+        "record": "g2-errgroup-input-20261209.json",
+        "file": "solution-edit.go.txt"
+      },
+      "title": "Go errgroup cancellation",
+      "description": "Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run."
+    },
+    {
+      "id": "real-module",
+      "experiment": "g3-real-module-reference",
+      "revision": "candidate-20261209",
+      "source": {
+        "repository": "bruceblink/forgelab",
+        "stage_tag": "",
+        "commit": "8e884177deadbfc4fc0ff318f198b6e8a5bfe105",
+        "tree": "3e2534fb07a0de18c5ff25869a173d70da80cfbd"
+      },
+      "editable_files": [],
+      "candidate": {
+        "record": "g4-runtime-core-20261210.json",
+        "keys": [
+          "candidates",
+          "real-module"
+        ]
+      },
+      "reference_edit": null,
+      "title": "Independent Go multi-package module",
+      "description": "Run the fixed multi-package module and inspect its package-scoped test evidence."
+    },
+    {
+      "id": "stage01",
+      "experiment": "go-sqldb-stage01",
+      "revision": "candidate-20261209",
+      "source": {
+        "repository": "bruceblink/go-sqldb",
+        "stage_tag": "stage-01-memory-kv",
+        "commit": "66c799227429ca9b52a291413614dd8b79a61bf1",
+        "tree": "4a3f7dcdb7507084a399ca3450fa8b16367d4a0c"
+      },
+      "editable_files": [],
+      "candidate": {
+        "record": "g5-stage01-admission-20261212.json",
+        "keys": [
+          "candidate"
+        ]
+      },
+      "reference_edit": null,
+      "title": "DBL-1 Stage 01 — Memory KV",
+      "description": "Inspect the fixed in-memory key-value store, CRUD copy semantics, sorted bounded scans, and real Guest test evidence."
+    },
+    {
+      "id": "stage05",
+      "experiment": "go-sqldb-stage05",
+      "revision": "candidate-20261209",
+      "source": {
+        "repository": "bruceblink/go-sqldb",
+        "stage_tag": "stage-05-table",
+        "commit": "7196d7fdfe513368f12ff87266100bc4945d2f73",
+        "tree": "aa947c406017d8fa637f31b5751331cdb3c1f998"
+      },
+      "editable_files": [],
+      "candidate": {
+        "record": "g5-stage05-admission-20261212.json",
+        "keys": [
+          "candidate"
+        ]
+      },
+      "reference_edit": null,
+      "title": "DBL-1 Stage 05 — Table / Schema / Codec",
+      "description": "Inspect the fixed database module: ordered keys, paging, WAL recovery, durable KV, row codecs, and table semantics."
+    }
+  ]
+}

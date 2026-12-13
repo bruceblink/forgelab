@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-核查基线：2026-12-13，main [0c2334f5e50fa5c1f3deb1375fb418d05f3e4472](https://github.com/bruceblink/forgelab/commit/0c2334f5e50fa5c1f3deb1375fb418d05f3e4472)。[CI](https://github.com/bruceblink/forgelab/actions/runs/49065247023) / [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/49065247006) 全部五项作业通过。以下为已合并变更及验收范围，不是发布日期。
+核查基线：2026-12-13，main [d66495d7a5d28dbf45436bb61d842c623bff3995](https://github.com/bruceblink/forgelab/commit/d66495d7a5d28dbf45436bb61d842c623bff3995)。[CI](https://github.com/bruceblink/forgelab/actions/runs/49082720237) / [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/49082720300) 全部五项作业通过。以下为已合并变更及验收范围，不是发布日期。
 
 ### Added
 
@@ -15,15 +15,16 @@
 - G5.3：固定 go-sqldb Stage 01 来源准入及正式产品注册，真实在线/离线 Guest 验收（[PR #61](https://github.com/bruceblink/forgelab/pull/61)、[PR #62](https://github.com/bruceblink/forgelab/pull/62)）。
 - G5.4.1：Stage 05 私有源码准入及四候选构建；未注册为产品实验（[PR #63 准确主线回执](https://github.com/bruceblink/forgelab/pull/63#issuecomment-7662142974)）。
 - G5.4.2：Stage 05 真实私有 Guest 五项验收、两次完整执行各 47 检查通过（[PR #64 准确主线回执](https://github.com/bruceblink/forgelab/pull/64#issuecomment-7666033286)）。
+- G5.4.3：Stage 05 正式开发主线注册，四实验工作区、真实离线、故障恢复与准确主线 CI 验收通过（[PR #66 G5 退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)）。
 
 ### Changed
 
 - 当前执行后端只使用 Unkernel；冻结 Go 1.27.4 ARM64、Node 24.22.3、pnpm 12.24.0、正式 CI Python 3.14.11，版本与摘要以 [环境锁](runner/platform-environment.lock.json) 为准。
-- 静态构建统一到 scripts/build-browser-assets.sh；已验收主线 Registry 三项；本增量四实验注册候选待验收。旧 Pages 构建配置仍需迁移。
+- 静态构建统一到 scripts/build-browser-assets.sh；已验收主线 Registry 四项。旧 Pages 构建配置仍需迁移。
 
 ### Release blockers / known limitations
 
-- G5.4 私有 Guest 已验收；正式产品注册及离线/生命周期退出尚未全部完成；G6 CORE_FROZEN 尚未完成。
+- G5 已技术退出；G6 CORE_FROZEN 尚未完成。G6.1 的声明式注册与展示元数据候选正在验收，尚未计入已合并变更。
 - Cloudflare 生产仍是历史提交，远端旧构建命令未迁移；真实受保护预览、线上鉴权、生产版本身份与部署授权待核验。不开启生产离线模式。
 - 正式签名/证明与不可变 Release 制品交付尚未配置或验收；不宣称已签名。对应源码及许可风险按 [负责人决议](docs/audits/g2-owner-license-policy-20261209.md) 记录。
 - TCP/QUIC 600 次正式 Guest 实验、DBR-02 及未注册数据库阶段不属于已发布功能。
