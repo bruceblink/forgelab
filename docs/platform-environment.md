@@ -18,7 +18,7 @@ GitHub-hosted 构建主机 OS 镜像和 Actions 内部版本不是不可变发�
 
 ## 执行检查
 
-`scripts/check-platform-environment.py` 使用 Python 标准库，只读检查环境身份。校验锁与现行 Schema、构建脚本、CI 版本、依赖摘要的一致性。CI 还测量已安装 Go/Node/pnpm/Python，正负向浏览器矩阵实际核对生成的 kernel bytes、Playwright 浏览器元数据及 Chromium 可执行文件版本。既有构建脚本仍实际验证官方 Go ARM64 和 Unkernel 发行包字节，不以字符串对比代替。
+`scripts/check-platform-environment.py` 使用 Python 标准库，只读检查环境身份。校验锁与现行 Schema、构建脚本、CI 版本、依赖摘要的一致性。CI 还测量已安装 Go/Node/pnpm/Python，Browser Runtime 实际核对生成的 kernel bytes、Playwright 浏览器元数据及 Chromium 可执行文件版本。既有构建脚本仍实际验证官方 Go ARM64 和 Unkernel 发行包字节，不以字符串对比代替。
 
 ```sh
 python3 scripts/check-platform-environment.py

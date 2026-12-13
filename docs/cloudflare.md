@@ -12,7 +12,7 @@ Pages 默认域 `forgelab-11q.pages.dev` 和通配预览域 `*.forgelab-11q.page
 
 ```sh
 (test "$CF_PAGES_BRANCH" = "main" || test "$CF_PAGES_BRANCH" = "preview/initial") \
-&& FORGELAB_NEGATIVE_CONTROL=0 bash scripts/build-browser-assets.sh \
+&& bash scripts/build-browser-assets.sh \
 && bash scripts/build-go-lab.sh \
 && corepack pnpm@12.24.0 --dir web install --frozen-lockfile \
 && corepack pnpm@12.24.0 --dir web run build \
@@ -66,7 +66,7 @@ corepack pnpm@12.24.0 --dir web run build
 node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
 ````
 
-以上仅生成本地正向静态候选；必须同时满足 [环境锁](platform-environment.md) 和 [Release 规范](release.md) 的完整 Browser Runtime 正/负矩阵。正向 CI 制品为 forgelab-static-reference-<完整提交 SHA>，包含 web/dist 与 static-site-inventory.json，保留 7 天；CI 制品不是正式 Release，也不是部署。正式发布前保存并验证归档字节、inventory 和 SHA-256，不能使用过期制品或负向矩阵输出。
+以上仅生成本地正向静态候选；必须同时满足 [环境锁](platform-environment.md) 和 [Release 规范](release.md) 的完整 Browser Runtime（一次完整未过滤浏览器 suite 覆盖正/负向和生命周期，并执行真实 Guest、工作区、完整离线）。准确 main push CI 制品为 forgelab-static-reference-<完整提交 SHA>，包含 web/dist 与 static-site-inventory.json，保留 7 天；PR 仅保留 inventory，手动 CI 不作为发布资格。CI 制品不是正式 Release，也不是部署。正式发布前保存并验证归档字节、inventory 和 SHA-256，不能使用过期制品或负向矩阵输出。
 
 ### 授权发布与部署顺序
 

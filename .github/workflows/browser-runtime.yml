@@ -2,19 +2,40 @@ name: Browser Runtime
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'DESIGN.md'
+      - 'DEVELOPMENT_PLAN.md'
+      - 'docs/design.md'
+      - 'docs/mvp.md'
+      - 'docs/skeleton.md'
+      - 'docs/diagrams/development-progress.png'
+      - 'docs/diagrams/development-progress.svg'
+      - 'docs/diagrams/runner-v2-target.png'
+      - 'docs/diagrams/runner-v2-target.svg'
   pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'DESIGN.md'
+      - 'DEVELOPMENT_PLAN.md'
+      - 'docs/design.md'
+      - 'docs/mvp.md'
+      - 'docs/skeleton.md'
+      - 'docs/diagrams/development-progress.png'
+      - 'docs/diagrams/development-progress.svg'
+      - 'docs/diagrams/runner-v2-target.png'
+      - 'docs/diagrams/runner-v2-target.svg'
   workflow_dispatch:
+# Cancel superseded PR runs, never cancel an exact main/release acceptance run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        negative: ["0", "1"]
-    env:
-      FORGELAB_NEGATIVE_CONTROL: ${{ matrix.negative }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -34,9 +55,7 @@ jobs:
       - name: Build the reviewed v2 product asset set
         run: |
           set -euo pipefail
-          if [[ "$FORGELAB_NEGATIVE_CONTROL" == "0" ]]; then
-            export FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus"
-          fi
+          export FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus"
           bash scripts/build-browser-assets.sh
       - run: pnpm install --frozen-lockfile
         working-directory: web
@@ -48,36 +67,36 @@ jobs:
         working-directory: web
       - run: python3 scripts/check-platform-environment.py --profile browser --assets --chromium
       - name: Replay fixed G1 artifact vectors in Chromium (test-only loopback)
-        if: matrix.negative == '0'
         run: node web/tests/g1-artifact-browser.mjs
       - name: Verify G4 Supervisor and verified Guest components with real private candidates
-        if: matrix.negative == '0'
         run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel
       - name: Verify registered Stage 05 in actual product Worker and Guest
-        if: matrix.negative == '0'
         run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel --stage05-product
-      - name: Actual v2 product and workspace acceptance
-        if: matrix.negative == '0'
-        run: |
-          pnpm run test:browser
-          FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus" node --test ../scripts/tests/g5-workspace-selection.test.mjs
+      # The unfiltered suite includes all former negative/lifecycle tests.
+      # Re-running its grep subset on an identical build is not a second gate.
+      - name: Full v2 product acceptance (positive, negative and lifecycle)
+        run: pnpm run test:browser
         working-directory: web
-      - name: Actual v2 product negative and lifecycle acceptance
-        if: matrix.negative == '1'
-        run: pnpm run test:browser --grep 'rejects|cancels|deadline|overflow'
+      - name: Actual v2 workspace acceptance
+        run: FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus" node --test ../scripts/tests/g5-workspace-selection.test.mjs
         working-directory: web
       - name: Verify and inventory reference static site
-        if: matrix.negative == '0'
         run: node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
       - run: python3 scripts/check-platform-environment.py --profile offline
-        if: matrix.negative == '0'
       - name: Offline artifact reliability (isolated loopback, not deployed)
-        if: matrix.negative == '0'
         run: |
           FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus" FORGELAB_REFERENCE_DIST="$PWD/web/dist" node --test scripts/tests/g5-offline-set.test.mjs
           bash tests/run-offline-regression.sh web/dist
+      - name: Archive verified PR inventory (not deployed)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: forgelab-static-inventory-${{ github.sha }}
+          path: static-site-inventory.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Archive verified static site (not deployed)
-        if: matrix.negative == '0'
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: forgelab-static-reference-${{ github.sha }}

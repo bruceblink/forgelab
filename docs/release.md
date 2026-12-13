@@ -11,9 +11,9 @@ ForgeLab 现行交付仅为静态 Web 资源，用户代码只在 Unkernel Guest
 ## 2. 发布状态与不可跳过的门禁
 
 - PREPARING：完成 G5/G6 技术退出（首个正式版本），后续版本满足冻结核心和实验准入规则；确定发布范围、版本号、兼容性、变更日志、部署与回滚条件，记录未完成项及许可风险。明确发布授权；排除同一版本的竞争发布者。创建独立版本准备 PR，非部署提交使用 [CF-Pages-Skip]，不得跳过 GitHub CI。
-- CI_VERIFIED：独立审阅版本准备 PR；所有必需 PR jobs 成功后按 Rebase and Merge 合并。重新获取实际 main 的完整 SHA 与 Git Tree，在该准确 SHA 的 push 事件上核验 CI 与 Browser Runtime 两套工作流及全部必需 jobs 成功。当前基线为 native-reference、web、contract-reference、browser (0)、browser (1)，若流程新增门禁，必须同时满足。pending、skipped、cancelled、neutral、failure、缺失作业、其他提交或仅手工运行均不能代替。证据记录 run ID/URL、head SHA、attempt、job 名称、结果；核验正向制品确实来自这一 run，验证静态 inventory、Runner 身份、源码/依赖和实际测试证据。若 main 或候选内容发生变化，重新验收选定提交；不得引用 PR synthetic merge SHA 或历史绿色 CI 代替准确 main 验收。
+- CI_VERIFIED：独立审阅版本准备 PR（必须包含 CHANGELOG.md 的版本记录更新，不适用纯说明文档路径豁免）；所有必需 PR jobs 成功后按 Rebase and Merge 合并。重新获取实际 main 的完整 SHA 与 Git Tree，在该准确 SHA 的 push 事件上核验 CI 与 Browser Runtime 两套工作流及全部必需 jobs 成功。当前 CI 优化候选的四项门禁为 native-reference、web、contract-reference、browser；browser 必须实际执行完整未过滤的产品浏览器测试（含正向、负向与生命周期）、真实 Guest、工作区、完整 HTTP 离线及静态制品校验，不得以手工或子集替代。优化合并前适用历史五项作业基线；若流程新增门禁，必须同时满足。pending、skipped、cancelled、neutral、failure、缺失作业、其他提交或仅手工运行均不能代替。证据记录 run ID/URL、head SHA、attempt、job 名称、结果；核验完整静态制品确实来自这一 main push run，验证静态 inventory、Runner 身份、源码/依赖和实际测试证据。若 main 或候选内容发生变化，重新验收选定提交；不得引用 PR synthetic merge SHA 或历史绿色 CI 代替准确 main 验收。
 - TAGGED：核对远端同名 Tag、Release 和并行发布活动不存在，且选定 SHA 与准备版本一致、发布授权仍有效；使用专用发布身份创建并推送指向该已验证 commit 的签名 annotated Tag。不得通过创建 Release 自动生成未经检查的 Tag。使用签名信任策略验证 Tag 签名和解引用 commit（而不只检查 Tag 对象 SHA）。Tag 不可强推、移动、覆盖或删除重建。签名身份或信任材料未配置则 BLOCKED；不得用 unsigned Tag 或伪造验证结果替代。可在创建 Tag 前核对候选制品与签名能力；Tag 不代表发布成功。
-- ASSETS_VERIFIED：只选准确 SHA 的正向 Browser Runtime 制品。独立核对 artifact ID、归档 SHA-256、inventory 与每个实际文件的摘要、大小和闭包，拒绝负向输出、私有审计数据、未批准的源码候选或密钥。按确定的发布制品格式整理版本化静态归档、inventory、SHA256SUMS、签名材料、构建来源证明和版本说明。重新验证最终归档（若重新打包须逐文件一致并对最终字节签名）；将签名及 provenance 绑定仓库、完整提交 SHA、构建工作流和制品 SHA-256。不得用 digest 代替签名。
+- ASSETS_VERIFIED：只选准确 SHA 的 main push Browser Runtime 完整制品；PR inventory 和手动运行制品不作为正式发布输入。独立核对 artifact ID、归档 SHA-256、inventory 与每个实际文件的摘要、大小和闭包，拒绝负向输出、私有审计数据、未批准的源码候选或密钥。按确定的发布制品格式整理版本化静态归档、inventory、SHA256SUMS、签名材料、构建来源证明和版本说明。重新验证最终归档（若重新打包须逐文件一致并对最终字节签名）；将签名及 provenance 绑定仓库、完整提交 SHA、构建工作流和制品 SHA-256。不得用 digest 代替签名。
 - RELEASED：以已存在、已验签 Tag 创建 GitHub draft Release；上传且重新下载验证最终附件、checksum、签名、provenance 和 Tag/提交绑定。核对标题、版本、说明、资产列表及下载权限；真实通过后发布，重新从消费者视角核验正式 Release、Tag、附件和签名。保留 Release URL、ID、版本、发布时间与验证记录；任何失败保持 draft 或记录发布事故并停止扩大发布，不移动 Tag。自动生成的 GitHub 源码压缩包不自动等同已验签运行制品或完整对应源码。
 - DEPLOYED：只有独立部署授权、受保护预览与真实验收通过后，才按 [部署手册](cloudflare.md) 交付生产。记录 Pages deploy ID、URL、时间、完整 commit、制品 inventory/digest 与 smoke。GitHub Release 成功不表示 Pages 已部署，Pages 控制平面 success 也不表示业务与 Guest 验收通过。
 
@@ -23,7 +23,7 @@ ForgeLab 现行交付仅为静态 Web 资源，用户代码只在 Unkernel Guest
 
 版本准备时确定并记录受信任的 Tag 签名公钥/身份和制品签名方案。允许经审核的 Sigstore/Cosign 或等价签名机制；须验证实际签名、明确受信任签名者/证书 issuer、工作流身份与被签摘要。不得以仅有 GitHub Verified 图标、SHA-256 文件或 CI success 替代对最终制品的验证。构建 provenance 应将准确 SHA 与可下载制品摘要绑定，可使用 GitHub artifact attestations 或等价方案；记录实际验签工具、版本、命令、预期身份与结果。私钥不进仓库、日志或 Release 附件。未落实签名权限和信任策略前保持 BLOCKED。
 
-现有 Browser Runtime 正向 artifact 名为 forgelab-static-reference-<完整 SHA>，包含 web/dist 和 static-site-inventory.json；保留期 7 天。CI artifact 用于候选验收，不是长期发布存储。用 node scripts/verify-static-site.mjs web/dist 重新验证实际静态目录与 inventory；核查来源、闭包和记录身份，不使用负向构建。最终 Release 附件名称、SHA256SUMS、签名和来源证明应与实际版本/归档字节一致，完整归档及核验日志长期留存。是否公开对应源码及具体交付方式遵循现行政策和授权，不能把历史部分源码包当成现行版本证据。
+Browser Runtime 的 main push 和手动运行完整 artifact 名为 forgelab-static-reference-<完整 SHA>，包含 web/dist 和 static-site-inventory.json；保留期 7 天。PR 仅归档 forgelab-static-inventory-<完整 SHA>（静态 inventory），其真实构建及校验仍照常执行。正式发布只采用准确 main push 完整 artifact。CI artifact 用于候选验收，不是长期发布存储。用 node scripts/verify-static-site.mjs web/dist 重新验证实际静态目录与 inventory；核查来源、闭包和记录身份，不使用负向构建。最终 Release 附件名称、SHA256SUMS、签名和来源证明应与实际版本/归档字节一致，完整归档及核验日志长期留存。是否公开对应源码及具体交付方式遵循现行政策和授权，不能把历史部分源码包当成现行版本证据。
 
 当前 OCI 镜像验收为 N/A。若未来经授权增加镜像，候选与正式镜像必须以不可变 OCI digest（包含必要平台 manifest）为准，而非可变 tag；核对构建 commit、registry digest、SBOM、provenance、Cosign 或等价签名和受信任身份，并使用该 digest 完成实际 smoke。正式镜像的每个发布 digest 必须与经验证候选一致；失败禁止标记已发布。不得因镜像条款引入新的执行后端。
 
