@@ -54,6 +54,10 @@ async function prepare(root,id){
     m.source.repository===spec.source.repository&&m.source.commit===spec.source.commit&&
     m.source.tree===spec.source.tree&&exact(m.editable_files,spec.editable_files)&&
     m.source.stage_tag===spec.source.stage_tag,"unexpected reviewed product identity");
+  // verifyArtifact below verifies the actual bytes of this descriptor.
+  const origin=m.files.find(f=>f.path==="provenance/origin.json");
+  check(origin?.role==="provenance"&&origin.sha256===spec.source_inventory.sha256,
+    "reviewed source inventory identity changed");
   const names=m.artifact.chunks.map(d=>"part-"+String(d.index).padStart(2,"0")+".bin");
   check(exact((await readdir(candidate)).sort(),["manifest.json","registry.json","verification.json",...names].sort()),
     "unexpected candidate file set");

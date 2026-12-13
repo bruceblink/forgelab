@@ -8,6 +8,10 @@
 
 [product-registry.json](product-registry.json) 以有序数据声明实验 ID/revision、固定源码身份、授权编辑、已审核候选证据引用及展示元数据。构建期解析器校验后仍由既有暂存/安装流程生成并比较唯一运行时 Registry；声明文件不是浏览器执行许可，不从用户输入或网络动态注册。现有四个实验生成 Registry 字节必须保持一致。G6 尚未冻结；新增实验仍须完成统一源码准入、真实 Guest 及全量 CI，不以声明修改替代证据。
 
+## G6 来源清单绑定候选
+
+产品声明 schema_version 2 增加必需 source_inventory：record 为 docs/audits 下的受限相对 JSON 路径，sha256 为原始文件字节摘要。JS 声明解析、Python Builder 及产品 Manifest 的 provenance/origin.json 描述符使用同一身份；真实制品校验继续验证实际文件字节。历史审计文件不重写。拒绝路径越界、符号链接、摘要不符及固定数据库来源身份不符。两种历史本地 module 仍由现有适配路径材料化；本增量不宣称任意新 module 准入已通用化。
+
 ## 平台冻结后的实验准入
 
 CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改共享构建器、Runner、协议、平台依赖、UI 框架、资源预算、存储或部署配置。所有实验使用 [冻结环境锁](../runner/platform-environment.lock.json)；不得为新实验引入运行时 fallback 或专用执行器。
