@@ -112,7 +112,7 @@ def reviewed_database_sources(node="node"):
     result = {}
     for entry in reviewed_sources(node).values():
         source = entry["source"]
-        if source["repository"] == "bruceblink/forgelab" and not source["stage_tag"]:
+        if entry["materialization"]["kind"] != "database-checkout":
             continue
         stage = entry["id"]
         bundle.require(source["repository"] == "bruceblink/go-sqldb"
@@ -233,14 +233,113 @@ def build_stage05(checkout, target, destination, node="node"):
     return build_database_stage("stage05", checkout, target, destination, node)
 
 
+def reviewed_dependency_inputs(declarations, archives):
+    """Select exact caller-supplied archives; the common Builder still verifies ZIP/go.sum/vendor."""
+    required = {}
+    for declaration in declarations:
+        for dep in declaration["dependencies"]:
+            key = (dep["module_path"], dep["version"])
+            bundle.require(key not in required or required[key] == dep["sha256"],
+                           "conflicting reviewed dependency identity")
+            required[key] = dep["sha256"]
+    bundle.require(set(archives) == set(required), "missing/extra declared dependency archive")
+    verified = {}
+    for key, digest in required.items():
+        path = Path(archives[key])
+        raw = bundle.graph.read_file(path)
+        bundle.require(bundle.sha(raw) == digest, "declared dependency archive digest mismatch")
+        verified[key] = dict(path=path.absolute(), sha256=digest)
+    return verified
+
+
+def candidate_dependencies(declaration, verified):
+    selected = {}
+    for dep in declaration["dependencies"]:
+        key = (dep["module_path"], dep["version"])
+        bundle.require(key in verified and verified[key]["sha256"] == dep["sha256"],
+                       "declared dependency identity mismatch")
+        selected[key] = verified[key]
+    return selected
+
+
+def prepare_repo_module(declaration, raw, record):
+    """Read a complete, reviewed local module without dispatching on experiment ID."""
+    root_name = declaration["materialization"]["module_root"]
+    bundle.graph.path_ok(root_name)
+    bundle.require(root_name.startswith(("experiments/", "runner/contract/fixtures/")),
+                   "unsupported local module root")
+    root = ROOT
+    for component in root_name.split("/"):
+        root = root / component
+        bundle.require(stat.S_ISDIR(root.lstat().st_mode), "invalid local module directory")
+    if record.get("format") == "forgelab-g2-real-module-v1":
+        # The historical record lacks an embedded source/root identity. Keep
+        # its exact reviewed exception rather than weakening new admission.
+        bundle.require(bundle.sha(raw) == "830084af93e2d611d5e7d8ceb3edad99e64fa4cea9434063ea69470fc9e48402"
+                       and declaration["source"] ==
+                       dict(repository="bruceblink/forgelab", stage_tag="", commit=G2_MAIN, tree=G2_TREE)
+                       and root_name == "runner/contract/fixtures/real-go-module"
+                       and declaration["editable_files"] == record["editable_files"] == [],
+                       "fixed real module source identity drift")
+        inventory = describe_real(record)
+    else:
+        bundle.require(set(record) == {"format", "source", "module_root", "inventory"}
+                       and record["format"] == "forgelab-reviewed-local-module-v1"
+                       and record["source"] == declaration["source"]
+                       and record["module_root"] == root_name
+                       and declaration["source"]["repository"] == "bruceblink/forgelab"
+                       and not declaration["source"]["stage_tag"]
+                       and not declaration["editable_files"],
+                       "local module source identity mismatch")
+        inventory = record["inventory"]
+    _, data = bundle.graph.read_inventory(root, inventory)
+    return inventory, data
+
+
+def build_local_candidate(declaration, verified_dependencies, target, temporary, destination, node):
+    raw, record = read_source_inventory(declaration)
+    kind = declaration["materialization"]["kind"]
+    solution = None
+    if kind == "repo-module":
+        inventory, data = prepare_repo_module(declaration, raw, record)
+    elif kind == "historical-errgroup":
+        bundle.require(declaration["source"] == dict(repository="bruceblink/forgelab", stage_tag="",
+                       commit=errgroup.ORIGIN_COMMIT, tree="e4ecb701ac504098db4baefb304f2ca0a37871b9")
+                       and record["source_repository"] == declaration["source"]["repository"]
+                       and record["origin_commit"] == declaration["source"]["commit"]
+                       and declaration["editable_files"] == record["editable_files"],
+                       "fixed errgroup source identity drift")
+        data, solution = errgroup.derive(errgroup.origin(ROOT))
+        inventory = describe_errgroup(record)
+    else:
+        raise ValueError("unsupported local source materialization")
+    source = temporary / ("input-" + declaration["id"])
+    materialize(source, data)
+    ident = identity(declaration["experiment"], declaration["source"], raw,
+                     declaration["editable_files"], revision=declaration["revision"])
+    result = bundle.build_candidate(source, inventory, ident, raw, target,
+                                    candidate_dependencies(declaration, verified_dependencies),
+                                    destination / declaration["id"], node=node)
+    bundle.require(all(result[key] == value for key, value in declaration["expected"].items()),
+                   "local candidate differs from reviewed declaration")
+    if solution is not None:
+        expected = declaration["referenceEdit"]
+        bundle.require(expected == record["reference_edit"] and
+                       len(solution) == expected["bytes"] and bundle.sha(solution) == expected["sha256"],
+                       "fixed reference edit drift")
+        (destination / declaration["reference_edit"]["file"]).write_bytes(solution)
+    return result
+
+
 def build_corpus(target, dependency, destination, node, stage01_checkout=None,
-                 stage05_checkout=None, *, database_checkouts=None):
+                 stage05_checkout=None, *, database_checkouts=None, dependency_archives=None):
     destination = destination.absolute()
     destination = destination.parent.resolve(strict=True) / destination.name
     bundle.require(ROOT != destination and ROOT not in destination.parents,
                    "private candidate corpus must remain outside repository")
     bundle.require(not destination.exists() and not destination.is_symlink(), "output exists")
-    if database_checkouts is None:
+    product = database_checkouts is not None
+    if not product:
         # Historical G5 private replay interface; not the product selector.
         bundle.require(stage05_checkout is None or stage01_checkout is not None,
                        "Stage 05 private corpus requires the Stage 01 checkout")
@@ -259,61 +358,43 @@ def build_corpus(target, dependency, destination, node, stage01_checkout=None,
                            "private corpus must remain outside database checkout")
             checkouts[stage] = root
     target = target.resolve(strict=True)
-    dependency = dependency.resolve(strict=True)
+    declarations = reviewed_sources(node)
+    local = [d for d in declarations.values()
+             if d["materialization"]["kind"] != "database-checkout"]
+    if not product:
+        local = [declarations[name] for name in ("real-module", "errgroup-v2")]
+    # Existing positional x/sync archive is a compatibility adapter for
+    # historical replays and the current shell/notice installer. New product
+    # acquisition is a separate increment; the Builder accepts a typed map.
+    if dependency_archives is None:
+        dependency_archives = {("golang.org/x/sync", "v0.7.0"): dependency} if dependency is not None else {}
+    else:
+        bundle.require(dependency is None, "cannot mix legacy and declared dependency archives")
+    verified = reviewed_dependency_inputs(local + [declarations[k] for k in checkouts],
+                                          dependency_archives)
     result = {"status": "G4_INTEGRATION_CORPUS_VERIFIED"}
     with tempfile.TemporaryDirectory(prefix=".forgelab-reviewed-", dir=destination.parent) as td:
         tmp = Path(td)
         staged = tmp / "corpus"
         staged.mkdir()
-        declarations = reviewed_sources(node)
-        real = declarations["real-module"]
-        real_raw, real_record = read_source_inventory(real)
-        bundle.require(real["source"] ==
-                       dict(repository="bruceblink/forgelab", stage_tag="", commit=G2_MAIN, tree=G2_TREE)
-                       and real["editable_files"] == real_record["editable_files"] == [],
-                       "fixed real module source identity drift")
-        real_identity = identity(real["experiment"], real["source"], real_raw,
-                                 real["editable_files"], revision=real["revision"])
-        result["real-module"] = bundle.build_candidate(
-            ROOT / "runner/contract/fixtures/real-go-module", describe_real(real_record), real_identity,
-            real_raw, target, {}, staged / "real-module", node=node)
-        err = declarations["errgroup-v2"]
-        err_raw, err_record = read_source_inventory(err)
-        bundle.require(err["source"] == dict(repository="bruceblink/forgelab", stage_tag="",
-                       commit=errgroup.ORIGIN_COMMIT, tree="e4ecb701ac504098db4baefb304f2ca0a37871b9")
-                       and err_record["source_repository"] == err["source"]["repository"]
-                       and err_record["origin_commit"] == err["source"]["commit"]
-                       and err["editable_files"] == err_record["editable_files"],
-                       "fixed errgroup source identity drift")
-        inputs, solution = errgroup.derive(errgroup.origin(ROOT))
-        source = tmp / "errgroup"
-        materialize(source, inputs)
-        err_identity = identity(err["experiment"], err["source"], err_raw,
-                                err["editable_files"], revision=err["revision"])
-        deps = {("golang.org/x/sync", "v0.7.0"): dict(path=dependency, sha256=X_SYNC_SHA)}
-        result["errgroup-v2"] = bundle.build_candidate(source, describe_errgroup(err_record), err_identity,
-            err_raw, target, deps, staged / "errgroup-v2", node=node)
-        expected = err["referenceEdit"]
-        bundle.require(expected == err_record["reference_edit"] and
-                       len(solution) == expected["bytes"] and bundle.sha(solution) == expected["sha256"],
-                       "fixed reference edit drift")
-        (staged / err["reference_edit"]["file"]).write_bytes(solution)
-        for declaration in (real, err):
-            actual = result[declaration["id"]]
-            bundle.require(all(actual[key] == value for key, value in declaration["expected"].items()),
-                           "local candidate differs from reviewed declaration")
+        for declaration in local:
+            result[declaration["id"]] = build_local_candidate(
+                declaration, verified, target, tmp, staged, node)
         for stage, checkout in checkouts.items():
             result[stage] = build_database_stage(stage, checkout, target, staged / stage, node)
+        if product:
+            bundle.require(set(result) == set(declarations) | {"status"},
+                           "product candidate set differs from reviewed declarations")
         bundle.require(not destination.exists() and not destination.is_symlink(), "output changed")
         staged.rename(destination)
     return result
 
 
-def build_product_corpus(target, dependency, destination, node):
+def build_product_corpus(target, dependency, destination, node, *, dependency_archives=None):
     with tempfile.TemporaryDirectory(prefix="forgelab-product-checkouts-") as td:
         checkouts = fetch_database_checkouts(Path(td), node)
         return build_corpus(target, dependency, destination, node,
-                            database_checkouts=checkouts)
+                            database_checkouts=checkouts, dependency_archives=dependency_archives)
 
 
 def main():

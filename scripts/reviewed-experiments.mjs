@@ -35,10 +35,10 @@ const own=(value,key)=>object(value)&&Object.hasOwn(value,key)?value[key]:undefi
 // Exposed for pure schema/evidence regression tests; production callers use
 // the fixed-path loader below, not a configurable reader or selection file.
 export async function resolveReviewedExperiments(document,readRecord,readInventory){
-  check(exact(document,["schema_version","entries"])&&document.schema_version===2&&
+  check(exact(document,["schema_version","entries"])&&document.schema_version===3&&
     Array.isArray(document.entries)&&document.entries.length>0,"invalid registry envelope");
   const entries=structuredClone(document.entries),ids=new Set(),identities=new Set(),manifests=new Set(),solutions=new Set();
-  const records=new Map(),resolved=[];
+  const records=new Map(),resolved=[],dependencyIdentities=new Map();
   async function getRecord(name){
     check(match(name,recordName),"invalid evidence filename");
     if(!records.has(name)){
@@ -49,7 +49,7 @@ export async function resolveReviewedExperiments(document,readRecord,readInvento
     return records.get(name);
   }
   for(const e of entries){
-    check(exact(e,["id","experiment","revision","source","editable_files","candidate","reference_edit","title","description","source_inventory"]),"invalid entry fields");
+    check(exact(e,["id","experiment","revision","source","editable_files","candidate","reference_edit","title","description","source_inventory","materialization","dependencies"]),"invalid entry fields");
     check(match(e.id,slug)&&match(e.experiment,slug)&&match(e.revision,slug),"invalid experiment identity");
     const identity=JSON.stringify([e.experiment,e.revision]);
     check(!ids.has(e.id)&&!identities.has(identity),"duplicate experiment identity");
@@ -65,6 +65,38 @@ export async function resolveReviewedExperiments(document,readRecord,readInvento
     const inventory=e.source_inventory;
     check(exact(inventory,["record","sha256"])&&match(inventory.record,inventoryName)&&
       inventory.record.length<=512&&match(inventory.sha256,digest),"invalid source inventory reference");
+    const mat=e.materialization;
+    check(object(mat)&&["repo-module","historical-errgroup","database-checkout"].includes(mat.kind),
+      "invalid source materialization");
+    if(mat.kind==="repo-module"){
+      check(exact(mat,["kind","module_root"])&&relativeFile(mat.module_root)&&
+        (mat.module_root.startsWith("experiments/")||mat.module_root.startsWith("runner/contract/fixtures/"))&&
+        e.source.repository==="bruceblink/forgelab"&&e.source.stage_tag===""&&!e.editable_files.length,
+        "invalid local module materialization");
+    }else{
+      check(exact(mat,["kind"]),"invalid source materialization fields");
+      if(mat.kind==="historical-errgroup")check(e.source.repository==="bruceblink/forgelab"&&
+        e.source.stage_tag===""&&e.editable_files.length===1,"invalid historical errgroup materialization");
+      else check(e.source.repository==="bruceblink/go-sqldb"&&e.source.stage_tag!==""&&
+        !e.editable_files.length,"invalid database materialization");
+    }
+    check(Array.isArray(e.dependencies)&&e.dependencies.length<=32,"invalid dependency declarations");
+    const dependencyKeys=new Set();
+    for(const dep of e.dependencies){
+      check(exact(dep,["module_path","version","sha256"])&&
+        typeof dep.module_path==="string"&&dep.module_path.length<=512&&
+        dep.module_path.split("/").every(p=>/^[a-z0-9][a-z0-9._-]*$/.test(p)&&!p.endsWith("."))&&
+        typeof dep.version==="string"&&dep.version.length<=128&&
+        /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(dep.version)&&
+        match(dep.sha256,digest),"invalid reviewed dependency");
+      const key=JSON.stringify([dep.module_path,dep.version]);
+      check(!dependencyKeys.has(key),"duplicate reviewed dependency");
+      dependencyKeys.add(key);
+      check(!dependencyIdentities.has(key)||dependencyIdentities.get(key)===dep.sha256,
+        "conflicting reviewed dependency identity");
+      dependencyIdentities.set(key,dep.sha256);
+    }
+    check(mat.kind!=="database-checkout"||e.dependencies.length===0,"database dependencies are not admitted");
     const record=await getRecord(e.candidate.record);
     const candidate=e.candidate.keys.reduce(own,record);
     check(object(candidate)&&candidate.status==="G1_BYTES_VERIFIED"&&

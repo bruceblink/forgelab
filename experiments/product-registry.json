@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "entries": [
     {
       "id": "errgroup-v2",
@@ -30,7 +30,17 @@
       "source_inventory": {
         "record": "g2-errgroup-input-20261209.json",
         "sha256": "fddd89e1ee05119bbd648dbd7a2b58cbfc29cd9c8a0f76733ee0ecce415d1a99"
-      }
+      },
+      "materialization": {
+        "kind": "historical-errgroup"
+      },
+      "dependencies": [
+        {
+          "module_path": "golang.org/x/sync",
+          "version": "v0.7.0",
+          "sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22"
+        }
+      ]
     },
     {
       "id": "real-module",
@@ -56,7 +66,12 @@
       "source_inventory": {
         "record": "g2-real-module-20261209.json",
         "sha256": "830084af93e2d611d5e7d8ceb3edad99e64fa4cea9434063ea69470fc9e48402"
-      }
+      },
+      "materialization": {
+        "kind": "repo-module",
+        "module_root": "runner/contract/fixtures/real-go-module"
+      },
+      "dependencies": []
     },
     {
       "id": "stage01",
@@ -81,7 +96,11 @@
       "source_inventory": {
         "record": "g2-inventory-20261209/stage01.json",
         "sha256": "de704700716efb24b901835ac11876e18385fa90d5b73488190c945391e3e626"
-      }
+      },
+      "materialization": {
+        "kind": "database-checkout"
+      },
+      "dependencies": []
     },
     {
       "id": "stage05",
@@ -106,7 +125,11 @@
       "source_inventory": {
         "record": "g2-inventory-20261209/stage05.json",
         "sha256": "d63b143426b9aec8eda49850872afd286b466e1dd8d4193d2ca2f5c33f44bb6d"
-      }
+      },
+      "materialization": {
+        "kind": "database-checkout"
+      },
+      "dependencies": []
     }
   ]
 }

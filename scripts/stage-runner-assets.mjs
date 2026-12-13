@@ -58,6 +58,9 @@ async function prepare(root,id){
   const origin=m.files.find(f=>f.path==="provenance/origin.json");
   check(origin?.role==="provenance"&&origin.sha256===spec.source_inventory.sha256,
     "reviewed source inventory identity changed");
+  const depIdentity=d=>JSON.stringify([d.module_path,d.version,d.sha256]);
+  check(exact(m.modules.map(d=>depIdentity({...d,sha256:d.source_sha256})).sort(),
+    spec.dependencies.map(depIdentity).sort()),"reviewed dependency set changed");
   const names=m.artifact.chunks.map(d=>"part-"+String(d.index).padStart(2,"0")+".bin");
   check(exact((await readdir(candidate)).sort(),["manifest.json","registry.json","verification.json",...names].sort()),
     "unexpected candidate file set");
