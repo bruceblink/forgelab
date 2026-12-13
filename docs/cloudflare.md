@@ -47,3 +47,31 @@ Public GitHub visibility update: the owner made ForgeLab public and anonymous cl
 ## 统一契约迁移（2026-12-03）
 
 本次读取 Pages 项目状态：生产分支 main，production_deployments_enabled=true，预览自动部署关闭（preview_deployment_setting=none），路径包含 `*`；canonical_deployment 绑定 `cc847de971aa71961d764e050a98b64830fab1a4`（ID `e5b3c3ee-b133-40f6-bb77-f493650ec8c7`）。以上旧状态记录保留为历史证据。纯文档 PR 使用 Cloudflare 官方 `[CF-Pages-Skip]` 提交前缀，不跳过 GitHub CI，不修改项目配置。新版 [统一 Runner Contract](../runner/contract/contract.md) 仅为设计基线；不得在完整 Module、离线、权限及源码分发门禁通过前部署。旧构建命令为历史记录；G4 参考构建见上文，未修改远端配置。
+
+## 发布操作手册补充：2026-12-13 只读核查
+
+此节为现行部署约束；上文部署 ID、旧构建和历史验收记录继续保留。通过 Cloudflare Pages 项目 GET 实际核查：项目 forgelab、GitHub 集成，生产分支 main，production_deployments_enabled=true，预览自动部署关闭（preview_deployment_setting=none），输出目录 web/dist。生产域名 lab.likanug.top，默认域 forgelab-11q.pages.dev。canonical_deployment 为 30ea32e6-f8d3-4230-a4df-3407f87a2631，commit 935483de34016424a6efdf7d4073358550ab4c15，deploy 阶段 success（2026-12-06 13:17:15 UTC）。这是控制平面返回的部署记录，不是本轮实时浏览器、Access 或鉴权验收。
+
+**阻塞：** 远端 build_command 仍包含已从现行主线移除的 scripts/build-go-lab.sh。不得直接部署新 main 或依赖历史构建命令。此次不改 Pages、DNS、Access、自动部署开关，不启用生产离线，也不创建计费资源。所有非部署提交使用 [CF-Pages-Skip]，该标记不跳过 GitHub CI。
+
+### 现行参考构建（非部署命令）
+
+在可信构建主机、精确候选提交、冻结环境下执行。用户程序仍只在 Unkernel Guest 运行。
+
+```sh
+python3 scripts/check-platform-environment.py --profile review
+bash scripts/build-browser-assets.sh
+corepack pnpm@12.24.0 --dir web install --frozen-lockfile
+corepack pnpm@12.24.0 --dir web run build
+node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
+````
+
+以上仅生成本地正向静态候选；必须同时满足 [环境锁](platform-environment.md) 和 [Release 规范](release.md) 的完整 Browser Runtime 正/负矩阵。正向 CI 制品为 forgelab-static-reference-<完整提交 SHA>，包含 web/dist 与 static-site-inventory.json，保留 7 天；CI 制品不是正式 Release，也不是部署。正式发布前保存并验证归档字节、inventory 和 SHA-256，不能使用过期制品或负向矩阵输出。
+
+### 授权发布与部署顺序
+
+1. 完成 G5/G6 与版本准备 PR；合并后核验准确 main SHA 的全部 push CI 和正向制品。按 Release 规范创建 Tag、核验签名/证明及 GitHub Release。发布权限不自动等于部署授权。
+2. 部署前只读核对 Pages 的生产分支、当前部署 ID/提交、实际构建命令、冻结版本、输出目录、Access、预览策略及登录/权益边界。经授权迁移到现行构建入口，删除旧脚本调用；不得调整安全策略以规避预览验收。保留上一验证成功的生产部署、对应 inventory 和可恢复制品。
+3. 使用合法 Access 会话在隔离受保护预览验证与 Tag 对应的静态候选。核验 HTTPS、COOP/COEP、crossOriginIsolated、JSPI、Wasm MIME、真实 Unkernel Guest、登录/注销、权益刷新及撤销、断网及版本隔离；不将本地环回 HTTP 结果当作真实 Pages 结果。预览不可访问则保持 BLOCKED，不绕过 Access。
+4. 经明确授权后将同一已验证制品交付生产；若由 Git 集成重建，核对部署绑定的完整 commit 与 Tag 一致，并逐文件比较生成的 inventory/digest；不一致不得宣布成功。生产 smoke 必须重复关键预览验收并记录实际部署 ID、URL、提交、制品摘要、时间和结果。生产离线单独授权，默认不启用。
+5. 任一生产验收失败，停止扩大发布并回退到已核验的上一部署；保留失败日志和前后部署 ID。若旧部署不可用，用已保留的对应制品恢复并重新实测。不得移动或覆盖正式 Tag，也不得把回滚描述为删除已发布版本。公开分发的许可和对应源码风险按现行负责人政策记录，历史阻塞保留为历史证据；真实技术完整性、访问控制、授权门禁不变。
