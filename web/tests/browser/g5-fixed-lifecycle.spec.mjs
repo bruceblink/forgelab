@@ -1,4 +1,4 @@
-// G5.2: exercise the registered fixed module through the actual product.
+// G5.2/G5.4: exercise reviewed fixed modules through the actual product.
 // Faults affect only real browser resource delivery or the normal Cancel
 // button. The fixed artifact, source, toolchain and Guest remain unchanged.
 import {test,expect} from "@playwright/test";
@@ -6,7 +6,13 @@ import {readFile} from "node:fs/promises";
 import entries from "../../src/runtime/catalog.generated.mjs";
 import {validateEventShape,verifyBinding,verifyArtifact} from "../../../runner/contract/validation.mjs";
 
-const entry=entries.find(({binding:b})=>b.experiment==="g3-real-module-reference"&&b.revision==="candidate-20261209");
+// Use one lifecycle matrix for both reviewed fixed modules. Keep their
+// distinct compile graph sizes and exact identities as explicit assertions.
+for(const spec of [
+  {experiment:"g3-real-module-reference",label:"fixed multi-package",units:7,targets:2,checks:5},
+  {experiment:"go-sqldb-stage05",label:"fixed Stage 05",units:21,targets:7,checks:47}
+]){
+const entry=entries.find(({binding:b})=>b.experiment===spec.experiment&&b.revision==="candidate-20261209");
 if(!entry||entry.editor!==null||entry.binding.editable_files.length!==0)throw Error("Fixed reviewed module must be registered without an editor");
 const {binding}=entry;
 const prefix="/runner-v2/"+binding.manifest_sha256+"/";
@@ -76,11 +82,11 @@ function accepted(event){
   expect(r.artifact_sha256).toBe(verified.artifactSha256);
   expect(r.base_module_sha256).toBe(verified.baseModuleSha256);
   expect(r.effective_module_sha256).toBe(verified.baseModuleSha256);
-  expect(r.compile_units).toHaveLength(7);
+  expect(r.compile_units).toHaveLength(spec.units);
   expect(r.compile_units.every(u=>u.state==="compiled"&&u.exit_code===0&&digest.test(u.sha256))).toBe(true);
-  expect(r.test_binaries).toHaveLength(2);
+  expect(r.test_binaries).toHaveLength(spec.targets);
   expect(r.test_binaries.every(t=>t.link_state==="linked"&&t.link_exit_code===0&&t.test_state==="passed"&&t.test_exit_code===0&&digest.test(t.sha256))).toBe(true);
-  expect(r.checks).toHaveLength(5);
+  expect(r.checks).toHaveLength(spec.checks);
   expect(r.checks.every(c=>c.state==="passed")).toBe(true);
   expect(r.output_truncated).toBe(false);
   expect(r.resource_measurements.output_bytes).toBe(new TextEncoder().encode(r.output).byteLength);
@@ -139,7 +145,7 @@ function evidence(name,events,trace,browser){
     runs:events.map(summary),workers:trace.workers.length,workspace_history_reloaded:true,source_unchanged:true}));
 }
 
-test("fixed multi-package cancels during actual Guest compile and reruns",async({page,browser})=>{
+test(spec.label+" cancels during actual Guest compile and reruns",async({page,browser})=>{
   test.setTimeout(300000);
   const trace=track(page);
   await ready(page);
@@ -178,7 +184,7 @@ test("fixed multi-package cancels during actual Guest compile and reruns",async(
   evidence("compile_cancel_rerun",[cancelled,rerun],trace,browser);
 });
 
-test("fixed multi-package loading deadline refuses Guest and allows rerun",async({page,context,browser})=>{
+test(spec.label+" loading deadline refuses Guest and allows rerun",async({page,context,browser})=>{
   test.setTimeout(300000);
   const trace=track(page);
   let entered=0,release,settled;
@@ -210,7 +216,7 @@ test("fixed multi-package loading deadline refuses Guest and allows rerun",async
   evidence("loading_deadline_rerun",[expired,rerun],trace,browser);
 });
 
-test("fixed multi-package rejects missing and damaged resources then reruns",async({page,context,browser})=>{
+test(spec.label+" rejects missing and damaged resources then reruns",async({page,context,browser})=>{
   test.setTimeout(300000);
   const trace=track(page);
   const manifestPath="**"+prefix+"manifest.json";
@@ -240,3 +246,5 @@ test("fixed multi-package rejects missing and damaged resources then reruns",asy
   observe(trace,3);
   evidence("resource_failure_rerun",[missing,damaged,rerun],trace,browser);
 });
+
+}

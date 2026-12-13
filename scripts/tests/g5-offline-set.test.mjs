@@ -1,4 +1,4 @@
-// Actual reviewed three-candidate bytes and the production offline generator.
+// Actual reviewed four-candidate bytes and the production offline generator.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile,mkdtemp,cp,rm} from "node:fs/promises";
@@ -27,18 +27,18 @@ async function parseWorker(bytes,id=digest(bytes)){
 }
 const encode=m=>Buffer.from(JSON.stringify(m)+"\n");
 
-test("G5.3 offline format 3 binds the full reviewed three-experiment set",async t=>{
+test("G5.4 offline format 3 binds the full reviewed four-experiment set",async t=>{
   const corpus=process.env.FORGELAB_G4_CORPUS;
   assert(corpus,"FORGELAB_G4_CORPUS must name the real built corpus");
   const dist=resolve(process.env.FORGELAB_REFERENCE_DIST??"web/dist");
   const tmp=await mkdtemp(join(tmpdir(),"fl-g5-offline-set-"));
   t.after(()=>rm(tmp,{recursive:true,force:true}));
   const stage=join(tmp,"stage"),source=join(tmp,"source"),root=join(tmp,"dist");
-  await stageReviewedAssetSet(resolve(corpus),stage,["stage01","real-module","errgroup-v2"]);
+  await stageReviewedAssetSet(resolve(corpus),stage,["stage05","stage01","real-module","errgroup-v2"]);
   const catalog=(await import(pathToFileURL(join(stage,"catalog.generated.mjs")).href)).default;
   assert.deepEqual(catalog,compiled);
-  assert.equal(catalog.length,3);assert.equal(catalog[1].editor,null);assert.equal(catalog[2].editor,null);
-  // Isolated copy of the actual compiled three-candidate product; verify
+  assert.equal(catalog.length,4);assert.equal(catalog[1].editor,null);assert.equal(catalog[2].editor,null);assert.equal(catalog[3].editor,null);
+  // Isolated copy of the actual compiled four-candidate product; verify
   // the staged bytes are identical to its full registered catalog.
   await cp(dist,source,{recursive:true,errorOnExist:true});
   await rm(join(source,"runner-v2"),{recursive:true});
@@ -50,8 +50,8 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
   const m=packed.manifest;
   assert.equal(m.format,3);assert.equal(m.contract_version,2);
   assert.deepEqual(m.runners,inv.runners);
-  assert.equal(m.runners.length,3);
-  assert.equal(m.runners[1].editor,null);assert.equal(m.runners[2].editor,null);
+  assert.equal(m.runners.length,4);
+  assert.equal(m.runners[1].editor,null);assert.equal(m.runners[2].editor,null);assert.equal(m.runners[3].editor,null);
   assert.deepEqual(m.runners.map(r=>r.manifest_sha256),catalog.map(e=>e.binding.manifest_sha256));
   assert.equal(packed.id,digest(packed.bytes));
   assert(inv.total_bytes<=MAX_TOTAL);
@@ -63,6 +63,7 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
   }
   assert(!parsed.map.has("/runner-v2/"+m.runners[1].manifest_sha256+"/starter.go.txt"));
   assert(!parsed.map.has("/runner-v2/"+m.runners[2].manifest_sha256+"/starter.go.txt"));
+  assert(!parsed.map.has("/runner-v2/"+m.runners[3].manifest_sha256+"/starter.go.txt"));
   const reordered=structuredClone(inv);reordered.files.reverse();
   assert.equal((await makeManifest(root,reordered,digest(template),catalog)).id,packed.id);
 
@@ -100,8 +101,8 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
     await assert.rejects(parseWorker(packed.bytes,"0".repeat(64)),/manifest digest mismatch/);
   });
   let observed;
-  await t.test("actual Chromium runs all three registered experiments offline in one verified release",{timeout:240000},async()=>{
-    // Run all three actual compiled product entries from one verified
+  await t.test("actual Chromium runs all four registered experiments offline in one verified release",{timeout:420000},async()=>{
+    // Run all four actual compiled product entries from one verified
     // release cache (no network fallback).
     const allowed=new Set([...m.files.map(f=>f.path),"offline-manifest.json","offline-sw.js"]);
     const mime={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",
@@ -237,7 +238,7 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
           artifact:value.artifact_sha256,base:value.base_module_sha256,effective:value.effective_module_sha256,cleanup:value.cleanup};
       };
       await ready();
-      const [editable,fixed,stage01]=m.runners;
+      const [editable,fixed,stage01,stage05]=m.runners;
       await select(fixed);
       await expect(page.locator("#editor-panel")).toBeHidden();
       await page.locator("#timeout").fill("120000");
@@ -260,11 +261,18 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
       assert.notEqual(fixedRun.run_id,editableRun.run_id);
       assert.notEqual(stage01Run.run_id,editableRun.run_id);
       assert.notEqual(stage01Run.run_id,fixedRun.run_id);
-      assert.equal(workers.length,3);
+      await home();await select(stage05);
+      await page.locator("#timeout").fill("120000");
+      await page.locator("#run").click();
+      const stage05Run=accepted(await terminal("succeeded"),stage05,21,7);
+      assert.equal(stage05Run.effective,stage05Run.base);
+      assert.equal(stage05Run.checks,47);
+      assert.equal(new Set([fixedRun,editableRun,stage01Run,stage05Run].map(r=>r.run_id)).size,4);
+      assert.equal(workers.length,4);
       assert(workers.every(url=>url.endsWith("/"+m.worker)));
-      // Both fixed identities must fail closed on a damaged offline resource.
+      // All fixed identities must fail closed on a damaged offline resource.
       const corruptions=[];
-      for(const candidate of [fixed,stage01]){
+      for(const candidate of [fixed,stage01,stage05]){
         await home();await select(candidate);
         const path=candidate.chunks[0].path;
         await page.evaluate(async ({name,path})=>{
@@ -288,7 +296,7 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
         // Restore only the test-induced byte change, and verify the original
         // digest before the next navigation. Otherwise the next page's full
         // cache-readiness check correctly rejects the already damaged release.
-        if(candidate!==stage01){
+        if(candidate!==stage05){
           await page.evaluate(async ({name,path,expected})=>{
             const cache=await caches.open(name),url=new URL("/"+path,location.origin);
             const damaged=await cache.match(url);
@@ -300,7 +308,7 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
           },{name:"forgelab-offline-v2-"+packed.id,path,expected:candidate.chunks[0].sha256});
         }
       }
-      assert.equal(workers.length,5);
+      assert.equal(workers.length,7);
       assert(workers.every(url=>url.endsWith("/"+m.worker)));
       // Browser-level update probes are not application asset fallback. No
       // resource bytes can be served in this interval, even to a probe.
@@ -308,7 +316,7 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
       assert.equal(requests-before,blockedOfflineRequests.length);
       console.log("OFFLINE_NETWORK_BOUNDARY",JSON.stringify({blocked:blockedOfflineRequests,successfulResponses:0}));
       observed={chromium:execFileSync(executablePath,["--version"],{encoding:"utf8"}).trim(),offline_assets:result.length,offline_network_requests:blockedOfflineRequests.length,offline_application_requests:0,offline_successful_responses:0,blocked_worker_update_probes:blockedOfflineRequests.length,cache:"one verified release",
-        runs:[fixedRun,editableRun,stage01Run],fixed_corrupt_cache:corruptions[0],stage01_corrupt_cache:corruptions[1],workers:workers.length};
+        runs:[fixedRun,editableRun,stage01Run,stage05Run],fixed_corrupt_cache:corruptions[0],stage01_corrupt_cache:corruptions[1],stage05_corrupt_cache:corruptions[2],workers:workers.length};
     }finally{
       if(context)await context.close();
       await new Promise(resolve=>server.close(resolve));
@@ -320,6 +328,6 @@ test("G5.3 offline format 3 binds the full reviewed three-experiment set",async 
     candidates:m.runners.map(r=>({experiment:r.experiment,revision:r.revision,manifest:r.manifest_sha256,
       artifact:r.artifact_sha256,base:r.base_module_sha256,editor:r.editor?.path??null,chunks:r.chunks.length})),
     files:inv.file_count,total_bytes:inv.total_bytes,manifest_sha256:packed.id,
-    validation:"actual worker parser and Chromium registered Guest runs offline",browser:observed,registration:"COMPILED_CANDIDATE",guest:"THREE_REGISTERED_OFFLINE_PASS"
+    validation:"actual worker parser and Chromium registered Guest runs offline",browser:observed,registration:"COMPILED_CANDIDATE",guest:"FOUR_REGISTERED_OFFLINE_PASS"
   }));
 });

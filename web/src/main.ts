@@ -110,6 +110,7 @@ function titleFor(experiment:string){
   if(experiment==="go-errgroup-cancellation")return "Go errgroup cancellation";
   if(experiment==="g3-real-module-reference")return "Independent Go multi-package module";
   if(experiment==="go-sqldb-stage01")return "DBL-1 Stage 01 — Memory KV";
+  if(experiment==="go-sqldb-stage05")return "DBL-1 Stage 05 — Table / Schema / Codec";
   return experiment;
 }
 function descriptionFor(experiment:string){
@@ -119,6 +120,8 @@ function descriptionFor(experiment:string){
     return "Run the fixed multi-package module and inspect its package-scoped test evidence.";
   if(experiment==="go-sqldb-stage01")
     return "Inspect the fixed in-memory key-value store, CRUD copy semantics, sorted bounded scans, and real Guest test evidence.";
+  if(experiment==="go-sqldb-stage05")
+    return "Inspect the fixed database module: ordered keys, paging, WAL recovery, durable KV, row codecs, and table semantics.";
   return "Run the registered fixed module and inspect its verified test evidence.";
 }
 const experimentTitle=titleFor(ID);

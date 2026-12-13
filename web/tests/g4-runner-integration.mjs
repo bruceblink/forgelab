@@ -15,9 +15,9 @@ const lock=JSON.parse(read("runner/platform-environment.lock.json"));
 const fixed=JSON.parse(read("docs/audits/g3-module-bundle-20261209.json")).bundles;
 const sdk=JSON.parse(read("docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json")).unkernel;
 assert.equal(process.version,"v"+lock.build.node_version);
-const stage05Private=process.argv[4]==="--stage05-private";
-assert(process.argv.length===4||(process.argv.length===5&&stage05Private),
-  "usage: node web/tests/g4-runner-integration.mjs CANDIDATE_CORPUS SDK_DIRECTORY [--stage05-private]");
+const stage05Product=process.argv[4]==="--stage05-product";
+assert(process.argv.length===4||(process.argv.length===5&&stage05Product),
+  "usage: node web/tests/g4-runner-integration.mjs CANDIDATE_CORPUS SDK_DIRECTORY [--stage05-product]");
 const [corpus,sdkRoot]=process.argv.slice(2,4).map(p=>resolve(p));
 const resources=new Map();
 const add=(path,body,type)=>resources.set(path,{body,type});
@@ -39,9 +39,9 @@ const sourceIdentity={
     commit:"66c799227429ca9b52a291413614dd8b79a61bf1",tree:"4a3f7dcdb7507084a399ca3450fa8b16367d4a0c",
     editable:[]}
 };
-// Stage 05 is admitted only into this loopback test catalog. The real
-// product Worker must continue to reject its exact, fully verified binding.
-if(stage05Private)sourceIdentity.stage05={
+// Stage 05 is a fixed product entry. The separate case group exercises
+// its actual compiled Worker; only the altered revision remains unregistered.
+sourceIdentity.stage05={
   experiment:"go-sqldb-stage05",revision:"candidate-20261209",previous:"stage05",
   repository:"bruceblink/go-sqldb",stageTag:"stage-05-table",
   commit:"7196d7fdfe513368f12ff87266100bc4945d2f73",tree:"aa947c406017d8fa637f31b5751331cdb3c1f998",
@@ -112,11 +112,10 @@ for(const path of ["runner/contract/validation.mjs","runner/contract/schema/mani
 const privateCatalog=candidates.map(c=>({binding:c.binding,editor:null}));
 add("/web/src/runtime/catalog.generated.mjs",Buffer.from("export default "+JSON.stringify(privateCatalog)+";\n"),"text/javascript");
 const productEntries=(await import(new URL("web/src/runtime/catalog.generated.mjs",repo))).default;
-assert.equal(productEntries.length,3);
+assert.equal(productEntries.length,4);
 for(const c of candidates){
   const entry=productEntries.find(e=>e.binding.experiment===c.binding.experiment);
-  if(c.id==="stage05")assert.equal(entry,undefined,"Stage 05 must remain unregistered");
-  else assert.deepEqual(entry?.binding,c.binding);
+  assert.deepEqual(entry?.binding,c.binding);
 }
 // Product registration is exact. A valid alternate revision of each fixed
 // candidate passes Host-side artifact validation but is absent from the
@@ -140,6 +139,7 @@ async function addUnregisteredAlias(id,aliasId,prefix){
 }
 await addUnregisteredAlias("real-module","unregistered","/candidates/unregistered");
 await addUnregisteredAlias("stage01","stage01-unregistered","/candidates/stage01-unregistered");
+await addUnregisteredAlias("stage05","stage05-unregistered","/candidates/stage05-unregistered");
 const assets=new URL("web/dist/assets/",repo);
 const workerFiles=readdirSync(assets).filter(p=>/^worker-v2-[A-Za-z0-9_-]+\.js$/.test(p));
 assert.equal(workerFiles.length,1,"built product Worker required");
@@ -170,7 +170,7 @@ try{
     return route.continue();
   });
   await page.goto(origin+"/");
-  const records=await page.evaluate(async ({candidates,fixedEdit,productWorker,stage05Private})=>{
+  const records=await page.evaluate(async ({candidates,fixedEdit,productWorker,stage05Product})=>{
     const {createSupervisor}=await import("/web/src/runtime/supervisor.mjs");
     if(!crossOriginIsolated)throw Error("cross-origin isolation");
     const results=[];
@@ -186,12 +186,12 @@ try{
       for(const part of parts){raw.set(part,offset);offset+=part.byteLength}
       return raw;
     }
-    for(const {id,mode} of stage05Private?[
-      {id:"stage05",mode:"stage05-private-positive"},
-      {id:"stage05",mode:"product-unregistered-stage05"},
-      {id:"stage05",mode:"stage05-private-tamper"},
-      {id:"stage05",mode:"stage05-private-cancel-at-compile"},
-      {id:"stage05",mode:"stage05-private-rerun"}
+    for(const {id,mode} of stage05Product?[
+      {id:"stage05",mode:"product-stage05"},
+      {id:"stage05-unregistered",mode:"product-unregistered-stage05"},
+      {id:"stage05",mode:"product-stage05-tamper"},
+      {id:"stage05",mode:"product-stage05-cancel-at-compile"},
+      {id:"stage05",mode:"product-stage05-rerun"}
     ]:[
       {id:"errgroup-v2",mode:"starter"},{id:"real-module",mode:"multi-package"},
       {id:"errgroup-v2",mode:"tamper"},{id:"real-module",mode:"cancel-at-compile"},{id:"real-module",mode:"rerun"},
@@ -217,7 +217,7 @@ try{
           const chunks=[];
           for(const c of m.artifact.chunks)chunks.push({index:c.index,data:await bounded(
             byIdentity(b).prefix+"/part-"+String(c.index).padStart(2,"0")+".bin",c.bytes,signal)});
-          if(mode==="tamper"||mode==="product-stage01-tamper"||mode==="stage05-private-tamper")chunks[0].data[100]^=1;
+          if(mode==="tamper"||mode==="product-stage01-tamper"||mode==="product-stage05-tamper")chunks[0].data[100]^=1;
           return chunks;
         },
         createWorker(){
@@ -251,12 +251,12 @@ try{
         req.edits=[{path:fixedEdit.path,source}];
       }
       const terminal=await supervisor.run(req,e=>events.push(e),controller.signal,p=>{
-        phases.push(p);if((mode==="cancel-at-compile"||mode==="product-stage01-cancel-at-compile"||mode==="stage05-private-cancel-at-compile")&&p==="compile")controller.abort();
+        phases.push(p);if((mode==="cancel-at-compile"||mode==="product-stage01-cancel-at-compile"||mode==="product-stage05-cancel-at-compile")&&p==="compile")controller.abort();
       });
       results.push({id,mode,terminal,events:events.map(e=>e.state),phases,workerMessages,constructed,terminated,active:supervisor.active});
     }
     return results;
-  },{candidates,fixedEdit,productWorker,stage05Private});
+  },{candidates,fixedEdit,productWorker,stage05Product});
   for(const r of records){
     // Preserve actual terminal evidence even when a later assertion fails.
     console.log(JSON.stringify(r));
@@ -274,10 +274,10 @@ try{
       assert(result.test_binaries.every(t=>t.link_state==="not_run"&&t.test_state==="not_run"));
       assert.deepEqual(r.workerMessages,[{kind:"preflight_failure",code:"RESULT_INVALID"},{kind:"done"}]);
       assert(!r.phases.includes("guest_starting"));
-    }else if(r.mode==="tamper"||r.mode==="product-stage01-tamper"||r.mode==="stage05-private-tamper"){
+    }else if(r.mode==="tamper"||r.mode==="product-stage01-tamper"||r.mode==="product-stage05-tamper"){
       assert.equal(e.state,"failed");assert.equal(result.error_code,"ARTIFACT_DIGEST");
       assert.equal(result.cleanup.guest_stop,"not_started");assert(!result.artifact_sha256);
-    }else if(r.mode==="cancel-at-compile"||r.mode==="product-stage01-cancel-at-compile"||r.mode==="stage05-private-cancel-at-compile"){
+    }else if(r.mode==="cancel-at-compile"||r.mode==="product-stage01-cancel-at-compile"||r.mode==="product-stage05-cancel-at-compile"){
       assert.equal(e.state,"cancelled");assert.equal(result.error_code,"ABORTED");
       assert.equal(result.cleanup.guest_stop,"unconfirmed");
       assert(result.compile_units.some(u=>u.state==="interrupted"));
@@ -328,7 +328,7 @@ try{
   }
   assert.equal(errors.length,0,errors.join("; "));assert.equal(external.length,0);
   assert(rejected.every(p=>p==="/favicon.ico"),JSON.stringify(rejected));
-  if(stage05Private){
+  if(stage05Product){
     assert.equal(records.length,5);
     const [first,unregistered,tampered,cancelled,rerun]=records;
     assert.deepEqual(records.map(r=>r.terminal.state),["succeeded","failed","failed","cancelled","succeeded"]);
@@ -339,9 +339,9 @@ try{
     assert.equal(unregistered.terminal.result.error_code,"RESULT_INVALID");
     assert.equal(tampered.terminal.result.error_code,"ARTIFACT_DIGEST");
     assert.equal(cancelled.terminal.result.error_code,"ABORTED");
-    console.log(JSON.stringify({status:"G5_STAGE05_PRIVATE_GUEST_PASS",cases:records.length,
+    console.log(JSON.stringify({status:"G5_STAGE05_REGISTERED_PRODUCT_GUEST_PASS",cases:records.length,
       chromium:browser.version(),node:process.version,sdk_files_verified:Object.keys(sdk.vendor_files).length,
-      product_registry_entries:productEntries.length,stage05_registered:false,registration:"NOT_RUN",publication:"NOT_AUTHORIZED"}));
+      product_registry_entries:productEntries.length,stage05_registered:true,stage05_product_worker:true,stage05_unregistered_alias_rejected:true,registration:"COMPILED_CANDIDATE",publication:"NOT_AUTHORIZED"}));
   }else{
   assert(records.some(r=>r.mode==="product-stage01"&&r.terminal.state==="succeeded"));
   assert(records.some(r=>r.mode==="product-stage01-rerun"&&r.terminal.state==="succeeded"));
