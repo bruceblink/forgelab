@@ -7,6 +7,9 @@ reviewed input records; it neither registers an experiment nor executes it.
 import argparse
 import importlib.util
 import json
+import os
+import re
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -64,12 +67,57 @@ def identity(name, source, evidence, editable=(), revision="candidate-20261209")
                 timeout_ms=120000)
 
 
-def admit_database_source(stage, checkout):
+def reviewed_database_sources(node="node"):
+    """Use the existing strict declaration resolver for product source selection."""
+    script = ("import {loadReviewedExperiments} from './scripts/reviewed-experiments.mjs';"
+              "console.log(JSON.stringify(await loadReviewedExperiments()));")
+    entries = json.loads(subprocess.check_output(
+        [node, "--input-type=module", "-e", script], cwd=ROOT, timeout=30))
+    result = {}
+    for entry in entries:
+        source = entry["source"]
+        if source["repository"] == "bruceblink/forgelab" and not source["stage_tag"]:
+            continue
+        stage = entry["id"]
+        bundle.require(source["repository"] == "bruceblink/go-sqldb"
+                       and re.fullmatch(r"stage[0-9]{2,}", stage)
+                       and bool(source["stage_tag"])
+                       and entry["experiment"] == "go-sqldb-" + stage
+                       and not entry["editable_files"],
+                       "unsupported reviewed database source")
+        result[stage] = entry
+    return result
+
+
+def fetch_database_checkouts(directory, node="node"):
+    """Acquire exact reviewed commits; local overrides remain read-only inputs."""
+    sources = reviewed_database_sources(node)
+    checkouts = {}
+    for stage, entry in sources.items():
+        override = os.environ.get("FORGELAB_G5_" + stage.upper() + "_CHECKOUT")
+        if override:
+            checkouts[stage] = Path(override).resolve(strict=True)
+            continue
+        root = directory / stage
+        subprocess.run(["git", "init", "--quiet", str(root)], check=True, timeout=120)
+        subprocess.run(["git", "-C", str(root), "fetch", "--quiet", "--no-tags", "--depth=1",
+                        "https://github.com/bruceblink/go-sqldb.git",
+                        entry["source"]["commit"]], check=True, timeout=120)
+        subprocess.run(["git", "-C", str(root), "checkout", "--quiet", "--detach",
+                        "FETCH_HEAD"], check=True, timeout=120)
+        checkouts[stage] = root
+    return checkouts
+
+
+def admit_database_source(stage, checkout, node="node"):
     """Admit only explicitly reviewed, clean database snapshots recorded in G2."""
-    bundle.require(stage in ("stage01", "stage05"), "unsupported reviewed database stage")
+    sources = reviewed_database_sources(node)
+    bundle.require(stage in sources, "unsupported reviewed database stage")
+    declaration = sources[stage]
     raw = (ROOT / "docs/audits/g2-inventory-20261209" / (stage + ".json")).read_bytes()
     fixed = json.loads(raw)
-    tag, commit, tree, _ = source_auditor.SOURCES[stage]
+    source = declaration["source"]
+    tag, commit, tree = source["stage_tag"], source["commit"], source["tree"]
     bundle.require((fixed["repository"], fixed["tag"], fixed["commit"], fixed["tree"]) ==
                    ("bruceblink/go-sqldb", tag, commit, tree), "database source identity drift")
     bundle.require(fixed["module"] == source_auditor.MODULE and not fixed["external_modules"],
@@ -97,8 +145,8 @@ def admit_database_source(stage, checkout):
                    "database checkout changed during admission")
     inventory = dict(module_path=fixed["module"], language=fixed["language"],
                      mod_mode="readonly", files=rows)
-    ident = identity("go-sqldb-" + stage,
-                     dict(repository=fixed["repository"], stage_tag=tag, commit=commit, tree=tree), raw)
+    ident = identity(declaration["experiment"], source, raw,
+                     revision=declaration["revision"])
     return data, inventory, ident, raw
 
 
@@ -111,7 +159,9 @@ def admit_stage05(checkout):
 
 
 def build_database_stage(stage, checkout, target, destination, node="node"):
-    bundle.require(stage in ("stage01", "stage05"), "unsupported reviewed database stage")
+    sources = reviewed_database_sources(node)
+    bundle.require(stage in sources, "unsupported reviewed database stage")
+    declaration = sources[stage]
     root = Path(checkout).resolve(strict=True)
     destination = Path(destination).absolute()
     destination = destination.parent.resolve(strict=True) / destination.name
@@ -120,14 +170,21 @@ def build_database_stage(stage, checkout, target, destination, node="node"):
                    "private candidate must remain outside both repositories")
     bundle.require(not destination.exists() and not destination.is_symlink(), "output exists")
     with tempfile.TemporaryDirectory(prefix=".forgelab-" + stage + "-", dir=destination.parent) as td:
-        data, inventory, ident, raw = admit_database_source(stage, root)
+        data, inventory, ident, raw = admit_database_source(stage, root, node)
         source = Path(td) / "input"
         materialize(source, data)
         staged = Path(td) / "candidate"
         result = bundle.build_candidate(source, inventory, ident, raw, target, {}, staged, node=node)
-        reviewed = read_record("g3-module-bundle-20261209.json")["bundles"][stage]
-        expected = {k: v for k, v in reviewed.items() if k != "host_reference"}
-        bundle.require(result == expected, stage + " candidate differs from reviewed G3 identity")
+        # Historical G3 identities remain independently checked.
+        historical = read_record("g3-module-bundle-20261209.json")["bundles"]
+        if stage in historical:
+            expected = {k: v for k, v in historical[stage].items() if k != "host_reference"}
+            bundle.require(result == expected, stage + " candidate differs from reviewed G3 identity")
+        ref = declaration["candidate"]
+        expected = read_record(ref["record"])
+        for key in ref["keys"]:
+            expected = expected[key]
+        bundle.require(result == expected, stage + " candidate differs from reviewed declaration")
         bundle.require(not destination.exists() and not destination.is_symlink(), "output changed")
         staged.rename(destination)
         return result
@@ -142,16 +199,25 @@ def build_stage05(checkout, target, destination, node="node"):
 
 
 def build_corpus(target, dependency, destination, node, stage01_checkout=None,
-                 stage05_checkout=None):
+                 stage05_checkout=None, *, database_checkouts=None):
     destination = destination.absolute()
     destination = destination.parent.resolve(strict=True) / destination.name
     bundle.require(ROOT != destination and ROOT not in destination.parents,
                    "private candidate corpus must remain outside repository")
     bundle.require(not destination.exists() and not destination.is_symlink(), "output exists")
-    bundle.require(stage05_checkout is None or stage01_checkout is not None,
-                   "Stage 05 private corpus requires the Stage 01 checkout")
+    if database_checkouts is None:
+        # Historical G5 private replay interface; not the product selector.
+        bundle.require(stage05_checkout is None or stage01_checkout is not None,
+                       "Stage 05 private corpus requires the Stage 01 checkout")
+        database_checkouts = {"stage01": stage01_checkout, "stage05": stage05_checkout}
+    else:
+        bundle.require(stage01_checkout is None and stage05_checkout is None,
+                       "cannot mix product and historical checkout options")
+        bundle.require(set(database_checkouts) == set(reviewed_database_sources(node))
+                       and all(value is not None for value in database_checkouts.values()),
+                       "product database checkout set differs from reviewed declarations")
     checkouts = {}
-    for stage, checkout in (("stage01", stage01_checkout), ("stage05", stage05_checkout)):
+    for stage, checkout in database_checkouts.items():
         if checkout is not None:
             root = Path(checkout).resolve(strict=True)
             bundle.require(destination != root and root not in destination.parents,
@@ -194,20 +260,34 @@ def build_corpus(target, dependency, destination, node, stage01_checkout=None,
     return result
 
 
+def build_product_corpus(target, dependency, destination, node):
+    with tempfile.TemporaryDirectory(prefix="forgelab-product-checkouts-") as td:
+        checkouts = fetch_database_checkouts(Path(td), node)
+        return build_corpus(target, dependency, destination, node,
+                            database_checkouts=checkouts)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("target_go", type=Path)
     p.add_argument("x_sync_zip", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--node", default="node")
+    p.add_argument("--product", action="store_true",
+                   help="acquire the complete reviewed product database source set")
     p.add_argument("--stage01-checkout", type=Path,
                    help="include a private candidate from the frozen Stage 01 checkout")
     p.add_argument("--stage05-checkout", type=Path,
                    help="include a private Stage 05 candidate (requires Stage 01 checkout)")
     a = p.parse_args()
-    print(json.dumps(build_corpus(a.target_go, a.x_sync_zip, a.output, a.node,
-                                  a.stage01_checkout, a.stage05_checkout),
-                     sort_keys=True))
+    if a.product:
+        if a.stage01_checkout is not None or a.stage05_checkout is not None:
+            p.error("--product cannot be combined with historical checkout options")
+        result = build_product_corpus(a.target_go, a.x_sync_zip, a.output, a.node)
+    else:
+        result = build_corpus(a.target_go, a.x_sync_zip, a.output, a.node,
+                              a.stage01_checkout, a.stage05_checkout)
+    print(json.dumps(result, sort_keys=True))
     return 0
 
 
