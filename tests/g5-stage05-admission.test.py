@@ -127,6 +127,52 @@ class Stage05Admission(unittest.TestCase):
                         reviewed.read_source_inventory({**source, "source_inventory":
                                                         {**inventory, "record": path}})
 
+    def test_declared_dependency_selection_guards(self):
+        declarations = reviewed.reviewed_sources()
+        verified = reviewed.reviewed_dependency_inputs(list(declarations.values()),
+            {("golang.org/x/sync", "v0.7.0"): self.dependency})
+        self.assertEqual(reviewed.candidate_dependencies(declarations["stage05"], verified), {})
+        self.assertEqual(set(reviewed.candidate_dependencies(declarations["errgroup-v2"], verified)), set(verified))
+        with self.assertRaisesRegex(ValueError, "missing/extra"):
+            reviewed.reviewed_dependency_inputs(list(declarations.values()), {})
+        with self.assertRaisesRegex(ValueError, "missing/extra"):
+            reviewed.reviewed_dependency_inputs(list(declarations.values()),
+                {("golang.org/x/sync", "v0.7.0"): self.dependency, ("example.com/extra", "v1.0.0"): self.dependency})
+        wrong = self.root / "wrong.zip"
+        wrong.write_bytes(b"not the declared archive")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            reviewed.reviewed_dependency_inputs(list(declarations.values()),
+                {("golang.org/x/sync", "v0.7.0"): wrong})
+
+    def test_new_fixed_local_module_uses_same_materializer(self):
+        # Synthetic source-bound inventory exercises the generic local
+        # admission path; it is not registered or executed in the product.
+        with tempfile.TemporaryDirectory(dir=self.root) as td:
+            fake = Path(td)
+            source = fake / "experiments" / "new-module"
+            source.mkdir(parents=True)
+            files = {"go.mod": b"module example.com/new\n\ngo 1.27\n",
+                     "value.go": b"package newmodule\nconst Value = 1\n"}
+            for name, raw in files.items():
+                (source / name).write_bytes(raw)
+            declaration = dict(id="new-module", source=dict(repository="bruceblink/forgelab",
+                stage_tag="", commit="a" * 40, tree="b" * 40), editable_files=[],
+                materialization=dict(kind="repo-module", module_root="experiments/new-module"))
+            inventory = dict(module_path="example.com/new", language="go1.27", mod_mode="readonly",
+                files=[dict(path=k, bytes=len(v), sha256=reviewed.bundle.sha(v), role="source")
+                       for k, v in files.items()])
+            record = dict(format="forgelab-reviewed-local-module-v1", source=declaration["source"],
+                          module_root="experiments/new-module", inventory=inventory)
+            raw = json.dumps(record).encode()
+            with patch.object(reviewed, "ROOT", fake):
+                actual, data = reviewed.prepare_repo_module(declaration, raw, record)
+                self.assertEqual((actual, data), (inventory, files))
+                with self.assertRaisesRegex(ValueError, "identity mismatch"):
+                    reviewed.prepare_repo_module(declaration, raw, {**record, "source": {}})
+                (source / "extra.go").write_bytes(b"package newmodule\n")
+                with self.assertRaisesRegex(ValueError, "file set differs"):
+                    reviewed.prepare_repo_module(declaration, raw, record)
+
     def test_inventory_and_historical_helper_exclusion(self):
         files, inventory, ident, evidence = reviewed.admit_stage05(self.stage05)
         rows = {r["path"]: r for r in inventory["files"]}

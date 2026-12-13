@@ -12,6 +12,12 @@
 
 产品声明 schema_version 2 增加必需 source_inventory：record 为 docs/audits 下的受限相对 JSON 路径，sha256 为原始文件字节摘要。JS 声明解析、Python Builder 及产品 Manifest 的 provenance/origin.json 描述符使用同一身份；真实制品校验继续验证实际文件字节。历史审计文件不重写。拒绝路径越界、符号链接、摘要不符及固定数据库来源身份不符。两种历史本地 module 仍由现有适配路径材料化；本增量不宣称任意新 module 准入已通用化。
 
+## G6 材料化与固定依赖声明候选
+
+内部产品声明 schema_version 3 增加 materialization（受限类型和本地 module_root）及 dependencies（module_path/version/原始 ZIP SHA-256）。产品 Builder 遍历审核声明，而非固定本地实验 ID；保留历史 G3/G5 私有回放。repo-module 允许 experiments/ 或 runner/contract/fixtures/ 下固定、无符号链接的完整模块目录；旧独立模块记录以准确历史摘要、来源和路径绑定，新固定本地记录使用 forgelab-reviewed-local-module-v1，字段 format/source/module_root/inventory，其中 inventory 为现有 Module Graph descriptor。新记录的历史 Git commit/tree 及原始字节须由准入审查独立核实。历史 errgroup 转换仍是受限兼容类型，数据库 checkout 仍沿既有固定来源准入。当前新本地模块仅固定不可编辑。
+
+Builder 依赖输入为精确 (module_path, version) 到归档路径的映射，拒绝缺失/额外/冲突或摘要变化；Module Builder 保留 ZIP/go.sum/vendor 完整校验，暂存时核对实际 Manifest 依赖集合。现行 x/sync positional 入口仍是历史回放和现有 shell/notice 兼容适配器；依赖下载、许可证与静态分发尚未通用化。此增量不新增正式实验、不改变现有四候选身份。
+
 ## 平台冻结后的实验准入
 
 CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改共享构建器、Runner、协议、平台依赖、UI 框架、资源预算、存储或部署配置。所有实验使用 [冻结环境锁](../runner/platform-environment.lock.json)；不得为新实验引入运行时 fallback 或专用执行器。

@@ -14,12 +14,13 @@ const inventoryReader=async()=>inventoryBytes;
 const resolveReviewedExperiments=(document,readRecord,readInventory=inventoryReader)=>
   resolveRaw(document,readRecord,readInventory);
 const entry=(id="fixed-a")=>({
-  id,experiment:id,revision:"v1",source:{repository:"example/repo",stage_tag:"",commit:oid("a"),tree:oid("b")},
+  id,experiment:id,revision:"v1",source:{repository:"bruceblink/forgelab",stage_tag:"",commit:oid("a"),tree:oid("b")},
+  materialization:{kind:"repo-module",module_root:"experiments/fixed-module"},dependencies:[],
   editable_files:[],source_inventory:{record:"reviewed/inventory.json",sha256:inventoryDigest},candidate:{record:id+".json",keys:["candidate"]},reference_edit:null,
   title:"Fixed experiment",description:"Run verified tests."
 });
 const evidence=d=>({candidate:{status:"G1_BYTES_VERIFIED",manifest_sha256:hex(d),artifact_sha256:hex("b"),base_module_sha256:hex("c")}});
-const doc=(...entries)=>({schema_version:2,entries});
+const doc=(...entries)=>({schema_version:3,entries});
 const reader=async name=>evidence(name==="fixed-a.json"?"a":"d");
 
 test("current declarations preserve exact ordered compiled identity and editor scope",async()=>{
@@ -46,7 +47,7 @@ test("new fixed declarations use the same resolver without adding code branches"
 });
 test("invalid envelope, unknown fields, duplicate identity and digest fail closed",async()=>{
   const a=entry(),b=entry("fixed-b");
-  for(const d of [{schema_version:1,entries:[a]},doc(),doc({...a,unreviewed:true}),doc(a,a),
+  for(const d of [{schema_version:2,entries:[a]},doc(),doc({...a,unreviewed:true}),doc(a,a),
     doc(a,{...b,experiment:a.experiment}),doc(a,{...b,candidate:a.candidate})]){
     await assert.rejects(resolveReviewedExperiments(d,reader),/reviewed experiment declarations:/);
   }
@@ -64,13 +65,13 @@ test("unsafe evidence references and invalid source or candidate do not authoriz
   ])await assert.rejects(resolveReviewedExperiments(d,async name=>{reads++;return reader(name)}),/reviewed experiment declarations:/);
   assert.equal(reads,0);
   await assert.rejects(resolveReviewedExperiments(doc(a),async()=>({candidate:{...evidence("a").candidate,status:"NOT_RUN"}})),/invalid admitted candidate evidence/);
-  await assert.rejects(resolveReviewedExperiments(doc({...a,source:{...a.source,stage_tag:"stage-a"}}),reader),/source evidence identity mismatch/);
+  await assert.rejects(resolveReviewedExperiments(doc({...a,materialization:{kind:"database-checkout"},source:{...a.source,repository:"bruceblink/go-sqldb",stage_tag:"stage-a"}}),reader),/source evidence identity mismatch/);
 });
 test("fixed entries reject editor evidence; editable entries require exact reference bytes identity",async()=>{
   const a=entry(),ref={record:"fixed-a.json",file:"solution-a.go.txt"};
   await assert.rejects(resolveReviewedExperiments(doc({...a,reference_edit:ref}),reader),/fixed experiment/);
   const edit={path:"src/a.go",bytes:123,sha256:hex("f")};
-  const value={...a,editable_files:[edit.path],reference_edit:ref};
+  const value={...a,materialization:{kind:"historical-errgroup"},editable_files:[edit.path],reference_edit:ref};
   const read=async()=>({...evidence("a"),reference_edit:edit});
   const [ok]=await resolveReviewedExperiments(doc(value),read);
   assert.deepEqual(ok.referenceEdit,edit);
@@ -95,7 +96,7 @@ test("inventory references reject traversal and malformed digest before reads",a
 test("inventory binds exact bytes and tagged source identity",async()=>{
   const a=entry();
   await assert.rejects(resolveReviewedExperiments(doc(a),reader,async()=>Buffer.from('{"files":[]}')),/source inventory digest mismatch/);
-  const tagged={...a,source:{...a.source,stage_tag:"stage-a"}};
+  const tagged={...a,materialization:{kind:"database-checkout"},source:{...a.source,repository:"bruceblink/go-sqldb",stage_tag:"stage-a"}};
   const candidate=async()=>({...evidence("a"),source:{repository:tagged.source.repository,
     tag:tagged.source.stage_tag,commit:tagged.source.commit,tree:tagged.source.tree}});
   await assert.rejects(resolveReviewedExperiments(doc(tagged),candidate),/source inventory identity mismatch/);
@@ -116,4 +117,23 @@ test("inventory loader rejects symlinked directory and file",async()=>{
     await assert.rejects(readSourceInventory(root,"alias/record.json"),/invalid source inventory directory/);
     await assert.rejects(readSourceInventory(root,"link.json"),/invalid declaration\/evidence file/);
   }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test("materialization is a restricted type and path, not executable input",async()=>{
+  const a=entry();
+  for(const materialization of [{kind:"command",command:"go run x"},{kind:"repo-module",module_root:"experiments/../x"},
+    {kind:"repo-module",module_root:"scripts"},{kind:"database-checkout"}])
+    await assert.rejects(resolveReviewedExperiments(doc({...a,materialization}),reader),/materialization/);
+  const [b]=await resolveReviewedExperiments(doc({...a,materialization:{kind:"repo-module",module_root:"experiments/new-module"}}),reader);
+  assert.equal(b.materialization.module_root,"experiments/new-module");
+});
+test("dependency declarations reject missing fields, duplicates and conflicting identities",async()=>{
+  const a=entry(),b=entry("fixed-b"),dep={module_path:"example.com/lib",version:"v1.2.3",sha256:hex("d")};
+  for(const dependencies of [[{...dep,version:"main"}],[{...dep,module_path:"example.com/../lib"}],
+    [{...dep,sha256:"bad"}],[dep,dep],[{...dep,url:"https://example.com/lib.zip"}]])
+    await assert.rejects(resolveReviewedExperiments(doc({...a,dependencies}),reader),/reviewed dependency/);
+  await assert.rejects(resolveReviewedExperiments(doc({...a,dependencies:[dep]},
+    {...b,dependencies:[{...dep,sha256:hex("e")}]}),reader),/conflicting reviewed dependency identity/);
+  const entries=await resolveReviewedExperiments(doc({...a,dependencies:[dep]},{...b,dependencies:[dep]}),reader);
+  assert.deepEqual(entries.map(e=>e.dependencies),[[dep],[dep]]);
 });
