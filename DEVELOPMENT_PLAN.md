@@ -151,3 +151,11 @@ WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的�
 Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。单主题独立 PR、实际验收、CI/审查、Rebase Merge、删除已合并源分支（须有实际权限）；不直接写 main，不绕过门禁，不重写历史。未经授权不部署或发布，不扩大公开分发；非发布 PR 沿用 [CF-Pages-Skip]，不跳过 GitHub CI。
 
 当前只处理 A 的首个未闭合门禁。后续计划更新只记录事实进度、阻塞与实验顺序，不新增并行平台路线。
+
+## 6. Release 治理（2026-12-13）
+
+[Release 规范](docs/release.md) 为唯一发布流程，[CHANGELOG](CHANGELOG.md) 为版本变更记录，[部署手册](docs/cloudflare.md) 为 Cloudflare Pages 操作与回滚说明。发布治理为非竞争性文档任务，不改变 G5.4 → G6 → B 的实施顺序、运行契约或平台冻结范围。
+
+G6 退出前不得发布首个正式产品版本。G6 中落实发布门禁的技术实现与验收（准确 main SHA 的全部 CI 作业、静态制品 inventory、版本与签名/证明、Tag 唯一性、授权和部署边界；必要的保护规则经授权启用）。文档规范本身不等同自动化门禁，不降低已有阶段验收。版本准备作为独立 PR，保留 [CF-Pages-Skip]；合并后须以准确 main SHA 的 push CI 验收，再创建不可移动的正式 Tag。静态交付不引入 OCI 镜像；如经明确架构决策引入镜像，必须追加不可变 digest、签名与运行验收。
+
+发布记录分别标记 PREPARING、CI_VERIFIED、TAGGED、ASSETS_VERIFIED、RELEASED 与 DEPLOYED；失败或缺失证据即 BLOCKED。GitHub Release 与实际 Pages 部署分离，生产配置/权限/实际验收和回滚均须独立核验。首次正式版本号尚未选择，不以历史部署、开发进度或未发布日志推断已发布版本。

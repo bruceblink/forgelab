@@ -1,0 +1,32 @@
+# ForgeLab CHANGELOG
+
+记录可核验的版本变更。采用 Semantic Versioning 版本号；正式 Tag 为 vMAJOR.MINOR.PATCH。尚未确定首个正式版本号，不能把 Unreleased、历史 Pages 部署或 CI artifact 当成已发布版本。流程见 [Release 规范](docs/release.md)。
+
+## Unreleased
+
+核查基线：2026-12-13，main [d605b6185a4e6de7d369f7b7f68ecc0c11bc9e49](https://github.com/bruceblink/forgelab/commit/d605b6185a4e6de7d369f7b7f68ecc0c11bc9e49)。[CI](https://github.com/bruceblink/forgelab/actions/runs/48983080898) / [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48983080897) 全部五项作业通过。以下为已合并变更及验收范围，不是发布日期。
+
+### Added
+
+- G0–G3：冻结开发环境、统一 Runner Contract v2、严格 Manifest/Registry/制品和结构化结果校验、固定来源与完整 Module Builder（[PR #42](https://github.com/bruceblink/forgelab/pull/42)、[PR #43](https://github.com/bruceblink/forgelab/pull/43)、[PR #44](https://github.com/bruceblink/forgelab/pull/44)）。
+- G4：统一 Web Host/Worker/Unkernel Guest 路径，完整 Go module 编译、链接、测试与实际工作区验收（[G4 退出回执](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081)）。
+- G5.1：errgroup 授权编辑、真实 Guest、故障分析、重跑、保存和导出（[PR #55](https://github.com/bruceblink/forgelab/pull/55)）。
+- G5.2：多实验制品集合、format 3 离线发行身份、独立工作区、固定多包实验注册与生命周期（[PR #56–#60 退出记录](DEVELOPMENT_PLAN.md#g5--完成首批真实验收)）。
+- G5.3：固定 go-sqldb Stage 01 来源准入及正式产品注册，真实在线/离线 Guest 验收（[PR #61](https://github.com/bruceblink/forgelab/pull/61)、[PR #62](https://github.com/bruceblink/forgelab/pull/62)）。
+- G5.4.1：Stage 05 私有源码准入及四候选构建；未注册为产品实验（[PR #63 准确主线回执](https://github.com/bruceblink/forgelab/pull/63#issuecomment-7662142974)）。
+
+### Changed
+
+- 当前执行后端只使用 Unkernel；冻结 Go 1.27.4 ARM64、Node 24.22.3、pnpm 12.24.0、正式 CI Python 3.14.11，版本与摘要以 [环境锁](runner/platform-environment.lock.json) 为准。
+- 静态构建统一到 scripts/build-browser-assets.sh；实际主线正式 Registry 三项，旧 Pages 构建配置仍需迁移。
+
+### Release blockers / known limitations
+
+- G5.4 的真实 Guest、正式产品注册及离线/生命周期退出尚未全部完成；G6 CORE_FROZEN 尚未完成。
+- Cloudflare 生产仍是历史提交，远端旧构建命令未迁移；真实受保护预览、线上鉴权、生产版本身份与部署授权待核验。不开启生产离线模式。
+- 正式签名/证明与不可变 Release 制品交付尚未配置或验收；不宣称已签名。对应源码及许可风险按 [负责人决议](docs/audits/g2-owner-license-policy-20261209.md) 记录。
+- TCP/QUIC 600 次正式 Guest 实验、DBR-02 及未注册数据库阶段不属于已发布功能。
+
+## Published versions
+
+截至上述基线，未发现 ForgeLab 正式 Tag 或 GitHub Release。首个版本准备 PR 选择明确版本号后，将本节对应范围转入版本标题并保留未发布后续变更；以准确 Tag、CI、制品、签名和 Release 验收记录确认实际发布日期。禁止为历史开发快照补造发布记录。
