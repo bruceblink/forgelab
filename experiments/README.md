@@ -2,7 +2,11 @@
 
 实验定义行为契约、教学源码、参考实现和可执行验收测试。ForgeLab 用户侧仅由浏览器中的 Unkernel 执行。现行目标为 [统一 Runner Contract](../runner/contract/contract.md)，活动顺序仅见 [开发计划](../DEVELOPMENT_PLAN.md)。
 
-历史 `go-errgroup-cancellation/v1` 通过的 Chromium 验收只作旧实现记录。首批 v2 实验须重新通过 G5；DBL Stage 01/05 未注册。开发期原生 Go test/race 只是对照，不是用户后端。
+历史 `go-errgroup-cancellation/v1` 通过的 Chromium 验收只作旧实现记录。首批 v2 四实验（含 DBL Stage 01/05）已完成 [G5 技术退出](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)。Stage 02–04 尚未独立注册。开发期原生 Go test/race 只是对照，不是用户后端。
+
+## G6.1 声明式注册候选
+
+[product-registry.json](product-registry.json) 以有序数据声明实验 ID/revision、固定源码身份、授权编辑、已审核候选证据引用及展示元数据。构建期解析器校验后仍由既有暂存/安装流程生成并比较唯一运行时 Registry；声明文件不是浏览器执行许可，不从用户输入或网络动态注册。现有四个实验生成 Registry 字节必须保持一致。G6 尚未冻结；新增实验仍须完成统一源码准入、真实 Guest 及全量 CI，不以声明修改替代证据。
 
 ## 平台冻结后的实验准入
 

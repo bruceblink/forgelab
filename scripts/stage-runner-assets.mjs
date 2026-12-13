@@ -1,5 +1,5 @@
 // Stage reviewed v2 candidates using one build-time verifier and one catalog.
-// The product CLI selects exactly the reviewed G5.4 experiment set.
+// The product CLI selects exactly the committed reviewed declarations.
 // Explicit reviewed subsets are used only by build-time tests;
 // no runtime or network input can select its entries.
 import {readFile,lstat,readdir,mkdir,mkdtemp,writeFile,rename,rm,realpath}
@@ -7,35 +7,11 @@ import {readFile,lstat,readdir,mkdir,mkdtemp,writeFile,rename,rm,realpath}
 import {resolve,join,dirname,relative,isAbsolute} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {verifyBinding,verifyArtifact,sha256} from "../runner/contract/validation.mjs";
+import {loadReviewedExperiments} from "./reviewed-experiments.mjs";
 
 const repo=fileURLToPath(new URL("../",import.meta.url));
-const stage01Record=JSON.parse(await readFile(join(repo,"docs/audits/g5-stage01-admission-20261212.json")));
-const stage05Record=JSON.parse(await readFile(join(repo,"docs/audits/g5-stage05-admission-20261212.json")));
-const fixed={...JSON.parse(await readFile(join(repo,"docs/audits/g4-runtime-core-20261210.json"))).candidates,
-  "stage01":stage01Record.candidate,"stage05":stage05Record.candidate};
-const origin=JSON.parse(await readFile(join(repo,"docs/audits/g2-errgroup-input-20261209.json")));
-const reviewed={
-  "errgroup-v2":{
-    experiment:"go-errgroup-cancellation",revision:"v2",
-    commit:"4ebf1c065a986751ecbefa97037c34cd150b8613",tree:"e4ecb701ac504098db4baefb304f2ca0a37871b9",
-    editable:["src/taskgroup/run.go"]
-  },
-  "real-module":{
-    experiment:"g3-real-module-reference",revision:"candidate-20261209",
-    commit:"8e884177deadbfc4fc0ff318f198b6e8a5bfe105",tree:"3e2534fb07a0de18c5ff25869a173d70da80cfbd",
-    editable:[]
-  },
-  "stage01":{
-    experiment:"go-sqldb-stage01",revision:"candidate-20261209",
-    repository:stage01Record.source.repository,stage_tag:stage01Record.source.tag,
-    commit:stage01Record.source.commit,tree:stage01Record.source.tree,editable:[]
-  },
-  "stage05":{
-    experiment:"go-sqldb-stage05",revision:"candidate-20261209",
-    repository:stage05Record.source.repository,stage_tag:stage05Record.source.tag,
-    commit:stage05Record.source.commit,tree:stage05Record.source.tree,editable:[]
-  }
-};
+const declarations=await loadReviewedExperiments();
+const reviewed=new Map(declarations.map(entry=>[entry.id,entry]));
 const check=(ok,detail)=>{if(!ok)throw Error(detail)};
 const exact=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const inside=(root,path)=>{
@@ -61,7 +37,7 @@ const descriptor=async b=>({bytes:b.byteLength,sha256:await sha256(b)});
 const textCheck=b=>new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(b);
 
 async function prepare(root,id){
-  const spec=reviewed[id],expected=fixed[id];
+  const spec=reviewed.get(id),expected=spec.expected;
   const candidate=await directory(join(root,id));
   check(inside(root,candidate),"candidate directory escapes corpus");
   const manifest=await regular(candidate,"manifest.json",262144);
@@ -75,9 +51,9 @@ async function prepare(root,id){
   check(manifest.equals(Buffer.from(c.canonicalBytes)),"noncanonical product Manifest");
   const m=c.manifest;
   check(m.experiment===spec.experiment&&m.revision===spec.revision&&
-    m.source.repository===(spec.repository??"bruceblink/forgelab")&&m.source.commit===spec.commit&&
-    m.source.tree===spec.tree&&exact(m.editable_files,spec.editable)&&
-    (spec.stage_tag===undefined||m.source.stage_tag===spec.stage_tag),"unexpected reviewed product identity");
+    m.source.repository===spec.source.repository&&m.source.commit===spec.source.commit&&
+    m.source.tree===spec.source.tree&&exact(m.editable_files,spec.editable_files)&&
+    m.source.stage_tag===spec.source.stage_tag,"unexpected reviewed product identity");
   const names=m.artifact.chunks.map(d=>"part-"+String(d.index).padStart(2,"0")+".bin");
   check(exact((await readdir(candidate)).sort(),["manifest.json","registry.json","verification.json",...names].sort()),
     "unexpected candidate file set");
@@ -90,17 +66,17 @@ async function prepare(root,id){
   check(verified.artifactSha256===expected.artifact_sha256&&
     verified.baseModuleSha256===expected.base_module_sha256,"reviewed candidate identity changed");
   let editor=null,starter,solution;
-  if(spec.editable.length){
-    check(spec.editable.length===1&&m.files.some(f=>f.path==="tool/editcheck"&&f.role==="tool"),
+  if(spec.editable_files.length){
+    check(spec.editable_files.length===1&&m.files.some(f=>f.path==="tool/editcheck"&&f.role==="tool"),
       "missing trusted edit checker");
-    const path=spec.editable[0];
+    const path=spec.editable_files[0];
     starter=verified.readFile(path);
-    solution=await regular(root,"solution-edit.go.txt",65536);
+    solution=await regular(root,spec.reference_edit.file,65536);
     check(starter.byteLength<=65536,"starter editor budget");
     textCheck(starter);textCheck(solution);
     const starterInfo=await descriptor(starter),solutionInfo=await descriptor(solution);
-    check(origin.reference_edit.path===path&&origin.reference_edit.bytes===solutionInfo.bytes&&
-      origin.reference_edit.sha256===solutionInfo.sha256,"reference solution bytes differ");
+    check(spec.referenceEdit.path===path&&spec.referenceEdit.bytes===solutionInfo.bytes&&
+      spec.referenceEdit.sha256===solutionInfo.sha256,"reference solution bytes differ");
     editor={path,starter:starterInfo,solution:solutionInfo};
   }
   const entry={binding,editor};
@@ -114,11 +90,11 @@ async function prepare(root,id){
 /** Build-time selection of audited candidates only; not a product registration API. */
 export async function stageReviewedAssetSet(corpus,destination,selection){
   check(Array.isArray(selection)&&selection.length>0&&
-    new Set(selection).size===selection.length&&selection.every(id=>typeof id==="string"&&Object.hasOwn(reviewed,id)),
+    new Set(selection).size===selection.length&&selection.every(id=>typeof id==="string"&&reviewed.has(id)),
     "invalid reviewed candidate selection");
   // Stable ordering keeps the default errgroup entry first; caller ordering
   // cannot change the generated authority or its byte identity.
-  const ids=Object.keys(reviewed).filter(id=>selection.includes(id));
+  const ids=declarations.map(e=>e.id).filter(id=>selection.includes(id));
   const root=await directory(resolve(corpus));
   const parent=await realpath(dirname(resolve(destination))),dest=join(parent,resolve(destination).split("/").at(-1));
   check(!inside(await realpath(repo),dest)&&!inside(root,dest),"staging must remain outside source and corpus");
@@ -154,7 +130,7 @@ export async function stageReviewedAssetSet(corpus,destination,selection){
 // This is the sole product registration selection. Host and Worker import
 // the same generated catalog, whose exact bytes the installer checks.
 export async function stageRunnerAssets(corpus,destination){
-  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2","real-module","stage01","stage05"]);
+  const staged=await stageReviewedAssetSet(corpus,destination,declarations.map(e=>e.id));
   return {...staged,status:"PRODUCT_ASSET_SET_STAGE_VERIFIED",registration:"COMPILED_CANDIDATE"};
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
