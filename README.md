@@ -14,7 +14,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 ## 开发验收进度
 
-截至 2026-12-13 核查基线（[准确主线 d66495d7a5d28dbf45436bb61d842c623bff3995](https://github.com/bruceblink/forgelab/commit/d66495d7a5d28dbf45436bb61d842c623bff3995)），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
+截至 2026-12-13 核查基线（[准确主线 2146f17230366db38d7d7d5aed676533e24497a7](https://github.com/bruceblink/forgelab/commit/2146f17230366db38d7d7d5aed676533e24497a7)），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
@@ -22,7 +22,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 - [x] **G3 — 通用 Module Builder。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已验收；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接；19 项构建图、13 项制品回归、独立冷缓存 24 对输出均通过。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，主线复验通过。
 - [x] **G4 — 统一 Runner v2。** [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md)、[PR #54](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081) 和 [Issue #46](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7625513822) 已完成，技术退出 PASS。
 - [x] **G5 — 真实 Guest 验收。** errgroup、独立固定多包、Stage 01 与 Stage 05 四个正式开发主线实验均通过；[PR #66 准确主线退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191) 确认正向 33/33、负向 17/17、原 Guest 19/19、Stage 05 Guest 5/5、四实验真实离线及生命周期矩阵通过。G5 技术退出 PASS。
-- [ ] **G6 — 平台核心冻结（进行中）。** G6.1 候选将产品注册声明与页面标题/说明从共享代码分离。完整来源准入、静态分发、跨版本隔离、核心摘要、变更范围与发布门禁仍需逐项验收。尚未 CORE_FROZEN。
+- [ ] **G6 — 平台核心冻结（进行中）。** G6.1 已将产品注册声明与页面标题/说明从共享代码分离；[PR #68 源码选择重构](https://github.com/bruceblink/forgelab/pull/68#issuecomment-7670988212) 已完成准确主线验收。完整来源准入、静态分发、跨版本隔离、核心摘要、变更范围与发布门禁仍需逐项验收。尚未 CORE_FROZEN。
 
 G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.com/bruceblink/forgelab/commit/2e9a235c6e629bb31d021bb9c9f2002079996562)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G3 [最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604) 与 [冷缓存复验](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 可独立复核。
 
@@ -67,7 +67,7 @@ corepack pnpm@12.24.0 run dev
 
 从最新 `main` 创建独立分支。完成真实浏览器验收后提交 PR，经过审阅和 CI 验收，再使用 Rebase and Merge 合并。不要直接修改 `main`，不要绕过 CI，不要重写历史。提交作者使用 GitHub noreply 邮箱。
 
-统一 Go 工具链固定 `1.27.4`；语言级别来自各固定 module 的 go.mod。新版不维护旧协议兼容层。上面的命令对应现行 Runner v2 本地参考构建；完整产品、离线、生命周期与阶段验收须以精确提交的 CI 和审查为准。纯文档 PR 仍接受正常 CI 检查；不得触发生产部署。
+统一 Go 工具链固定 `1.27.4`；语言级别来自各固定 module 的 go.mod。新版不维护旧协议兼容层。上面的命令对应现行 Runner v2 本地参考构建；完整产品、离线、生命周期与阶段验收须以精确提交的 CI 和审查为准。CI 仅自动运行于 main push 与目标为 main 的 PR；两套工作流按同一明确路径排除清单跳过纯说明文档/指定示意图变更，其他任何路径（含审计、源码、实验、依赖、测试、CHANGELOG 和发布治理）仍触发完整门禁。两套工作流保留手动完整运行；纯文档 PR 不部署，且跳过不能作为技术或发布验收。详见 [CI 策略](docs/ci-policy.md)。
 
 ## 版本与发布
 

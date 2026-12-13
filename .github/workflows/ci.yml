@@ -2,7 +2,35 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'DESIGN.md'
+      - 'DEVELOPMENT_PLAN.md'
+      - 'docs/design.md'
+      - 'docs/mvp.md'
+      - 'docs/skeleton.md'
+      - 'docs/diagrams/development-progress.png'
+      - 'docs/diagrams/development-progress.svg'
+      - 'docs/diagrams/runner-v2-target.png'
+      - 'docs/diagrams/runner-v2-target.svg'
   pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'DESIGN.md'
+      - 'DEVELOPMENT_PLAN.md'
+      - 'docs/design.md'
+      - 'docs/mvp.md'
+      - 'docs/skeleton.md'
+      - 'docs/diagrams/development-progress.png'
+      - 'docs/diagrams/development-progress.svg'
+      - 'docs/diagrams/runner-v2-target.png'
+      - 'docs/diagrams/runner-v2-target.svg'
+  workflow_dispatch:
+# Cancel superseded PR runs, never cancel an exact main/release acceptance run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
