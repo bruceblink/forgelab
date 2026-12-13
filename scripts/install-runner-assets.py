@@ -87,8 +87,22 @@ def extract_notices(target_go, dependency, dest):
 
 
 def main():
-    require(len(sys.argv) == 5, "usage: install-runner-assets.py STAGE SDK GO_TAR X_SYNC_ZIP")
-    stage, sdk, target_go, dependency = [Path(p).resolve(strict=True) for p in sys.argv[1:]]
+    require(len(sys.argv) == 5 or
+            (len(sys.argv) == 6 and sys.argv[5] == "--dependency-archives"),
+            "usage: install-runner-assets.py STAGE SDK GO_TAR DEPENDENCY [--dependency-archives]")
+    stage, sdk, target_go = [Path(p).resolve(strict=True) for p in sys.argv[1:4]]
+    dependency = Path(sys.argv[4])
+    if len(sys.argv) == 6:
+        sys.path.insert(0, str(ROOT / "runner/builder"))
+        from dependency_acquisition import LEGACY_SYNC, verified_archive_set
+        from reviewed_inputs import reviewed_sources
+        archives = verified_archive_set(list(reviewed_sources().values()), dependency)
+        # The existing notice format remains intentionally closed until the
+        # notice declaration and static verification increment is accepted.
+        require(set(archives) == {LEGACY_SYNC}, "unsupported dependency notice set")
+        dependency = archives[LEGACY_SYNC]
+    else:
+        dependency = dependency.resolve(strict=True)
     require(file_bytes(stage / "catalog.generated.mjs", 262144) == file_bytes(CATALOG, 262144),
             "generated Registry differs from reviewed compiled catalog")
     verify_sdk(sdk)

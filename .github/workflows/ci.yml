@@ -131,6 +131,7 @@ jobs:
           curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip -o "$FORGELAB_G3_X_SYNC_ZIP"
           printf '%s  %s\n' 3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 "$FORGELAB_G3_TARGET_GO" | sha256sum -c -
           printf '%s  %s\n' 20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22 "$FORGELAB_G3_X_SYNC_ZIP" | sha256sum -c -
+          python3 -B tests/g6-dependency-acquisition.test.py
           python3 -B tests/g3-module-bundle.test.py
           export FORGELAB_G5_STAGE01_CHECKOUT="$RUNNER_TEMP/forgelab-stage01-fixed"
           git init --quiet "$FORGELAB_G5_STAGE01_CHECKOUT"

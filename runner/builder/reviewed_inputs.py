@@ -400,9 +400,11 @@ def build_product_corpus(target, dependency, destination, node, *, dependency_ar
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("target_go", type=Path)
-    p.add_argument("x_sync_zip", type=Path)
+    p.add_argument("x_sync_zip", type=Path, nargs="?", help="legacy fixed x/sync archive")
     p.add_argument("output", type=Path)
     p.add_argument("--node", default="node")
+    p.add_argument("--dependency-archives", type=Path,
+                   help="complete declaration-driven product archive directory")
     p.add_argument("--product", action="store_true",
                    help="acquire the complete reviewed product database source set")
     p.add_argument("--stage01-checkout", type=Path,
@@ -413,8 +415,20 @@ def main():
     if a.product:
         if a.stage01_checkout is not None or a.stage05_checkout is not None:
             p.error("--product cannot be combined with historical checkout options")
-        result = build_product_corpus(a.target_go, a.x_sync_zip, a.output, a.node)
+        if a.dependency_archives is not None:
+            if a.x_sync_zip is not None:
+                p.error("cannot mix legacy and declared dependency archives")
+            from dependency_acquisition import verified_archive_set
+            archives = verified_archive_set(list(reviewed_sources(a.node).values()), a.dependency_archives)
+            result = build_product_corpus(a.target_go, None, a.output, a.node,
+                                          dependency_archives=archives)
+        else:
+            if a.x_sync_zip is None:
+                p.error("product build requires dependency archives")
+            result = build_product_corpus(a.target_go, a.x_sync_zip, a.output, a.node)
     else:
+        if a.dependency_archives is not None or a.x_sync_zip is None:
+            p.error("historical replay requires the legacy x/sync archive")
         result = build_corpus(a.target_go, a.x_sync_zip, a.output, a.node,
                               a.stage01_checkout, a.stage05_checkout)
     print(json.dumps(result, sort_keys=True))

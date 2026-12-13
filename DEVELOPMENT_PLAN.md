@@ -134,7 +134,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 来源清单绑定增量（PASS）。** 产品声明内部 schema_version 2 绑定四个历史来源 inventory 的相对路径及原始 SHA-256；JS 解析、Python 准入及暂存 Manifest 的 provenance/origin.json 身份一致，保留历史证据原字节和现有制品身份。保留 G3 私有回放接口及两种历史本地 module 材料化适配器，不宣称任意新 module 准入完成。新增路径、符号链接、字节摘要及来源身份拒绝回归；[PR #70 最终主线验收](https://github.com/bruceblink/forgelab/pull/70#issuecomment-7674448314) 已确认准确合并主线 `fff3d2a077a7f511a4048b5b9e6270cb8f28d5f9` 四项 CI 与真实四候选身份保持、完整离线、静态归档均通过。
 
-**G6 材料化与固定依赖声明增量（候选，待验收）。** 产品声明内部 schema_version 3 增加受限材料化类型与依赖归档摘要，产品本地 module 选择不再绑定固定实验 ID；通用固定模块路径/完整 inventory 验证与私有材料化，保留 errgroup 历史适配器及旧回放接口。Builder 接收准确依赖映射，拒绝缺失/额外/冲突/篡改，暂存比对实际 Manifest 依赖集合。现有 x/sync 下载与 notice 安装尚待通用化；不新增正式实验，不宣称全部 G6 条件完成，准确 PR/main CI 必须复验。
+**G6 材料化与固定依赖声明增量（PASS）。** 产品声明内部 schema_version 3 增加受限材料化类型与依赖归档摘要，产品本地 module 选择不再绑定固定实验 ID；通用固定模块路径/完整 inventory 验证与私有材料化，保留 errgroup 历史适配器及旧回放接口。Builder 接收准确依赖映射，拒绝缺失/额外/冲突/篡改，暂存比对实际 Manifest 依赖集合。[PR #71 最终主线验收](https://github.com/bruceblink/forgelab/pull/71#issuecomment-7675299570) 确认准确主线四项 CI、原四制品身份及完整离线通过。新本地 module 的独立 Git 来源与真实端到端验收仍待完成。
+
+**G6 依赖归档获取增量（候选，待验收）。** 产品构建由唯一产品声明导出确定性依赖集合，按固定 HTTPS Go proxy 获取精确版本；本地覆盖严格核对完整集合与 SHA-256，拒绝缺失、额外、冲突和符号链接。Builder 与安装器重新验证归档集合，历史 positional x/sync 接口保留，现有固定 notices 集合仍 fail closed。新增专项测试9/9、本地真实 HTTPS 下载26990字节及22 ZIP成员验证通过；本地 Python3.14.4，完整源码重建尝试未取得结果。正式 PR/main CI 仍须复验。下一主题为 notices 与静态分发通用化，不提前冻结。
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 
