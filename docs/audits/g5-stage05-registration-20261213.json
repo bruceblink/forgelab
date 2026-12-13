@@ -1,0 +1,1093 @@
+{
+  "assets": {
+    "candidates": [
+      {
+        "artifact": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+        "base": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+        "checks": 5,
+        "chunks": 4,
+        "editor": "src/taskgroup/run.go",
+        "experiment": "go-errgroup-cancellation",
+        "manifest": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "packages": 2,
+        "revision": "v2",
+        "targets": 1,
+        "units": 4
+      },
+      {
+        "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+        "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+        "checks": 5,
+        "chunks": 3,
+        "editor": null,
+        "experiment": "g3-real-module-reference",
+        "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "packages": 2,
+        "revision": "candidate-20261209",
+        "targets": 2,
+        "units": 7
+      },
+      {
+        "artifact": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+        "base": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+        "checks": 2,
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage01",
+        "manifest": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "packages": 1,
+        "revision": "candidate-20261209",
+        "targets": 1,
+        "units": 3
+      },
+      {
+        "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+        "base": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+        "checks": 47,
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage05",
+        "manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "packages": 7,
+        "revision": "candidate-20261209",
+        "targets": 7,
+        "units": 21
+      }
+    ],
+    "productionCatalogMatchesReviewedSet": true,
+    "registration": "COMPILED_CANDIDATE"
+  },
+  "base": "0c2334f5e50fa5c1f3deb1375fb418d05f3e4472",
+  "deadline": {
+    "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+    "base": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+    "case": "loading_deadline_rerun",
+    "chromium": "159.0.8154.6",
+    "registered_manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+    "runs": [
+      {
+        "artifact": null,
+        "checks": [
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run"
+        ],
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "duration_ms": 1010,
+        "effective": null,
+        "error": "DEADLINE",
+        "exit": null,
+        "manifest": null,
+        "output_bytes": 0,
+        "run_id": "a0fa7e5a-b3ca-4356-8073-df88c585455a",
+        "state": "timeout",
+        "targets": [
+          [
+            "not_run",
+            "not_run"
+          ],
+          [
+            "not_run",
+            "not_run"
+          ],
+          [
+            "not_run",
+            "not_run"
+          ],
+          [
+            "not_run",
+            "not_run"
+          ],
+          [
+            "not_run",
+            "not_run"
+          ],
+          [
+            "not_run",
+            "not_run"
+          ],
+          [
+            "not_run",
+            "not_run"
+          ]
+        ],
+        "units": [
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run",
+          "not_run"
+        ]
+      },
+      {
+        "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+        "checks": [
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "cleanup": {
+          "guest_stop": "stopped",
+          "worker_terminate": "called"
+        },
+        "duration_ms": 94096,
+        "effective": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+        "error": null,
+        "exit": 0,
+        "manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "output_bytes": 34683,
+        "run_id": "27536085-9d5b-4c7c-b2be-1e59dc70cca4",
+        "state": "succeeded",
+        "targets": [
+          [
+            "linked",
+            "passed"
+          ],
+          [
+            "linked",
+            "passed"
+          ],
+          [
+            "linked",
+            "passed"
+          ],
+          [
+            "linked",
+            "passed"
+          ],
+          [
+            "linked",
+            "passed"
+          ],
+          [
+            "linked",
+            "passed"
+          ],
+          [
+            "linked",
+            "passed"
+          ]
+        ],
+        "units": [
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled",
+          "compiled"
+        ]
+      }
+    ],
+    "source_unchanged": true,
+    "workers": 2,
+    "workspace_history_reloaded": true
+  },
+  "format": "forgelab-g5-stage05-registration-local-v1",
+  "guest_header": {
+    "private_registry_entries": 4,
+    "product_registry_entries": 4,
+    "product_worker": "worker-v2-CZ_0mNyx.js",
+    "worker_sha256": "e8d98e10a01dec9f8f2b8007a6048af22db674c8661ccc18605f08c1fdecb6c7"
+  },
+  "guest_runs": [
+    {
+      "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+      "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "check_states": {
+        "passed": 47
+      },
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "compile_states": {
+        "compiled": 21
+      },
+      "duration_ms": 97939,
+      "effective_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "error_code": null,
+      "exit_code": 0,
+      "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "mode": "product-stage05",
+      "output_sha256": "15cb05384f531402e4e3ccc0eb1f8106dc42173eae0b8d3db76b10ab258771c2",
+      "output_truncated": false,
+      "resource_measurements": {
+        "cpus": 1,
+        "guest_memory_budget_mib": 768,
+        "output_bytes": 34683,
+        "peak_guest_memory_bytes": null
+      },
+      "run_id": "g4-product-stage05",
+      "state": "succeeded",
+      "target_states": {
+        "passed": 7
+      }
+    },
+    {
+      "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+      "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "check_states": {
+        "not_run": 47
+      },
+      "cleanup": {
+        "guest_stop": "not_started",
+        "worker_terminate": "called"
+      },
+      "compile_states": {
+        "not_run": 21
+      },
+      "duration_ms": 861,
+      "effective_module_sha256": null,
+      "error_code": "RESULT_INVALID",
+      "exit_code": null,
+      "manifest_sha256": "f267ab7c547dc0ff3200444aaf15cb30939260fe7af8fda2353e9257d34ce9af",
+      "mode": "product-unregistered-stage05",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "resource_measurements": {
+        "cpus": 1,
+        "guest_memory_budget_mib": 768,
+        "output_bytes": 0,
+        "peak_guest_memory_bytes": null
+      },
+      "run_id": "g4-product-unregistered-stage05",
+      "state": "failed",
+      "target_states": {
+        "not_run": 7
+      }
+    },
+    {
+      "artifact_sha256": null,
+      "base_module_sha256": null,
+      "check_states": {
+        "not_run": 47
+      },
+      "cleanup": {
+        "guest_stop": "not_started",
+        "worker_terminate": "called"
+      },
+      "compile_states": {
+        "not_run": 21
+      },
+      "duration_ms": 222,
+      "effective_module_sha256": null,
+      "error_code": "ARTIFACT_DIGEST",
+      "exit_code": null,
+      "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "mode": "product-stage05-tamper",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "resource_measurements": {
+        "cpus": 1,
+        "guest_memory_budget_mib": 768,
+        "output_bytes": 0,
+        "peak_guest_memory_bytes": null
+      },
+      "run_id": "g4-product-stage05-tamper",
+      "state": "failed",
+      "target_states": {
+        "not_run": 7
+      }
+    },
+    {
+      "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+      "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "check_states": {
+        "not_run": 47
+      },
+      "cleanup": {
+        "guest_stop": "unconfirmed",
+        "worker_terminate": "called"
+      },
+      "compile_states": {
+        "interrupted": 1,
+        "not_run": 20
+      },
+      "duration_ms": 8830,
+      "effective_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "error_code": "ABORTED",
+      "exit_code": null,
+      "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "mode": "product-stage05-cancel-at-compile",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_truncated": false,
+      "resource_measurements": {
+        "cpus": 1,
+        "guest_memory_budget_mib": 768,
+        "output_bytes": 0,
+        "peak_guest_memory_bytes": null
+      },
+      "run_id": "g4-product-stage05-cancel-at-compile",
+      "state": "cancelled",
+      "target_states": {
+        "not_run": 7
+      }
+    },
+    {
+      "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+      "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "check_states": {
+        "passed": 47
+      },
+      "cleanup": {
+        "guest_stop": "stopped",
+        "worker_terminate": "called"
+      },
+      "compile_states": {
+        "compiled": 21
+      },
+      "duration_ms": 91138,
+      "effective_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "error_code": null,
+      "exit_code": 0,
+      "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "mode": "product-stage05-rerun",
+      "output_sha256": "efac2034cda4e7043f2d1b9fa431f42458f0e5fa20a1c490bb4e8c1ceff35cd7",
+      "output_truncated": false,
+      "resource_measurements": {
+        "cpus": 1,
+        "guest_memory_budget_mib": 768,
+        "output_bytes": 34683,
+        "peak_guest_memory_bytes": null
+      },
+      "run_id": "g4-product-stage05-rerun",
+      "state": "succeeded",
+      "target_states": {
+        "passed": 7
+      }
+    }
+  ],
+  "guest_summary": {
+    "cases": 5,
+    "chromium": "159.0.8154.6",
+    "node": "v24.22.3",
+    "product_registry_entries": 4,
+    "publication": "NOT_AUTHORIZED",
+    "registration": "COMPILED_CANDIDATE",
+    "sdk_files_verified": 21,
+    "stage05_product_worker": true,
+    "stage05_registered": true,
+    "stage05_unregistered_alias_rejected": true,
+    "status": "G5_STAGE05_REGISTERED_PRODUCT_GUEST_PASS"
+  },
+  "local_tests": {
+    "asset_set": 7,
+    "offline": 6,
+    "platform_environment": 18,
+    "stage05_product_guest": 5,
+    "stage05_ui_deadline": 1,
+    "web": 46,
+    "workspace": 1
+  },
+  "log_sha256": {
+    "assets": "935549554cca39dc89ec087728b2b70ad9652dad77ce6a8e5fc81ab3fb9a1158",
+    "build": "bde957b2406401f376f833752c983ca8d21c8a9a078fc7fa817d58cff8812516",
+    "deadline": "18ca9973c289ab5eda24e2aba4865728243f8b20a4222f791c70ee7884ec2022",
+    "guest": "806ea8aaf9ae9c9e95b3af89e4b5e87e785b8c548e0d79b841e5bcf84c0bd0a4",
+    "offline": "7167028a48ef2b4c96a3497b1850b38759b1cf69bcbf03e9cf45391489e61184",
+    "web": "f9084d4d3590ec4a538966f40705d7f0b671ff1cbca26dcdeb77a040247319e5",
+    "workspace": "fc6f4afcbfac2ac00a998daa8a74e60a0dea27967a2f2806913719837dca1985"
+  },
+  "offline": {
+    "browser": {
+      "blocked_worker_update_probes": 19,
+      "cache": "one verified release",
+      "chromium": "Google Chrome for Testing 159.0.8154.6",
+      "fixed_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "g3-real-module-reference"
+      },
+      "offline_application_requests": 0,
+      "offline_assets": 17,
+      "offline_network_requests": 19,
+      "offline_successful_responses": 0,
+      "runs": [
+        {
+          "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+          "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+          "checks": 5,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 22149,
+          "effective": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+          "exit": 0,
+          "experiment": "g3-real-module-reference",
+          "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+          "run_id": "922ef788-0d2c-426e-97d9-58d72a0a906c",
+          "targets": 2,
+          "units": 7
+        },
+        {
+          "artifact": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+          "base": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+          "checks": 5,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 16931,
+          "effective": "4b8d2b450a55155f759814e9ddd32d30b55b5e5375bd8806a2e5b756f93f0cc8",
+          "exit": 0,
+          "experiment": "go-errgroup-cancellation",
+          "manifest": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+          "run_id": "326787a8-db2a-42e0-a254-bf8c16a1a575",
+          "targets": 1,
+          "units": 4
+        },
+        {
+          "artifact": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+          "base": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+          "checks": 2,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 16617,
+          "effective": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+          "exit": 0,
+          "experiment": "go-sqldb-stage01",
+          "manifest": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+          "run_id": "98f6d719-5acc-43e2-b261-8cb3c20c9204",
+          "targets": 1,
+          "units": 3
+        },
+        {
+          "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+          "base": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+          "checks": 47,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 96452,
+          "effective": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+          "exit": 0,
+          "experiment": "go-sqldb-stage05",
+          "manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+          "run_id": "215c1fa2-7b9e-40d1-8aa3-2edc27e37bbb",
+          "targets": 7,
+          "units": 21
+        }
+      ],
+      "stage01_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "go-sqldb-stage01"
+      },
+      "stage05_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "go-sqldb-stage05"
+      },
+      "workers": 7
+    },
+    "candidates": [
+      {
+        "artifact": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+        "base": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+        "chunks": 4,
+        "editor": "src/taskgroup/run.go",
+        "experiment": "go-errgroup-cancellation",
+        "manifest": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "revision": "v2"
+      },
+      {
+        "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+        "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "g3-real-module-reference",
+        "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+        "base": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage01",
+        "manifest": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+        "base": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage05",
+        "manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "revision": "candidate-20261209"
+      }
+    ],
+    "contract_version": 2,
+    "files": 56,
+    "format": 3,
+    "guest": "FOUR_REGISTERED_OFFLINE_PASS",
+    "manifest_sha256": "4603fd5a2e1fdf2c4bdae7bc6c0011dfdbfc45ccc473f2d09c9a4a78eca64049",
+    "registration": "COMPILED_CANDIDATE",
+    "total_bytes": 120017723,
+    "validation": "actual worker parser and Chromium registered Guest runs offline"
+  },
+  "publication": "NOT_AUTHORIZED",
+  "registration": "COMPILED_CANDIDATE",
+  "remaining": "full frozen PR CI; all original browser tests and the additional Stage 05 UI cancel/resource cases; rebase and exact-main acceptance",
+  "scope": "local_product_candidate_not_deployed",
+  "source_rebuild": "CI required; local reused and reverified previously audited four-candidate artifacts",
+  "successful_checks": [
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage01/kv::TestMemoryCRUDCopiesData",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage01/kv::TestMemoryScanIsSortedAndBounded",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage02/btree::TestTreeCRUDAndAliasing",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage02/btree::TestTreeDeleteAcrossLeaves",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage02/btree::TestTreeMatchesMapModel",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage02/btree::TestTreeSplitsAndRangeScan",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage03/pager::TestPagerDirtyExistingPage",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage03/pager::TestPagerRejectsInvalidPageAndCorruptFile",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage03/pager::TestPagerRejectsShortRead",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage03/pager::TestPagerRoundTrip",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/durablekv::TestPersistenceFailure",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/durablekv::TestReopenAfterAbandonedTransaction",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/durablekv::TestRoundTripAndRepeatRecovery",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/durablekv::TestUncommittedTailIsIgnored",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestAbandonedTransactionCannotBeResumed",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestCrashEveryByteThenAppend",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestOpenRejectsCompleteCorruptionWithoutTruncation",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestReopenContinuesSequence",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestReopenSequenceAndReplay",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestReplayIdempotentKVAndCallbackError",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestRestartAfterProcessExit",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestSequenceExhaustion",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage04/wal::TestWriterFailStop",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/codec::TestMalformedLengthAndUnusedNullBits",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/codec::TestNullableAndErrors",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/codec::TestRoundTripDeterministic",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/codec::TestSchemaColumnCountFitsHeader",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/codec::TestUTF8StringBoundary",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestAmbiguousLegacyPhysicalCopiesFailClosed",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestBothLegacyIntegerCandidatesBelongToDifferentRows",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestCRUDAndRestart",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestConcurrentInsertSingleWinner",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestConcurrentOpenDoesNotReplaceSchema",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestCorruptOrMisplacedRowFailsClosed",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestDurableSharedHandlesWithLegacyAlias",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestInvalidTextDoesNotPersist",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestLegacyIntegerAliasIsolation",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestLegacyRowRemainsReadableAndUnique",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestLegacyUpdateCannotChangePrimaryKey",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestPreviousOrderedStringAndBytesRows",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestPrimaryKeyOrder",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestRowKeyOrderBoundaries",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestSchemaColumnsAreOwned",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestSchemaMismatch",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestSharedHandlesWithLegacyAlias",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestSharedStoreHandlesHaveAtomicInsert",
+      "state": "passed"
+    },
+    {
+      "name": "github.com/bruceblink/go-sqldb/stages/stage05/table::TestThreeRowKeyGenerationsRestartCRUD",
+      "state": "passed"
+    }
+  ],
+  "successful_compile_units": [
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "sha256": "520e698d2798f63b1535771f9ed81054cc47f7af8af83dde013e969d77f054b5",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "sha256": "43e95d7f21bdcd07900be823d6a5636f343923281aad1021ab5f931c691af881",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+      "sha256": "876cd9a813885c6ea079192be1fadb0db35004f22d6898eeffe2c9f9256343c0",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+      "sha256": "e317c0543af4f9964326a515dd86148cafe70383f13de7445823dd7a1e68c5df",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+      "sha256": "11f8cab5907a86d0014016a5dcbd175ba1f1dfd7e598127221758041c13c8148",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+      "sha256": "d3e4ca1e599f9df1c4caf667e02d27eb2521b9d6fbcda8ea72a92df93b33269a",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "itest:github.com/bruceblink/go-sqldb/stages/stage05/table",
+      "sha256": "17aec87381c6d2cbcc7296a4e04235ddfe5203233b54aeb88c9eba37fbafdc13",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "sha256": "96f90d6b3eda828c1f9b91c0089c436d70ce6a629a7d36bb0de31a8e27efc193",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "sha256": "9853d69eb3d1adab965c2f85b9d7bd369e26401460f27d37b29e58a5581881cf",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+      "sha256": "5491890e47fff2b16143acbfe5ea9f1c71ae7e06a1dab158ed09d194a9741036",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+      "sha256": "a3f5c09181078a3f16bcda58d13a4dd902075728d242db70a777dae9b1ce34a0",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+      "sha256": "5ae27b73c07e63d00718979c5e4a26306dc1aefdff068c49a3ed3a7327f94f07",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+      "sha256": "cc9ff43440786b0b7c1c29011f592b84f11a011766849f35089112bf0066aade",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "main:github.com/bruceblink/go-sqldb/stages/stage05/table",
+      "sha256": "93777a36ebc49530ca97229b0783544952938bf4b9fca932a9187ede3ab78ec1",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "sha256": "b59b7e8645257f349b322079992dbd96b2e83da3f5dddff28ccab43a7866d3b7",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "sha256": "5db7e959a376fa720f8e4a02db7e552d296e4e7a1932e0612bfb8ef7c8e59e75",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+      "sha256": "2119c7593aa11617effdf19230e45a7f8132053e165770040491408f2decb094",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+      "sha256": "1be2764ec744d9d8af78c18508e8eb311fc7894cec1a8df11f29be9b89cfad75",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+      "sha256": "1b5ff3904d49e795eec950a17a13287ac6b08f512391f260221b6a71bb62739e",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+      "sha256": "9d154056b4600ed0b0c8f3b3b397debc0709689032289723a3a5e7649083415f",
+      "state": "compiled"
+    },
+    {
+      "exit_code": 0,
+      "id": "pkg:github.com/bruceblink/go-sqldb/stages/stage05/table",
+      "sha256": "04842624058535653f4b2d9e9a725bd243490d06c009f9c7d79299e0d2af85d4",
+      "state": "compiled"
+    }
+  ],
+  "successful_test_binaries": [
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage01/kv",
+      "sha256": "595756a21ff865d090f23dd61eced24313271438c2a58a3e64141177bcc26ffb",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    },
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage02/btree",
+      "sha256": "bc557920dcb4bcc2dec9df41b048a1ddad20a66c05427bac05e45fcf99e3cdef",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    },
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage03/pager",
+      "sha256": "50a18b26ccf669be4fe621fa698f9198d31a66470b916cf405136e2fe8c8f457",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    },
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+      "sha256": "a0d9c2acfa235b046f9151004b11269afe556e58735c4bc472dc035c2fcecc86",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    },
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage04/wal",
+      "sha256": "766cc515211361783d802e380af6342196253b027e6b39d4dc376aa85883ba7c",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    },
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage05/codec",
+      "sha256": "184777cb93ad3319adcef3bc3cf54115e25f306c217f083951ab06594e1172b2",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    },
+    {
+      "link_exit_code": 0,
+      "link_state": "linked",
+      "package": "github.com/bruceblink/go-sqldb/stages/stage05/table",
+      "sha256": "095772c6eb37c684cb9a3a43fcdc905928930431ae9d908561bb51990ac72356",
+      "test_exit_code": 0,
+      "test_state": "passed"
+    }
+  ],
+  "workspace": {
+    "activeHashSwitchRejected": true,
+    "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+    "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+    "bytes": 119987350,
+    "checks": 5,
+    "chromium": "159.0.8154.6",
+    "cleanup": {
+      "guest_stop": "stopped",
+      "worker_terminate": "called"
+    },
+    "crossIdentityImportRejected": true,
+    "duration_ms": 21302,
+    "exit": 0,
+    "failedSaveSwitchRejected": true,
+    "fallbackIsolated": true,
+    "files": 53,
+    "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+    "productionRegistryMatchesReviewedSet": true,
+    "registration": "COMPILED_CANDIDATE",
+    "resetIsolated": true,
+    "run_id": "aae1bfb9-0d3a-49cb-bcae-d8b5c75a3c1e",
+    "scope": "actual compiled product build on loopback",
+    "stage01_checks": 2,
+    "stage01_run_id": "5d73fec5-e213-4550-a7ac-e8cdb122f2d0",
+    "stage01_targets": 1,
+    "stage01_units": 3,
+    "stage05_checks": 47,
+    "stage05_duration_ms": 99892,
+    "stage05_run_id": "db8b239e-48c5-41c6-b5ba-db60be9aa1cc",
+    "stage05_targets": 7,
+    "stage05_units": 21,
+    "storageKeys": [
+      "workspace-v2:08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+      "workspace-v2:a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+      "workspace-v2:55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+      "workspace-v2:b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90"
+    ],
+    "targets": 2,
+    "units": 7,
+    "unknownIdentityRejected": true,
+    "worker": "assets/worker-v2-CZ_0mNyx.js",
+    "workers": 3
+  }
+}

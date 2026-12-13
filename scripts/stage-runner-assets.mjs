@@ -1,5 +1,5 @@
 // Stage reviewed v2 candidates using one build-time verifier and one catalog.
-// The product CLI selects exactly the reviewed G5.3 experiment set.
+// The product CLI selects exactly the reviewed G5.4 experiment set.
 // Explicit reviewed subsets are used only by build-time tests;
 // no runtime or network input can select its entries.
 import {readFile,lstat,readdir,mkdir,mkdtemp,writeFile,rename,rm,realpath}
@@ -10,8 +10,9 @@ import {verifyBinding,verifyArtifact,sha256} from "../runner/contract/validation
 
 const repo=fileURLToPath(new URL("../",import.meta.url));
 const stage01Record=JSON.parse(await readFile(join(repo,"docs/audits/g5-stage01-admission-20261212.json")));
+const stage05Record=JSON.parse(await readFile(join(repo,"docs/audits/g5-stage05-admission-20261212.json")));
 const fixed={...JSON.parse(await readFile(join(repo,"docs/audits/g4-runtime-core-20261210.json"))).candidates,
-  "stage01":stage01Record.candidate};
+  "stage01":stage01Record.candidate,"stage05":stage05Record.candidate};
 const origin=JSON.parse(await readFile(join(repo,"docs/audits/g2-errgroup-input-20261209.json")));
 const reviewed={
   "errgroup-v2":{
@@ -28,6 +29,11 @@ const reviewed={
     experiment:"go-sqldb-stage01",revision:"candidate-20261209",
     repository:stage01Record.source.repository,stage_tag:stage01Record.source.tag,
     commit:stage01Record.source.commit,tree:stage01Record.source.tree,editable:[]
+  },
+  "stage05":{
+    experiment:"go-sqldb-stage05",revision:"candidate-20261209",
+    repository:stage05Record.source.repository,stage_tag:stage05Record.source.tag,
+    commit:stage05Record.source.commit,tree:stage05Record.source.tree,editable:[]
   }
 };
 const check=(ok,detail)=>{if(!ok)throw Error(detail)};
@@ -148,7 +154,7 @@ export async function stageReviewedAssetSet(corpus,destination,selection){
 // This is the sole product registration selection. Host and Worker import
 // the same generated catalog, whose exact bytes the installer checks.
 export async function stageRunnerAssets(corpus,destination){
-  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2","real-module","stage01"]);
+  const staged=await stageReviewedAssetSet(corpus,destination,["errgroup-v2","real-module","stage01","stage05"]);
   return {...staged,status:"PRODUCT_ASSET_SET_STAGE_VERIFIED",registration:"COMPILED_CANDIDATE"};
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

@@ -30,7 +30,11 @@ DBL-1 Stage 01 fixed source snapshot:
 https://github.com/bruceblink/go-sqldb/tree/stage-01-memory-kv
 Fixed source commit:
 https://github.com/bruceblink/go-sqldb/commit/66c799227429ca9b52a291413614dd8b79a61bf1
-The snapshot does not contain a LICENSE file. The separately approved later MIT
+DBL-1 Stage 05 fixed source snapshot:
+https://github.com/bruceblink/go-sqldb/tree/stage-05-table
+Fixed source commit:
+https://github.com/bruceblink/go-sqldb/commit/7196d7fdfe513368f12ff87266100bc4945d2f73
+Neither frozen snapshot contains a LICENSE file. The separately approved later MIT
 license commit is:
 https://github.com/bruceblink/go-sqldb/commit/513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe
 /runner-notices/SQLDB-LICENSE

@@ -36,10 +36,6 @@ jobs:
           set -euo pipefail
           if [[ "$FORGELAB_NEGATIVE_CONTROL" == "0" ]]; then
             export FORGELAB_G4_CORPUS="$RUNNER_TEMP/forgelab-g4-corpus"
-            export FORGELAB_G5_STAGE05_CHECKOUT="$RUNNER_TEMP/forgelab-stage05-private"
-            git init --quiet "$FORGELAB_G5_STAGE05_CHECKOUT"
-            git -C "$FORGELAB_G5_STAGE05_CHECKOUT" fetch --quiet --no-tags --depth=1 https://github.com/bruceblink/go-sqldb.git 7196d7fdfe513368f12ff87266100bc4945d2f73
-            git -C "$FORGELAB_G5_STAGE05_CHECKOUT" checkout --quiet --detach FETCH_HEAD
           fi
           bash scripts/build-browser-assets.sh
       - run: pnpm install --frozen-lockfile
@@ -57,9 +53,9 @@ jobs:
       - name: Verify G4 Supervisor and verified Guest components with real private candidates
         if: matrix.negative == '0'
         run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel
-      - name: Verify private Stage 05 in actual Unkernel Guest (not product registered)
+      - name: Verify registered Stage 05 in actual product Worker and Guest
         if: matrix.negative == '0'
-        run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel --stage05-private
+        run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel --stage05-product
       - name: Actual v2 product and workspace acceptance
         if: matrix.negative == '0'
         run: |

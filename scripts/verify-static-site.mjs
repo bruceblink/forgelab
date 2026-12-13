@@ -31,7 +31,8 @@ export async function verifyStaticSite(directory,catalog=entries){
     assert(names.has(p),"missing "+p);
   const openSource=await readFile(resolve(root,"opensource.txt"),"utf8");
   assert(openSource.includes("66c799227429ca9b52a291413614dd8b79a61bf1")
-    &&openSource.includes("/runner-notices/SQLDB-LICENSE"),"missing Stage 01 source/license provenance");
+    &&openSource.includes("7196d7fdfe513368f12ff87266100bc4945d2f73")
+    &&openSource.includes("/runner-notices/SQLDB-LICENSE"),"missing database source/license provenance");
   assert(!files.some(f=>/^(api\/|runner\/|tests\/|node_modules\/|runtime-assets\/|go-lab\/)|\.test$|\.tgz$/.test(f.path)),"legacy or non-product files present");
   assert(!files.some(f=>/(?:^|\/)(?:source-candidate\.index\.json|source-part-\d{5}\.bin)$/.test(f.path)),"source candidate must stay outside runtime distribution");
   const worker=files.filter(f=>/^assets\/worker-v2-[A-Za-z0-9_-]+\.js$/.test(f.path));
