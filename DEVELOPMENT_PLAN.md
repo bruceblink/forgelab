@@ -130,7 +130,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 源码选择增量（已验收，PASS）。** 产品构建通过同一已审核声明解析器选择固定 go-sqldb 输入、获取精确 commit，并要求完整 checkout 集合；继续核对 Git tree、逐文件来源和历史 G3 候选身份。保留 G5 历史私有回放接口，不新增产品实验、不改变生成 Registry 或 Runner。[PR #68 最终主线回执](https://github.com/bruceblink/forgelab/pull/68#issuecomment-7670988212) 确认 Rebase 合并后准确主线 `2146f17230366db38d7d7d5aed676533e24497a7` 的原五项 CI 全部通过，真实四候选身份保持、产品34/34、重复负向17/17及完整HTTP离线验收通过。本地 Sprite 传输故障未取得本地复验证据，正式远端 CI 已完成。不据此宣告 CORE_FROZEN。G2 历史 inventory 路径、两种本地 module 准入、静态来源与 notice 仍待通用化。
 
-**CI 独立优化候选（2026-12-13）。** 按负责人指令优先收敛重复构建/测试与触发范围，依据 [CI 策略与基线](docs/ci-policy.md) 验收，不改变 G6 退出条件、Runner 或冻结环境。当前候选将原正向全量 suite 与重复负向子集收敛为一次不带过滤的全量 suite，保留所有独立 Guest、契约、工作区、离线和静态检查。PR 只存 inventory、main push 保留完整静态制品；准确候选与合并主线须按新四项作业复验。待 CI 优化验收后继续声明式源码准入（inventory 路径与字节摘要），不并行新增实验。
+**CI 独立优化（2026-12-13，PASS）。** 按负责人指令优先收敛重复构建/测试与触发范围，依据 [CI 策略与基线](docs/ci-policy.md) 验收，不改变 G6 退出条件、Runner 或冻结环境。当前候选将原正向全量 suite 与重复负向子集收敛为一次不带过滤的全量 suite，保留所有独立 Guest、契约、工作区、离线和静态检查。PR 只存 inventory、main push 保留完整静态制品；[PR #69 最终主线回执](https://github.com/bruceblink/forgelab/pull/69#issuecomment-7673178298) 确认准确主线四项作业及完整静态归档通过。主线实际累计1309秒，旧基线2448秒（实际差1139秒，非稳定节省率）。文档路径和取消事件行为仅配置审查。
+
+**G6 来源清单绑定增量（候选，待验收）。** 产品声明内部 schema_version 2 绑定四个历史来源 inventory 的相对路径及原始 SHA-256；JS 解析、Python 准入及暂存 Manifest 的 provenance/origin.json 身份一致，保留历史证据原字节和现有制品身份。保留 G3 私有回放接口及两种历史本地 module 材料化适配器，不宣称任意新 module 准入完成。新增路径、符号链接、字节摘要及来源身份拒绝回归；准确 PR/main CI 完成前不得标记验收或 CORE_FROZEN。
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 

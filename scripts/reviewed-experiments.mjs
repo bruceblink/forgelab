@@ -2,11 +2,16 @@
 // Candidate and editor digests are resolved from committed admission evidence;
 // a caller-supplied corpus or Registry cannot authorize a new experiment.
 import {readFile,lstat} from "node:fs/promises";
+import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const recordName=/^[a-z0-9][a-z0-9-]*\.json$/;
+// Relative to the fixed audit directory, never a URL or user-selected root.
+const inventoryName=/^(?:[a-z0-9][a-z0-9-]{0,127}\/){0,4}[a-z0-9][a-z0-9-]{0,127}\.json$/;
+const maxEvidenceBytes=4194304;
+const hashBytes=bytes=>createHash("sha256").update(bytes).digest("hex");
 const slug=/^[a-z0-9][a-z0-9-]{0,127}$/;
 const keyName=/^[a-z0-9][a-z0-9_-]{0,127}$/;
 const oid=/^[a-f0-9]{40}$/;
@@ -29,8 +34,8 @@ const own=(value,key)=>object(value)&&Object.hasOwn(value,key)?value[key]:undefi
 
 // Exposed for pure schema/evidence regression tests; production callers use
 // the fixed-path loader below, not a configurable reader or selection file.
-export async function resolveReviewedExperiments(document,readRecord){
-  check(exact(document,["schema_version","entries"])&&document.schema_version===1&&
+export async function resolveReviewedExperiments(document,readRecord,readInventory){
+  check(exact(document,["schema_version","entries"])&&document.schema_version===2&&
     Array.isArray(document.entries)&&document.entries.length>0,"invalid registry envelope");
   const entries=structuredClone(document.entries),ids=new Set(),identities=new Set(),manifests=new Set(),solutions=new Set();
   const records=new Map(),resolved=[];
@@ -44,7 +49,7 @@ export async function resolveReviewedExperiments(document,readRecord){
     return records.get(name);
   }
   for(const e of entries){
-    check(exact(e,["id","experiment","revision","source","editable_files","candidate","reference_edit","title","description"]),"invalid entry fields");
+    check(exact(e,["id","experiment","revision","source","editable_files","candidate","reference_edit","title","description","source_inventory"]),"invalid entry fields");
     check(match(e.id,slug)&&match(e.experiment,slug)&&match(e.revision,slug),"invalid experiment identity");
     const identity=JSON.stringify([e.experiment,e.revision]);
     check(!ids.has(e.id)&&!identities.has(identity),"duplicate experiment identity");
@@ -57,6 +62,9 @@ export async function resolveReviewedExperiments(document,readRecord){
     check(exact(e.candidate,["record","keys"])&&match(e.candidate.record,recordName)&&
       Array.isArray(e.candidate.keys)&&e.candidate.keys.length>0&&e.candidate.keys.length<=4&&
       e.candidate.keys.every(key=>match(key,keyName)),"invalid candidate evidence reference");
+    const inventory=e.source_inventory;
+    check(exact(inventory,["record","sha256"])&&match(inventory.record,inventoryName)&&
+      inventory.record.length<=512&&match(inventory.sha256,digest),"invalid source inventory reference");
     const record=await getRecord(e.candidate.record);
     const candidate=e.candidate.keys.reduce(own,record);
     check(object(candidate)&&candidate.status==="G1_BYTES_VERIFIED"&&
@@ -66,6 +74,15 @@ export async function resolveReviewedExperiments(document,readRecord){
       const source=own(record,"source");
       check(object(source)&&source.repository===e.source.repository&&source.tag===e.source.stage_tag&&
         source.commit===e.source.commit&&source.tree===e.source.tree,"source evidence identity mismatch");
+    }
+    const bytes=await readInventory(inventory.record);
+    check(bytes instanceof Uint8Array&&bytes.byteLength>0&&bytes.byteLength<=maxEvidenceBytes&&
+      hashBytes(bytes)===inventory.sha256,"source inventory digest mismatch");
+    const input=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    check(object(input),"invalid source inventory");
+    if(e.source.stage_tag!==""){
+      check(input.repository===e.source.repository&&input.tag===e.source.stage_tag&&
+        input.commit===e.source.commit&&input.tree===e.source.tree,"source inventory identity mismatch");
     }
     check(!manifests.has(candidate.manifest_sha256),"duplicate Manifest digest");
     manifests.add(candidate.manifest_sha256);
@@ -89,14 +106,32 @@ export async function resolveReviewedExperiments(document,readRecord){
   return frozen(resolved);
 }
 
-async function readJSON(path,cap){
+async function readBytes(path,cap){
   const st=await lstat(path);
   check(st.isFile()&&st.size>0&&st.size<=cap,"invalid declaration/evidence file");
   const bytes=await readFile(path);
   check(bytes.byteLength===st.size,"declaration/evidence file changed");
-  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  return bytes;
+}
+async function readJSON(path,cap){
+  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await readBytes(path,cap)));
+}
+// Exported for filesystem regression tests; production uses the fixed root.
+export async function readSourceInventory(auditRoot,name){
+  check(match(name,inventoryName)&&name.length<=512,"invalid source inventory reference");
+  let dir=auditRoot;
+  check((await lstat(dir)).isDirectory(),"invalid source inventory directory");
+  const parts=name.split("/");
+  for(const part of parts.slice(0,-1)){
+    dir=join(dir,part);
+    check((await lstat(dir)).isDirectory(),"invalid source inventory directory");
+  }
+  return readBytes(join(dir,parts.at(-1)),maxEvidenceBytes);
 }
 export async function loadReviewedExperiments(){
   const document=await readJSON(join(root,"experiments/product-registry.json"),262144);
-  return resolveReviewedExperiments(document,name=>readJSON(join(root,"docs/audits",name),4194304));
+  const auditRoot=join(root,"docs/audits");
+  check((await lstat(join(root,"docs"))).isDirectory(),"invalid source inventory directory");
+  return resolveReviewedExperiments(document,name=>readJSON(join(auditRoot,name),maxEvidenceBytes),
+    name=>readSourceInventory(auditRoot,name));
 }

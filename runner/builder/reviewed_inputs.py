@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 import re
+import stat
 import subprocess
 from pathlib import Path
 import sys
@@ -37,8 +38,10 @@ def read_record(name):
     return json.loads((ROOT / "docs/audits" / name).read_bytes())
 
 
-def describe_real():
-    record = read_record("g2-real-module-20261209.json")
+def describe_real(record=None):
+    # Default retained for historical G3 reference replays.
+    if record is None:
+        record = read_record("g2-real-module-20261209.json")
     rows = [{**r, "path": r["path"].removeprefix("src/"),
              "role": "fixture" if "/testdata/" in r["path"] else "source"}
             for r in record["files"]]
@@ -46,8 +49,10 @@ def describe_real():
                 mod_mode="readonly", files=rows)
 
 
-def describe_errgroup():
-    record = read_record("g2-errgroup-input-20261209.json")
+def describe_errgroup(record=None):
+    # Default retained for historical G3 reference replays.
+    if record is None:
+        record = read_record("g2-errgroup-input-20261209.json")
     return dict(module_path=errgroup.MODULE, language=record["language"], mod_mode="vendor",
                 files=[{**r, "role": "vendor" if r["path"].startswith("vendor/") else "source"}
                        for r in record["base_files"]])
@@ -67,14 +72,45 @@ def identity(name, source, evidence, editable=(), revision="candidate-20261209")
                 timeout_ms=120000)
 
 
-def reviewed_database_sources(node="node"):
-    """Use the existing strict declaration resolver for product source selection."""
+def reviewed_sources(node="node"):
+    """Resolve the same committed declarations used by the product stager."""
     script = ("import {loadReviewedExperiments} from './scripts/reviewed-experiments.mjs';"
               "console.log(JSON.stringify(await loadReviewedExperiments()));")
     entries = json.loads(subprocess.check_output(
         [node, "--input-type=module", "-e", script], cwd=ROOT, timeout=30))
+    return {entry["id"]: entry for entry in entries}
+
+
+def read_source_inventory(declaration):
+    """Recheck raw evidence bytes at the Python Builder trust boundary."""
+    reference = declaration["source_inventory"]
+    bundle.require(set(reference) == {"record", "sha256"}, "invalid source inventory reference")
+    name = reference["record"]
+    bundle.require(isinstance(name, str) and len(name) <= 512 and
+                   re.fullmatch(r"(?:[a-z0-9][a-z0-9-]{0,127}/){0,4}[a-z0-9][a-z0-9-]{0,127}\.json", name)
+                   and isinstance(reference["sha256"], str) and
+                   re.fullmatch(r"[0-9a-f]{64}", reference["sha256"]),
+                   "invalid source inventory reference")
+    directory = ROOT
+    for part in ("docs", "audits", *name.split("/")[:-1]):
+        directory = directory / part
+        bundle.require(stat.S_ISDIR(directory.lstat().st_mode), "invalid source inventory directory")
+    path = directory / name.split("/")[-1]
+    info = path.lstat()
+    bundle.require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 4194304,
+                   "invalid source inventory file")
+    raw = path.read_bytes()
+    bundle.require(len(raw) == info.st_size and bundle.sha(raw) == reference["sha256"],
+                   "source inventory digest mismatch")
+    record = json.loads(raw)
+    bundle.require(isinstance(record, dict), "invalid source inventory")
+    return raw, record
+
+
+def reviewed_database_sources(node="node"):
+    """Use the existing strict declaration resolver for product source selection."""
     result = {}
-    for entry in entries:
+    for entry in reviewed_sources(node).values():
         source = entry["source"]
         if source["repository"] == "bruceblink/forgelab" and not source["stage_tag"]:
             continue
@@ -114,8 +150,7 @@ def admit_database_source(stage, checkout, node="node"):
     sources = reviewed_database_sources(node)
     bundle.require(stage in sources, "unsupported reviewed database stage")
     declaration = sources[stage]
-    raw = (ROOT / "docs/audits/g2-inventory-20261209" / (stage + ".json")).read_bytes()
-    fixed = json.loads(raw)
+    raw, fixed = read_source_inventory(declaration)
     source = declaration["source"]
     tag, commit, tree = source["stage_tag"], source["commit"], source["tree"]
     bundle.require((fixed["repository"], fixed["tag"], fixed["commit"], fixed["tree"]) ==
@@ -230,29 +265,43 @@ def build_corpus(target, dependency, destination, node, stage01_checkout=None,
         tmp = Path(td)
         staged = tmp / "corpus"
         staged.mkdir()
-        real_raw = (ROOT / "docs/audits/g2-real-module-20261209.json").read_bytes()
-        real_identity = identity("g3-real-module-reference",
-            dict(repository="bruceblink/forgelab", stage_tag="", commit=G2_MAIN, tree=G2_TREE),
-            real_raw)
+        declarations = reviewed_sources(node)
+        real = declarations["real-module"]
+        real_raw, real_record = read_source_inventory(real)
+        bundle.require(real["source"] ==
+                       dict(repository="bruceblink/forgelab", stage_tag="", commit=G2_MAIN, tree=G2_TREE)
+                       and real["editable_files"] == real_record["editable_files"] == [],
+                       "fixed real module source identity drift")
+        real_identity = identity(real["experiment"], real["source"], real_raw,
+                                 real["editable_files"], revision=real["revision"])
         result["real-module"] = bundle.build_candidate(
-            ROOT / "runner/contract/fixtures/real-go-module", describe_real(), real_identity,
+            ROOT / "runner/contract/fixtures/real-go-module", describe_real(real_record), real_identity,
             real_raw, target, {}, staged / "real-module", node=node)
-        err_raw = (ROOT / "docs/audits/g2-errgroup-input-20261209.json").read_bytes()
+        err = declarations["errgroup-v2"]
+        err_raw, err_record = read_source_inventory(err)
+        bundle.require(err["source"] == dict(repository="bruceblink/forgelab", stage_tag="",
+                       commit=errgroup.ORIGIN_COMMIT, tree="e4ecb701ac504098db4baefb304f2ca0a37871b9")
+                       and err_record["source_repository"] == err["source"]["repository"]
+                       and err_record["origin_commit"] == err["source"]["commit"]
+                       and err["editable_files"] == err_record["editable_files"],
+                       "fixed errgroup source identity drift")
         inputs, solution = errgroup.derive(errgroup.origin(ROOT))
         source = tmp / "errgroup"
         materialize(source, inputs)
-        err_identity = identity("go-errgroup-cancellation",
-            dict(repository="bruceblink/forgelab", stage_tag="",
-                 commit=errgroup.ORIGIN_COMMIT,
-                 tree="e4ecb701ac504098db4baefb304f2ca0a37871b9"),
-            err_raw, ["src/taskgroup/run.go"], revision="v2")
+        err_identity = identity(err["experiment"], err["source"], err_raw,
+                                err["editable_files"], revision=err["revision"])
         deps = {("golang.org/x/sync", "v0.7.0"): dict(path=dependency, sha256=X_SYNC_SHA)}
-        result["errgroup-v2"] = bundle.build_candidate(source, describe_errgroup(), err_identity,
+        result["errgroup-v2"] = bundle.build_candidate(source, describe_errgroup(err_record), err_identity,
             err_raw, target, deps, staged / "errgroup-v2", node=node)
-        expected = json.loads(err_raw)["reference_edit"]
-        bundle.require(len(solution) == expected["bytes"] and bundle.sha(solution) == expected["sha256"],
+        expected = err["referenceEdit"]
+        bundle.require(expected == err_record["reference_edit"] and
+                       len(solution) == expected["bytes"] and bundle.sha(solution) == expected["sha256"],
                        "fixed reference edit drift")
-        (staged / "solution-edit.go.txt").write_bytes(solution)
+        (staged / err["reference_edit"]["file"]).write_bytes(solution)
+        for declaration in (real, err):
+            actual = result[declaration["id"]]
+            bundle.require(all(actual[key] == value for key, value in declaration["expected"].items()),
+                           "local candidate differs from reviewed declaration")
         for stage, checkout in checkouts.items():
             result[stage] = build_database_stage(stage, checkout, target, staged / stage, node)
         bundle.require(not destination.exists() and not destination.is_symlink(), "output changed")

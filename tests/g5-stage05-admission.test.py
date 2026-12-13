@@ -101,6 +101,32 @@ class Stage05Admission(unittest.TestCase):
                                       database_checkouts=checkouts)
             self.assertFalse(out.exists())
 
+    def test_declared_inventory_raw_bytes_and_path_guards(self):
+        declarations = reviewed.reviewed_sources()
+        self.assertEqual(set(declarations), {"errgroup-v2", "real-module", "stage01", "stage05"})
+        for declaration in declarations.values():
+            raw, record = reviewed.read_source_inventory(declaration)
+            self.assertEqual(reviewed.bundle.sha(raw), declaration["source_inventory"]["sha256"])
+            self.assertIsInstance(record, dict)
+        source = declarations["stage05"]
+        inventory = source["source_inventory"]
+        for invalid in ({"record": "../escape.json", "sha256": inventory["sha256"]},
+                        {"record": inventory["record"], "sha256": "0" * 64}):
+            with self.assertRaisesRegex(ValueError, "source inventory"):
+                reviewed.read_source_inventory({**source, "source_inventory": invalid})
+        with tempfile.TemporaryDirectory(dir=self.root) as td:
+            fake = Path(td)
+            audits = fake / "docs" / "audits"
+            audits.mkdir(parents=True)
+            (audits / "alias").symlink_to(ROOT / "docs" / "audits" / "g2-inventory-20261209",
+                                          target_is_directory=True)
+            (audits / "link.json").symlink_to(ROOT / "docs" / "audits" / inventory["record"])
+            with patch.object(reviewed, "ROOT", fake):
+                for path in ("alias/stage05.json", "link.json"):
+                    with self.assertRaisesRegex(ValueError, "invalid source inventory"):
+                        reviewed.read_source_inventory({**source, "source_inventory":
+                                                        {**inventory, "record": path}})
+
     def test_inventory_and_historical_helper_exclusion(self):
         files, inventory, ident, evidence = reviewed.admit_stage05(self.stage05)
         rows = {r["path"]: r for r in inventory["files"]}

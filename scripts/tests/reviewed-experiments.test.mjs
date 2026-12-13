@@ -1,16 +1,25 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {loadReviewedExperiments,resolveReviewedExperiments} from "../reviewed-experiments.mjs";
+import {createHash} from "node:crypto";
+import {mkdtemp,mkdir,writeFile,symlink,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {loadReviewedExperiments,resolveReviewedExperiments as resolveRaw,readSourceInventory} from "../reviewed-experiments.mjs";
 import compiled from "../../web/src/runtime/catalog.generated.mjs";
 
 const hex=c=>c.repeat(64),oid=c=>c.repeat(40);
+const inventoryBytes=Buffer.from('{"files":[]}\n');
+const inventoryDigest=createHash("sha256").update(inventoryBytes).digest("hex");
+const inventoryReader=async()=>inventoryBytes;
+const resolveReviewedExperiments=(document,readRecord,readInventory=inventoryReader)=>
+  resolveRaw(document,readRecord,readInventory);
 const entry=(id="fixed-a")=>({
   id,experiment:id,revision:"v1",source:{repository:"example/repo",stage_tag:"",commit:oid("a"),tree:oid("b")},
-  editable_files:[],candidate:{record:id+".json",keys:["candidate"]},reference_edit:null,
+  editable_files:[],source_inventory:{record:"reviewed/inventory.json",sha256:inventoryDigest},candidate:{record:id+".json",keys:["candidate"]},reference_edit:null,
   title:"Fixed experiment",description:"Run verified tests."
 });
 const evidence=d=>({candidate:{status:"G1_BYTES_VERIFIED",manifest_sha256:hex(d),artifact_sha256:hex("b"),base_module_sha256:hex("c")}});
-const doc=(...entries)=>({schema_version:1,entries});
+const doc=(...entries)=>({schema_version:2,entries});
 const reader=async name=>evidence(name==="fixed-a.json"?"a":"d");
 
 test("current declarations preserve exact ordered compiled identity and editor scope",async()=>{
@@ -20,6 +29,8 @@ test("current declarations preserve exact ordered compiled identity and editor s
     const {binding:b,editor}=compiled[i];
     assert.equal(e.experiment,b.experiment);assert.equal(e.revision,b.revision);
     assert.equal(e.expected.manifest_sha256,b.manifest_sha256);
+    assert.match(e.source_inventory.sha256,/^[a-f0-9]{64}$/);
+    assert(Object.isFrozen(e.source_inventory));
     assert.deepEqual(e.editable_files,b.editable_files);
     assert.deepEqual(e.source,Object.fromEntries(Object.keys(e.source).map(key=>[key,b.source[key]])));
     assert.equal(e.referenceEdit?.path??null,editor?.path??null);
@@ -35,7 +46,7 @@ test("new fixed declarations use the same resolver without adding code branches"
 });
 test("invalid envelope, unknown fields, duplicate identity and digest fail closed",async()=>{
   const a=entry(),b=entry("fixed-b");
-  for(const d of [{schema_version:2,entries:[a]},doc(),doc({...a,unreviewed:true}),doc(a,a),
+  for(const d of [{schema_version:1,entries:[a]},doc(),doc({...a,unreviewed:true}),doc(a,a),
     doc(a,{...b,experiment:a.experiment}),doc(a,{...b,candidate:a.candidate})]){
     await assert.rejects(resolveReviewedExperiments(d,reader),/reviewed experiment declarations:/);
   }
@@ -65,4 +76,44 @@ test("fixed entries reject editor evidence; editable entries require exact refer
   assert.deepEqual(ok.referenceEdit,edit);
   await assert.rejects(resolveReviewedExperiments(doc({...value,editable_files:["src/b.go"]}),read),/invalid reference edit evidence/);
   await assert.rejects(resolveReviewedExperiments(doc({...value,reference_edit:{...ref,file:"../solution-a.go.txt"}}),read),/invalid reference edit file/);
+});
+
+test("inventory references reject traversal and malformed digest before reads",async()=>{
+  const a=entry();
+  let reads=0;
+  for(const inventory of [
+    {record:"../inventory.json",sha256:inventoryDigest},
+    {record:"reviewed/../inventory.json",sha256:inventoryDigest},
+    {record:"/inventory.json",sha256:inventoryDigest},
+    {record:"reviewed\\inventory.json",sha256:inventoryDigest},
+    {record:"reviewed/inventory.json",sha256:"wrong"},
+    {...a.source_inventory,unreviewed:true}
+  ])await assert.rejects(resolveReviewedExperiments(doc({...a,source_inventory:inventory}),reader,
+      async()=>{reads++;return inventoryBytes}),/invalid source inventory reference/);
+  assert.equal(reads,0);
+});
+test("inventory binds exact bytes and tagged source identity",async()=>{
+  const a=entry();
+  await assert.rejects(resolveReviewedExperiments(doc(a),reader,async()=>Buffer.from('{"files":[]}')),/source inventory digest mismatch/);
+  const tagged={...a,source:{...a.source,stage_tag:"stage-a"}};
+  const candidate=async()=>({...evidence("a"),source:{repository:tagged.source.repository,
+    tag:tagged.source.stage_tag,commit:tagged.source.commit,tree:tagged.source.tree}});
+  await assert.rejects(resolveReviewedExperiments(doc(tagged),candidate),/source inventory identity mismatch/);
+  const bytes=Buffer.from(JSON.stringify({repository:tagged.source.repository,tag:tagged.source.stage_tag,
+    commit:tagged.source.commit,tree:tagged.source.tree}));
+  tagged.source_inventory={...a.source_inventory,sha256:createHash("sha256").update(bytes).digest("hex")};
+  const [resolved]=await resolveReviewedExperiments(doc(tagged),candidate,async()=>bytes);
+  assert.equal(resolved.source_inventory.sha256,tagged.source_inventory.sha256);
+});
+test("inventory loader rejects symlinked directory and file",async()=>{
+  const root=await mkdtemp(join(tmpdir(),"forgelab-inventory-test-"));
+  try{
+    await mkdir(join(root,"real"));
+    await writeFile(join(root,"real","record.json"),inventoryBytes);
+    await symlink(join(root,"real"),join(root,"alias"),"dir");
+    await symlink(join(root,"real","record.json"),join(root,"link.json"));
+    assert.deepEqual(await readSourceInventory(root,"real/record.json"),inventoryBytes);
+    await assert.rejects(readSourceInventory(root,"alias/record.json"),/invalid source inventory directory/);
+    await assert.rejects(readSourceInventory(root,"link.json"),/invalid declaration\/evidence file/);
+  }finally{await rm(root,{recursive:true,force:true})}
 });
