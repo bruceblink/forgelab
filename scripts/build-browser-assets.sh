@@ -7,7 +7,6 @@ release=v0.3.0-261129-61519ce
 tar_sha=bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c
 kernel_sha=041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9
 sha=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92
-dependency_sha=20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22
 cd "$root"
 python3 scripts/check-platform-environment.py --profile review
 tmp=$(mktemp -d)
@@ -25,7 +24,7 @@ input(){
 }
 input "${FORGELAB_UNKERNEL_ARCHIVE:-}" "https://github.com/pithings/unkernel/releases/download/$release/unkernel.tgz" "$tar_sha" "$tmp/unkernel.tgz"
 input "${FORGELAB_GO_ARM64_ARCHIVE:-}" "https://go.dev/dl/go1.27.4.linux-arm64.tar.gz" "$sha" "$tmp/go.tar.gz"
-input "${FORGELAB_X_SYNC_ARCHIVE:-}" "https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip" "$dependency_sha" "$tmp/x-sync.zip"
+python3 -B runner/builder/dependency_acquisition.py "$tmp/dependencies"
 tar -xzf "$tmp/unkernel.tgz" -C "$tmp"
 test -f "$tmp/package/dist/web.mjs"
 printf '%s  %s\n' "$kernel_sha" "$tmp/package/dist/unkernel.wasm" | sha256sum -c -
@@ -38,15 +37,14 @@ if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
 else
   corpus="$tmp/corpus"
 fi
-# The complete reviewed database source set comes from product declarations.
-python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$tmp/x-sync.zip" "$corpus" --product
-# Both builds generate the same reviewed product set. The positive CI
-# job additionally exercises its asset-set regression before installation.
+# Both reviewed source selection and dependency inputs come from product declarations.
+python3 -B runner/builder/reviewed_inputs.py "$tmp/go.tar.gz" "$corpus" --product --dependency-archives "$tmp/dependencies"
+# CI additionally exercises its asset-set regression before installation.
 if [[ -n "${FORGELAB_G4_CORPUS:-}" ]]; then
   node --test scripts/tests/g5-multi-assets.test.mjs
 fi
 node scripts/stage-runner-assets.mjs "$corpus" "$tmp/stage"
-python3 -B scripts/install-runner-assets.py "$tmp/stage" "$tmp/package/dist" "$tmp/go.tar.gz" "$tmp/x-sync.zip"
+python3 -B scripts/install-runner-assets.py "$tmp/stage" "$tmp/package/dist" "$tmp/go.tar.gz" "$tmp/dependencies" --dependency-archives
 if find "$root/web/public" -type f -size +26214400c -print -quit | grep -q .; then
   echo "static asset exceeds 25 MiB" >&2; exit 1
 fi

@@ -18,6 +18,10 @@
 
 Builder 依赖输入为精确 (module_path, version) 到归档路径的映射，拒绝缺失/额外/冲突或摘要变化；Module Builder 保留 ZIP/go.sum/vendor 完整校验，暂存时核对实际 Manifest 依赖集合。现行 x/sync positional 入口仍是历史回放和现有 shell/notice 兼容适配器；依赖下载、许可证与静态分发尚未通用化。此增量不新增正式实验、不改变现有四候选身份。
 
+## G6 声明式依赖获取候选
+
+产品构建通过 runner/builder/dependency_acquisition.py 获取唯一已审核声明中的固定模块/version/SHA-256 集合。只允许固定 HTTPS Go proxy 路径，禁止版本解析和任意下载 URL。FORGELAB_DEPENDENCY_ARCHIVES 指定完整本地归档目录，文件名为 module@version 的 SHA-256 加 .zip；历史 FORGELAB_X_SYNC_ARCHIVE 仅用于既有 x/sync 身份，两种覆盖不可混用。Builder 和安装器重新核验集合及摘要，保留 go.sum/vendor 检查。现有 notices 格式仍只接受既有依赖，新增依赖的静态分发需另行验收。
+
 ## 平台冻结后的实验准入
 
 CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改共享构建器、Runner、协议、平台依赖、UI 框架、资源预算、存储或部署配置。所有实验使用 [冻结环境锁](../runner/platform-environment.lock.json)；不得为新实验引入运行时 fallback 或专用执行器。
