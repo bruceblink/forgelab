@@ -10,14 +10,11 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web/public"
 CATALOG = ROOT / "web/src/runtime/catalog.generated.mjs"
 SDK_RECORD = ROOT / "docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"
-SQLDB_LICENSE = ROOT / "docs/audits/g5-stage01-go-sqldb-license.txt"
-SQLDB_RECORD = ROOT / "docs/audits/g5-stage01-admission-20261212.json"
 
 
 def require(ok, message):
@@ -52,38 +49,67 @@ def verify_sdk(root):
         require(actual[name] == {k: row[k] for k in ("bytes", "sha256")}, "SDK digest drift: " + name)
 
 
-def extract_notices(target_go, dependency, dest):
-    # Inputs have independently fixed distribution identities. Copy only
-    # the selected upstream notices; never unpack arbitrary archive paths.
-    go = file_bytes(target_go, 67129258)
-    require(len(go) == 67129258 and sha(go) == "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92", "Go archive drift")
-    dep = file_bytes(dependency, 26990)
-    require(len(dep) == 26990 and sha(dep) == "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22", "x/sync archive drift")
-    dest.mkdir()
+def load_notice_plan(node="node"):
+    # Use the same strict resolver as the independent static verifier.
+    script = ("import {loadRunnerNotices} from './scripts/reviewed-runner-notices.mjs';"
+              "console.log(JSON.stringify(await loadRunnerNotices()));")
+    return json.loads(subprocess.check_output(
+        [node, "--input-type=module", "-e", script], cwd=ROOT, timeout=30))
+
+
+def extract_notices(target_go, archives, dest, plan):
+    # Extract only declared regular members of verified immutable archives.
+    # The plan comes from load_notice_plan, not from user or runtime input.
+    sys.path.insert(0, str(ROOT / "runner/builder"))
+    import module_bundle as bundle
+
+    required = {(d["module_path"], d["version"]) for d in plan["dependencies"]}
+    require(set(archives) == required, "missing/extra dependency notice archive")
+    payloads = {}
+
+    def retain(name, raw, expected):
+        require(name not in payloads and 0 < len(raw) <= 65536 and sha(raw) == expected,
+                "runner notice bytes mismatch: " + name)
+        payloads[name] = raw
+
+    go_plan = plan["go"]
+    go = file_bytes(target_go, bundle.GO_BYTES)
+    require(go_plan["bytes"] == len(go) == bundle.GO_BYTES and
+            go_plan["sha256"] == sha(go) == bundle.GO_SHA, "Go archive drift")
     with tarfile.open(fileobj=io.BytesIO(go), mode="r:gz") as archive:
-        for name in ("LICENSE", "PATENTS"):
-            members = [m for m in archive.getmembers() if m.name == "go/" + name]
-            require(len(members) == 1 and members[0].isfile() and 0 < members[0].size <= 65536, "Go notice drift")
-            raw = archive.extractfile(members[0]).read()
-            require(len(raw) == members[0].size, "Go notice length")
-            (dest / ("GO-" + name)).write_bytes(raw)
-    with zipfile.ZipFile(io.BytesIO(dep)) as archive:
-        for name in ("LICENSE", "PATENTS"):
-            members = [m for m in archive.infolist() if m.filename == "golang.org/x/sync@v0.7.0/" + name]
-            require(len(members) == 1 and 0 < members[0].file_size <= 65536, "x/sync notice drift")
-            (dest / ("SYNC-" + name)).write_bytes(archive.read(members[0]))
-    record = json.loads(SQLDB_RECORD.read_bytes())["license"]
-    license_bytes = file_bytes(SQLDB_LICENSE, 65536)
-    require(record["repository"] == "bruceblink/go-sqldb" and record["path"] == "LICENSE"
-            and record["commit"] == "513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe"
-            and record["parent_commit"] == "7196d7fdfe513368f12ff87266100bc4945d2f73"
-            and record["git_blob"] == "b18b11fb480d93b5a81f5c9c525ac231798ef213"
-            and record["bytes"] == len(license_bytes) == 1067
-            and record["sha256"] == sha(license_bytes) == "50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7",
-            "go-sqldb MIT license source identity drift")
-    git_blob = hashlib.sha1(b"blob " + str(len(license_bytes)).encode("ascii") + b"\0" + license_bytes).hexdigest()
-    require(git_blob == record["git_blob"], "go-sqldb MIT license Git blob drift")
-    (dest / "SQLDB-LICENSE").write_bytes(license_bytes)
+        members = archive.getmembers()
+        for row in go_plan["notices"]:
+            selected = [m for m in members if m.name == "go/" + row["member"]]
+            require(len(selected) == 1 and selected[0].isfile() and
+                    0 < selected[0].size <= 65536, "Go notice member drift")
+            raw = archive.extractfile(selected[0]).read()
+            require(len(raw) == selected[0].size, "Go notice length")
+            retain(row["name"], raw, row["sha256"])
+
+    for dep in plan["dependencies"]:
+        key = (dep["module_path"], dep["version"])
+        raw = file_bytes(archives[key], bundle.graph.MAX_FILE)
+        require(len(raw) == dep["bytes"] and sha(raw) == dep["sha256"],
+                "dependency notice archive drift")
+        files, _, _ = bundle.module_zip(raw, *key)
+        for row in dep["notices"]:
+            require(row["member"] in files, "missing dependency notice member")
+            retain(row["name"], files[row["member"]], row["sha256"])
+
+    for item in plan["source_licenses"]:
+        record = item["license"]
+        raw = file_bytes(ROOT / "docs/audits" / item["file"], 65536)
+        require(len(raw) == record["bytes"], "source license length mismatch")
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+        require(blob == record["git_blob"], "source license Git blob drift")
+        retain(record["notice_file"], raw, record["sha256"])
+
+    require({k: sha(v) for k, v in payloads.items()} == plan["expected"],
+            "reviewed runner notice set mismatch")
+    # Only write a private staging directory after all checks pass.
+    dest.mkdir()
+    for name, raw in sorted(payloads.items()):
+        (dest / name).write_bytes(raw)
 
 
 def main():
@@ -92,17 +118,15 @@ def main():
             "usage: install-runner-assets.py STAGE SDK GO_TAR DEPENDENCY [--dependency-archives]")
     stage, sdk, target_go = [Path(p).resolve(strict=True) for p in sys.argv[1:4]]
     dependency = Path(sys.argv[4])
+    sys.path.insert(0, str(ROOT / "runner/builder"))
+    from dependency_acquisition import LEGACY_SYNC, verified_archive_set
+    from reviewed_inputs import reviewed_sources
+    plan = load_notice_plan()
     if len(sys.argv) == 6:
-        sys.path.insert(0, str(ROOT / "runner/builder"))
-        from dependency_acquisition import LEGACY_SYNC, verified_archive_set
-        from reviewed_inputs import reviewed_sources
         archives = verified_archive_set(list(reviewed_sources().values()), dependency)
-        # The existing notice format remains intentionally closed until the
-        # notice declaration and static verification increment is accepted.
-        require(set(archives) == {LEGACY_SYNC}, "unsupported dependency notice set")
-        dependency = archives[LEGACY_SYNC]
     else:
-        dependency = dependency.resolve(strict=True)
+        # Legacy private reference invocation may still pass the fixed ZIP.
+        archives = {LEGACY_SYNC: dependency}
     require(file_bytes(stage / "catalog.generated.mjs", 262144) == file_bytes(CATALOG, 262144),
             "generated Registry differs from reviewed compiled catalog")
     verify_sdk(sdk)
@@ -119,7 +143,7 @@ def main():
     try:
         shutil.copytree(stage / "public/runner-v2", tmp / "runner-v2")
         shutil.copytree(sdk, tmp / "vendor/unkernel")
-        extract_notices(target_go, dependency, tmp / "runner-notices")
+        extract_notices(target_go, archives, tmp / "runner-notices", plan)
         # Only own ignored build outputs are replaced. No release can use a
         # partially installed generation: the build re-verifies every byte.
         backups = tmp / "previous"

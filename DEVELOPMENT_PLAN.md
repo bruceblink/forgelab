@@ -136,7 +136,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 材料化与固定依赖声明增量（PASS）。** 产品声明内部 schema_version 3 增加受限材料化类型与依赖归档摘要，产品本地 module 选择不再绑定固定实验 ID；通用固定模块路径/完整 inventory 验证与私有材料化，保留 errgroup 历史适配器及旧回放接口。Builder 接收准确依赖映射，拒绝缺失/额外/冲突/篡改，暂存比对实际 Manifest 依赖集合。[PR #71 最终主线验收](https://github.com/bruceblink/forgelab/pull/71#issuecomment-7675299570) 确认准确主线四项 CI、原四制品身份及完整离线通过。新本地 module 的独立 Git 来源与真实端到端验收仍待完成。
 
-**G6 依赖归档获取增量（候选，待验收）。** 产品构建由唯一产品声明导出确定性依赖集合，按固定 HTTPS Go proxy 获取精确版本；本地覆盖严格核对完整集合与 SHA-256，拒绝缺失、额外、冲突和符号链接。Builder 与安装器重新验证归档集合，历史 positional x/sync 接口保留，现有固定 notices 集合仍 fail closed。新增专项测试9/9、本地真实 HTTPS 下载26990字节及22 ZIP成员验证通过；本地 Python3.14.4，完整源码重建尝试未取得结果。正式 PR/main CI 仍须复验。下一主题为 notices 与静态分发通用化，不提前冻结。
+**G6 依赖归档获取增量（PASS）。** 产品构建由唯一产品声明导出确定性依赖集合，按固定 HTTPS Go proxy 获取精确版本；本地覆盖严格核对完整集合与 SHA-256，拒绝缺失、额外、冲突和符号链接。Builder 与安装器重新验证归档集合，历史 positional x/sync 接口保留，现有固定 notices 集合仍 fail closed。新增专项测试9/9、本地真实 HTTPS 下载26990字节及22 ZIP成员验证通过；本地 Python3.14.4，完整源码重建尝试未取得结果。[PR #72 最终主线验收](https://github.com/bruceblink/forgelab/pull/72#issuecomment-7676880875) 确认准确合并主线四项 CI、真实四候选及原身份、完整离线和静态归档通过。
+
+**G6 Runner notices 声明与静态闭包增量（候选，待验收）。** 使用 experiments/runner-notices.json 声明固定 Go 归档、全部已审核依赖归档与外部源码许可覆盖，JS 解析器为安装器和静态验证器提供同一严格计划。五份既有 notice 原字节保持，外部源码 commit 与后置许可记录、Git blob、原始摘要绑定。新增 JS 6/6、Python 真实归档及合成第二依赖 5/5、本地既有四候选静态目录与 Pages 隔离预览回归1/1通过。保持原 opensource.txt 文本，验证其准确 notice 和外部源码引用；后续还需完整产品源码索引生成、独立 Git 来源认证与真实新增模块验收。正式 PR/main 四项 CI 未完成前不得标记 PASS 或 CORE_FROZEN。
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 

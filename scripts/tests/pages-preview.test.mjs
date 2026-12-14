@@ -18,7 +18,7 @@ test("Pages preview hook is reference-only, exact branch gated, and audited",asy
   await mkdir(web);await mkdir(scripts);
   await cp(dist,join(web,"dist"),{recursive:true});
   await cp(join(root,"web/offline"),join(web,"offline"),{recursive:true});
-  for(const name of ["verify-static-site.mjs","verify-runner-assets.mjs","offline-manifest.mjs","prepare-offline-site.mjs","finalize-pages-preview.mjs"]){
+  for(const name of ["verify-static-site.mjs","verify-runner-assets.mjs","reviewed-experiments.mjs","reviewed-runner-notices.mjs","offline-manifest.mjs","prepare-offline-site.mjs","finalize-pages-preview.mjs"]){
     await cp(join(root,"scripts",name),join(scripts,name));
   }
   await mkdir(join(tmp,"runner/contract"),{recursive:true});
@@ -27,6 +27,22 @@ test("Pages preview hook is reference-only, exact branch gated, and audited",asy
   await cp(join(root,"runner/platform-environment.lock.json"),join(tmp,"runner/platform-environment.lock.json"));
   await mkdir(join(tmp,"docs/audits"),{recursive:true});
   await cp(join(root,"docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"),join(tmp,"docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json"));
+  await mkdir(join(tmp,"experiments"),{recursive:true});
+  for(const name of ["product-registry.json","runner-notices.json"])
+    await cp(join(root,"experiments",name),join(tmp,"experiments",name));
+  const registry=JSON.parse(await readFile(join(root,"experiments/product-registry.json"),"utf8"));
+  const notices=JSON.parse(await readFile(join(root,"experiments/runner-notices.json"),"utf8"));
+  const evidence=new Set();
+  for(const e of registry.entries){
+    evidence.add(e.source_inventory.record);evidence.add(e.candidate.record);
+    if(e.reference_edit)evidence.add(e.reference_edit.record);
+  }
+  for(const e of notices.source_licenses){evidence.add(e.record);evidence.add(e.file)}
+  for(const path of evidence){
+    const dest=join(tmp,"docs/audits",path);
+    await mkdir(resolve(dest,".."),{recursive:true});
+    await cp(join(root,"docs/audits",path),dest);
+  }
   await mkdir(join(web,"src/runtime"),{recursive:true});
   await cp(join(root,"web/src/runtime/catalog.generated.mjs"),join(web,"src/runtime/catalog.generated.mjs"));
   const verify=()=>JSON.parse(execFileSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8",maxBuffer:4*1024*1024}));
