@@ -66,3 +66,56 @@ test("cross-origin bridge and REST errors clear actual client permissions",async
   bridgeStatus="signed_out";await initialize();
   await expect(page.locator("#state")).toHaveText("signed_out:");await expect(page.locator("#admin")).toBeDisabled();
 });
+
+test("credentialed logout POST preserves same-site cookie on 503 and never uses GET",async({page,context})=>{
+  // The two synthetic HTTPS origins share a site, as lab/dash.likanug.top do.
+  // All service responses are intercepted; no production traffic or credentials.
+  const cookieName="fixture_session",cookieValue="fixture-cookie";
+  await context.addCookies([{name:cookieName,value:cookieValue,url:KEYSTONE+"/",
+    secure:true,httpOnly:true,sameSite:"Lax"}]);
+  let mode="unavailable",postRequests=0,legacyRequests=0;
+  await context.route(LAB+"/**",async route=>{
+    const path=new URL(route.request().url()).pathname.slice(1);
+    if(modules[path])return route.fulfill({contentType:"text/javascript",body:modules[path]});
+    if(path!=="")return route.fulfill({status:404,body:""});
+    return route.fulfill({contentType:"text/html",body:`<!doctype html><script type="module">
+      import {createKeystoneBridge} from "./keystone-bridge.js";
+      window.logoutFixture=createKeystoneBridge(${JSON.stringify(KEYSTONE)});
+    </script>`});
+  });
+  await context.route(KEYSTONE+"/**",async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.pathname==="/forgelab/session"){legacyRequests++;return route.fulfill({status:405,body:""});}
+    if(url.pathname!=="/forgelab/session/logout")return route.fulfill({status:404,body:""});
+    const headers={"access-control-allow-origin":LAB,"access-control-allow-credentials":"true",
+      "access-control-allow-methods":"POST,OPTIONS","access-control-allow-headers":"content-type",
+      "cache-control":"no-store"};
+    if(req.method()==="OPTIONS")return route.fulfill({status:204,headers,body:""});
+    postRequests++;
+    expect(req.method()).toBe("POST");
+    expect(req.postDataJSON()).toEqual({target_origin:LAB});
+    const requestHeaders=await req.allHeaders();
+    expect(requestHeaders.origin).toBe(LAB);
+    expect(requestHeaders.cookie).toContain(cookieName+"="+cookieValue);
+    if(mode==="unavailable"){
+      return route.fulfill({status:503,headers,contentType:"application/json",body:JSON.stringify({
+        type:"keystone-forgelab-session",authenticated:false,status:"unavailable",
+        errorCode:"service_unavailable",targetOrigin:LAB})});
+    }
+    return route.fulfill({status:200,headers:{...headers,"set-cookie":
+      cookieName+"=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"},
+      contentType:"application/json",body:JSON.stringify({
+        type:"keystone-forgelab-session",authenticated:false,status:"logged_out",targetOrigin:LAB})});
+  });
+  await page.goto(LAB+"/");
+  await page.waitForFunction(()=>typeof window.logoutFixture==="function");
+  const logout=()=>page.evaluate(()=>window.logoutFixture("logout"));
+  expect(await logout()).toMatchObject({status:"unavailable",errorCode:"service_unavailable"});
+  expect((await context.cookies(KEYSTONE+"/")).some(c=>c.name===cookieName)).toBe(true);
+  mode="success";
+  expect(await logout()).toMatchObject({status:"logged_out",authenticated:false});
+  expect((await context.cookies(KEYSTONE+"/")).some(c=>c.name===cookieName)).toBe(false);
+  expect(postRequests).toBe(2);
+  expect(legacyRequests).toBe(0);
+  expect(await page.locator("iframe").count()).toBe(0);
+});

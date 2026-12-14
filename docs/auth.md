@@ -88,17 +88,23 @@ Auth0 应用不能配置 Client Secret。登录、角色 Claim、付费权益和
 
 `web/src/auth.ts` 已提供 Keystone bridge 登录、注销、页面刷新后的会话恢复、能力接口读取，以及 Auth0 可选回退。未配置身份服务时显示 Guest 状态。Administrator 页面使用 Keystone `capabilities.admin` 门控。Keystone Phoenix 已提供服务端权限目录、session bridge 和 `/api/v1/forgelab/access` 能力接口。开发计划记录 Keystone 侧生产 CORS 配置已写入 Fly 配置；真实生产登录、刷新、注销、角色/能力与支付权益同步仍待实际验收。不得将配置记录等同于生产验证。
 
-## Keystone 服务端错误契约与客户端状态（候选）
+## Keystone 服务端错误契约与客户端状态（PR #76 已合并）
 
-唯一服务端契约：[Keystone Phoenix 接入说明（准确主线）](https://github.com/bruceblink/keystone-phoenix/blob/ce9b09a18b0eff2b07bc498be93f9e65a7d2c7d0/docs/12-forgelab-integration.md)。
+唯一服务端契约：[Keystone Phoenix 接入说明（准确主线）](https://github.com/bruceblink/keystone-phoenix/blob/70b16ca16368dbe079010c619aa59c5c932a8d9f/docs/12-forgelab-integration.md)。
 
 - 桥接 authenticated 与 REST HTTP 200 均成功、身份一致且访问令牌未到期才发布权限；不信任桥接缓存能力作为最终结果。
 - 桥接 unavailable + authorization_unavailable / service_unavailable 与 REST 503 保留明确不可用状态，清除内存令牌和权限，不主动请求注销共享会话。signed_out 或 REST 401 为未登录；denied 或 REST 403 为拒绝。
 - 弹窗/iframe 精确来源、目标来源、消息类型和源窗口均须匹配；超时清理监听器，新的操作使旧请求代次失效。REST 请求设置 10 秒超时；访问令牌到期清理本地状态。
-- 显式退出立即清除本地权限；未确认退出保持本地未登录并允许重试退出，不自动恢复旧会话。服务端显式注销是否实际撤销仍须独立验收。
+- 显式退出立即清除本地权限；未确认退出保持本地未登录并允许重试退出，不自动恢复旧会话。服务端原子撤销已由 Keystone PR #58 验收，生产双站点 Cookie 仍须独立验收。
 - 管理员能力消失时退出管理视图并清理其 DOM；公开实验、工作区、本地执行不受影响。客户端不承担服务端授权职责。
 
-Keystone Phoenix 联合认证维护（2026-12-14，候选）：服务端 [PR #57](https://github.com/bruceblink/keystone-phoenix/pull/57) 已合并至 ce9b09a18b0eff2b07bc498be93f9e65a7d2c7d0，[CI](https://github.com/bruceblink/keystone-phoenix/actions/runs/49223748943) 测试及 Fly.io 部署成功。ForgeLab 消费端仅在桥接和新鲜 REST 能力校验成功后发布认证状态；503、403、401、超时及非法响应清除令牌、角色和权益，区分不可用与正常退出；绑定消息来源窗口与请求代次，禁止迟到响应恢复旧权限。令牌到期清理、管理员视图退出及重试状态已接入。恢复工作区实际认证专项 27/27、Web 72 通过/1 项缺少产品制品而跳过、TypeScript 通过、真实 Chromium 159.0.8154.6 模拟 HTTPS 跨来源回归 1/1。Node 24.22.1 非冻结 24.22.3，完整远端门禁待验收；不等于生产双站点登录、Cookie 或跨站部署验收。未改 Runner、合同、Go/Unkernel 冻结环境、依赖锁及部署配置。
+Keystone Phoenix 联合认证维护（2026-12-14，候选）：服务端 [PR #57](https://github.com/bruceblink/keystone-phoenix/pull/57) 已合并至 ce9b09a18b0eff2b07bc498be93f9e65a7d2c7d0，[CI](https://github.com/bruceblink/keystone-phoenix/actions/runs/49223748943) 测试及 Fly.io 部署成功。ForgeLab 消费端仅在桥接和新鲜 REST 能力校验成功后发布认证状态；503、403、401、超时及非法响应清除令牌、角色和权益，区分不可用与正常退出；绑定消息来源窗口与请求代次，禁止迟到响应恢复旧权限。令牌到期清理、管理员视图退出及重试状态已接入。恢复工作区实际认证专项 27/27、Web 72 通过/1 项缺少产品制品而跳过、TypeScript 通过、真实 Chromium 159.0.8154.6 模拟 HTTPS 跨来源回归 1/1。Node 24.22.1 非冻结 24.22.3，完整远端 PR CI 通过并合并（73 项 Web、35 项浏览器）；准确主线复验以实际结果为准，不等于生产双站点登录、Cookie 或跨站部署验收。未改 Runner、合同、Go/Unkernel 冻结环境、依赖锁及部署配置。
+
+## 联合安全 POST 注销协议（候选）
+
+联合 POST 注销迁移（候选）：正式 ForgeLab 地址 https://lab.likanug.top，Keystone 地址 https://dash.likanug.top；Keystone 仓库 fly.toml 来源配置与之匹配，不修改部署设置。客户端采用 credentials:include 的 JSON POST /forgelab/session/logout，严格校验确认，5 秒超时终止请求、拒绝重定向、任何失败不回退 GET；503 保持未确认注销及重试。新增 12 项客户端回归，认证专项 39/39、Web 84 通过/1 项缺少完整制品跳过、TypeScript、Chromium 159.0.8154.6 受控跨来源专项 2/2。模拟 HTTPS 同站点测试 Cookie 发送、503 保留、200 清除；无生产流量或凭据。Node 24.22.1 非冻结 24.22.3、pnpm 12.24.0，完整冻结远端门禁待验收。先验收并部署 Keystone 新 POST 接口，再按 ForgeLab 自身门禁迁移生产客户端，最后单独删除旧 GET；缺失 Referer 的旧客户端可能安全失败。未验收生产真实 Cookie、COOP/COEP 与并发刷新/注销，不改 Runner、合同、环境锁、依赖锁、CI 工作流或生产部署。
+
+新客户端不降级旧 GET。服务端新 POST 必须先验收并部署。不能用 Pages 预览域或 Auth0 claim namespace 代替实际 ForgeLab 来源。
 
 ## F3 离线与 Cloudflare Access 边界
 
