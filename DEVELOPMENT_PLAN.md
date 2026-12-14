@@ -138,7 +138,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 依赖归档获取增量（PASS）。** 产品构建由唯一产品声明导出确定性依赖集合，按固定 HTTPS Go proxy 获取精确版本；本地覆盖严格核对完整集合与 SHA-256，拒绝缺失、额外、冲突和符号链接。Builder 与安装器重新验证归档集合，历史 positional x/sync 接口保留，现有固定 notices 集合仍 fail closed。新增专项测试9/9、本地真实 HTTPS 下载26990字节及22 ZIP成员验证通过；本地 Python3.14.4，完整源码重建尝试未取得结果。[PR #72 最终主线验收](https://github.com/bruceblink/forgelab/pull/72#issuecomment-7676880875) 确认准确合并主线四项 CI、真实四候选及原身份、完整离线和静态归档通过。
 
-**G6 Runner notices 声明与静态闭包增量（候选，待验收）。** 使用 experiments/runner-notices.json 声明固定 Go 归档、全部已审核依赖归档与外部源码许可覆盖，JS 解析器为安装器和静态验证器提供同一严格计划。五份既有 notice 原字节保持，外部源码 commit 与后置许可记录、Git blob、原始摘要绑定。新增 JS 6/6、Python 真实归档及合成第二依赖 5/5、本地既有四候选静态目录与 Pages 隔离预览回归1/1通过。保持原 opensource.txt 文本，验证其准确 notice 和外部源码引用；后续还需完整产品源码索引生成、独立 Git 来源认证与真实新增模块验收。正式 PR/main 四项 CI 未完成前不得标记 PASS 或 CORE_FROZEN。
+**G6 Runner notices 声明与静态闭包增量（PASS）。** 使用 experiments/runner-notices.json 声明固定 Go 归档、全部已审核依赖归档与外部源码许可覆盖，JS 解析器为安装器和静态验证器提供同一严格计划。五份既有 notice 原字节保持，外部源码 commit 与后置许可记录、Git blob、原始摘要绑定。新增 JS 6/6、Python 真实归档及合成第二依赖 5/5、本地既有四候选静态目录与 Pages 隔离预览回归1/1通过。保持原 opensource.txt 文本，验证其准确 notice 和外部源码引用；后续还需完整产品源码索引生成、独立 Git 来源认证与真实新增模块验收。[PR #73 最终主线验收](https://github.com/bruceblink/forgelab/pull/73#issuecomment-7685021229) 确认准确合并主线四项 CI、原四候选与五份许可证原摘要、完整离线及静态归档通过。
+
+**G6 完整产品源码索引增量（候选，待验收）。** 产品声明内部 schema_version 4 显式绑定历史 errgroup origin_root（必须与固定适配器一致）；完整 opensource.txt 由可信安装器按审核产品/notice 声明、固定环境锁和 Unkernel 来源证据确定性生成，作为同一安装事务内的生成文件，移除旧手工清单。索引覆盖全部已审核实验 commit/tree、准确模块路径、inventory/Manifest/artifact/base module 摘要、依赖及后置许可来源；静态验证器比较完整字节、编译 Registry 与真实制品身份。原制品与五份 notice 原摘要保持；索引字节变化将改变静态及离线 release 身份，不能复用旧验收。新增 JS5/5（连同既有声明/notice 共21/21）、历史路径拒绝 Python1/1、本地真实已验收 corpus 暂存/安装、53文件静态目录、Pages preview1/1（含索引篡改拒绝）通过。完整 Git 来源认证及新模块真实端到端验收仍待后续增量；不提前 CORE_FROZEN。
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 

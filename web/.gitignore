@@ -13,6 +13,7 @@ public/vendor/unkernel/
 public/runner-v2/
 
 public/runner-notices/
+public/opensource.txt
 .runner-assets-*/
 
 # Historical generated outputs; forbidden by v2 static verifier.

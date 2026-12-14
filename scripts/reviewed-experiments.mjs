@@ -35,7 +35,7 @@ const own=(value,key)=>object(value)&&Object.hasOwn(value,key)?value[key]:undefi
 // Exposed for pure schema/evidence regression tests; production callers use
 // the fixed-path loader below, not a configurable reader or selection file.
 export async function resolveReviewedExperiments(document,readRecord,readInventory){
-  check(exact(document,["schema_version","entries"])&&document.schema_version===3&&
+  check(exact(document,["schema_version","entries"])&&document.schema_version===4&&
     Array.isArray(document.entries)&&document.entries.length>0,"invalid registry envelope");
   const entries=structuredClone(document.entries),ids=new Set(),identities=new Set(),manifests=new Set(),solutions=new Set();
   const records=new Map(),resolved=[],dependencyIdentities=new Map();
@@ -73,12 +73,13 @@ export async function resolveReviewedExperiments(document,readRecord,readInvento
         (mat.module_root.startsWith("experiments/")||mat.module_root.startsWith("runner/contract/fixtures/"))&&
         e.source.repository==="bruceblink/forgelab"&&e.source.stage_tag===""&&!e.editable_files.length,
         "invalid local module materialization");
-    }else{
-      check(exact(mat,["kind"]),"invalid source materialization fields");
-      if(mat.kind==="historical-errgroup")check(e.source.repository==="bruceblink/forgelab"&&
+    }else if(mat.kind==="historical-errgroup"){
+      check(exact(mat,["kind","origin_root"])&&relativeFile(mat.origin_root)&&
+        mat.origin_root.startsWith("experiments/")&&e.source.repository==="bruceblink/forgelab"&&
         e.source.stage_tag===""&&e.editable_files.length===1,"invalid historical errgroup materialization");
-      else check(e.source.repository==="bruceblink/go-sqldb"&&e.source.stage_tag!==""&&
-        !e.editable_files.length,"invalid database materialization");
+    }else{
+      check(exact(mat,["kind"])&&e.source.repository==="bruceblink/go-sqldb"&&
+        e.source.stage_tag!==""&&!e.editable_files.length,"invalid database materialization");
     }
     check(Array.isArray(e.dependencies)&&e.dependencies.length<=32,"invalid dependency declarations");
     const dependencyKeys=new Set();
