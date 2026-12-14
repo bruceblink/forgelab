@@ -155,8 +155,15 @@ class Stage05Admission(unittest.TestCase):
                      "value.go": b"package newmodule\nconst Value = 1\n"}
             for name, raw in files.items():
                 (source / name).write_bytes(raw)
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(fake), *args]).decode().strip()
+            git("init", "-q")
+            git("config", "user.name", "ForgeLab test")
+            git("config", "user.email", "test@example.invalid")
+            git("add", ".")
+            git("commit", "-qm", "reviewed source")
             declaration = dict(id="new-module", source=dict(repository="bruceblink/forgelab",
-                stage_tag="", commit="a" * 40, tree="b" * 40), editable_files=[],
+                stage_tag="", commit=git("rev-parse", "HEAD"), tree=git("rev-parse", "HEAD^{tree}")), editable_files=[],
                 materialization=dict(kind="repo-module", module_root="experiments/new-module"))
             inventory = dict(module_path="example.com/new", language="go1.27", mod_mode="readonly",
                 files=[dict(path=k, bytes=len(v), sha256=reviewed.bundle.sha(v), role="source")
@@ -169,6 +176,10 @@ class Stage05Admission(unittest.TestCase):
                 self.assertEqual((actual, data), (inventory, files))
                 with self.assertRaisesRegex(ValueError, "identity mismatch"):
                     reviewed.prepare_repo_module(declaration, raw, {**record, "source": {}})
+                for field in ("commit", "tree"):
+                    forged = {**declaration, "source": {**declaration["source"], field: "a" * 40}}
+                    with self.assertRaises(ValueError):
+                        reviewed.prepare_repo_module(forged, raw, {**record, "source": forged["source"]})
                 (source / "extra.go").write_bytes(b"package newmodule\n")
                 with self.assertRaisesRegex(ValueError, "file set differs"):
                     reviewed.prepare_repo_module(declaration, raw, record)

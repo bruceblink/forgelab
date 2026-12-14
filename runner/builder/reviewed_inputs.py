@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 import module_bundle as bundle
+import git_source_proof as git_proof
 
 ROOT = Path(__file__).resolve().parents[2]
 G2_MAIN = "8e884177deadbfc4fc0ff318f198b6e8a5bfe105"
@@ -163,6 +164,7 @@ def admit_database_source(stage, checkout, node="node"):
                 for r in fixed["files"]}
     bundle.require(len(expected) == len(fixed["files"]) and before == expected,
                    "database source inventory drift")
+    git_proof.verify_inventory(git_proof.prove_subtree(root, commit, tree, ""), fixed["files"])
     data, rows = {}, []
     for r in fixed["files"]:
         name = r["path"]
@@ -292,6 +294,7 @@ def prepare_repo_module(declaration, raw, record):
                        and not declaration["editable_files"],
                        "local module source identity mismatch")
         inventory = record["inventory"]
+    git_proof.acquire_local_proof(ROOT, declaration["source"], root_name, inventory["files"])
     _, data = bundle.graph.read_inventory(root, inventory)
     return inventory, data
 
@@ -310,7 +313,14 @@ def build_local_candidate(declaration, verified_dependencies, target, temporary,
                        and record["origin_commit"] == declaration["source"]["commit"]
                        and declaration["editable_files"] == record["editable_files"],
                        "fixed errgroup source identity drift")
-        data, solution = errgroup.derive(errgroup.origin(ROOT))
+        proof = git_proof.acquire_local_proof(ROOT, declaration["source"],
+                                             errgroup.SUBTREE, record["origin_files"])
+        bundle.require(proof["subtree"] == record["origin_subtree"], "fixed errgroup Git subtree drift")
+        entries = errgroup.origin(ROOT)
+        git_proof.verify_inventory(proof, [
+            dict(path=path, git_blob=row["blob"], bytes=len(row["data"]),
+                 sha256=bundle.sha(row["data"])) for path, row in entries.items()])
+        data, solution = errgroup.derive(entries)
         inventory = describe_errgroup(record)
     else:
         raise ValueError("unsupported local source materialization")
