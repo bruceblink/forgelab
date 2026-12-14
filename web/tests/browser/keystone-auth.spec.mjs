@@ -1,0 +1,68 @@
+// Actual client modules in Chromium against intercepted synthetic HTTPS
+// endpoints. No production traffic or credentials.
+import {test,expect} from "@playwright/test";
+import {readFileSync} from "node:fs";
+import ts from "typescript";
+const LAB="https://lab.example.test",KEYSTONE="https://keystone.example.test";
+const modules=Object.fromEntries(["keystone-auth","keystone-bridge"].map(name=>[name+".js",ts.transpileModule(
+  readFileSync(new URL("../../src/"+name+".ts",import.meta.url),"utf8"),
+  {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText]));
+const access={authenticated:true,provider:"keystone",userId:"fixture-user",username:"fixture",roles:["admin"],plan:"pro",entitlements:["pro","premium"],capabilities:{read:true,run:true,premium:true,admin:true}};
+const token="fixture."+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+600})).toString("base64url")+".fixture";
+test("cross-origin bridge and REST errors clear actual client permissions",async({page,context})=>{
+  let bridgeStatus="authenticated",bridgeCode,apiStatus=200,apiRequests=0;
+  await context.route(LAB+"/**",async route=>{
+    const path=new URL(route.request().url()).pathname.slice(1);
+    if(modules[path])return route.fulfill({contentType:"text/javascript",body:modules[path]});
+    if(path!=="")return route.fulfill({status:404,body:""});
+    return route.fulfill({contentType:"text/html",body:`<!doctype html><meta charset=utf-8>
+      <div id="state"></div><button id="admin" disabled>Admin</button>
+      <script type="module">
+        import {createKeystoneAuth} from "./keystone-auth.js";
+        import {createKeystoneBridge} from "./keystone-bridge.js";
+        const auth=createKeystoneAuth({
+          bridge:createKeystoneBridge(${JSON.stringify(KEYSTONE)}),
+          access:token=>fetch(${JSON.stringify(KEYSTONE+"/api/v1/forgelab/access")},{
+            headers:{authorization:"Bearer "+token},cache:"no-store"
+          }),now:()=>Date.now(),
+          changed:()=>{const state=auth.snapshot();document.querySelector("#state").textContent=state.status+":"+(state.error??"");document.querySelector("#admin").disabled=!state.capabilities.admin}
+        });window.fixtureAuth=auth;
+      </script>`});
+  });
+  await context.route(KEYSTONE+"/**",async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.pathname==="/forgelab/session"){
+      expect(url.searchParams.get("target_origin")).toBe(LAB);
+      const authenticated=bridgeStatus==="authenticated";
+      const payload={type:"keystone-forgelab-session",targetOrigin:LAB,status:bridgeStatus,authenticated,
+        ...(authenticated?{accessToken:token,access}:{errorCode:bridgeCode})};
+      return route.fulfill({contentType:"text/html",headers:{"cache-control":"no-store"},
+        body:`<!doctype html><script>parent.postMessage(${JSON.stringify(payload)},${JSON.stringify(LAB)})</script>`});
+    }
+    if(url.pathname==="/api/v1/forgelab/access"){
+      const headers={"access-control-allow-origin":LAB,"access-control-allow-headers":"authorization","access-control-allow-methods":"GET, OPTIONS","cache-control":"no-store"};
+      if(req.method()==="OPTIONS")return route.fulfill({status:204,headers,body:""});
+      apiRequests++;expect(req.headers().authorization).toBe("Bearer "+token);
+      return route.fulfill({status:apiStatus,headers,contentType:"application/json",body:JSON.stringify(
+        apiStatus===200?{success:true,data:access,error:null}:{success:false,data:null,error:{code:"authorization_unavailable"}})});
+    }
+    return route.fulfill({status:404,body:""});
+  });
+  await page.goto(LAB+"/");await page.waitForFunction(()=>!!window.fixtureAuth);
+  const initialize=()=>page.evaluate(()=>window.fixtureAuth.initialize());
+  const read=()=>page.evaluate(()=>window.fixtureAuth.snapshot());
+  await initialize();
+  await expect(page.locator("#state")).toHaveText("authenticated:");
+  await expect(page.locator("#admin")).toBeEnabled();expect(apiRequests).toBe(1);
+  apiStatus=503;await initialize();
+  await expect(page.locator("#state")).toHaveText("unavailable:authorization_unavailable");
+  await expect(page.locator("#admin")).toBeDisabled();
+  expect(await read()).toMatchObject({authenticated:false,roles:[],entitlements:[],plan:"guest",capabilities:{read:false,run:false,premium:false,admin:false}});
+  bridgeStatus="unavailable";bridgeCode="service_unavailable";await initialize();
+  await expect(page.locator("#state")).toHaveText("unavailable:service_unavailable");
+  expect(apiRequests).toBe(2);expect(await page.locator("iframe").count()).toBe(0);
+  bridgeStatus="authenticated";bridgeCode=undefined;apiStatus=200;await initialize();
+  await expect(page.locator("#admin")).toBeEnabled();
+  bridgeStatus="signed_out";await initialize();
+  await expect(page.locator("#state")).toHaveText("signed_out:");await expect(page.locator("#admin")).toBeDisabled();
+});

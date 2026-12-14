@@ -142,7 +142,7 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 完整产品源码索引增量（PASS）。** 产品声明内部 schema_version 4 显式绑定历史 errgroup origin_root（必须与固定适配器一致）；完整 opensource.txt 由可信安装器按审核产品/notice 声明、固定环境锁和 Unkernel 来源证据确定性生成，作为同一安装事务内的生成文件，移除旧手工清单。索引覆盖全部已审核实验 commit/tree、准确模块路径、inventory/Manifest/artifact/base module 摘要、依赖及后置许可来源；静态验证器比较完整字节、编译 Registry 与真实制品身份。原制品与五份 notice 原摘要保持；索引字节变化将改变静态及离线 release 身份，不能复用旧验收。新增 JS5/5（连同既有声明/notice 共21/21）、历史路径拒绝 Python1/1、本地真实已验收 corpus 暂存/安装、53文件静态目录、Pages preview1/1（含索引篡改拒绝）通过。[PR #74 最终主线验收](https://github.com/bruceblink/forgelab/pull/74#issuecomment-7687477591) 确认准确主线 d33e7fcd6b1c17a3a4e94307ce78d6d3165fe1d4 四项 CI、原四制品及五份 notice 原身份、53 个静态文件完整归档复验与新离线身份通过。独立 Git 来源认证及新模块真实端到端验收仍需后续增量；不提前 CORE_FROZEN。
 
-**G6 独立 Git 对象来源证明增量（候选，待验收）。** [实施范围与本地证据](docs/audits/g6-git-source-proof-20261214.md)。在共同材料化入口重新读取并计算固定 commit、root tree、模块子树及全部普通 blob 的 Git 对象摘要，与审核 inventory 的路径、字节数、SHA-256 及已有 mode/blob 绑定；拒绝伪造 commit/tree、增删文件、错误内容、符号链接和替换引用。浅克隆缺少历史 commit 时，只向固定仓库获取准确 commit 至临时 bare 对象库，完整验证后删除临时库，不修改调用方 checkout。历史 errgroup 派生与原始 blob、普通本地模块与实际工作区、数据库全树与既有 clean checkout 同时绑定。专项9/9、真实历史两子树16/16及9/9、真实数据库准入9/9及38/38、实际 GitHub HTTPS 浅克隆获取2/2、Stage 01/05 非全量重建回归5/5与12/12通过；本地非冻结 Node/Python 版本，完整四候选制品重建、PR/main全量 CI、静态与离线复验待完成。无新实验注册；Git 对象内容证明不等于签名认证或远端所有权证明。
+**G6 独立 Git 对象来源证明增量（PASS）。** [实施范围与本地证据](docs/audits/g6-git-source-proof-20261214.md)。在共同材料化入口重新读取并计算固定 commit、root tree、模块子树及全部普通 blob 的 Git 对象摘要，与审核 inventory 的路径、字节数、SHA-256 及已有 mode/blob 绑定；拒绝伪造 commit/tree、增删文件、错误内容、符号链接和替换引用。浅克隆缺少历史 commit 时，只向固定仓库获取准确 commit 至临时 bare 对象库，完整验证后删除临时库，不修改调用方 checkout。历史 errgroup 派生与原始 blob、普通本地模块与实际工作区、数据库全树与既有 clean checkout 同时绑定。专项9/9、真实历史两子树16/16及9/9、真实数据库准入9/9及38/38、实际 GitHub HTTPS 浅克隆获取2/2、Stage 01/05 非全量重建回归5/5与12/12通过；本地非冻结 Node/Python 版本，完整四候选制品重建、PR/main 全量 CI、静态与离线复验均已通过，见最终核查。无新实验注册；Git 对象内容证明不等于签名认证或远端所有权证明。
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 
@@ -163,6 +163,10 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 ## 5. 交付与状态纪律
 
 **现行研发责任（2026-12-10，负责人新决议）。** 项目负责人明确：“dot目前只是协同开发，解除这个阻塞”。当前主线开发会话负责组织 ForgeLab 的实施、测试、验收、代码审查和合并；dot 为协同开发者，不再是唯一运行时代码写入者。此决议替代历史独占研发安排，解除等待 dot 接收回执、私有任务状态或工作树移交的阻塞，详见 [Issue #46 负责人决议](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7576813114)。不要求 dot 停止全部协同活动，也不宣称已核实其不可见私有状态。
+
+**PR #75 最终核查（2026-12-14）：** Rebase 合并至 516a2d9d3279f794b619b6b12f6841ae6ff2ca35 / Tree 1b0701198e871ffe2514aca2ed76c4343240e7cf；[CI](https://github.com/bruceblink/forgelab/actions/runs/49224007069) 及 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/49224007082) 四项通过，四候选 12 个身份摘要、五份 notice 摘要一致，完整离线及工作区验收通过，静态归档 16722349493。G6 仍为 PARTIAL，不宣告 CORE_FROZEN。
+
+**非竞争性联合安全维护：** Keystone Phoenix 联合认证维护（2026-12-14，候选）：服务端 [PR #57](https://github.com/bruceblink/keystone-phoenix/pull/57) 已合并至 ce9b09a18b0eff2b07bc498be93f9e65a7d2c7d0，[CI](https://github.com/bruceblink/keystone-phoenix/actions/runs/49223748943) 测试及 Fly.io 部署成功。ForgeLab 消费端仅在桥接和新鲜 REST 能力校验成功后发布认证状态；503、403、401、超时及非法响应清除令牌、角色和权益，区分不可用与正常退出；绑定消息来源窗口与请求代次，禁止迟到响应恢复旧权限。令牌到期清理、管理员视图退出及重试状态已接入。恢复工作区实际认证专项 27/27、Web 72 通过/1 项缺少产品制品而跳过、TypeScript 通过、真实 Chromium 159.0.8154.6 模拟 HTTPS 跨来源回归 1/1。Node 24.22.1 非冻结 24.22.3，完整远端门禁待验收；不等于生产双站点登录、Cookie 或跨站部署验收。未改 Runner、合同、Go/Unkernel 冻结环境、依赖锁及部署配置。
 
 WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的非竞争性协同贡献。每次写入前核对实际 main、开放 PR、分支、自己的工作树及可观察的在途变更；若发现同一实现任务或文件存在实际竞争写入，先协调冲突或暂避相应修改。无实际冲突证据时直接推进，不设额外交接门禁。仅保留一个活动 Runner、一个执行契约及一个集成路径。
 

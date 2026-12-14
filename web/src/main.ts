@@ -1,6 +1,6 @@
 import {catalog,workspaces,supervisor} from "./runtime/product.mjs";
 import productRegistry from "../../experiments/product-registry.json";
-import {getAuthSnapshot,initializeAuth,isAuthConfigured,hasRole,login,logout} from "./auth";
+import {getAuthSnapshot,initializeAuth,isAuthConfigured,hasRole,login,logout,onAuthChange} from "./auth";
 import "./style.css";
 
 type ViewName="home"|"admin"|"console";
@@ -404,10 +404,22 @@ function renderActivities(){
 
 function renderAuth(){
   const auth=getAuthSnapshot();
-  if(!auth.configured){authState.textContent="Guest · local only";authAction.textContent="Sign in";authAction.onclick=()=>{authState.textContent="Auth0 configuration required";};}
-  else if(auth.authenticated){authState.textContent=(auth.username||auth.user?.name||auth.user?.email||"Member")+" · "+auth.plan;authAction.textContent="Sign out";authAction.onclick=()=>logout();}
-  else{authState.textContent="Guest · sign in available";authAction.textContent="Sign in";authAction.onclick=()=>void login();}
+  if(auth.configured&&!hasRole("admin")){
+    if(currentView==="admin")setView("home");
+    q<HTMLElement>("#admin-content").replaceChildren();
+  }
   authAction.disabled=false;
+  if(!auth.configured){authState.textContent="Guest · local only";authAction.textContent="Sign in";authAction.onclick=()=>{authState.textContent="Auth0 configuration required";};}
+  else if(auth.status==="checking"){authState.textContent="Checking Keystone session";authAction.textContent="Checking";authAction.disabled=true;}
+  else if(auth.authenticated){authState.textContent=(auth.username||auth.user?.name||auth.user?.email||"Member")+" · "+auth.plan;authAction.textContent="Sign out";authAction.onclick=()=>logout();}
+  else if(auth.status==="unavailable"){
+    authState.textContent=auth.error==="authorization_unavailable"?"Authorization unavailable · local only":
+      auth.error==="logout_unconfirmed"?"Sign-out not confirmed · local only":
+      auth.error==="popup_blocked"?"Login window blocked · local only":"Keystone unavailable · local only";
+    authAction.textContent=auth.error==="logout_unconfirmed"?"Retry sign out":"Retry";
+    authAction.onclick=()=>{if(auth.error==="logout_unconfirmed")logout();else void (auth.error==="popup_blocked"?login():initializeAuth());};
+  }
+  else{authState.textContent=auth.status==="denied"?"Access denied · local only":"Guest · sign in available";authAction.textContent="Sign in";authAction.onclick=()=>void login();}
   for(const item of document.querySelectorAll<HTMLButtonElement>('[data-view="admin"]'))item.disabled=auth.configured&&!hasRole("admin");
 }
 
@@ -442,6 +454,7 @@ function setHomeMode(mode:HomeMode){
 function renderAdminTab(tab:AdminTab){
   for(const item of document.querySelectorAll<HTMLButtonElement>("[data-admin-tab]"))item.classList.toggle("is-active",item.dataset.adminTab===tab);
   const content=q<HTMLElement>("#admin-content");
+  if(isAuthConfigured()&&!hasRole("admin")){content.replaceChildren();return;}
   const common='<div class="admin-notice"><span class="info-mark">i</span><div><strong>Role: Administrator</strong><span>Local operations surface for catalog and release management.</span></div></div>';
   const views:Record<AdminTab,string>={
     overview:common+'<div class="admin-card-grid"><article class="admin-card"><header><div><p class="eyebrow">Catalog health</p><h2>Catalog Integrity</h2></div><span class="ok-mark">✓</span></header><p>Verify lab catalog structure, metadata, and content hashes.</p><pre>&gt; experiments: '+catalog.registry.length+'\n&gt; references: ok\n&gt; assets (static): ok\n&gt; integrity: ✓ all match</pre></article><article class="admin-card"><header><div><p class="eyebrow">Static release checks</p><h2>Release Verification</h2></div><span class="ok-mark">✓</span></header><p>Build and validate the static site release.</p><pre>&gt; release: v0.3.0\n&gt; site build: ✓ verified\n&gt; static assets: ok\n&gt; checksums: ok</pre></article><article class="admin-card"><header><div><p class="eyebrow">Access review</p><h2>Open Access</h2></div><span class="info-mark">i</span></header><p>The demo deployment is open. Login and role gating are planned.</p><pre>&gt; access policy: public\n&gt; learner: open\n&gt; administrator: local route\n&gt; auth: planned</pre></article><article class="admin-card"><header><div><p class="eyebrow">License obligations</p><h2>Source Obligations</h2></div><span class="ok-mark">✓</span></header><p>Confirm licenses, attribution, and source availability.</p><pre>&gt; source index: available\n&gt; third-party: included\n&gt; status: review required</pre></article></div>',
@@ -608,5 +621,5 @@ addEventListener("hashchange",()=>{
   }
 });
 addEventListener("pagehide",()=>controller?.abort());
-renderExperiment();renderAuth();void initializeAuth().then(renderAuth);setConsoleTab("console");setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void initializeWorkspace();
+renderExperiment();onAuthChange(renderAuth);renderAuth();void initializeAuth().then(renderAuth);setConsoleTab("console");setHomeMode("field");renderAdminTab("overview");renderLineNumbers();renderPhaseList();renderActivities();controls(false);void initializeWorkspace();
 setView(initialRoute.view as ViewName);

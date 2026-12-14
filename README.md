@@ -61,7 +61,7 @@ corepack pnpm@12.24.0 run dev
 
 唯一构建脚本核对 Unkernel 发行包、全部 SDK 文件、内核、Go ARM64 工具链和 x/sync ZIP 摘要；通过通用 Module Builder 生成已审核候选，核对四实验 Registry（errgroup、独立固定多包、Stage 01、Stage 05）与编译期绑定，保留上游原始 notices。Vite 构建后对真实静态文件及完整 Bundle 再验证。静态候选只包含 `web/dist`，不包含旧预编译实验二进制、旧 Go Lab 资源或负向测试制品。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
-正式入口为 `https://lab.likanug.top`；2026-12-13 只读核查的 Pages 生产部署仍绑定历史提交 `935483de34016424a6efdf7d4073358550ab4c15`，不是当前开发主线。远端仍使用含已移除脚本的旧构建命令，迁移前不得触发新版生产部署。默认 Pages 域和预览子域的实际 Access 策略须在合法发布验收时重新核对。生产登录代码接入 Keystone Phoenix `https://dash.likanug.top`，真实登录和权益验收仍待完成。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
+正式入口为 `https://lab.likanug.top`；2026-12-13 只读核查的 Pages 生产部署仍绑定历史提交 `935483de34016424a6efdf7d4073358550ab4c15`，不是当前开发主线。远端仍使用含已移除脚本的旧构建命令，迁移前不得触发新版生产部署。默认 Pages 域和预览子域的实际 Access 策略须在合法发布验收时重新核对。生产登录代码接入 Keystone Phoenix `https://dash.likanug.top`，真实登录和权益验收仍待完成。Keystone 联合授权安全维护候选已完成本地认证及模拟跨来源回归，准确远端验收仍待完成，见 [认证契约](docs/auth.md)。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
 
 ## 贡献流程
 
