@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node ../scripts/collect-browser-notices.mjs && node ../scripts/verify-static-site.mjs dist && node ../scripts/finalize-pages-preview.mjs",
-    "test": "node --test tests/g4-supervisor.test.mjs tests/g4-asset-catalog.test.mjs",
+    "test": "node --test tests/g4-supervisor.test.mjs tests/g4-asset-catalog.test.mjs tests/keystone-auth.test.mjs",
     "test:browser": "playwright test",
     "typecheck": "tsc --noEmit"
   },
