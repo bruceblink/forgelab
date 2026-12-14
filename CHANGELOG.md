@@ -19,7 +19,9 @@
 
 ### Changed
 
-- 联合认证安全维护（候选）：Keystone Phoenix 联合认证维护（2026-12-14，候选）：服务端 [PR #57](https://github.com/bruceblink/keystone-phoenix/pull/57) 已合并至 ce9b09a18b0eff2b07bc498be93f9e65a7d2c7d0，[CI](https://github.com/bruceblink/keystone-phoenix/actions/runs/49223748943) 测试及 Fly.io 部署成功。ForgeLab 消费端仅在桥接和新鲜 REST 能力校验成功后发布认证状态；503、403、401、超时及非法响应清除令牌、角色和权益，区分不可用与正常退出；绑定消息来源窗口与请求代次，禁止迟到响应恢复旧权限。令牌到期清理、管理员视图退出及重试状态已接入。恢复工作区实际认证专项 27/27、Web 72 通过/1 项缺少产品制品而跳过、TypeScript 通过、真实 Chromium 159.0.8154.6 模拟 HTTPS 跨来源回归 1/1。Node 24.22.1 非冻结 24.22.3，完整远端门禁待验收；不等于生产双站点登录、Cookie 或跨站部署验收。未改 Runner、合同、Go/Unkernel 冻结环境、依赖锁及部署配置。
+- 联合 POST 注销迁移（候选）：正式 ForgeLab 地址 https://lab.likanug.top，Keystone 地址 https://dash.likanug.top；Keystone 仓库 fly.toml 来源配置与之匹配，不修改部署设置。客户端采用 credentials:include 的 JSON POST /forgelab/session/logout，严格校验确认，5 秒超时终止请求、拒绝重定向、任何失败不回退 GET；503 保持未确认注销及重试。新增 12 项客户端回归，认证专项 39/39、Web 84 通过/1 项缺少完整制品跳过、TypeScript、Chromium 159.0.8154.6 受控跨来源专项 2/2。模拟 HTTPS 同站点测试 Cookie 发送、503 保留、200 清除；无生产流量或凭据。Node 24.22.1 非冻结 24.22.3、pnpm 12.24.0，完整冻结远端门禁待验收。先验收并部署 Keystone 新 POST 接口，再按 ForgeLab 自身门禁迁移生产客户端，最后单独删除旧 GET；缺失 Referer 的旧客户端可能安全失败。未验收生产真实 Cookie、COOP/COEP 与并发刷新/注销，不改 Runner、合同、环境锁、依赖锁、CI 工作流或生产部署。
+
+- 联合认证安全维护（PR #76 已合并）：Keystone Phoenix 联合认证维护（2026-12-14，候选）：服务端 [PR #57](https://github.com/bruceblink/keystone-phoenix/pull/57) 已合并至 ce9b09a18b0eff2b07bc498be93f9e65a7d2c7d0，[CI](https://github.com/bruceblink/keystone-phoenix/actions/runs/49223748943) 测试及 Fly.io 部署成功。ForgeLab 消费端仅在桥接和新鲜 REST 能力校验成功后发布认证状态；503、403、401、超时及非法响应清除令牌、角色和权益，区分不可用与正常退出；绑定消息来源窗口与请求代次，禁止迟到响应恢复旧权限。令牌到期清理、管理员视图退出及重试状态已接入。恢复工作区实际认证专项 27/27、Web 72 通过/1 项缺少产品制品而跳过、TypeScript 通过、真实 Chromium 159.0.8154.6 模拟 HTTPS 跨来源回归 1/1。Node 24.22.1 非冻结 24.22.3，完整远端 PR 门禁通过：73 项带制品 Web、35 项浏览器；不等于生产双站点登录、Cookie 或跨站部署验收。未改 Runner、合同、Go/Unkernel 冻结环境、依赖锁及部署配置。
 
 - 当前执行后端只使用 Unkernel；冻结 Go 1.27.4 ARM64、Node 24.22.3、pnpm 12.24.0、正式 CI Python 3.14.11，版本与摘要以 [环境锁](runner/platform-environment.lock.json) 为准。
 - 静态构建统一到 scripts/build-browser-assets.sh；已验收主线 Registry 四项。旧 Pages 构建配置仍需迁移。

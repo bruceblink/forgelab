@@ -155,3 +155,70 @@ test("invalid and non-HTTPS origins create no browser channel",async t=>{
   }
   assert.equal(h.frames.length,0);assert.equal(h.listeners.size,0);
 });
+
+function fakeFetch(t,handler){
+  const previous=globalThis.fetch;
+  const calls=[];
+  globalThis.fetch=async(url,options)=>{calls.push({url,options});return handler(url,options)};
+  t.after(()=>{globalThis.fetch=previous});
+  return calls;
+}
+
+test("logout sends credentialed JSON POST without a bridge iframe",async t=>{
+  const h=browser(t),request=createKeystoneBridge(ORIGIN);
+  const calls=fakeFetch(t,()=>Response.json(failure("logged_out")));
+  assert.equal((await request("logout")).status,"logged_out");
+  assert.equal(calls.length,1);
+  const {url,options}=calls[0];
+  assert.equal(url,ORIGIN+"/forgelab/session/logout");
+  assert.equal(options.method,"POST");
+  assert.equal(options.credentials,"include");
+  assert.equal(options.cache,"no-store");
+  assert.equal(options.redirect,"error");
+  assert.equal(options.headers["content-type"],"application/json");
+  assert.deepEqual(JSON.parse(options.body),{target_origin:TARGET});
+  assert.equal(h.frames.length,0);
+  assert.equal(h.listeners.size,0);assert.equal(h.timers.size,0);
+});
+
+test("logout 503 preserves the explicit unavailable contract",async t=>{
+  const h=browser(t),request=createKeystoneBridge(ORIGIN);
+  const calls=fakeFetch(t,()=>Response.json(failure("unavailable","service_unavailable"),{status:503}));
+  assert.deepEqual(await request("logout"),failure("unavailable","service_unavailable"));
+  assert.equal(calls.length,1);assert.equal(h.frames.length,0);
+});
+
+for(const [label,response] of [
+  ["old server 404",()=>new Response("not found",{status:404})],
+  ["denied 403",()=>new Response("forbidden",{status:403})],
+  ["malformed JSON",()=>new Response("not json",{status:200})],
+  ["wrong target",()=>Response.json({...failure("logged_out"),targetOrigin:"https://other.example"})],
+  ["wrong type",()=>Response.json({...failure("logged_out"),type:"other"})],
+  ["unexpected credential",()=>Response.json({...failure("logged_out"),accessToken:"fixture"})],
+  ["wrong confirmation",()=>Response.json(failure("signed_out"))],
+  ["503 false confirmation",()=>Response.json(failure("logged_out"),{status:503})],
+  ["network rejection",()=>{throw Error("fixture network rejection")}]
+]){
+  test("logout "+label+" never falls back to GET or confirms success",async t=>{
+    const h=browser(t),request=createKeystoneBridge(ORIGIN);
+    const calls=fakeFetch(t,response);
+    const result=await request("logout");
+    assert.equal(result.status,"unavailable");
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].options.method,"POST");
+    assert.equal(h.frames.length,0);
+    assert.equal(h.timers.size,0);
+  });
+}
+
+test("logout timeout aborts its fetch and ignores late success",async t=>{
+  const h=browser(t),request=createKeystoneBridge(ORIGIN),gate=deferred();
+  const calls=fakeFetch(t,()=>gate.promise);
+  const pending=request("logout");
+  h.timeout();
+  assert.equal((await pending).status,"timeout");
+  assert.equal(calls[0].options.signal.aborted,true);
+  gate.resolve(Response.json(failure("logged_out")));
+  await turn();
+  assert.equal(h.frames.length,0);assert.equal(h.listeners.size,0);assert.equal(h.timers.size,0);
+});
