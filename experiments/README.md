@@ -22,6 +22,10 @@ Builder 依赖输入为精确 (module_path, version) 到归档路径的映射，
 
 产品构建通过 runner/builder/dependency_acquisition.py 获取唯一已审核声明中的固定模块/version/SHA-256 集合。只允许固定 HTTPS Go proxy 路径，禁止版本解析和任意下载 URL。FORGELAB_DEPENDENCY_ARCHIVES 指定完整本地归档目录，文件名为 module@version 的 SHA-256 加 .zip；历史 FORGELAB_X_SYNC_ARCHIVE 仅用于既有 x/sync 身份，两种覆盖不可混用。Builder 和安装器重新核验集合及摘要，保留 go.sum/vendor 检查。现有 notices 格式仍只接受既有依赖，新增依赖的静态分发需另行验收。
 
+## Runner notices 分发声明（G6 候选）
+
+[runner-notices.json](runner-notices.json) 是分发元数据，不是第二套执行注册表。固定 Go 归档与环境锁一致；全部已审核依赖精确匹配产品声明中的 module/version/SHA-256，每个归档须提供受审核的原始许可证文件。外部源码许可声明覆盖完整固定 commit 集合，后置许可来源及原字节/Git blob 独立验证。安装器与静态验证器使用同一解析器；缺失、额外、重复、篡改及非法路径均拒绝。现有 notice 字节不变，opensource.txt 所需链接按声明验证。新增模块的源索引生成、真实 Git 来源和 Guest 验收仍是 G6 后续事项。本声明不代表法律合规审批或部署授权。
+
 ## 平台冻结后的实验准入
 
 CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改共享构建器、Runner、协议、平台依赖、UI 框架、资源预算、存储或部署配置。所有实验使用 [冻结环境锁](../runner/platform-environment.lock.json)；不得为新实验引入运行时 fallback 或专用执行器。

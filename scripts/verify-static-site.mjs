@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {verifyRunnerAssetSet} from "./verify-runner-assets.mjs";
 import entries from "../web/src/runtime/catalog.generated.mjs";
 import {pathToFileURL} from "node:url";
+import {loadRunnerNotices,verifyRunnerNotices} from "./reviewed-runner-notices.mjs";
 
 const cap=25*1024*1024;
 const lock=JSON.parse(await readFile(new URL("../runner/platform-environment.lock.json",import.meta.url)));
@@ -30,9 +31,7 @@ export async function verifyStaticSite(directory,catalog=entries){
   for(const p of ["index.html","_headers","opensource.txt","THIRD-PARTY-BROWSER.md"])
     assert(names.has(p),"missing "+p);
   const openSource=await readFile(resolve(root,"opensource.txt"),"utf8");
-  assert(openSource.includes("66c799227429ca9b52a291413614dd8b79a61bf1")
-    &&openSource.includes("7196d7fdfe513368f12ff87266100bc4945d2f73")
-    &&openSource.includes("/runner-notices/SQLDB-LICENSE"),"missing database source/license provenance");
+  verifyRunnerNotices(await loadRunnerNotices(),files,openSource);
   assert(!files.some(f=>/^(api\/|runner\/|tests\/|node_modules\/|runtime-assets\/|go-lab\/)|\.test$|\.tgz$/.test(f.path)),"legacy or non-product files present");
   assert(!files.some(f=>/(?:^|\/)(?:source-candidate\.index\.json|source-part-\d{5}\.bin)$/.test(f.path)),"source candidate must stay outside runtime distribution");
   const worker=files.filter(f=>/^assets\/worker-v2-[A-Za-z0-9_-]+\.js$/.test(f.path));
@@ -44,17 +43,6 @@ export async function verifyStaticSite(directory,catalog=entries){
     const f=names.get("vendor/unkernel/"+p);
     assert(f&&f.size===d.bytes&&f.sha256===d.sha256,"SDK digest mismatch: "+p);
   }
-  const notices={
-    "GO-LICENSE":"911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
-    "GO-PATENTS":"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
-    "SYNC-LICENSE":"2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
-    "SYNC-PATENTS":"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
-    "SQLDB-LICENSE":"50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7"
-  };
-  assert.deepEqual(files.filter(f=>f.path.startsWith("runner-notices/")).map(f=>f.path.slice("runner-notices/".length)).sort(),
-    Object.keys(notices).sort(),"unexpected Go notice set");
-  for(const [name,sha] of Object.entries(notices))
-    assert.equal(names.get("runner-notices/"+name)?.sha256,sha,"Go notice digest mismatch: "+name);
   const runners=await verifyRunnerAssetSet(root,catalog);
   for(const runner of runners){
     assert.equal(runner.contract_version,lock.runtime.contract_version);

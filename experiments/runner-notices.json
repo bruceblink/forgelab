@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "go": {
+    "version": "go1.27.4",
+    "sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+    "bytes": 67129258,
+    "notices": [
+      {
+        "name": "GO-LICENSE",
+        "member": "LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "name": "GO-PATENTS",
+        "member": "PATENTS",
+        "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "module_path": "golang.org/x/sync",
+      "version": "v0.7.0",
+      "sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22",
+      "bytes": 26990,
+      "notices": [
+        {
+          "name": "SYNC-LICENSE",
+          "member": "LICENSE",
+          "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+        },
+        {
+          "name": "SYNC-PATENTS",
+          "member": "PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+        }
+      ]
+    }
+  ],
+  "source_licenses": [
+    {
+      "repository": "bruceblink/go-sqldb",
+      "source_commits": [
+        "66c799227429ca9b52a291413614dd8b79a61bf1",
+        "7196d7fdfe513368f12ff87266100bc4945d2f73"
+      ],
+      "record": "g5-stage01-admission-20261212.json",
+      "file": "g5-stage01-go-sqldb-license.txt",
+      "license": {
+        "bytes": 1067,
+        "commit": "513ba4eabf2f3bbb0b99dc6cb06b5091a1da0afe",
+        "git_blob": "b18b11fb480d93b5a81f5c9c525ac231798ef213",
+        "included_separately_from_frozen_module_artifact": true,
+        "notice_file": "SQLDB-LICENSE",
+        "parent_commit": "7196d7fdfe513368f12ff87266100bc4945d2f73",
+        "path": "LICENSE",
+        "repository": "bruceblink/go-sqldb",
+        "sha256": "50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7"
+      }
+    }
+  ]
+}
