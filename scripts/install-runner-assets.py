@@ -131,12 +131,15 @@ def main():
             "generated Registry differs from reviewed compiled catalog")
     verify_sdk(sdk)
     # Stage all replacements before modifying generated public paths.
-    targets = ["runner-v2", "vendor/unkernel", "runner-notices", "runtime-assets", "go-lab"]
+    generated = ["runner-v2", "vendor/unkernel", "runner-notices", "opensource.txt"]
+    targets = generated + ["runtime-assets", "go-lab"]
     for name in targets:
         tracked = subprocess.check_output(["git", "ls-files", "--", "web/public/" + name], cwd=ROOT)
         require(not tracked, "refuse to replace tracked assets: " + name)
         path = PUBLIC / name
-        require(not path.is_symlink() and (not path.exists() or path.is_dir()), "unexpected generated asset path")
+        expected_type = path.is_file() if name == "opensource.txt" else path.is_dir()
+        require(not path.is_symlink() and (not path.exists() or expected_type),
+                "unexpected generated asset path")
     require(not (PUBLIC / "vendor").is_symlink(), "vendor symlink")
     tmp = Path(tempfile.mkdtemp(prefix=".runner-assets-", dir=ROOT / "web"))
     preserve = False
@@ -144,6 +147,10 @@ def main():
         shutil.copytree(stage / "public/runner-v2", tmp / "runner-v2")
         shutil.copytree(sdk, tmp / "vendor/unkernel")
         extract_notices(target_go, archives, tmp / "runner-notices", plan)
+        source_index = subprocess.check_output(
+            ["node", "scripts/product-source-index.mjs"], cwd=ROOT, timeout=30)
+        require(0 < len(source_index) <= 262144, "invalid generated source index")
+        (tmp / "opensource.txt").write_bytes(source_index)
         # Only own ignored build outputs are replaced. No release can use a
         # partially installed generation: the build re-verifies every byte.
         backups = tmp / "previous"
@@ -157,7 +164,7 @@ def main():
                     backup.parent.mkdir(parents=True, exist_ok=True)
                     path.rename(backup)
                     moved.append(name)
-            for name in targets[:3]:
+            for name in generated:
                 path = PUBLIC / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 (tmp / name).rename(path)
@@ -165,7 +172,10 @@ def main():
         except BaseException:
             preserve = True
             for name in reversed(installed):
-                shutil.rmtree(PUBLIC / name)
+                if name == "opensource.txt":
+                    (PUBLIC / name).unlink()
+                else:
+                    shutil.rmtree(PUBLIC / name)
             for name in reversed(moved):
                 (backups / name).rename(PUBLIC / name)
             preserve = False

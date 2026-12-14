@@ -18,7 +18,7 @@ test("Pages preview hook is reference-only, exact branch gated, and audited",asy
   await mkdir(web);await mkdir(scripts);
   await cp(dist,join(web,"dist"),{recursive:true});
   await cp(join(root,"web/offline"),join(web,"offline"),{recursive:true});
-  for(const name of ["verify-static-site.mjs","verify-runner-assets.mjs","reviewed-experiments.mjs","reviewed-runner-notices.mjs","offline-manifest.mjs","prepare-offline-site.mjs","finalize-pages-preview.mjs"]){
+  for(const name of ["verify-static-site.mjs","verify-runner-assets.mjs","reviewed-experiments.mjs","reviewed-runner-notices.mjs","product-source-index.mjs","offline-manifest.mjs","prepare-offline-site.mjs","finalize-pages-preview.mjs"]){
     await cp(join(root,"scripts",name),join(scripts,name));
   }
   await mkdir(join(tmp,"runner/contract"),{recursive:true});
@@ -48,6 +48,15 @@ test("Pages preview hook is reference-only, exact branch gated, and audited",asy
   const verify=()=>JSON.parse(execFileSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8",maxBuffer:4*1024*1024}));
   const hook=(branch,pages)=>spawnSync(process.execPath,[join(scripts,"finalize-pages-preview.mjs")],{env:{...process.env,CF_PAGES:pages,CF_PAGES_BRANCH:branch},encoding:"utf8",maxBuffer:4*1024*1024});
   const original=verify();
+  // A valid historical/static artifact cannot authorize an altered source index.
+  const indexPath=join(web,"dist/opensource.txt"),indexBytes=await readFile(indexPath);
+  try{
+    await writeFile(indexPath,Buffer.concat([indexBytes,Buffer.from("unreviewed source reference\n")]));
+    const result=spawnSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8"});
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/generated source index differs from reviewed product set/);
+  }finally{await writeFile(indexPath,indexBytes)}
+
   for(const name of ["source-candidate.index.json","source-part-00000.bin"]){
     const p=join(web,"dist",name);await writeFile(p,"must not be served");
     const result=spawnSync(process.execPath,[join(scripts,"verify-static-site.mjs"),join(web,"dist")],{encoding:"utf8"});

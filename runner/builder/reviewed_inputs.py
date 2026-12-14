@@ -305,6 +305,7 @@ def build_local_candidate(declaration, verified_dependencies, target, temporary,
     elif kind == "historical-errgroup":
         bundle.require(declaration["source"] == dict(repository="bruceblink/forgelab", stage_tag="",
                        commit=errgroup.ORIGIN_COMMIT, tree="e4ecb701ac504098db4baefb304f2ca0a37871b9")
+                       and declaration["materialization"]["origin_root"] == errgroup.SUBTREE
                        and record["source_repository"] == declaration["source"]["repository"]
                        and record["origin_commit"] == declaration["source"]["commit"]
                        and declaration["editable_files"] == record["editable_files"],

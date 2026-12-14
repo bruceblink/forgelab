@@ -20,7 +20,7 @@ const entry=(id="fixed-a")=>({
   title:"Fixed experiment",description:"Run verified tests."
 });
 const evidence=d=>({candidate:{status:"G1_BYTES_VERIFIED",manifest_sha256:hex(d),artifact_sha256:hex("b"),base_module_sha256:hex("c")}});
-const doc=(...entries)=>({schema_version:3,entries});
+const doc=(...entries)=>({schema_version:4,entries});
 const reader=async name=>evidence(name==="fixed-a.json"?"a":"d");
 
 test("current declarations preserve exact ordered compiled identity and editor scope",async()=>{
@@ -47,7 +47,7 @@ test("new fixed declarations use the same resolver without adding code branches"
 });
 test("invalid envelope, unknown fields, duplicate identity and digest fail closed",async()=>{
   const a=entry(),b=entry("fixed-b");
-  for(const d of [{schema_version:2,entries:[a]},doc(),doc({...a,unreviewed:true}),doc(a,a),
+  for(const d of [{schema_version:3,entries:[a]},doc(),doc({...a,unreviewed:true}),doc(a,a),
     doc(a,{...b,experiment:a.experiment}),doc(a,{...b,candidate:a.candidate})]){
     await assert.rejects(resolveReviewedExperiments(d,reader),/reviewed experiment declarations:/);
   }
@@ -71,7 +71,7 @@ test("fixed entries reject editor evidence; editable entries require exact refer
   const a=entry(),ref={record:"fixed-a.json",file:"solution-a.go.txt"};
   await assert.rejects(resolveReviewedExperiments(doc({...a,reference_edit:ref}),reader),/fixed experiment/);
   const edit={path:"src/a.go",bytes:123,sha256:hex("f")};
-  const value={...a,materialization:{kind:"historical-errgroup"},editable_files:[edit.path],reference_edit:ref};
+  const value={...a,materialization:{kind:"historical-errgroup",origin_root:"experiments/legacy"},editable_files:[edit.path],reference_edit:ref};
   const read=async()=>({...evidence("a"),reference_edit:edit});
   const [ok]=await resolveReviewedExperiments(doc(value),read);
   assert.deepEqual(ok.referenceEdit,edit);

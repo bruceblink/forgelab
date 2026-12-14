@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {loadProductSourceIndex} from "../product-source-index.mjs";
 import {loadReviewedExperiments} from "../reviewed-experiments.mjs";
 import {loadRunnerNotices,resolveRunnerNotices,verifyRunnerNotices} from "../reviewed-runner-notices.mjs";
 
@@ -26,7 +27,7 @@ test("existing five notice identities and public source index remain exact",asyn
     "SYNC-PATENTS":"96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
   });
   verifyRunnerNotices(plan,Object.entries(plan.expected).map(([name,sha256])=>({path:"runner-notices/"+name,sha256})),
-    await readFile(new URL("web/public/opensource.txt",root),"utf8"));
+    await loadProductSourceIndex());
 });
 test("missing, extra, duplicate and substituted dependency notices fail closed",async()=>{
   for(const update of [

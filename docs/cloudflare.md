@@ -75,3 +75,8 @@ node scripts/verify-static-site.mjs web/dist > static-site-inventory.json
 3. 使用合法 Access 会话在隔离受保护预览验证与 Tag 对应的静态候选。核验 HTTPS、COOP/COEP、crossOriginIsolated、JSPI、Wasm MIME、真实 Unkernel Guest、登录/注销、权益刷新及撤销、断网及版本隔离；不将本地环回 HTTP 结果当作真实 Pages 结果。预览不可访问则保持 BLOCKED，不绕过 Access。
 4. 经明确授权后将同一已验证制品交付生产；若由 Git 集成重建，核对部署绑定的完整 commit 与 Tag 一致，并逐文件比较生成的 inventory/digest；不一致不得宣布成功。生产 smoke 必须重复关键预览验收并记录实际部署 ID、URL、提交、制品摘要、时间和结果。生产离线单独授权，默认不启用。
 5. 任一生产验收失败，停止扩大发布并回退到已核验的上一部署；保留失败日志和前后部署 ID。若旧部署不可用，用已保留的对应制品恢复并重新实测。不得移动或覆盖正式 Tag，也不得把回滚描述为删除已发布版本。公开分发的许可和对应源码风险按现行负责人政策记录，历史阻塞保留为历史证据；真实技术完整性、访问控制、授权门禁不变。
+
+
+### 产品源码索引（G6 增量）
+
+可信资产安装器同时生成 web/public/opensource.txt；该文件不再是手工维护的跟踪文件。构建/预览必须先生成审核产品资产。索引由已审核实验、Runner notices、冻结环境与 Unkernel 来源证据确定，静态校验要求文本完整字节、Registry 和真实制品身份一致。索引变化属于分发字节变化，必须重新计算静态 inventory 和离线身份，不复用历史 release 证据。来源索引不构成法律合规、完整对应源码或部署授权。

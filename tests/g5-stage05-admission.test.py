@@ -173,6 +173,18 @@ class Stage05Admission(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "file set differs"):
                     reviewed.prepare_repo_module(declaration, raw, record)
 
+    def test_historical_errgroup_index_root_matches_fixed_adapter(self):
+        declaration = reviewed.reviewed_sources()["errgroup-v2"]
+        self.assertEqual(declaration["materialization"]["origin_root"], reviewed.errgroup.SUBTREE)
+        altered = {**declaration, "materialization": {
+            **declaration["materialization"], "origin_root": "experiments/other-module"}}
+        out = self.root / "wrong-historical-root"
+        with patch.object(reviewed.errgroup, "origin") as origin:
+            with self.assertRaisesRegex(ValueError, "fixed errgroup source identity drift"):
+                reviewed.build_local_candidate(altered, {}, self.target, self.root, out, "node")
+            origin.assert_not_called()
+        self.assertFalse(out.exists())
+
     def test_inventory_and_historical_helper_exclusion(self):
         files, inventory, ident, evidence = reviewed.admit_stage05(self.stage05)
         rows = {r["path"]: r for r in inventory["files"]}

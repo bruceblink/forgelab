@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "entries": [
     {
       "id": "errgroup-v2",
@@ -32,7 +32,8 @@
         "sha256": "fddd89e1ee05119bbd648dbd7a2b58cbfc29cd9c8a0f76733ee0ecce415d1a99"
       },
       "materialization": {
-        "kind": "historical-errgroup"
+        "kind": "historical-errgroup",
+        "origin_root": "experiments/go-errgroup-cancellation"
       },
       "dependencies": [
         {

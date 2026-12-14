@@ -26,6 +26,10 @@ Builder 依赖输入为精确 (module_path, version) 到归档路径的映射，
 
 [runner-notices.json](runner-notices.json) 是分发元数据，不是第二套执行注册表。固定 Go 归档与环境锁一致；全部已审核依赖精确匹配产品声明中的 module/version/SHA-256，每个归档须提供受审核的原始许可证文件。外部源码许可声明覆盖完整固定 commit 集合，后置许可来源及原字节/Git blob 独立验证。安装器与静态验证器使用同一解析器；缺失、额外、重复、篡改及非法路径均拒绝。现有 notice 字节不变，opensource.txt 所需链接按声明验证。新增模块的源索引生成、真实 Git 来源和 Guest 验收仍是 G6 后续事项。本声明不代表法律合规审批或部署授权。
 
+## 完整产品源码索引（G6 候选）
+
+受信任安装器调用 scripts/product-source-index.mjs，从审核产品与分发声明、冻结环境锁及 Unkernel 来源记录确定性生成 web/public/opensource.txt（忽略的生成输出），不再维护手工实验清单。产品声明 schema_version 4 为固定 historical-errgroup 适配器声明 origin_root；Builder 核对实际历史路径，普通 repo-module 使用已声明的 module_root。索引覆盖完整有序产品集合及精确源码、候选摘要、依赖归档、许可证和上游引用。静态验证器校验生成文本完整字节、实际编译 Registry 与真实 runner 身份；不接受历史或篡改的索引。构建或预览前先按部署手册生成产品资产。此索引不是对应源码义务完成证明，独立 Git 来源与新增实验的真实验收仍待完成。
+
 ## 平台冻结后的实验准入
 
 CORE_FROZEN 后，日常 PR 只扩展实验及其声明式注册数据，不改共享构建器、Runner、协议、平台依赖、UI 框架、资源预算、存储或部署配置。所有实验使用 [冻结环境锁](../runner/platform-environment.lock.json)；不得为新实验引入运行时 fallback 或专用执行器。
