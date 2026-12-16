@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+go version
+go env GOOS GOARCH CGO_ENABLED
+go mod download
+go vet ./...
+go test -count=1 -v -timeout=90s ./...
+go test -race -count=5 -timeout=120s ./...

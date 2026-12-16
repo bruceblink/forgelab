@@ -1,0 +1,22 @@
+go version go1.27.5 linux/amd64
+=== RUN   TestResearchPinnedQueue
+timestamp=2026-12-15T23:30:36.199Z level=error message="EvaluateNewConversationRules: newConversationQ is full, unable to enqueue conversation" conversation_uuid=test-uuid-123 
+timestamp=2026-12-15T23:30:36.199Z level=error message="EvaluateConversationUpdateRules: updateConversationQ is full, unable to enqueue conversation" conversation_uuid=test-uuid-123 event_type=conversation.status.change 
+    reliability_research_test.go:44: actual Engine: submitted=10002, accepted=5000 new + 5000 update; dropped=2
+--- PASS: TestResearchPinnedQueue (0.02s)
+=== RUN   TestResearchPinnedTimer
+    reliability_research_test.go:59: actual Run: full queue, hourly tick, cancel did not return; Close caused send on closed channel (recovered for test)
+--- PASS: TestResearchPinnedTimer (0.00s)
+=== RUN   TestResearchPinnedCancelIngress
+    reliability_research_test.go:70: actual Engine: accepted=500 after worker exit; processed=0
+--- PASS: TestResearchPinnedCancelIngress (0.00s)
+=== RUN   TestResearchPinnedPartialFirstMatch
+timestamp=2026-12-15T23:30:36.205Z level=error message="error applying action on conversation" rule_id=0 action="{send_reply [B] []   []}" conversation_uuid=test-uuid-123 error="injected error" 
+    reliability_research_test.go:81: actual evaluator: attempted=[A B C]; failed B, C continued, D skipped by first-match, suppression released
+--- PASS: TestResearchPinnedPartialFirstMatch (0.00s)
+=== RUN   TestResearchPinnedOutOfOrder
+    reliability_research_test.go:102: actual worker pool: same conversation queued snapshots status=1,2; completion order=[2 1]
+--- PASS: TestResearchPinnedOutOfOrder (0.00s)
+PASS
+ok  	github.com/abhinavxd/libredesk/internal/automation	0.039s
+ok  	github.com/abhinavxd/libredesk/internal/automation	1.221s

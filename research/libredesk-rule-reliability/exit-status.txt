@@ -1,0 +1,9 @@
+Execution receipts observed in Sprite command outputs (2026-12-16 UTC+8).
+upstream-head=554b77bd6125e83a8262c7ad49a5ab506b0b7b3a
+upstream-original=0
+upstream-research=0
+upstream-tracked-diff=empty
+initial-system-sqlite=1 (intentional timer-send/close race negative control)
+verified-system-sqlite=0
+system-sqlite=3.46.1
+bundled-sqlite=FAIL in race stage; standard tests PASS; initial shell stopped before writing exit marker

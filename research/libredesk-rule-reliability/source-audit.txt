@@ -1,0 +1,44 @@
+/home/sprite/.bashrc: line 22: bind: warning: line editing not enabled
+/home/sprite/.bashrc: line 23: bind: warning: line editing not enabled
+AUDIT_DIR=/tmp/libredesk-audit.Mjx88k
+From https://github.com/abhinavxd/libredesk
+ * branch            554b77bd6125e83a8262c7ad49a5ab506b0b7b3a -> FETCH_HEAD
+554b77bd6125e83a8262c7ad49a5ab506b0b7b3a
+cmd/chat.go:300:	if err := app.conversation.ProcessIncomingMessageHooks(message, true); err != nil {
+cmd/widget_campaign_reply.go:89:			if err := app.conversation.ProcessIncomingMessageHooks(reply, true); err != nil {
+internal/automation/automation.go:292:func (e *Engine) EvaluateNewConversationRules(conversation cmodels.Conversation) {
+internal/automation/automation.go:310:func (e *Engine) EvaluateConversationUpdateRules(conversation cmodels.Conversation, eventType string, previousValues map[string]string, actor umodels.User) {
+internal/automation/automation.go:338:func (e *Engine) EvaluateConversationUpdateRulesByID(conversationID int, conversationUUID, eventType string, actor umodels.User) {
+internal/automation/automation.go:344:	e.EvaluateConversationUpdateRules(conversation, eventType, nil, actor)
+internal/automation/suppress_test.go:35:	engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:46:	engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, agentActor())
+internal/automation/suppress_test.go:55:	engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:67:	engine.EvaluateConversationUpdateRules(other, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:78:	engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:90:	engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:94:	engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:120:		engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/automation/suppress_test.go:163:			engine.EvaluateConversationUpdateRules(conv, models.EventConversationPriorityChange, nil, systemActor())
+internal/automation/suppress_test.go:165:			engine.EvaluateConversationUpdateRules(conv, models.EventConversationStatusChange, nil, systemActor())
+internal/conversation/conversation.go:949:	c.automation.EvaluateConversationUpdateRules(conversation, amodels.EventConversationUserAssigned, previousValues, actor)
+internal/conversation/conversation.go:1018:			c.automation.EvaluateConversationUpdateRules(updatedConversation, amodels.EventConversationTeamAssigned, previousValues, actor)
+internal/conversation/conversation.go:1092:		c.automation.EvaluateConversationUpdateRules(conversation, amodels.EventConversationPriorityChange, amodels.PreviousValues(previousConversation), actor)
+internal/conversation/conversation.go:1214:		c.automation.EvaluateConversationUpdateRules(conversation, amodels.EventConversationStatusChange, amodels.PreviousValues(conversationBeforeChange), actor)
+internal/conversation/message.go:289:		if message.ShouldEvaluateAutomation(systemUser.ID) {
+internal/conversation/message.go:290:			m.automation.EvaluateConversationUpdateRulesByID(message.ConversationID, "", amodels.EventConversationMessageOutgoing, umodels.User{ID: message.SenderID})
+internal/conversation/message.go:624:	if err := m.ProcessIncomingMessageHooks(message, isNewConversation); err != nil {
+internal/conversation/message.go:1065:	if err := m.ProcessIncomingMessageHooks(msg, isNewConversation); err != nil {
+internal/conversation/message.go:1187:	if err := m.ProcessIncomingMessageHooks(msg, false); err != nil {
+internal/conversation/message.go:1207:	if err := m.ProcessIncomingMessageHooks(msg, isNewConversation); err != nil {
+internal/conversation/message.go:1609:func (m *Manager) ProcessIncomingMessageHooks(message models.Message, isNewConversation bool) error {
+internal/conversation/message.go:1633:			m.automation.EvaluateNewConversationRules(conversation)
+internal/conversation/message.go:1663:		m.automation.EvaluateConversationUpdateRules(conversation, amodels.EventConversationMessageIncoming, previousValues, umodels.User{ID: conversation.ContactID})
+internal/conversation/models/models.go:390:func (m *Message) ShouldEvaluateAutomation(systemUserID int) bool {
+internal/conversation/models/models_test.go:145:func TestShouldEvaluateAutomation(t *testing.T) {
+internal/conversation/models/models_test.go:166:			if got := m.ShouldEvaluateAutomation(systemUserID); got != tt.want {
+cmd/main.go:241:		automationWorkers           = ko.MustInt("automation.worker_count")
+cmd/main.go:312:	go aiAgent.Run(ctx, cmp.Or(ko.Int("ai_agent.worker_count"), 10))
+config.sample.toml:129:worker_count = 10
+config.sample.toml:135:worker_count = 10
+internal/conversation/conversation.go:799:func (c *Manager) ReOpenConversation(conversationUUID string, actor umodels.User) (bool, error) {
+
