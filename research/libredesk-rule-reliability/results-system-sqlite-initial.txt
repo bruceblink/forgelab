@@ -1,0 +1,104 @@
+go version go1.27.3 linux/amd64
+linux
+amd64
+1
+=== RUN   TestQueueSaturation
+    baseline_test.go:32: submitted=12000 accepted=10000 dropped=2000 loss=16.6667%
+--- PASS: TestQueueSaturation (0.00s)
+=== RUN   TestTimerCancelAndClose
+    baseline_test.go:64: full queue: timer did not return after cancellation; closing queue caused send on closed channel; cancelable alternative returned context.Canceled
+--- PASS: TestTimerCancelAndClose (0.03s)
+=== RUN   TestCancelThenAccept
+    baseline_test.go:79: accepted after worker exit=500 processed=0 rejected=0
+--- PASS: TestCancelThenAccept (0.00s)
+=== RUN   TestCloseReentrantDeadlock
+    baseline_test.go:120: child observed close(queue) and attempted callback; neither callback nor Close returned during 750ms observation; child exited to isolate blocked goroutines
+--- PASS: TestCloseReentrantDeadlock (0.76s)
+=== RUN   TestConcurrentSnapshotsAndSuppression
+    baseline_test.go:159: A requested pending, event=open→closed; B requested closed, event=open→closed; actual transitions=open→pending→closed
+    baseline_test.go:173: refcount=2→1→0; accepted=agent,after; suppressed=self,independent-system,still-suppressed
+--- PASS: TestConcurrentSnapshotsAndSuppression (0.00s)
+=== RUN   TestSameAggregateOutOfOrder
+    baseline_test.go:204: enqueue old,new; completion=[new old]
+--- PASS: TestSameAggregateOutOfOrder (0.00s)
+=== RUN   TestActionPartialFailure
+    baseline_test.go:228: first rule: A committed, B returned error after side effect, C still committed; whole-rule replay (hypothetical): external attempts=2
+--- PASS: TestActionPartialFailure (0.00s)
+=== RUN   TestDurableQueueVersusOutboxCrash
+=== RUN   TestDurableQueueVersusOutboxCrash/separate
+    outbox_test.go:83: child exit=77; business=closed version=1; recoverable events=0
+=== RUN   TestDurableQueueVersusOutboxCrash/outbox
+    outbox_test.go:83: child exit=77; business=closed version=1; recoverable events=1
+--- PASS: TestDurableQueueVersusOutboxCrash (0.03s)
+    --- PASS: TestDurableQueueVersusOutboxCrash/separate (0.01s)
+    --- PASS: TestDurableQueueVersusOutboxCrash/outbox (0.01s)
+=== RUN   TestStandaloneQueueSurvivesAfterEnqueue
+    outbox_test.go:102: separate durable enqueue succeeded before reopen: recovered=1 acked=1
+--- PASS: TestStandaloneQueueSurvivesAfterEnqueue (0.01s)
+=== RUN   TestOutboxRollback
+    outbox_test.go:120: forced duplicate event ID: second business update and its outbox insert rolled back together
+--- PASS: TestOutboxRollback (0.01s)
+=== RUN   TestDurableBacklog
+    outbox_test.go:144: same burst=12000; persisted then reopened=12000; lost=0 (batch; not comparable latency)
+--- PASS: TestDurableBacklog (0.11s)
+=== RUN   TestConcurrentCASAndOrdering
+    outbox_test.go:205: separate SQLite connections concurrently CAS: success=1 conflict=1; reread/retry gives transition v1→v2; claim order=1,2
+--- PASS: TestConcurrentCASAndOrdering (0.01s)
+=== RUN   TestCrashBetweenEffectAndAck
+    outbox_test.go:258: child exit=78; delivery attempts=2 stale ACK/local effect rejected; local effects=2 external unique effects=1
+--- PASS: TestCrashBetweenEffectAndAck (0.03s)
+=== RUN   TestRetryAndDeadLetter
+    outbox_test.go:286: attempts=2, dead-letter=1, duplicate local effects=0, successor blocked awaiting disposition
+--- PASS: TestRetryAndDeadLetter (0.02s)
+PASS
+ok  	example.org/libredesk-rule-reliability	1.011s
+==================
+WARNING: DATA RACE
+Write at 0x00c00007e1d0 by goroutine 9:
+  runtime.closechan()
+      /.sprite/languages/go/versions/1.27.3/src/runtime/chan.go:414 +0x0
+  example.org/libredesk-rule-reliability.(*Baseline).Close()
+      /tmp/libredesk-rules-lab.5QPXrs/baseline.go:94 +0xd7
+  example.org/libredesk-rule-reliability.TestTimerCancelAndClose()
+      /tmp/libredesk-rules-lab.5QPXrs/baseline_test.go:49 +0x4bc
+  testing.tRunner()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2260 +0x38
+
+Previous read at 0x00c00007e1d0 by goroutine 10:
+  runtime.chansend()
+      /.sprite/languages/go/versions/1.27.3/src/runtime/chan.go:176 +0x0
+  example.org/libredesk-rule-reliability.(*Baseline).Tick()
+      /tmp/libredesk-rules-lab.5QPXrs/baseline.go:67 +0xe4
+  example.org/libredesk-rule-reliability.TestTimerCancelAndClose.func1()
+      /tmp/libredesk-rules-lab.5QPXrs/baseline_test.go:41 +0x1a
+
+Goroutine 9 (running) created at:
+  testing.(*T).Run()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2260 +0xb12
+  testing.runTests.func1()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2744 +0x84
+  testing.tRunner()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2195 +0x21c
+  testing.runTests()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2742 +0x9e9
+  testing.(*M).Run()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2602 +0xf44
+  main.main()
+      _testmain.go:72 +0x164
+
+Goroutine 10 (running) created at:
+  example.org/libredesk-rule-reliability.TestTimerCancelAndClose()
+      /tmp/libredesk-rules-lab.5QPXrs/baseline_test.go:41 +0x34a
+  testing.tRunner()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /.sprite/languages/go/versions/1.27.3/src/testing/testing.go:2260 +0x38
+==================
+--- FAIL: TestTimerCancelAndClose (0.03s)
+    baseline_test.go:64: full queue: timer did not return after cancellation; closing queue caused send on closed channel; cancelable alternative returned context.Canceled
+    testing.go:1867: race detected during execution of test
+FAIL
+FAIL	example.org/libredesk-rule-reliability	5.868s
+FAIL

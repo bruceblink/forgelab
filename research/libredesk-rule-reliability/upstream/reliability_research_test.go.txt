@@ -1,0 +1,103 @@
+// Copy ONLY into the pinned upstream checkout's internal/automation directory.
+// Research tests exercise the real Engine with a test store, not production DB.
+package automation
+
+import (
+ "context"
+ "errors"
+ "fmt"
+ "strings"
+ "sync"
+ "testing"
+ "testing/synctest"
+ "time"
+
+ "github.com/abhinavxd/libredesk/internal/automation/models"
+ cmodels "github.com/abhinavxd/libredesk/internal/conversation/models"
+ umodels "github.com/abhinavxd/libredesk/internal/user/models"
+ "github.com/volatiletech/null/v9"
+ "github.com/zerodha/logf"
+)
+
+type researchStore struct {
+ apply func(models.RuleAction,cmodels.Conversation,umodels.User)error
+}
+func(s researchStore) ApplyAction(a models.RuleAction,c cmodels.Conversation,u umodels.User)error{return s.apply(a,c,u)}
+func(s researchStore) GetConversation(int,string,string)(cmodels.Conversation,error){return cmodels.Conversation{},errors.New("unused")}
+func(s researchStore) GetConversationsCreatedAfter(time.Time,int,int)([]cmodels.ConversationRef,error){return nil,errors.New("unused")}
+func researchEngine(n int)*Engine{
+ logger:=logf.New(logf.Opts{Level:logf.ErrorLevel})
+ return &Engine{taskQueue:make(chan ConversationTask,n),systemUserID:99,lo:&logger}
+}
+func researchRule(actions ...models.RuleAction)models.Rule{
+ return models.Rule{Type:models.RuleTypeConversationUpdate,Events:[]string{models.EventConversationStatusChange},GroupOperator:models.OperatorAnd,ExecutionMode:models.ExecutionModeFirstMatch,Groups:[]models.RuleGroup{{LogicalOp:models.OperatorAnd,Rules:[]models.RuleDetail{{Field:models.ConversationStatus,Operator:models.RuleOperatorSet}}}},Actions:actions}
+}
+func TestResearchPinnedQueue(t *testing.T){
+ e:=researchEngine(MaxQueueSize)
+ conv:=createTestConversation()
+ for i:=0;i<MaxQueueSize/2;i++{e.EvaluateNewConversationRules(conv);e.EvaluateConversationUpdateRules(conv,models.EventConversationStatusChange,nil,agentActor())}
+ e.EvaluateNewConversationRules(conv);e.EvaluateConversationUpdateRules(conv,models.EventConversationStatusChange,nil,agentActor())
+ if len(e.taskQueue)!=MaxQueueSize||MaxQueueSize!=10000{t.Fatal(len(e.taskQueue),MaxQueueSize)}
+ e.Close();newCount,updateCount:=0,0
+ for task:=range e.taskQueue{switch task.taskType{case NewConversation:newCount++;case UpdateConversation:updateCount++}}
+ if newCount!=5000||updateCount!=5000{t.Fatal(newCount,updateCount)}
+ t.Logf("actual Engine: submitted=10002, accepted=%d new + %d update; dropped=2",newCount,updateCount)
+}
+func TestResearchPinnedTimer(t *testing.T){
+ synctest.Test(t,func(t *testing.T){
+  e:=researchEngine(1);e.EvaluateNewConversationRules(createTestConversation())
+  ctx,cancel:=context.WithCancel(context.Background());defer cancel()
+  done:=make(chan any,1)
+  go func(){defer func(){done<-recover()}();e.Run(ctx,0)}()
+  synctest.Wait() // Run has reached ticker select.
+  time.Sleep(time.Hour+time.Second) // fake time; actual Run's ticker fires.
+  synctest.Wait()
+  cancel();synctest.Wait()
+  select{case v:=<-done:t.Fatalf("timer returned after cancel: %v",v);default:}
+  e.Close();synctest.Wait()
+  select{case v:=<-done:if v==nil||!strings.Contains(fmt.Sprint(v),"send on closed channel"){t.Fatalf("wrong result: %v",v)};default:t.Fatal("timer stuck after close")}
+  t.Log("actual Run: full queue, hourly tick, cancel did not return; Close caused send on closed channel (recovered for test)")
+ })
+}
+func TestResearchPinnedCancelIngress(t *testing.T){
+ e:=researchEngine(10000)
+ ctx,cancel:=context.WithCancel(context.Background())
+ e.wg.Add(1);go e.worker(ctx)
+ cancel();e.wg.Wait()
+ for i:=0;i<500;i++{e.EvaluateNewConversationRules(createTestConversation())}
+ e.Close()
+ if len(e.taskQueue)!=500{t.Fatal(len(e.taskQueue))}
+ t.Log("actual Engine: accepted=500 after worker exit; processed=0")
+}
+func TestResearchPinnedPartialFirstMatch(t *testing.T){
+ e:=researchEngine(10);conv:=createTestConversation();var actions []string
+ e.conversationStore=researchStore{apply:func(a models.RuleAction,c cmodels.Conversation,u umodels.User)error{
+  actions=append(actions,a.Value[0]);if a.Value[0]=="B"{return errors.New("injected error")};return nil
+ }}
+ first:=researchRule(models.RuleAction{Type:models.ActionSetStatus,Value:[]string{"A"}},models.RuleAction{Type:models.ActionReply,Value:[]string{"B"}},models.RuleAction{Type:models.ActionAddTags,Value:[]string{"C"}})
+ second:=researchRule(models.RuleAction{Type:models.ActionNotify,Value:[]string{"D"}})
+ e.evalConversationRules([]models.Rule{first,second},conv,nil)
+ if strings.Join(actions,",")!="A,B,C"||e.isSuppressed(conv.UUID){t.Fatal(actions)}
+ t.Logf("actual evaluator: attempted=%v; failed B, C continued, D skipped by first-match, suppression released",actions)
+}
+func TestResearchPinnedOutOfOrder(t *testing.T){
+ e:=researchEngine(10)
+ firstStarted,secondDone,firstDone:=make(chan struct{}),make(chan struct{}),make(chan struct{})
+ var mu sync.Mutex;var order []int
+ e.rules=[]models.Rule{researchRule(models.RuleAction{Type:models.ActionSetPriority,Value:[]string{"1"}})}
+ e.conversationStore=researchStore{apply:func(a models.RuleAction,c cmodels.Conversation,u umodels.User)error{
+  if c.StatusID.Int==1{close(firstStarted);<-secondDone}
+  mu.Lock();order=append(order,c.StatusID.Int);mu.Unlock()
+  if c.StatusID.Int==2{close(secondDone)}else{close(firstDone)}
+  return nil
+ }}
+ ctx,cancel:=context.WithCancel(context.Background());defer cancel()
+ for i:=0;i<2;i++{e.wg.Add(1);go e.worker(ctx)}
+ conv:=createTestConversation();e.EvaluateConversationUpdateRules(conv,models.EventConversationStatusChange,nil,agentActor())
+ select{case <-firstStarted:case <-time.After(5*time.Second):t.Fatal("first action not reached")}
+ conv.StatusID=null.IntFrom(2);e.EvaluateConversationUpdateRules(conv,models.EventConversationStatusChange,nil,agentActor())
+ select{case <-firstDone:case <-time.After(5*time.Second):t.Fatal("second action not reached")}
+ e.Close()
+ if len(order)!=2||order[0]!=2||order[1]!=1{t.Fatal(order)}
+ t.Logf("actual worker pool: same conversation queued snapshots status=1,2; completion order=%v",order)
+}
