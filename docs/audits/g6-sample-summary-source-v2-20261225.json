@@ -1,0 +1,47 @@
+{
+  "format": "forgelab-reviewed-local-module-v1",
+  "inventory": {
+    "files": [
+      {
+        "bytes": 48,
+        "path": "go.mod",
+        "role": "source",
+        "sha256": "ab549f5ca6fc6d91c6ec1619c02e6ad2867841590f7b89fef5d15696b16457a5"
+      },
+      {
+        "bytes": 483,
+        "path": "report/report.go",
+        "role": "source",
+        "sha256": "fcaef0e92c80399ea71fb608c347397c6c7dfc85f8e4fb24ccfc7a5141f1df5f"
+      },
+      {
+        "bytes": 647,
+        "path": "report/report_test.go",
+        "role": "source",
+        "sha256": "b39600b09bc138aaec960cecdb60c0f0106abf96c00692294485d6009f675df5"
+      },
+      {
+        "bytes": 715,
+        "path": "stats/summary.go",
+        "role": "source",
+        "sha256": "99ad815065e2b2cd51c5f452395535cdb3eefbebae9ad00a4118ab1a03c0186f"
+      },
+      {
+        "bytes": 707,
+        "path": "stats/summary_test.go",
+        "role": "source",
+        "sha256": "2d54b8971b1f088f9d410f4df8a63db9a59ccf45c3cfc84fafb21e071781c37f"
+      }
+    ],
+    "language": "go1.27",
+    "mod_mode": "readonly",
+    "module_path": "forgelab.example/sample-summary"
+  },
+  "module_root": "experiments/go-sample-summary",
+  "source": {
+    "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+    "repository": "bruceblink/forgelab",
+    "stage_tag": "",
+    "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+  }
+}
