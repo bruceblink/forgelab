@@ -53,7 +53,7 @@ WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未�
 
 完成 errgroup provenance 与 DBL-0；以 go-sqldb 为数据库实现/教学唯一事实来源，验证固定 commit/tree、Go 1.27.4 活动文件与排除原因、全部测试变体、历史 WAL/hex、依赖及许可来源记录。不能从文件名或声明推断不活动源码；合法排除须有可信构建证据，不得静默省略。冻结 tag 不移动。
 
-退出：所有首批实验有明确来源、完整输入及可复核的技术依赖闭包，技术缺失项阻塞注册。负责人已明确 ForgeLab 自有源码许可为 GPLv3 与 AGPLv3；按 [许可政策决议](docs/audits/g2-owner-license-policy-20261209.md) 记录许可证及分发法律风险，不将法律审批作为独立内部技术或发布门禁。
+退出：所有首批实验有明确来源、完整输入及可复核的技术依赖闭包，技术缺失项阻塞注册。当前 ForgeLab 自有源码采用 [AGPL-3.0-only](LICENSE)；按 [许可政策决议](docs/audits/g2-owner-license-policy-20261209.md) 记录许可证及分发法律风险，不将法律审批作为独立内部技术或发布门禁。
 
 **G2 验收记录（2026-12-09）：PASS / MERGED。** [PR #43](https://github.com/bruceblink/forgelab/pull/43) 的验收提交为 `94473d8a5f31bc46496234d7c7f2bd77965ab609`；[CI](https://github.com/bruceblink/forgelab/actions/runs/48259216130) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48259216144) 全部通过，[普通审查](https://github.com/bruceblink/forgelab/pull/43#issuecomment-7540150878) 完成且无发现。Rebase 合并后的主线为 `8e884177deadbfc4fc0ff318f198b6e8a5bfe105`，Git Tree 与验收提交一致，主线两套 CI 复验通过。许可风险按负责人决议记录。 [来源审计及历史 WAL 复跑](docs/audits/g2-source-admission-20261209.md) 记录 Stage 01–05 固定 tag/commit/tree、目标 ARM64 的实际 Go package/test 依赖元数据与开发主机 test/race/vet；五阶段均通过，无外部 Go module 依赖记录。PR #19/#20 历史 WAL 各 15 行，两次生成字节一致，冻结 Stage 05 通过原生兼容性验证；固定摘要与可执行开发复跑脚本已提供。两份合成历史 WAL 原始字节已在 [固定留存目录](docs/audits/g2-history-wal-20261209/README.md) 归档，并以原始摘要和 Stage 05 原生复验绑定。原始日志已在既有授权开发环境的持久化私有目录留存，30 份历史绑定记录、15 份补充记录共 45 份逐文件校验通过，检查点 v38 已创建并确认；[公开索引与许可来源核查](docs/audits/g2-retention-license-20261209.md) 不包含原始日志。旧 errgroup 命令 package 与 negative_control 原生证据保持不变，纯库输入迁移见下。
 
