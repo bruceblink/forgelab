@@ -79,4 +79,4 @@ corepack pnpm@12.24.0 run dev
 
 ## 开源许可证
 
-ForgeLab 自有源码采用项目负责人明确声明的 GNU GPL v3 与 GNU AGPL v3 许可证体系。具体文件/模块适用范围、双许可表达式及 later 版本授权尚未明确，不擅自扩展。go-sqldb、Unkernel、Go 工具链及其他第三方代码保留各自许可证与原始声明。详见 [许可来源与技术验收决议](docs/audits/g2-owner-license-policy-20261209.md)。
+ForgeLab 自有源码自本次许可证更新起采用 [GNU Affero General Public License v3.0（AGPL-3.0-only）](LICENSE)。该声明不重新许可 go-sqldb、Unkernel、Go 工具链或其他第三方代码与资料；它们继续适用各自的许可证与原始声明。此前已授出的许可不因本次更新而撤回。历史许可来源和技术验收记录见 [2026-12-09 许可决议](docs/audits/g2-owner-license-policy-20261209.md)。
