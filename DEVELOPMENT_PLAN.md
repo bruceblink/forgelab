@@ -6,20 +6,25 @@
 
 ForgeLab 是浏览器原生、Local-first 的系统工程实验工作台。用户阅读实验、编辑授权源码、在真实 Unkernel Guest 内编译、链接和测试完整 Go module，查看结构化证据并复跑。
 
-只保留两个连续的开发时期：
+**2026-12-26 负责人新增产品决策：** 全面重写新前端，打造完整、现代 SaaS 风格产品。新的产品信息架构、交互、视觉、功能和验收唯一目标见 [ForgeLab Product Frontend VNext](DESIGN.md)。既有前端作为可运行回归/发布基线，不再由旧样式约束新方案。SaaS 风格不是授权远程执行、商业化或多租户托管。
 
-- A：一次性完成平台基础闭环，冻结环境和平台核心。
-- B：只增加或扩展实验内容，复用固定 Module Builder、Registry、Runner、工作台和证据格式。
+连续开发时期：
 
-WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台功能路线。Rust/Java/Elixir、商业化、大规模 UI 重构、远程执行、容器池、API/数据库/消息队列、多 Guest/虚拟网络/快照等扩张从活动计划移除。已有研究与设计保留，不因冻结而删除。只有新的明确架构决策才能重新进入平台扩展期。
+- A：完成剩余 G6 技术核心闭环，冻结执行环境、Runner/Builder/Registry/契约与真实证据边界。现有 #81 继续原门禁，不改变其验收。
+- F：产品前端 VNext。F0 仅设计、用例、原创高保真合成原型，可在 A 收口时独立推进；F1–F4 在 G6 技术核心验收后，形成隔离候选前端，保留真实执行核心，重新验收新 UI 发行、数据与离线接线。F 完成前不替换默认生产入口。
+- B：待 A 与 F 全部通过并冻结准确产品身份后，仅增加或扩展实验内容，复用固定 Module Builder、Registry、Runner、VNext 工作台和证据格式。
+
+WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未通过不推进 F1–F4 或 B；F 未通过不进入 B。B 不再维护通用平台功能路线。Rust/Java/Elixir、商业化、远程执行、容器池、API/数据库/消息队列、多 Guest/虚拟网络/快照等仍不在活动计划。前端全新设计是负责人唯一新增授权，不扩大运行时、安全或服务端边界。
 
 ## 2. 当前事实与冻结状态
 
-**主线核查基线（2026-12-25）：** 本次更新基于 `75c673d5b102ace0d7e8ac080df86e9d5f81ccf4`，Git Tree `9a4bac3249cbd789b4367a329ca0284944162013`。G0–G5 均已通过，G6 仍为 PARTIAL，平台尚未 CORE_FROZEN。G6 独立 Git 对象来源证明已随 [PR #75](https://github.com/bruceblink/forgelab/pull/75) 合并并通过准确主线门禁；本计划后文保留各增量的历史证据。接下来只推进 G6 剩余退出条件：新 module 的独立来源到真实 Guest 端到端验收、跨版本隔离、核心文件摘要与变更范围门禁，以及准确提交的全量 CI 和发布门禁验收。全部闭合前不进入 B、不创建正式版本或触发 ForgeLab 生产部署。
+**主线核查基线（2026-12-25）：** 本次更新基于 `75c673d5b102ace0d7e8ac080df86e9d5f81ccf4`，Git Tree `9a4bac3249cbd789b4367a329ca0284944162013`。G0–G5 均已通过，G6 仍为 PARTIAL，平台尚未 CORE_FROZEN。G6 独立 Git 对象来源证明已随 [PR #75](https://github.com/bruceblink/forgelab/pull/75) 合并并通过准确主线门禁；本计划后文保留各增量的历史证据。当前实现仍只推进 G6 剩余退出条件（F0 可独立设计，不修改核心）：新 module 的独立来源到真实 Guest 端到端验收、跨版本隔离、核心文件摘要与变更范围门禁，以及准确提交的全量 CI 和发布门禁验收。全部闭合前不进入 B、不创建正式版本或触发 ForgeLab 生产部署。
 
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261210-python31411`，负责人批准 Python 专项迁移，PR #47 已验收合并；旧环境锁与历史绿色 CI 保留为原身份证据。G4 新版离线候选在本地实测 Cache.put NetworkError，改为缓存同一份已验证字节后完整 HTTP 离线矩阵通过；不等同真实 HTTPS、Pages 或生产发布验收。
 - G0–G5 均已正式验收通过；G6 进行中。G4、G5 退出记录分别见 [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md) 与 [PR #66 正式回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)。截至 2026-12-25 主线核查，G6 各已合并增量包括 [PR #75 Git 来源证明](https://github.com/bruceblink/forgelab/pull/75)；仍需新增 module 端到端、跨版本隔离、核心摘要/变更范围和发布门禁验收，不能把研究结果、历史 CI、局部专项或环境锁通过视为 CORE_FROZEN。
 - DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
+
+**2026-12-26 本次前端设计核查：** main `0759bc7d02641dc25d7ca6137971ae07a966f2d3`；运行时 [PR #81](https://github.com/bruceblink/forgelab/pull/81) exact head `25e438c1bc4aa3be0b855c70db38cca847a120e8` 本地真实双修订 Guest 6/6，通过私有正反向回归。远端 native-reference/web/contract-reference 已通过，Browser Runtime 当时仍执行；未合并，不计入产品 Registry、不关闭 G6。前端 F0 仅设计。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
 
@@ -151,7 +156,17 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 
-## 4. B：冻结后的唯一日常开发路线
+## 4. F：产品化前端 VNext（2026-12-26 用户新决策）
+
+只重新设计浏览器产品壳。旧 UI 作为回归基线保留；现有运行时、Go/Unkernel、Manifest、生成 Registry、Module Builder、Worker、预算与真实验收门禁不降低。新候选静态应用先在同仓库隔离目录（候选 `web-next/`）开发，不另建远程仓库、不修改生产 Pages 入口。全部产品设计以 [DESIGN.md](DESIGN.md) 为准。
+
+- F0 设计冻结（当前可进行）：完成真实用例盘点、产品 IA、Home/Catalog/Workspace/Evidence/Environment/Access 的功能范围和失败状态，交付原创高保真视觉原型（浅/深、宽/窄），用户检视后冻结视觉和功能边界。仅合成与设计，不修改执行核心，不代表真实功能完成。
+- F1 技术架构与候选前端：A/G6 技术核心通过后，评估并固定前端框架和依赖锁；建立新 UI shell、组件与路由，使用类型化的接口消费现有 product wiring。把现有工作区/运行/存储/授权的实际契约提取为可测适配，不另实现执行器或直接写真实用户历史。独立构建、离线和访问边界；初期合成。完成条件：隔离候选、框架 ADR、组件/键盘/路由/接口契约测试。
+- F2 真实运行/研究工作流：逐条接入当前真实 Registry 和 Supervisor、授权编辑、保存、取消、真实输出、证据与历史/迁移；实现目录、环境诊断、访问控制与用户可理解的失败恢复；四个既有已准入实验全部保持真实正反向验收。同版/跨版身份隔离、旧结果回读与数据回滚；不创建伪造运行指标。
+- F3 完整产品验收：真实浏览器、窄宽/缩放/明暗/无障碍、性能与资源、错误/偏好/状态恢复；真实 Guest 全量、授权、静态资源、license/source、HTTPS/COOP/COEP、Service Worker 离线、真实登录与拒绝边界。新 UI 发行身份与缓存版本不可照搬旧制品；核心摘要若涉及新适配文件，按独立范围审查与全量 CI 记录新准确冻结身份，不降低 G6。
+- F4 原子切换：用户确认设计与所有适用验收后，更新默认前端发布入口；独立受保护预览先测新候选，以实际静态归档和运行证据验证发布及旧版本回退。保留原发布和数据，未授权不触发正式部署。F 与 A 完整关闭后再进入 B。
+
+## 4.1 B：冻结后的唯一日常开发路线
 
 按顺序增加实验，不再推进平台功能路线：
 
