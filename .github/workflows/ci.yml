@@ -47,6 +47,18 @@ jobs:
           cache-dependency-path: experiments/go-errgroup-cancellation/go.sum
       - run: go vet -mod=vendor ./...
       - run: go test -mod=vendor -race -count=100 ./solution
+      - name: Check independent G6 source candidate (host only)
+        working-directory: experiments/go-sample-summary
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: "off"
+          GOSUMDB: "off"
+          GOWORK: "off"
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go test -c -o "$RUNNER_TEMP/g6-stats.test" ./stats
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go test -c -o "$RUNNER_TEMP/g6-report.test" ./report
   web:
     runs-on: ubuntu-24.04
     defaults:
