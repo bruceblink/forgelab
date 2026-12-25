@@ -70,6 +70,14 @@ jobs:
         run: node web/tests/g1-artifact-browser.mjs
       - name: Verify G4 Supervisor and verified Guest components with real private candidates
         run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel
+      - name: Verify G6 independent source revisions in private Unkernel Guest
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/forgelab-g6-go1.27.4-linux-arm64.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 https://go.dev/dl/go1.27.4.linux-arm64.tar.gz -o "$target"
+          printf '%s  %s\n' '3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92' "$target" | sha256sum -c -
+          TMPDIR="$RUNNER_TEMP" python3 -B tests/build-g6-sample-summary-candidates.py "$target" "$RUNNER_TEMP/forgelab-g6-source-pair"
+          node web/tests/g6-sample-summary-private-guest.mjs "$RUNNER_TEMP/forgelab-g6-source-pair" web/public/vendor/unkernel
       - name: Verify registered Stage 05 in actual product Worker and Guest
         run: node web/tests/g4-runner-integration.mjs "$RUNNER_TEMP/forgelab-g4-corpus" web/public/vendor/unkernel --stage05-product
       # The unfiltered suite includes all former negative/lifecycle tests.

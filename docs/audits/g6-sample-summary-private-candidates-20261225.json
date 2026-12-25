@@ -1,0 +1,61 @@
+{
+  "candidates": {
+    "v1": {
+      "artifact_sha256": "8a5fd9a29aacb8c958a17035f22e0e9b75818c0a8989708dc08eb276d204ac94",
+      "base_module_sha256": "966be1c5ad063e20d0579ab529acd1337c96d6927ca8f210ba59e06dd0c45e36",
+      "checks": 2,
+      "chunks": 3,
+      "compressed_bytes": 24151882,
+      "expanded_bytes": 92143368,
+      "files": 148,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 67688,
+      "manifest_sha256": "47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+      "order": [
+        "itest:forgelab.example/sample-summary/stats",
+        "main:forgelab.example/sample-summary/stats",
+        "pkg:forgelab.example/sample-summary/stats",
+        "pkg:forgelab.example/sample-summary/report",
+        "xtest:forgelab.example/sample-summary/report",
+        "main:forgelab.example/sample-summary/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92262400,
+      "targets": 2,
+      "units": 6
+    },
+    "v2": {
+      "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+      "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+      "checks": 2,
+      "chunks": 3,
+      "compressed_bytes": 24151957,
+      "expanded_bytes": 92143679,
+      "files": 148,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 67748,
+      "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+      "order": [
+        "itest:forgelab.example/sample-summary/stats",
+        "main:forgelab.example/sample-summary/stats",
+        "pkg:forgelab.example/sample-summary/stats",
+        "pkg:forgelab.example/sample-summary/report",
+        "xtest:forgelab.example/sample-summary/report",
+        "main:forgelab.example/sample-summary/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92262400,
+      "targets": 2,
+      "units": 6
+    }
+  },
+  "format": "forgelab-g6-private-source-pair-v1"
+}
