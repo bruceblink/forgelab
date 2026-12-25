@@ -1,6 +1,6 @@
 # ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-10。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
+现行计划，2026-12-25。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
 ## 1. 最终产品与开发边界
 
@@ -15,12 +15,10 @@ WIP=1。A 未验收前不启动 B 的实验扩展。B 不再维护通用平台�
 
 ## 2. 当前事实与冻结状态
 
-- G3 验收后的实际主线：`2e9a235c6e629bb31d021bb9c9f2002079996562`，Git Tree `33590e53d53481617e21b51ee61200a0214ce6b1`。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，源分支已删除；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G4 准备前仅 main 分支，无开放 PR。
-- G4 参考增量 [PR #45](https://github.com/bruceblink/forgelab/pull/45) 已验收并 Rebase 合并，实际 main `cdc5c5f9e9ea62b8728b9717c67d56f361b338e9`、Git Tree `732af5112992ed31e5d44a06cf71a2d94080c921`；[CI](https://github.com/bruceblink/forgelab/actions/runs/48480074703) 与 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/48480074668) 均通过。参考证据不等于正式 Runner v2 验收；当前唯一实施任务为 Issue #46。
-- G4 核心增量与 Python 3.14.11 迁移 [PR #47](https://github.com/bruceblink/forgelab/pull/47) 已完成五项 CI、当前提交普通审查与 Rebase 合并。实际 main `d95d70e0b9b4b4df5e84b7bfef4729cedc27a6dd`、Git Tree `d3a2aa205086ad1b0be6620b50bfa342ed95cc82`；分支已删除。后续产品入口与离线迁移以此基线实施。
-- [Issue #37](https://github.com/bruceblink/forgelab/issues/37) 的候选源码覆盖缺陷已由 PR #38 修复并关闭。历史 176 项 G1 证据与旧摘要保持不变；PR #38 的 182 项回归及环境验证已通过。
+**主线核查基线（2026-12-25）：** 本次更新基于 `75c673d5b102ace0d7e8ac080df86e9d5f81ccf4`，Git Tree `9a4bac3249cbd789b4367a329ca0284944162013`。G0–G5 均已通过，G6 仍为 PARTIAL，平台尚未 CORE_FROZEN。G6 独立 Git 对象来源证明已随 [PR #75](https://github.com/bruceblink/forgelab/pull/75) 合并并通过准确主线门禁；本计划后文保留各增量的历史证据。接下来只推进 G6 剩余退出条件：新 module 的独立来源到真实 Guest 端到端验收、跨版本隔离、核心文件摘要与变更范围门禁，以及准确提交的全量 CI 和发布门禁验收。全部闭合前不进入 B、不创建正式版本或触发 ForgeLab 生产部署。
+
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261210-python31411`，负责人批准 Python 专项迁移，PR #47 已验收合并；旧环境锁与历史绿色 CI 保留为原身份证据。G4 新版离线候选在本地实测 Cache.put NetworkError，改为缓存同一份已验证字节后完整 HTTP 离线矩阵通过；不等同真实 HTTPS、Pages 或生产发布验收。
-- 平台核心尚未冻结：G0 技术验收及项目负责人交接确认已通过（Issue #41 已关闭），G1 数据契约验收通过（实际主线见下），G2 来源与依赖证据验收、G3 通用 Module Builder 验收已通过，G4 技术退出审核已通过，实际受测主线 a7887c2a0c3d6998e896c862fd0a12c06f2f6a46 / Tree e2fb4e94e1119a8ac06d74fbeee0dc4a859eaded；详见 [G4 退出验收记录](docs/audits/g4-exit-acceptance-20261211.md)。G4 正式记录已通过 [PR #54 最终验收](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081)，实际文档合并 main c1660c8488aeb7bd544484dbb3dc1d37246b0189 / Tree acc2cced7268527eac29bc98aecb5ba34211dbf3，准确主线 CI 5/5 通过，[Issue #46 正式回执](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7625513822) 已完成，G4 PASS。G5 已启动（首项 errgroup），G5/G6 尚未整体验收。不得把历史绿色 CI、研究诊断或环境锁通过当成 v2 产品验收。
+- G0–G5 均已正式验收通过；G6 进行中。G4、G5 退出记录分别见 [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md) 与 [PR #66 正式回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)。截至 2026-12-25 主线核查，G6 各已合并增量包括 [PR #75 Git 来源证明](https://github.com/bruceblink/forgelab/pull/75)；仍需新增 module 端到端、跨版本隔离、核心摘要/变更范围和发布门禁验收，不能把研究结果、历史 CI、局部专项或环境锁通过视为 CORE_FROZEN。
 - DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
@@ -144,6 +142,13 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 独立 Git 对象来源证明增量（PASS）。** [实施范围与本地证据](docs/audits/g6-git-source-proof-20261214.md)。在共同材料化入口重新读取并计算固定 commit、root tree、模块子树及全部普通 blob 的 Git 对象摘要，与审核 inventory 的路径、字节数、SHA-256 及已有 mode/blob 绑定；拒绝伪造 commit/tree、增删文件、错误内容、符号链接和替换引用。浅克隆缺少历史 commit 时，只向固定仓库获取准确 commit 至临时 bare 对象库，完整验证后删除临时库，不修改调用方 checkout。历史 errgroup 派生与原始 blob、普通本地模块与实际工作区、数据库全树与既有 clean checkout 同时绑定。专项9/9、真实历史两子树16/16及9/9、真实数据库准入9/9及38/38、实际 GitHub HTTPS 浅克隆获取2/2、Stage 01/05 非全量重建回归5/5与12/12通过；本地非冻结 Node/Python 版本，完整四候选制品重建、PR/main 全量 CI、静态与离线复验均已通过，见最终核查。无新实验注册；Git 对象内容证明不等于签名认证或远端所有权证明。
 
+**G6 剩余退出顺序（唯一活动主线）：**
+
+1. 用一个独立新 module 验证通用准入闭环：审核固定 Git 来源、完整 inventory、依赖/notice、材料化及 Builder 输出，并以准确产品入口构建；不得沿用四个历史候选的专用适配结果作为通用性证明。
+2. 对该 module 做真实 Unkernel Guest、Worker/工作区、离线静态分发和结果校验端到端验收，同时验证不同版本来源与缓存隔离。未满足 Guest 来源与发布闭包时保持研究候选，不注册。
+3. 固定核心文件清单与 SHA-256，验收 CI 对核心文件摘要和 PR 变更范围的拒绝/允许边界；将 Release 规范中的版本、签名/证明、Tag 唯一性、静态制品 inventory 与部署授权门禁落实到准确提交。
+4. 在准确主线完成独立审查、全部 CI、静态归档和离线/Guest 复验后，记录 CORE_FROZEN 绑定的 SHA 与证据。任何来源索引、静态或离线身份变化均重新验收。此前不进入 B、不正式发布、不部署。
+
 最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
 
 ## 4. B：冻结后的唯一日常开发路线
@@ -170,7 +175,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **PR #76 合并记录：** 准确候选 c619b2955a95077283f6bbda9f34b9fac21ddb47、Tree 735612b3cbce2451d540ab63fd71c3dc58508cac，[CI 49229168903](https://github.com/bruceblink/forgelab/actions/runs/49229168903) / [Browser Runtime 49229168881](https://github.com/bruceblink/forgelab/actions/runs/49229168881) 四项通过；73 项带制品 Web、35 项浏览器，四候选 12 个摘要及五份 notices 一致，PR inventory 16726705085。合并至 4137a51fbbdfeeab708513495b133879cd6d2884，源分支已删除；[主线 CI 49275404424](https://github.com/bruceblink/forgelab/actions/runs/49275404424) 三项通过，[Browser Runtime 49275404463](https://github.com/bruceblink/forgelab/actions/runs/49275404463) 以最终结果为准；G6 PARTIAL。服务端 [Keystone PR #58](https://github.com/bruceblink/keystone-phoenix/pull/58) 已合并，主线 [CI 49275436984](https://github.com/bruceblink/keystone-phoenix/actions/runs/49275436984) 测试及部署成功。
 
-联合 POST 注销迁移（候选）：正式 ForgeLab 地址 https://lab.likanug.top，Keystone 地址 https://dash.likanug.top；Keystone 仓库 fly.toml 来源配置与之匹配，不修改部署设置。客户端采用 credentials:include 的 JSON POST /forgelab/session/logout，严格校验确认，5 秒超时终止请求、拒绝重定向、任何失败不回退 GET；503 保持未确认注销及重试。新增 12 项客户端回归，认证专项 39/39、Web 84 通过/1 项缺少完整制品跳过、TypeScript、Chromium 159.0.8154.6 受控跨来源专项 2/2。模拟 HTTPS 同站点测试 Cookie 发送、503 保留、200 清除；无生产流量或凭据。Node 24.22.1 非冻结 24.22.3、pnpm 12.24.0，完整冻结远端门禁待验收。先验收并部署 Keystone 新 POST 接口，再按 ForgeLab 自身门禁迁移生产客户端，最后单独删除旧 GET；缺失 Referer 的旧客户端可能安全失败。未验收生产真实 Cookie、COOP/COEP 与并发刷新/注销，不改 Runner、合同、环境锁、依赖锁、CI 工作流或生产部署。
+**联合 POST 注销迁移（PR #77 已合并，生产联调仍待完成）：** 客户端使用 credentials:include 的 JSON POST `/forgelab/session/logout`，严格校验响应，5 秒超时终止请求、拒绝重定向、失败不回退 GET；503 保持未确认注销并允许重试。新增 12 项客户端回归；认证专项 39/39、Web 85/85、全量浏览器 36/36、四候选 12 个身份与五份 notice 摘要保持一致，Guest、工作区、离线和 Pages preview 通过。精确合并验收见 [PR #77 回执](https://github.com/bruceblink/forgelab/pull/77#issuecomment-7701250683)：候选 `d3003cd8f2b8031c10a94da841b79b73837b6e0b`，PR CI/Browser Runtime 四项通过；准确上一 main 四项通过并归档静态制品。Keystone PR #59 已合并、准确主线测试与部署成功；正式 dash 域无凭据探针验证允许来源 OPTIONS/POST、拒绝非允许来源及不可信来源旧 GET。尚未验证用户真实 Cookie 与 COOP/COEP 双站点联调；不触发 ForgeLab 新生产部署、不删除旧 GET，也不因此关闭 G6。
+
+**研究归档（PR #78 已合并，非产品实验）：** 2026-12-16 将 LibreDesk Go 规则引擎可靠性研究包放入 `research/libredesk-rule-reliability/`。PR #78 精确头的 Web、native-reference、contract-reference、Browser Runtime 门禁通过；只归档既有研究源码、设计和日志，不代表冻结 Go 1.27.4 复跑或真实 Guest 验收，不进入 Registry、不改变 G6 或 B 的顺序。未来若转成产品实验，仍须从实验准入与完整真实验收重新开始。
 
 WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的非竞争性协同贡献。每次写入前核对实际 main、开放 PR、分支、自己的工作树及可观察的在途变更；若发现同一实现任务或文件存在实际竞争写入，先协调冲突或暂避相应修改。无实际冲突证据时直接推进，不设额外交接门禁。仅保留一个活动 Runner、一个执行契约及一个集成路径。
 
@@ -178,7 +185,7 @@ WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的�
 
 Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。单主题独立 PR、实际验收、CI/审查、Rebase Merge、删除已合并源分支（须有实际权限）；不直接写 main，不绕过门禁，不重写历史。未经授权不部署或发布，不扩大公开分发；非发布 PR 沿用 [CF-Pages-Skip]；GitHub CI 按 [CI 策略](docs/ci-policy.md) 仅对明确列出的纯说明文档/示意图变更豁免自动运行。所有技术、审计、发布治理及未知路径必须完整验收；文档豁免不是技术 PASS。
 
-当前只处理 A 的首个未闭合门禁。后续计划更新只记录事实进度、阻塞与实验顺序，不新增并行平台路线。
+当前只处理 G6 的下一个未闭合门禁；B 保持暂停。后续计划更新只记录事实进度、阻塞与实验顺序，不新增并行平台路线。
 
 ## 6. Release 治理（2026-12-13）
 

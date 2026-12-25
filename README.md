@@ -14,7 +14,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 ## 开发验收进度
 
-截至 2026-12-13 核查基线（[准确主线 2146f17230366db38d7d7d5aed676533e24497a7](https://github.com/bruceblink/forgelab/commit/2146f17230366db38d7d7d5aed676533e24497a7)），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
+截至 2026-12-25 本次更新的主线基线（`75c673d5b102ace0d7e8ac080df86e9d5f81ccf4`，Tree `9a4bac3249cbd789b4367a329ca0284944162013`），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
@@ -22,7 +22,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 - [x] **G3 — 通用 Module Builder。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已验收；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接；19 项构建图、13 项制品回归、独立冷缓存 24 对输出均通过。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，主线复验通过。
 - [x] **G4 — 统一 Runner v2。** [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md)、[PR #54](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081) 和 [Issue #46](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7625513822) 已完成，技术退出 PASS。
 - [x] **G5 — 真实 Guest 验收。** errgroup、独立固定多包、Stage 01 与 Stage 05 四个正式开发主线实验均通过；[PR #66 准确主线退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191) 确认正向 33/33、负向 17/17、原 Guest 19/19、Stage 05 Guest 5/5、四实验真实离线及生命周期矩阵通过。G5 技术退出 PASS。
-- [ ] **G6 — 平台核心冻结（进行中）。** G6.1 已将产品注册声明与页面标题/说明从共享代码分离；[PR #68 源码选择重构](https://github.com/bruceblink/forgelab/pull/68#issuecomment-7670988212) 已完成准确主线验收。完整来源准入、静态分发、跨版本隔离、核心摘要、变更范围与发布门禁仍需逐项验收。尚未 CORE_FROZEN。
+- [ ] **G6 — 平台核心冻结（进行中）。** G6 声明式选择、inventory/依赖/notices/源码索引与独立 Git 对象来源证明增量均已合并；[PR #75](https://github.com/bruceblink/forgelab/pull/75) 准确主线完整门禁通过。剩余门槛是一个独立新 module 的完整来源至真实 Guest 验收、跨版本隔离、核心文件摘要与变更范围门禁，以及准确提交的发布门禁和最终全量验收。尚未 CORE_FROZEN，B 阶段仍暂停。
 
 G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.com/bruceblink/forgelab/commit/2e9a235c6e629bb31d021bb9c9f2002079996562)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G3 [最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604) 与 [冷缓存复验](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 可独立复核。
 
@@ -61,7 +61,7 @@ corepack pnpm@12.24.0 run dev
 
 唯一构建脚本核对 Unkernel 发行包、全部 SDK 文件、内核、Go ARM64 工具链和 x/sync ZIP 摘要；通过通用 Module Builder 生成已审核候选，核对四实验 Registry（errgroup、独立固定多包、Stage 01、Stage 05）与编译期绑定，保留上游原始 notices。Vite 构建后对真实静态文件及完整 Bundle 再验证。静态候选只包含 `web/dist`，不包含旧预编译实验二进制、旧 Go Lab 资源或负向测试制品。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
-正式入口为 `https://lab.likanug.top`；2026-12-13 只读核查的 Pages 生产部署仍绑定历史提交 `935483de34016424a6efdf7d4073358550ab4c15`，不是当前开发主线。远端仍使用含已移除脚本的旧构建命令，迁移前不得触发新版生产部署。默认 Pages 域和预览子域的实际 Access 策略须在合法发布验收时重新核对。生产登录代码接入 Keystone Phoenix `https://dash.likanug.top`，真实登录和权益验收仍待完成。Keystone 联合授权安全维护 [PR #76](https://github.com/bruceblink/forgelab/pull/76) 已通过完整 PR CI 并合并；准确主线复验以实际结果为准。联合安全 POST 注销候选通过本地专项，见 [认证契约](docs/auth.md)。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
+正式入口为 `https://lab.likanug.top`；2026-12-13 只读核查的 Pages 生产部署仍绑定历史提交 `935483de34016424a6efdf7d4073358550ab4c15`，不是当前开发主线。远端旧构建命令、默认 Pages 域与预览子域的 Access 策略，须在授权发布验收时重新核对。生产登录和权益仍待真实验收。Keystone 联合授权安全维护 [PR #76](https://github.com/bruceblink/forgelab/pull/76) 与安全 POST 注销迁移 [PR #77](https://github.com/bruceblink/forgelab/pull/77) 均已合并；PR #77 的模拟跨来源、客户端状态与准确候选 CI 通过，但用户真实 Cookie、COOP/COEP 和双站点联调仍待验收，见 [认证契约](docs/auth.md)。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
 
 ## 贡献流程
 
