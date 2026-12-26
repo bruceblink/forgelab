@@ -31,10 +31,10 @@ class Stage05Admission(unittest.TestCase):
         subprocess.run(["git", "-C", str(cls.clone), "checkout", "--quiet", "--detach",
                         cls.commit], check=True)
 
-    def test_four_candidate_corpus_preserves_all_reviewed_identities(self):
+    def test_five_candidate_corpus_preserves_all_reviewed_identities(self):
         out = self.root / "corpus"
         result = reviewed.build_product_corpus(self.target, self.dependency, out, "node")
-        names = {"errgroup-v2", "real-module", "stage01", "stage05"}
+        names = {"errgroup-v2", "real-module", "stage01", "stage05", "sample-summary-v2"}
         self.assertEqual(set(result), names | {"status"})
         self.assertEqual({p.name for p in out.iterdir()}, names | {"solution-edit.go.txt"})
         prior = reviewed.read_record("g4-runtime-core-20261210.json")["candidates"]
@@ -44,6 +44,8 @@ class Stage05Admission(unittest.TestCase):
         fixed = reviewed.read_record("g3-module-bundle-20261209.json")["bundles"]
         for name in ("stage01", "stage05"):
             self.assertEqual(result[name], {k: v for k, v in fixed[name].items() if k != "host_reference"})
+        sample = result["sample-summary-v2"]
+        self.assertEqual(sample, reviewed.read_record("g6-sample-summary-private-candidates-20261225.json")["candidates"]["v2"])
         stage = result["stage05"]
         self.assertEqual((stage["packages"], stage["units"], stage["targets"], stage["checks"]),
                          (7, 21, 7, 47))
@@ -103,7 +105,7 @@ class Stage05Admission(unittest.TestCase):
 
     def test_declared_inventory_raw_bytes_and_path_guards(self):
         declarations = reviewed.reviewed_sources()
-        self.assertEqual(set(declarations), {"errgroup-v2", "real-module", "stage01", "stage05"})
+        self.assertEqual(set(declarations), {"errgroup-v2", "real-module", "stage01", "stage05", "sample-summary-v2"})
         for declaration in declarations.values():
             raw, record = reviewed.read_source_inventory(declaration)
             self.assertEqual(reviewed.bundle.sha(raw), declaration["source_inventory"]["sha256"])
@@ -261,7 +263,7 @@ class Stage05Admission(unittest.TestCase):
     def test_identity_mismatch_is_not_promoted(self):
         out = self.root / "mismatch"
         # A test double only injects the post-build mismatch. The actual
-        # four-candidate test above independently builds and verifies bytes.
+        # five-candidate test above independently builds and verifies bytes.
         with patch.object(reviewed.bundle, "build_candidate", return_value={"status": "changed"}):
             with self.assertRaisesRegex(ValueError, "candidate differs from reviewed G3 identity"):
                 reviewed.build_stage05(self.stage05, self.target, out)

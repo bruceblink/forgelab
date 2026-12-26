@@ -1,4 +1,4 @@
-// Actual compiled four-candidate product, served only on an isolated loopback.
+// Actual compiled five-candidate product, served only on an isolated loopback.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile,mkdtemp,rm} from "node:fs/promises";
@@ -19,28 +19,32 @@ const require=createRequire(new URL("../../web/package.json",import.meta.url));
 const {chromium}=require("playwright");
 const {expect}=require("@playwright/test");
 
-test("G5.4 actual registered four-candidate product workspace isolation",{timeout:300000},async t=>{
+test("G5.4 actual registered five-candidate product workspace isolation",{timeout:420000},async t=>{
   assert(process.env.FORGELAB_G4_CORPUS,"FORGELAB_G4_CORPUS must name the real built corpus");
   const tmp=await mkdtemp(join(tmpdir(),"fl-g5-workspace-"));
   t.after(()=>rm(tmp,{recursive:true,force:true}));
   const staged=join(tmp,"stage"),dist=join(repo,"web/dist");
   await stageReviewedAssetSet(resolve(process.env.FORGELAB_G4_CORPUS),staged,["errgroup-v2","real-module"]);
   const catalog=(await import(pathToFileURL(join(staged,"catalog.generated.mjs")).href)).default;
-  assert.equal(compiled.length,4);assert.deepEqual(catalog,compiled.slice(0,2));
-  const [editable,fixed,stage01,stage05]=compiled.map(e=>e.binding);
+  assert.equal(compiled.length,5);assert.deepEqual(catalog,compiled.slice(0,2));
+  const [editable,fixed,stage01,stage05,summary]=compiled.map(e=>e.binding);
   assert.equal(fixed.editable_files.length,0);assert.equal(compiled[1].editor,null);
   assert.equal(stage01.editable_files.length,0);assert.equal(compiled[2].editor,null);
   assert.equal(stage05.editable_files.length,0);assert.equal(compiled[3].editor,null);
   const registry=createAssetCatalog(compiled).registry,selection=createWorkspaceSelection(registry);
-  const [a,b,c,d]=registry;
+  assert.equal(summary.editable_files.length,0);assert.equal(compiled[4].editor,null);
+  const [a,b,c,d,e]=registry;
   const keys=registry.map(entry=>selection.keysFor(entry));
-  assert.equal(new Set(keys.map(k=>k.primary)).size,4);
+  assert.equal(new Set(keys.map(k=>k.primary)).size,5);
   assert.equal(selection.route("").binding,a);
   assert.equal(selection.route(selection.hashFor("console",b)).binding,b);
   assert.equal(selection.route(selection.hashFor("console",c)).binding,c);
   assert.deepEqual(selection.requestFor(b,"fixed-test",120000,undefined).edits,[]);
   assert.deepEqual(selection.requestFor(c,"stage01-fixed-test",120000,undefined).edits,[]);
   assert.equal(selection.route(selection.hashFor("console",d)).binding,d);
+  assert.equal(selection.route(selection.hashFor("console",e)).binding,e);
+  assert.deepEqual(selection.requestFor(e,"summary-fixed-test",120000,undefined).edits,[]);
+  assert.throws(()=>selection.requestFor(e,"summary-fixed-test",120000,"package report"),/does not allow source edits/);
   assert.deepEqual(selection.requestFor(d,"stage05-fixed-test",120000,undefined).edits,[]);
   assert.throws(()=>selection.requestFor(d,"stage05-fixed-test",120000,"package report"),/does not allow source edits/);
   assert.throws(()=>selection.requestFor(b,"fixed-test",120000,"package report"),/does not allow source edits/);
@@ -50,7 +54,7 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
   assert.throws(()=>createWorkspaceSelection([a,{...b,manifest_sha256:a.manifest_sha256}]),/duplicate/);
 
   const inv=await verifyStaticSite(dist);
-  assert.equal(inv.runners.length,4);
+  assert.equal(inv.runners.length,5);
   const allowed=new Set(inv.files.map(f=>f.path));
   const mime={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".wasm":"application/wasm",".json":"application/json",".css":"text/css",".png":"image/png",".txt":"text/plain",".md":"text/plain"};
   const requests=[];
@@ -102,7 +106,7 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
     },keys);
     await page.goto(origin+"/");await ready();
     assert.equal(await page.evaluate(()=>crossOriginIsolated),true);
-    assert.equal(await page.locator("#experiment-select option").count(),4);
+    assert.equal(await page.locator("#experiment-select option").count(),5);
     const starter=await readFile(join(staged,"public/runner-v2",editable.manifest_sha256,"starter.go.txt"),"utf8");
     const edit=starter+"\n// G5 isolated saved draft.\n";
     const first={schema_version:2,experiment:editable.experiment,revision:editable.revision,manifest_sha256:editable.manifest_sha256,
@@ -235,6 +239,47 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
     assert.equal(new URL(page.url()).hash,"#home/"+stage05.manifest_sha256);
     assert.deepEqual((await exported()).history,[stage05Event]);
 
+    await select(summary.manifest_sha256);
+    await expect(page.locator("#resume-title")).toHaveText("Go sample summary");
+    await expect(page.locator("#editor-panel")).toBeHidden();
+    await expect(page.locator("#source")).toBeDisabled();
+    assert.deepEqual((await exported()).history,[]);
+    await importData(stageSaved);
+    await expect(page.locator("#storage-status")).toContainText("Workspace identity mismatch");
+    // The genuine v1 receipt is historical data, not a v2 workspace.
+    const v1=JSON.parse((await readFile(join(repo,"docs/audits/g6-sample-summary-private-guest-20261225.jsonl"),"utf8")).split("\n")[0]).terminal;
+    validateEventShape(v1);
+    assert.equal(v1.experiment,summary.experiment);assert.equal(v1.revision,"v1");
+    assert.notEqual(v1.result.manifest_sha256,summary.manifest_sha256);
+    await importData({schema_version:2,experiment:v1.experiment,revision:v1.revision,
+      manifest_sha256:v1.result.manifest_sha256,edit:null,activities:[],history:[v1]});
+    await expect(page.locator("#storage-status")).toContainText("Workspace identity mismatch");
+    assert.deepEqual((await exported()).history,[]);
+    await page.locator("#timeout").fill("120000");
+    await page.locator("#run").click();
+    await expect(page.locator("#console-state")).toHaveText("succeeded",{timeout:125000});
+    const summaryEvent=JSON.parse(await page.locator("#result").textContent());
+    validateEventShape(summaryEvent);
+    assert.equal(summaryEvent.experiment,summary.experiment);
+    assert.equal(summaryEvent.revision,summary.revision);
+    const sample=summaryEvent.result;
+    assert.equal(sample.manifest_sha256,summary.manifest_sha256);
+    assert.equal(sample.artifact_sha256,inv.runners[4].artifact_sha256);
+    assert.equal(sample.base_module_sha256,inv.runners[4].base_module_sha256);
+    assert.equal(sample.effective_module_sha256,sample.base_module_sha256);
+    assert.equal(sample.exit_code,0);assert(sample.toolchain_verified);
+    assert.equal(sample.compile_units.length,6);
+    assert(sample.compile_units.every(u=>u.state==="compiled"&&u.exit_code===0));
+    assert.equal(sample.test_binaries.length,2);
+    assert(sample.test_binaries.every(v=>v.link_state==="linked"&&v.test_state==="passed"&&v.test_exit_code===0));
+    assert.deepEqual(sample.checks.map(c=>c.name),summary.checks);
+    assert.equal(sample.checks.length,2);assert(sample.checks.every(v=>v.state==="passed"));
+    assert(sample.output.includes("TestFormat/extremes"));
+    assert.deepEqual(sample.cleanup,{guest_stop:"stopped",worker_terminate:"called"});
+    await expect.poll(()=>page.workers().length).toBe(0);
+    await home();await page.reload();await ready();
+    assert.deepEqual((await exported()).history,[summaryEvent]);
+    assert.deepEqual((await readPrimary())[4].history,[summaryEvent]);
     await select(fixed.manifest_sha256);
     const fixedSaved=await exported();
     assert.equal(fixedSaved.edit,null);assert.deepEqual(fixedSaved.history,[event]);
@@ -252,7 +297,7 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
     const pending=await page.evaluate(keys=>keys.map(k=>JSON.parse(localStorage.getItem(k.pending))),keys);
     assert.equal(pending[0],null);assert.equal(pending[1].manifest_sha256,fixed.manifest_sha256);
     assert.equal(pending[1].edit,null);assert.deepEqual(pending[1].activities,[recoveryActivity]);
-    assert.equal(pending[2],null);assert.equal(pending[3],null);
+    assert.equal(pending[2],null);assert.equal(pending[3],null);assert.equal(pending[4],null);
     await page.reload();await ready();
     await expect(page.locator("#storage-status")).toContainText("Pending draft recovered.");
     assert.deepEqual((await exported()).history,[event]);
@@ -270,6 +315,7 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
     assert.equal(stores[0].edit.source,edit);assert.equal(stores[1],null);
     assert.deepEqual(stores[2].history,[stageEvent]);
     assert.deepEqual(stores[3].history,[stage05Event]);
+    assert.deepEqual(stores[4].history,[summaryEvent]);
     await select(editable.manifest_sha256);
     await expect(page.locator("#source")).toHaveValue(edit);
     const before=created.length;
@@ -282,7 +328,7 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
     await expect(unknown.getByRole("alert")).toContainText("Workspace identity is not registered");
     assert.equal(await unknown.locator("#run").count(),0);assert.equal(created.length,before);
     await unknown.close();
-    assert.equal(created.length,3);assert(created.every(url=>url.includes("/assets/worker-v2-")));
+    assert.equal(created.length,4);assert(created.every(url=>url.includes("/assets/worker-v2-")));
     const fixedPrefix="/runner-v2/"+fixed.manifest_sha256+"/";
     assert(requests.includes(fixedPrefix+"manifest.json"));
     assert(!requests.some(p=>p.startsWith(fixedPrefix)&&(p.endsWith("starter.go.txt")||p.endsWith("solution.go.txt"))));
@@ -295,7 +341,7 @@ test("G5.4 actual registered four-candidate product workspace isolation",{timeou
       stage01_units:stageEvent.result.compile_units.length,stage01_targets:stageEvent.result.test_binaries.length,
       stage01_checks:stageEvent.result.checks.length,
       stage05_run_id:stage05Event.run_id,stage05_duration_ms:db.duration_ms,stage05_units:db.compile_units.length,stage05_targets:db.test_binaries.length,stage05_checks:db.checks.length,
-      failedSaveSwitchRejected:true,crossIdentityImportRejected:true,resetIsolated:true,fallbackIsolated:true,activeHashSwitchRejected:true,unknownIdentityRejected:true}));
+      sample_summary_run_id:summaryEvent.run_id,sample_summary_duration_ms:sample.duration_ms,sample_summary_checks:sample.checks.length,failedSaveSwitchRejected:true,crossIdentityImportRejected:true,resetIsolated:true,fallbackIsolated:true,activeHashSwitchRejected:true,unknownIdentityRejected:true}));
   }finally{
     if(browser)await browser.close();
     server.closeAllConnections();await new Promise(resolve=>server.close(resolve));

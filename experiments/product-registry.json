@@ -131,6 +131,37 @@
         "kind": "database-checkout"
       },
       "dependencies": []
+    },
+    {
+      "id": "sample-summary-v2",
+      "experiment": "go-sample-summary",
+      "revision": "v2",
+      "source": {
+        "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+        "repository": "bruceblink/forgelab",
+        "stage_tag": "",
+        "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+      },
+      "editable_files": [],
+      "candidate": {
+        "record": "g6-sample-summary-private-candidates-20261225.json",
+        "keys": [
+          "candidates",
+          "v2"
+        ]
+      },
+      "reference_edit": null,
+      "title": "Go sample summary",
+      "description": "Inspect a fixed multi-package summary module and extreme-value test evidence.",
+      "source_inventory": {
+        "record": "g6-sample-summary-source-v2-20261225.json",
+        "sha256": "56d34b976ba44cba68891b82abf0b4c3478201761c02efaf62b5f16b1872b069"
+      },
+      "materialization": {
+        "kind": "repo-module",
+        "module_root": "experiments/go-sample-summary"
+      },
+      "dependencies": []
     }
   ]
 }

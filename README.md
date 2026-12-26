@@ -59,7 +59,7 @@ corepack pnpm@12.24.0 run test:browser
 corepack pnpm@12.24.0 run dev
 ```
 
-唯一构建脚本核对 Unkernel 发行包、全部 SDK 文件、内核、Go ARM64 工具链和 x/sync ZIP 摘要；通过通用 Module Builder 生成已审核候选，核对四实验 Registry（errgroup、独立固定多包、Stage 01、Stage 05）与编译期绑定，保留上游原始 notices。Vite 构建后对真实静态文件及完整 Bundle 再验证。静态候选只包含 `web/dist`，不包含旧预编译实验二进制、旧 Go Lab 资源或负向测试制品。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
+唯一构建脚本核对 Unkernel 发行包、全部 SDK 文件、内核、Go ARM64 工具链和 x/sync ZIP 摘要；通过通用 Module Builder 生成已审核候选，核对完整已审核声明选择与编译期 Registry 绑定（已验收的 errgroup、独立固定多包、Stage 01、Stage 05，以及本增量 sample-summary v2 候选），保留上游原始 notices。Vite 构建后对真实静态文件及完整 Bundle 再验证。静态候选只包含 `web/dist`，不包含旧预编译实验二进制、旧 Go Lab 资源或负向测试制品。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
 正式入口为 `https://lab.likanug.top`；2026-12-13 只读核查的 Pages 生产部署仍绑定历史提交 `935483de34016424a6efdf7d4073358550ab4c15`，不是当前开发主线。远端旧构建命令、默认 Pages 域与预览子域的 Access 策略，须在授权发布验收时重新核对。生产登录和权益仍待真实验收。Keystone 联合授权安全维护 [PR #76](https://github.com/bruceblink/forgelab/pull/76) 与安全 POST 注销迁移 [PR #77](https://github.com/bruceblink/forgelab/pull/77) 均已合并；PR #77 的模拟跨来源、客户端状态与准确候选 CI 通过，但用户真实 Cookie、COOP/COEP 和双站点联调仍待验收，见 [认证契约](docs/auth.md)。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
 

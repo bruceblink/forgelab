@@ -1,5 +1,5 @@
 // Real reviewed inputs, built by the existing common Module Builder.
-// The product selection is the complete reviewed four-experiment set.
+// The product selection is the complete reviewed five-experiment set.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile,writeFile,mkdir,mkdtemp,rename,rm,stat,cp} from "node:fs/promises";
@@ -14,14 +14,15 @@ import compiled from "../../web/src/runtime/catalog.generated.mjs";
 const corpus=process.env.FORGELAB_G4_CORPUS;
 const reviewed={...JSON.parse(await readFile(new URL("../../docs/audits/g4-runtime-core-20261210.json",import.meta.url))).candidates,
   "stage01":JSON.parse(await readFile(new URL("../../docs/audits/g5-stage01-admission-20261212.json",import.meta.url))).candidate,
-  "stage05":JSON.parse(await readFile(new URL("../../docs/audits/g5-stage05-admission-20261212.json",import.meta.url))).candidate};
+  "stage05":JSON.parse(await readFile(new URL("../../docs/audits/g5-stage05-admission-20261212.json",import.meta.url))).candidate,
+  "sample-summary-v2":JSON.parse(await readFile(new URL("../../docs/audits/g6-sample-summary-private-candidates-20261225.json",import.meta.url))).candidates.v2};
 const originalCatalog=await readFile(new URL("../../web/src/runtime/catalog.generated.mjs",import.meta.url));
 const readCatalog=async dir=>(await import(pathToFileURL(join(dir,"catalog.generated.mjs")).href)).default;
-const ids=["errgroup-v2","real-module","stage01","stage05"];
+const ids=["errgroup-v2","real-module","stage01","stage05","sample-summary-v2"];
 const code=e=>e.code==="ARTIFACT_DIGEST";
 const missing=async path=>assert.rejects(stat(path),{code:"ENOENT"});
 
-test("G5.4 reviewed four-experiment asset set and exact compiled product authority",async t=>{
+test("G5.4 reviewed five-experiment asset set and exact compiled product authority",async t=>{
   assert(corpus,"FORGELAB_G4_CORPUS must name the real built corpus");
   const tmp=await mkdtemp(join(tmpdir(),"forgelab-g5-multi-assets-"));
   t.after(()=>rm(tmp,{recursive:true,force:true}));
@@ -31,7 +32,7 @@ test("G5.4 reviewed four-experiment asset set and exact compiled product authori
   assert.deepEqual(await readFile(join(product,"catalog.generated.mjs")),originalCatalog);
   assert.deepEqual(await readCatalog(product),compiled);
   const baseline=await verifyRunnerAssets(join(product,"public"));
-  assert.equal(baseline.length,4);
+  assert.equal(baseline.length,5);
   await stageReviewedAssetSet(resolve(corpus),single,[ids[0]]);
   const singleCatalog=await readCatalog(single);
   assert.deepEqual(singleCatalog,[compiled[0]]);
@@ -41,7 +42,7 @@ test("G5.4 reviewed four-experiment asset set and exact compiled product authori
   assert.equal(summary.status,"PRIVATE_REVIEWED_ASSET_SET_VERIFIED");
   assert.equal(summary.registration,"NOT_RUN");
   assert.equal(summary.publication,"NOT_AUTHORIZED");
-  assert.equal(entries.length,4);
+  assert.equal(entries.length,5);
   assert.deepEqual(entries,compiled);
   assert.equal(entries[1].editor,null);
   assert.deepEqual(entries[1].binding.editable_files,[]);
@@ -61,6 +62,13 @@ test("G5.4 reviewed four-experiment asset set and exact compiled product authori
   assert.equal(entries[3].binding.units.length,21);
   assert.equal(entries[3].binding.targets.length,7);
   assert.equal(entries[3].binding.checks.length,47);
+  assert.equal(entries[4].editor,null);
+  assert.deepEqual(entries[4].binding.editable_files,[]);
+  assert.equal(entries[4].binding.source.commit,"0759bc7d02641dc25d7ca6137971ae07a966f2d3");
+  assert.equal(entries[4].binding.packages.length,2);
+  assert.equal(entries[4].binding.units.length,6);
+  assert.equal(entries[4].binding.targets.length,2);
+  assert.equal(entries[4].binding.checks.length,2);
   const verified=await verifyRunnerAssetSet(root,entries);
   assert.deepEqual(verified,baseline);
   for(const [i,id] of ids.entries()){
@@ -77,7 +85,7 @@ test("G5.4 reviewed four-experiment asset set and exact compiled product authori
   assert.equal(entries[1].binding.targets.length,2);
   assert.equal(entries[1].binding.checks.length,5);
   const assetCatalog=createAssetCatalog(entries,{fetcher:()=>{throw Error("unexpected fetch")}});
-  assert.equal(assetCatalog.registry.length,4);
+  assert.equal(assetCatalog.registry.length,5);
   for(const fixed of entries.slice(1))for(const name of ["starter","solution"])
     await assert.rejects(assetCatalog.readEditor(fixed.binding,name),{code:"EDIT_PATH"});
   console.log("G5_MULTI_ASSET_SET_PASS "+JSON.stringify({
