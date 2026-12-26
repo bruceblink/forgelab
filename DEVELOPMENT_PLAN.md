@@ -147,7 +147,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 独立 Git 对象来源证明增量（PASS）。** [实施范围与本地证据](docs/audits/g6-git-source-proof-20261214.md)。在共同材料化入口重新读取并计算固定 commit、root tree、模块子树及全部普通 blob 的 Git 对象摘要，与审核 inventory 的路径、字节数、SHA-256 及已有 mode/blob 绑定；拒绝伪造 commit/tree、增删文件、错误内容、符号链接和替换引用。浅克隆缺少历史 commit 时，只向固定仓库获取准确 commit 至临时 bare 对象库，完整验证后删除临时库，不修改调用方 checkout。历史 errgroup 派生与原始 blob、普通本地模块与实际工作区、数据库全树与既有 clean checkout 同时绑定。专项9/9、真实历史两子树16/16及9/9、真实数据库准入9/9及38/38、实际 GitHub HTTPS 浅克隆获取2/2、Stage 01/05 非全量重建回归5/5与12/12通过；本地非冻结 Node/Python 版本，完整四候选制品重建、PR/main 全量 CI、静态与离线复验均已通过，见最终核查。无新实验注册；Git 对象内容证明不等于签名认证或远端所有权证明。
 
-**G6 第五项独立模块产品候选（本地阶段，非正式注册）：** [实际产品候选验收](docs/audits/g6-sample-summary-product-candidate-20261226.md)；仅将 sample-summary v2 作为候选，原四项身份、固定核心、私有 v1 回放及实际验收条件保持。需要准确候选与合并主线完整 CI 和静态归档；核心冻结和 Release 门禁仍未完成。
+**G6 第五项独立模块产品候选（技术验收通过）：** [实际产品候选验收](docs/audits/g6-sample-summary-product-candidate-20261226.md)；仅增加 sample-summary v2，原四项身份、固定核心、私有 v1 回放及实际验收条件保持。PR #85 Rebase 合并至准确主线 `68db5915457c3741e5c1b98ad5bda28f3a7c8511`；[CI](https://github.com/bruceblink/forgelab/actions/runs/51930345620) 三项及 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/51930345645) 全部成功。独立下载完整 artifact 17906486115，ZIP SHA-256 `fd33e61548a789fd062db4728f4cd038c1475bf8b4f93ae1c2208ae5a39bca1f`；57 个实际静态文件共 144217878 字节、全部逐文件摘要及闭包一致，inventory SHA-256 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2` 与 PR inventory 原字节相等。G6 剩余核心冻结和 Release 技术门禁继续按顺序推进；未授权部署或发布。
+
+**G6 核心文件清单与变更范围检查（候选）：** [核心与范围约定](docs/core-inventory.md)，固定共享源码、资源、测试与 CI 的准确 Git 文件清单和原始字节 SHA-256；普通实验路径与声明数据、追加证据、独立研究、说明文档分别约束。增加现有 contract-reference 的实际检查及真实临时 Git 仓库回归；待准确 PR/main CI 与完整静态/离线复验。Release 签名、来源证明、Tag 与部署授权机制仍待独立落实；不宣称 CORE_FROZEN。
 
 **G6 剩余退出顺序（唯一活动主线）：**
 
