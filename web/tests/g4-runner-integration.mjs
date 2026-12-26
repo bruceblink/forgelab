@@ -112,7 +112,7 @@ for(const path of ["runner/contract/validation.mjs","runner/contract/schema/mani
 const privateCatalog=candidates.map(c=>({binding:c.binding,editor:null}));
 add("/web/src/runtime/catalog.generated.mjs",Buffer.from("export default "+JSON.stringify(privateCatalog)+";\n"),"text/javascript");
 const productEntries=(await import(new URL("web/src/runtime/catalog.generated.mjs",repo))).default;
-assert.equal(productEntries.length,4);
+assert.equal(productEntries.length,5);
 for(const c of candidates){
   const entry=productEntries.find(e=>e.binding.experiment===c.binding.experiment);
   assert.deepEqual(entry?.binding,c.binding);

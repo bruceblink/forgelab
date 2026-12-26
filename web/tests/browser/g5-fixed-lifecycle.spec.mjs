@@ -10,9 +10,10 @@ import {validateEventShape,verifyBinding,verifyArtifact} from "../../../runner/c
 // distinct compile graph sizes and exact identities as explicit assertions.
 for(const spec of [
   {experiment:"g3-real-module-reference",label:"fixed multi-package",units:7,targets:2,checks:5},
-  {experiment:"go-sqldb-stage05",label:"fixed Stage 05",units:21,targets:7,checks:47}
+  {experiment:"go-sqldb-stage05",label:"fixed Stage 05",units:21,targets:7,checks:47},
+  {experiment:"go-sample-summary",revision:"v2",label:"fixed sample summary",units:6,targets:2,checks:2}
 ]){
-const entry=entries.find(({binding:b})=>b.experiment===spec.experiment&&b.revision==="candidate-20261209");
+const entry=entries.find(({binding:b})=>b.experiment===spec.experiment&&b.revision===(spec.revision??"candidate-20261209"));
 if(!entry||entry.editor!==null||entry.binding.editable_files.length!==0)throw Error("Fixed reviewed module must be registered without an editor");
 const {binding}=entry;
 const prefix="/runner-v2/"+binding.manifest_sha256+"/";

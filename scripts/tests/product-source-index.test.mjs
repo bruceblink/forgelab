@@ -17,13 +17,13 @@ const lock=await json("runner/platform-environment.lock.json");
 const provenance=await json("docs/audits/source-provenance-unkernel-v0.3.0-261129-61519ce-20261201.json");
 const render=(d=declarations,n=notices,l=lock,p=provenance)=>renderProductSourceIndex(d,n,l,p);
 
-test("exact deterministic public index covers all four reviewed source and artifact identities",async()=>{
+test("exact deterministic public index covers all five reviewed source and artifact identities",async()=>{
   const plan=await loadProductSourcePlan(),text=plan.text;
   assert.equal(text,render());
   assert.equal(await loadProductSourceIndex(),text);
   const cli=execFileSync(process.execPath,[fileURLToPath(new URL("../product-source-index.mjs",import.meta.url))]);
   assert.deepEqual(cli,Buffer.from(text,"utf8"));
-  assert.equal(declarations.length,4);
+  assert.equal(declarations.length,5);
   const lines=new Set(text.split("\n"));
   for(const e of declarations){
     assert(lines.has("Source commit: "+e.source.commit));
