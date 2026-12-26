@@ -23,6 +23,10 @@ Browser Runtime 只获取与构建一次完整已审核产品候选集合；独�
 
 PR 仍真实生成并验证全部静态文件，仅上传 forgelab-static-inventory-<SHA>，保留 7 天；main push/手动运行上传 forgelab-static-reference-<SHA>（web/dist 与 static-site-inventory.json），保留 7 天。仅准确 main push 完整制品具有 [Release 规范](release.md) 所需的候选资格。不得上传私有 corpus 或将 CI artifact 当生产部署。
 
+## G6 固定核心清单候选
+
+[核心文件清单与范围约定](core-inventory.md) 增加现有 contract-reference 作业中的实际字节、文件集合、Git mode 与变更范围检查。该步骤不替代其他验收，也不提前标记 CORE_FROZEN。准确 PR/合并 main 需要完整四项作业通过。普通实验、独立研究、纯文档范围不得混合；未经独立审核的核心清单重生成、修改旧证据、未分类路径或混合变更失败。GitHub 的实际保护配置不在本候选中变更。
+
 ## 实测基线与验收方法
 
 准确旧主线 2146f17230366db38d7d7d5aed676533e24497a7：[CI](https://github.com/bruceblink/forgelab/actions/runs/49098625135)，[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/49098625021)。五项实际 Job 执行时长（不含排队，非计费取整）：browser (0) 1636 秒、browser (1) 534 秒、contract-reference 231 秒、web 26 秒、native-reference 21 秒；合计 2448 秒。完整 Playwright 34/34 已包含旧负向 grep 子集 17/17；第二 Job 的重复构建 86 秒、Chromium 安装 24 秒、重复测试 385 秒。旧完整静态归档大小 106876014 bytes。按此基线删除重复 Job 的估算节省 534 秒（21.8%），其余开销不变时约 1914 秒；不是新 CI 实际耗时或计费承诺。
