@@ -19,7 +19,7 @@
 
 普通技术/发布 PR 与准确 main push：CI 的 native-reference、web、contract-reference；Browser Runtime 的 browser，共四项。
 
-Browser Runtime 只获取与构建一次真实四候选；保留完整制品集合验证、冻结环境检查、staged Web、Vite 构建、Chromium G1 向量、真实 G4 Guest、注册 Stage05 Guest、完整未过滤 Playwright suite（正/负向、取消、deadline、overflow、重跑及其他新增测试）、实际工作区、静态 inventory、完整 G5 离线及 Python HTTP 回归。任何步骤失败均阻塞，不把只跑 grep 子集当完整验收。保留原测试文件和执行配置。此前独立负向矩阵重复运行已包含在未过滤 suite 的子集，FORGELAB_NEGATIVE_CONTROL 仅用于选择是否留存私有 corpus，不改变产品行为；本次不再重复该子集或第二次构建。
+Browser Runtime 只获取与构建一次完整已审核产品候选集合；独立 G6 双修订私有候选仍按独立来源证据构建，不能替代产品构建；保留完整制品集合验证、冻结环境检查、staged Web、Vite 构建、Chromium G1 向量、真实 G4 Guest、注册 Stage05 Guest、完整未过滤 Playwright suite（正/负向、取消、deadline、overflow、重跑及其他新增测试）、实际工作区、静态 inventory、完整 G5 离线及 Python HTTP 回归。任何步骤失败均阻塞，不把只跑 grep 子集当完整验收。保留原测试文件和执行配置。此前独立负向矩阵重复运行已包含在未过滤 suite 的子集，FORGELAB_NEGATIVE_CONTROL 仅用于选择是否留存私有 corpus，不改变产品行为；本次不再重复该子集或第二次构建。
 
 PR 仍真实生成并验证全部静态文件，仅上传 forgelab-static-inventory-<SHA>，保留 7 天；main push/手动运行上传 forgelab-static-reference-<SHA>（web/dist 与 static-site-inventory.json），保留 7 天。仅准确 main push 完整制品具有 [Release 规范](release.md) 所需的候选资格。不得上传私有 corpus 或将 CI artifact 当生产部署。
 
@@ -27,4 +27,4 @@ PR 仍真实生成并验证全部静态文件，仅上传 forgelab-static-invent
 
 准确旧主线 2146f17230366db38d7d7d5aed676533e24497a7：[CI](https://github.com/bruceblink/forgelab/actions/runs/49098625135)，[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/49098625021)。五项实际 Job 执行时长（不含排队，非计费取整）：browser (0) 1636 秒、browser (1) 534 秒、contract-reference 231 秒、web 26 秒、native-reference 21 秒；合计 2448 秒。完整 Playwright 34/34 已包含旧负向 grep 子集 17/17；第二 Job 的重复构建 86 秒、Chromium 安装 24 秒、重复测试 385 秒。旧完整静态归档大小 106876014 bytes。按此基线删除重复 Job 的估算节省 534 秒（21.8%），其余开销不变时约 1914 秒；不是新 CI 实际耗时或计费承诺。
 
-优化 PR 和其准确合并 main 必须复核全部四项作业、各适用步骤、实际 checkout Git Tree、四候选原身份、完整未过滤浏览器测试不低于既有 34 项（除非经独立审查的测试变更）、全部 Guest/离线/工作区/契约门禁；验证 PR inventory 与 main 完整制品分离。记录实际 Job 时长与 artifact 规模；检查文档清单与混合变更触发语义。只有实测通过才标记优化验收，不虚构节省结果。历史五项 CI 证据保持原样。
+优化 PR 和其准确合并 main 必须复核全部四项作业、各适用步骤、实际 checkout Git Tree、原有四候选身份及后续新增候选完整身份、完整未过滤浏览器测试不低于既有 34 项（除非经独立审查的测试变更）、全部 Guest/离线/工作区/契约门禁；验证 PR inventory 与 main 完整制品分离。记录实际 Job 时长与 artifact 规模；检查文档清单与混合变更触发语义。只有实测通过才标记优化验收，不虚构节省结果。历史五项 CI 证据保持原样。

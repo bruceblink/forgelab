@@ -1,11 +1,11 @@
 // Private G6 source-pair acceptance; same Host, Worker, artifact catalog and Guest.
 // Never edit the product Registry or treat this test authority as registration.
 import {createServer} from "node:http";
-import {readFileSync,lstatSync} from "node:fs";
+import {readFileSync,lstatSync,readdirSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {once} from "node:events";
 import {resolve,join} from "node:path";
-import {pathToFileURL} from "node:url";
+import {pathToFileURL,fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {verifyBinding,verifyArtifact} from "../../runner/contract/validation.mjs";
 
@@ -55,12 +55,19 @@ const v2Chunk=resources.get("/runner-v2/"+review.v2.manifest_sha256+"/part-01.bi
 assert.equal(v1Chunk.length,v2Chunk.length);
 assert.notEqual(sha(v1Chunk),sha(v2Chunk));
 const product=(await import(new URL("web/src/runtime/catalog.generated.mjs",repo))).default;
-assert.equal(product.length,4);
-assert(!product.some(e=>e.binding.experiment==="go-sample-summary"));
+assert.equal(product.length,5);
+const registered=product.filter(e=>e.binding.experiment==="go-sample-summary");
+assert.deepEqual(registered,[candidates[1]]);
 // This catalog exists only within this loopback test fixture; preserve all
-// original product bindings and add private verified revisions explicitly.
-const privateCatalog=[...product,...candidates];
+// original product bindings and add only the older v1 private revision.
+const privateCatalog=[...product,candidates[0]];
 add("/web/src/runtime/catalog.generated.mjs",Buffer.from("export default "+JSON.stringify(privateCatalog)+";\n"),"text/javascript");
+const assets=new URL("web/dist/assets/",repo);
+const workers=readdirSync(assets).filter(p=>/^worker-v2-[A-Za-z0-9_-]+\.js$/.test(p));
+assert.equal(workers.length,1,"compiled product Worker required");
+const productWorker="/assets/"+workers[0];
+const productWorkerBytes=regular(fileURLToPath(assets),workers[0],25*1024*1024);
+add(productWorker,productWorkerBytes,"text/javascript");
 for(const [path,row] of Object.entries(sdk.vendor_files)){
   const raw=regular(sdkRoot,path,25*1024*1024);
   assert.equal(raw.length,row.bytes);assert.equal(sha(raw),row.sha256);
@@ -98,7 +105,7 @@ try{
     return route.continue();
   });
   await page.goto(origin+"/");
-  const records=await page.evaluate(async()=>{
+  const records=await page.evaluate(async productWorker=>{
     const {createSupervisor}=await import("/web/src/runtime/supervisor.mjs");
     const {createAssetCatalog}=await import("/web/src/runtime/asset-catalog.mjs");
     const {createWorkspaceSelection}=await import("/web/src/runtime/workspace-selection.mjs");
@@ -109,7 +116,8 @@ try{
     const keys=Object.fromEntries(["v1","v2"].map(v=>[v,selection.keysFor(bindings[v])]));
     const results=[];
     for(const [revision,mode] of [["v1","positive-v1"],["v2","positive-v2"],
-      ["v2","cross-manifest"],["v2","cross-artifact"],["v1","cross-artifact-reverse"],["v2","rerun-v2"]]){
+      ["v2","cross-manifest"],["v2","cross-artifact"],["v1","cross-artifact-reverse"],["v2","rerun-v2"],
+      ["v1","product-reject-v1"],["v2","product-positive-v2"]]){
       const binding=bindings[revision],other=bindings[revision==="v1"?"v2":"v1"];
       const prefix="/runner-v2/"+binding.manifest_sha256+"/";
       const otherPrefix="/runner-v2/"+other.manifest_sha256+"/";
@@ -123,7 +131,7 @@ try{
         registry:catalog.registry,readManifest:catalog.readManifest,readChunks:catalog.readChunks,
         createWorker(){
           constructed++;
-          const w=new Worker("/web/src/runtime/worker-v2.mjs",{type:"module"});
+          const w=new Worker(mode.startsWith("product-")?productWorker:"/web/src/runtime/worker-v2.mjs",{type:"module"});
           const terminate=w.terminate.bind(w);
           w.terminate=()=>{terminated++;return terminate()};
           return w;
@@ -135,7 +143,7 @@ try{
       results.push({revision,mode,terminal,events,phases,constructed,terminated,active:supervisor.active});
     }
     return {keys,results};
-  });
+  },productWorker);
   assert.notEqual(records.keys.v1.primary,records.keys.v2.primary);
   assert.notEqual(records.keys.v1.fallback,records.keys.v2.fallback);
   assert.notEqual(records.keys.v1.pending,records.keys.v2.pending);
@@ -145,7 +153,11 @@ try{
     assert.equal(r.constructed,1);assert.equal(r.terminated,1);assert.equal(r.active,false);
     assert.deepEqual(r.events,["queued","running",r.terminal.state]);
     assert.equal(result.cleanup.worker_terminate,"called");
-    if(r.mode.startsWith("cross-")){
+    if(r.mode==="product-reject-v1"){
+      assert.equal(r.terminal.state,"failed");assert.equal(result.error_code,"RESULT_INVALID");
+      assert.equal(result.cleanup.guest_stop,"not_started");assert.equal(result.toolchain_verified,false);
+      assert(!r.phases.includes("guest_starting"));
+    }else if(r.mode.startsWith("cross-")){
       assert.equal(r.terminal.state,"failed");
       assert.equal(result.error_code,r.mode==="cross-manifest"?"MANIFEST_DIGEST":"ARTIFACT_DIGEST");
       assert.equal(result.cleanup.guest_stop,"not_started");assert.equal(result.toolchain_verified,false);
@@ -167,7 +179,9 @@ try{
       else assert(!result.output.includes("TestFormat/extremes"));
     }
   }
-  const [v1,v2,,,,rerun]=records.results;
+  const [v1,v2,,,,rerun,,productV2]=records.results;
+  assert.deepEqual(v2.terminal.result.compile_units,productV2.terminal.result.compile_units);
+  assert.deepEqual(v2.terminal.result.test_binaries,productV2.terminal.result.test_binaries);
   assert.deepEqual(v2.terminal.result.compile_units,rerun.terminal.result.compile_units);
   assert.deepEqual(v2.terminal.result.test_binaries,rerun.terminal.result.test_binaries);
   assert.notDeepEqual(v1.terminal.result.test_binaries,v2.terminal.result.test_binaries);
@@ -176,6 +190,6 @@ try{
   console.log(JSON.stringify({status:"G6_PRIVATE_SOURCE_PAIR_GUEST_PASS",cases:records.results.length,
     chromium:browser.version(),node:process.version,keys:records.keys,
     sdk_files_verified:Object.keys(sdk.vendor_files).length,private_registry_entries:privateCatalog.length,
-    product_registry_entries:product.length,registration:"NOT_RUN",offline:"NOT_RUN",
+    product_registry_entries:product.length,registration:"COMPILED_CANDIDATE_V2",product_worker_sha256:sha(productWorkerBytes),offline:"NOT_RUN",
     publication:"NOT_AUTHORIZED"}));
 }finally{try{await browser?.close()}finally{server.closeAllConnections();await new Promise(r=>server.close(r))}}

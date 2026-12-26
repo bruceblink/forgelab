@@ -147,6 +147,8 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 独立 Git 对象来源证明增量（PASS）。** [实施范围与本地证据](docs/audits/g6-git-source-proof-20261214.md)。在共同材料化入口重新读取并计算固定 commit、root tree、模块子树及全部普通 blob 的 Git 对象摘要，与审核 inventory 的路径、字节数、SHA-256 及已有 mode/blob 绑定；拒绝伪造 commit/tree、增删文件、错误内容、符号链接和替换引用。浅克隆缺少历史 commit 时，只向固定仓库获取准确 commit 至临时 bare 对象库，完整验证后删除临时库，不修改调用方 checkout。历史 errgroup 派生与原始 blob、普通本地模块与实际工作区、数据库全树与既有 clean checkout 同时绑定。专项9/9、真实历史两子树16/16及9/9、真实数据库准入9/9及38/38、实际 GitHub HTTPS 浅克隆获取2/2、Stage 01/05 非全量重建回归5/5与12/12通过；本地非冻结 Node/Python 版本，完整四候选制品重建、PR/main 全量 CI、静态与离线复验均已通过，见最终核查。无新实验注册；Git 对象内容证明不等于签名认证或远端所有权证明。
 
+**G6 第五项独立模块产品候选（本地阶段，非正式注册）：** [实际产品候选验收](docs/audits/g6-sample-summary-product-candidate-20261226.md)；仅将 sample-summary v2 作为候选，原四项身份、固定核心、私有 v1 回放及实际验收条件保持。需要准确候选与合并主线完整 CI 和静态归档；核心冻结和 Release 门禁仍未完成。
+
 **G6 剩余退出顺序（唯一活动主线）：**
 
 1. 用一个独立新 module 验证通用准入闭环：审核固定 Git 来源、完整 inventory、依赖/notice、材料化及 Builder 输出，并以准确产品入口构建；不得沿用四个历史候选的专用适配结果作为通用性证明。

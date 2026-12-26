@@ -1,0 +1,2447 @@
+{
+  "baseline": "e891d8eddd5ef7555cfa3f980c2709da747a111e",
+  "builder": {
+    "errgroup-v2": {
+      "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+      "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+      "checks": 5,
+      "chunks": 4,
+      "compressed_bytes": 26141724,
+      "expanded_bytes": 95732548,
+      "files": 152,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 68872,
+      "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+      "order": [
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/internal/acceptance",
+        "itest:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "main:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup",
+        "pkg:github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation/taskgroup"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 95856640,
+      "targets": 1,
+      "units": 4
+    },
+    "real-module": {
+      "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+      "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+      "checks": 5,
+      "chunks": 3,
+      "compressed_bytes": 24152471,
+      "expanded_bytes": 92159525,
+      "files": 153,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 70691,
+      "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+      "order": [
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/counter",
+        "itest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "pkg:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "xtest:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report",
+        "main:github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92282880,
+      "targets": 2,
+      "units": 7
+    },
+    "sample-summary-v2": {
+      "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+      "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+      "checks": 2,
+      "chunks": 3,
+      "compressed_bytes": 24151957,
+      "expanded_bytes": 92143679,
+      "files": 148,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 67748,
+      "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+      "order": [
+        "itest:forgelab.example/sample-summary/stats",
+        "main:forgelab.example/sample-summary/stats",
+        "pkg:forgelab.example/sample-summary/stats",
+        "pkg:forgelab.example/sample-summary/report",
+        "xtest:forgelab.example/sample-summary/report",
+        "main:forgelab.example/sample-summary/report"
+      ],
+      "packages": 2,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92262400,
+      "targets": 2,
+      "units": 6
+    },
+    "stage01": {
+      "artifact_sha256": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+      "base_module_sha256": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+      "checks": 2,
+      "chunks": 3,
+      "compressed_bytes": 24151489,
+      "expanded_bytes": 92134152,
+      "files": 141,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 64568,
+      "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+      "order": [
+        "itest:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "main:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage01/kv"
+      ],
+      "packages": 1,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92252160,
+      "targets": 1,
+      "units": 3
+    },
+    "stage05": {
+      "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+      "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+      "checks": 47,
+      "chunks": 3,
+      "compressed_bytes": 24187883,
+      "expanded_bytes": 92366166,
+      "files": 191,
+      "format": "forgelab-g3-private-candidate-v1",
+      "guest_acceptance": "NOT_RUN",
+      "manifest_bytes": 94057,
+      "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "order": [
+        "itest:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+        "main:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "main:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+        "main:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+        "main:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+        "main:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage01/kv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage02/btree",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage03/pager",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage04/wal",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+        "main:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage04/durablekv",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage05/codec",
+        "itest:github.com/bruceblink/go-sqldb/stages/stage05/table",
+        "main:github.com/bruceblink/go-sqldb/stages/stage05/table",
+        "pkg:github.com/bruceblink/go-sqldb/stages/stage05/table"
+      ],
+      "packages": 7,
+      "publication": "NOT_AUTHORIZED",
+      "registration": "NOT_RUN",
+      "status": "G1_BYTES_VERIFIED",
+      "tar_bytes": 92518400,
+      "targets": 7,
+      "units": 21
+    },
+    "status": "G4_INTEGRATION_CORPUS_VERIFIED"
+  },
+  "environment": {
+    "chromium": "159.0.8154.6",
+    "go": "1.27.4",
+    "node": "24.22.3",
+    "pnpm": "12.24.0",
+    "python": "3.13.18 (not frozen)"
+  },
+  "g6": "PARTIAL",
+  "lifecycle": [
+    {
+      "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+      "base": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+      "case": "compile_cancel_rerun",
+      "chromium": "159.0.8154.6",
+      "registered_manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+      "runs": [
+        {
+          "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "checks": [
+            "not_run",
+            "not_run"
+          ],
+          "cleanup": {
+            "guest_stop": "unconfirmed",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 2769,
+          "effective": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "error": "ABORTED",
+          "exit": null,
+          "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "output_bytes": 0,
+          "run_id": "ec6ba997-9bfc-4d3b-9d73-95140d2fcbcb",
+          "state": "cancelled",
+          "targets": [
+            [
+              "not_run",
+              "not_run"
+            ],
+            [
+              "not_run",
+              "not_run"
+            ]
+          ],
+          "units": [
+            "interrupted",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run"
+          ]
+        },
+        {
+          "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "checks": [
+            "passed",
+            "passed"
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 6714,
+          "effective": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "error": null,
+          "exit": 0,
+          "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "output_bytes": 658,
+          "run_id": "912fc68b-2ad9-4df3-8063-c1e5c72bf2c1",
+          "state": "succeeded",
+          "targets": [
+            [
+              "linked",
+              "passed"
+            ],
+            [
+              "linked",
+              "passed"
+            ]
+          ],
+          "units": [
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled"
+          ]
+        }
+      ],
+      "source_unchanged": true,
+      "workers": 2,
+      "workspace_history_reloaded": true
+    },
+    {
+      "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+      "base": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+      "case": "loading_deadline_rerun",
+      "chromium": "159.0.8154.6",
+      "registered_manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+      "runs": [
+        {
+          "artifact": null,
+          "checks": [
+            "not_run",
+            "not_run"
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 1003,
+          "effective": null,
+          "error": "DEADLINE",
+          "exit": null,
+          "manifest": null,
+          "output_bytes": 0,
+          "run_id": "a5fcdd7e-80b2-427a-b996-40ae6b09b611",
+          "state": "timeout",
+          "targets": [
+            [
+              "not_run",
+              "not_run"
+            ],
+            [
+              "not_run",
+              "not_run"
+            ]
+          ],
+          "units": [
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run"
+          ]
+        },
+        {
+          "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "checks": [
+            "passed",
+            "passed"
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 6851,
+          "effective": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "error": null,
+          "exit": 0,
+          "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "output_bytes": 658,
+          "run_id": "cd9d73d2-494a-469c-96da-c155dcca3d6e",
+          "state": "succeeded",
+          "targets": [
+            [
+              "linked",
+              "passed"
+            ],
+            [
+              "linked",
+              "passed"
+            ]
+          ],
+          "units": [
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled"
+          ]
+        }
+      ],
+      "source_unchanged": true,
+      "workers": 2,
+      "workspace_history_reloaded": true
+    },
+    {
+      "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+      "base": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+      "case": "resource_failure_rerun",
+      "chromium": "159.0.8154.6",
+      "registered_manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+      "runs": [
+        {
+          "artifact": null,
+          "checks": [
+            "not_run",
+            "not_run"
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 35,
+          "effective": null,
+          "error": "MANIFEST_UNAVAILABLE",
+          "exit": null,
+          "manifest": null,
+          "output_bytes": 0,
+          "run_id": "9fc4f416-14bc-479b-98af-917d841be08a",
+          "state": "failed",
+          "targets": [
+            [
+              "not_run",
+              "not_run"
+            ],
+            [
+              "not_run",
+              "not_run"
+            ]
+          ],
+          "units": [
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run"
+          ]
+        },
+        {
+          "artifact": null,
+          "checks": [
+            "not_run",
+            "not_run"
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 120,
+          "effective": null,
+          "error": "ARTIFACT_DIGEST",
+          "exit": null,
+          "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "output_bytes": 0,
+          "run_id": "dd3c781c-995d-4c82-8dea-d62894d5c54a",
+          "state": "failed",
+          "targets": [
+            [
+              "not_run",
+              "not_run"
+            ],
+            [
+              "not_run",
+              "not_run"
+            ]
+          ],
+          "units": [
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run",
+            "not_run"
+          ]
+        },
+        {
+          "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "checks": [
+            "passed",
+            "passed"
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 6868,
+          "effective": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "error": null,
+          "exit": 0,
+          "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "output_bytes": 658,
+          "run_id": "5a58223f-a622-465b-a76c-4ea0ae4251ee",
+          "state": "succeeded",
+          "targets": [
+            [
+              "linked",
+              "passed"
+            ],
+            [
+              "linked",
+              "passed"
+            ]
+          ],
+          "units": [
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled",
+            "compiled"
+          ]
+        }
+      ],
+      "source_unchanged": true,
+      "workers": 3,
+      "workspace_history_reloaded": true
+    }
+  ],
+  "local_checks": {
+    "arm64_targets": "2 compiled",
+    "asset_set": "7/7",
+    "environment_static_tests": "18/18",
+    "formal_full_ci": "PENDING",
+    "go_race": "2 packages passed",
+    "go_vet": "passed",
+    "lifecycle_and_presentation": "4/4",
+    "offline": "6/6",
+    "private_guest": "8/8",
+    "source_notice_declaration": "21/21",
+    "typecheck_and_build": "passed",
+    "web_with_real_assets": "85/85",
+    "workspace": "1/1"
+  },
+  "offline": {
+    "browser": {
+      "blocked_worker_update_probes": 15,
+      "cache": "one verified release",
+      "chromium": "Google Chrome for Testing 159.0.8154.6",
+      "fixed_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "g3-real-module-reference"
+      },
+      "offline_application_requests": 0,
+      "offline_assets": 21,
+      "offline_network_requests": 15,
+      "offline_successful_responses": 0,
+      "runs": [
+        {
+          "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+          "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+          "checks": 5,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 6945,
+          "effective": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+          "exit": 0,
+          "experiment": "g3-real-module-reference",
+          "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+          "run_id": "dd4e7d7c-0263-4a55-99b5-412598d9515a",
+          "targets": 2,
+          "units": 7
+        },
+        {
+          "artifact": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+          "base": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+          "checks": 5,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 5302,
+          "effective": "4b8d2b450a55155f759814e9ddd32d30b55b5e5375bd8806a2e5b756f93f0cc8",
+          "exit": 0,
+          "experiment": "go-errgroup-cancellation",
+          "manifest": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+          "run_id": "e771d2db-b20a-4156-9113-d5695ed38fd7",
+          "targets": 1,
+          "units": 4
+        },
+        {
+          "artifact": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+          "base": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+          "checks": 2,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 5346,
+          "effective": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+          "exit": 0,
+          "experiment": "go-sqldb-stage01",
+          "manifest": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+          "run_id": "1bceeae6-6dbd-487d-877c-015b06e554d2",
+          "targets": 1,
+          "units": 3
+        },
+        {
+          "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+          "base": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+          "checks": 47,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 30104,
+          "effective": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+          "exit": 0,
+          "experiment": "go-sqldb-stage05",
+          "manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+          "run_id": "6e815d63-26d6-4e54-a87e-6087e01b4594",
+          "targets": 7,
+          "units": 21
+        },
+        {
+          "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "base": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "checks": 2,
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "duration_ms": 6828,
+          "effective": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "exit": 0,
+          "experiment": "go-sample-summary",
+          "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "run_id": "687e1697-b30c-487a-94f0-8d2835d41a9f",
+          "targets": 2,
+          "units": 6
+        }
+      ],
+      "stage01_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "go-sqldb-stage01"
+      },
+      "stage05_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "go-sqldb-stage05"
+      },
+      "summary_corrupt_cache": {
+        "cleanup": {
+          "guest_stop": "not_started",
+          "worker_terminate": "called"
+        },
+        "error": "ARTIFACT_UNAVAILABLE",
+        "exit": null,
+        "experiment": "go-sample-summary"
+      },
+      "workers": 9
+    },
+    "candidates": [
+      {
+        "artifact": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+        "base": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+        "chunks": 4,
+        "editor": "src/taskgroup/run.go",
+        "experiment": "go-errgroup-cancellation",
+        "manifest": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "revision": "v2"
+      },
+      {
+        "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+        "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "g3-real-module-reference",
+        "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+        "base": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage01",
+        "manifest": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+        "base": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage05",
+        "manifest": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+        "base": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+        "chunks": 3,
+        "editor": null,
+        "experiment": "go-sample-summary",
+        "manifest": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+        "revision": "v2"
+      }
+    ],
+    "contract_version": 2,
+    "files": 60,
+    "format": 3,
+    "guest": "FOUR_REGISTERED_OFFLINE_PASS",
+    "manifest_sha256": "862d3dc5199663347c4669a69f7e7325519fe2dba0cec281b96f912da5617f43",
+    "registration": "COMPILED_CANDIDATE",
+    "total_bytes": 144250403,
+    "validation": "actual worker parser and Chromium registered Guest runs offline"
+  },
+  "private_builder": {
+    "candidates": {
+      "v1": {
+        "artifact_sha256": "8a5fd9a29aacb8c958a17035f22e0e9b75818c0a8989708dc08eb276d204ac94",
+        "base_module_sha256": "966be1c5ad063e20d0579ab529acd1337c96d6927ca8f210ba59e06dd0c45e36",
+        "checks": 2,
+        "chunks": 3,
+        "compressed_bytes": 24151882,
+        "expanded_bytes": 92143368,
+        "files": 148,
+        "format": "forgelab-g3-private-candidate-v1",
+        "guest_acceptance": "NOT_RUN",
+        "manifest_bytes": 67688,
+        "manifest_sha256": "47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+        "order": [
+          "itest:forgelab.example/sample-summary/stats",
+          "main:forgelab.example/sample-summary/stats",
+          "pkg:forgelab.example/sample-summary/stats",
+          "pkg:forgelab.example/sample-summary/report",
+          "xtest:forgelab.example/sample-summary/report",
+          "main:forgelab.example/sample-summary/report"
+        ],
+        "packages": 2,
+        "publication": "NOT_AUTHORIZED",
+        "registration": "NOT_RUN",
+        "status": "G1_BYTES_VERIFIED",
+        "tar_bytes": 92262400,
+        "targets": 2,
+        "units": 6
+      },
+      "v2": {
+        "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+        "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+        "checks": 2,
+        "chunks": 3,
+        "compressed_bytes": 24151957,
+        "expanded_bytes": 92143679,
+        "files": 148,
+        "format": "forgelab-g3-private-candidate-v1",
+        "guest_acceptance": "NOT_RUN",
+        "manifest_bytes": 67748,
+        "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+        "order": [
+          "itest:forgelab.example/sample-summary/stats",
+          "main:forgelab.example/sample-summary/stats",
+          "pkg:forgelab.example/sample-summary/stats",
+          "pkg:forgelab.example/sample-summary/report",
+          "xtest:forgelab.example/sample-summary/report",
+          "main:forgelab.example/sample-summary/report"
+        ],
+        "packages": 2,
+        "publication": "NOT_AUTHORIZED",
+        "registration": "NOT_RUN",
+        "status": "G1_BYTES_VERIFIED",
+        "tar_bytes": 92262400,
+        "targets": 2,
+        "units": 6
+      }
+    },
+    "cross_revision_source_rejected": true,
+    "guest_acceptance": "NOT_RUN",
+    "publication": "NOT_AUTHORIZED",
+    "registration": "NOT_RUN",
+    "status": "G6_PRIVATE_SOURCE_PAIR_BYTES_VERIFIED"
+  },
+  "private_guest": [
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "succeeded"
+      ],
+      "mode": "positive-v1",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "link",
+        "test",
+        "test"
+      ],
+      "revision": "v1",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "accepted",
+        "result": {
+          "artifact_sha256": "8a5fd9a29aacb8c958a17035f22e0e9b75818c0a8989708dc08eb276d204ac94",
+          "base_module_sha256": "966be1c5ad063e20d0579ab529acd1337c96d6927ca8f210ba59e06dd0c45e36",
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "passed"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "passed"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": 0,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "sha256": "0b4f8274275a320ae6bb1d4049232b32a9f1fb50d4b44cb5833133f9ab79d430",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/report",
+              "sha256": "af47e7ac2ec2d78965ea8e09f5a6e9128deb4842d4018e608665546c01f163df",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "sha256": "6c8b9b8944af7bb64942323cb149e0df27d245e51100c7a05e8020f1f20365c9",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "sha256": "66cb5ad813754f9be2b6e91ee7188d22876777ac09b262f6432aee0d71b835e5",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "sha256": "bbc5f7c09a8ef5edb9e19461a43f809f7bc9d4d942e4fa45c3d7ccbd4150baba",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "sha256": "263f9eac710b9505b770bf261523b871becebc1b414c687ad73d3e7abbbe8585",
+              "state": "compiled"
+            }
+          ],
+          "duration_ms": 6723,
+          "effective_module_sha256": "966be1c5ad063e20d0579ab529acd1337c96d6927ca8f210ba59e06dd0c45e36",
+          "exit_code": 0,
+          "manifest_sha256": "47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "=== RUN   TestFormat\n=== RUN   TestFormat/empty\n=== RUN   TestFormat/zero\n=== RUN   TestFormat/signed\n--- PASS: TestFormat (0.00s)\n    --- PASS: TestFormat/empty (0.00s)\n    --- PASS: TestFormat/zero (0.00s)\n    --- PASS: TestFormat/signed (0.00s)\nPASS\n=== RUN   TestCompute\n=== RUN   TestCompute/empty\n=== RUN   TestCompute/zero\n=== RUN   TestCompute/range\n=== RUN   TestCompute/extremes\n--- PASS: TestCompute (0.00s)\n    --- PASS: TestCompute/empty (0.00s)\n    --- PASS: TestCompute/zero (0.00s)\n    --- PASS: TestCompute/range (0.00s)\n    --- PASS: TestCompute/extremes (0.00s)\nPASS\n",
+          "output_truncated": false,
+          "reason": "accepted",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 586,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "4e9e48503fd8a0c32fcad4bce00e29e8169819d2",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "f937b979186f7432e55fc703af172756aff25996"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/report",
+              "sha256": "3d6fdea6c7d9bd7fa95ffd2c15c1b2e4975c1760fc3d616a7dbc0cd7c032d5c9",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            },
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/stats",
+              "sha256": "be4efd0647c1a0d020f74c380b5f779a030ed3517c7c858e39213ece5a94a878",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": true,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v1",
+        "run_id": "g6-positive-v1",
+        "state": "succeeded"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "succeeded"
+      ],
+      "mode": "positive-v2",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "link",
+        "test",
+        "test"
+      ],
+      "revision": "v2",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "accepted",
+        "result": {
+          "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "passed"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "passed"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": 0,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "sha256": "0b4f8274275a320ae6bb1d4049232b32a9f1fb50d4b44cb5833133f9ab79d430",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/report",
+              "sha256": "bbcf9e8ebd0e5ae1240b430008ff01d8d527892a319f4b75b24bd5b13b39dac7",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "sha256": "6c8b9b8944af7bb64942323cb149e0df27d245e51100c7a05e8020f1f20365c9",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "sha256": "fe0a1901a081eadfe60632e7f723978ff0943571c3b2ebc85f2366bd5f8e444e",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "sha256": "bbc5f7c09a8ef5edb9e19461a43f809f7bc9d4d942e4fa45c3d7ccbd4150baba",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "sha256": "373cd6f80edd50a59352a83ae08395d7839d168e08eec88b4cba6a29d5277cb0",
+              "state": "compiled"
+            }
+          ],
+          "duration_ms": 6966,
+          "effective_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "exit_code": 0,
+          "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "=== RUN   TestFormat\n=== RUN   TestFormat/empty\n=== RUN   TestFormat/zero\n=== RUN   TestFormat/signed\n=== RUN   TestFormat/extremes\n--- PASS: TestFormat (0.00s)\n    --- PASS: TestFormat/empty (0.00s)\n    --- PASS: TestFormat/zero (0.00s)\n    --- PASS: TestFormat/signed (0.00s)\n    --- PASS: TestFormat/extremes (0.00s)\nPASS\n=== RUN   TestCompute\n=== RUN   TestCompute/empty\n=== RUN   TestCompute/zero\n=== RUN   TestCompute/range\n=== RUN   TestCompute/extremes\n--- PASS: TestCompute (0.00s)\n    --- PASS: TestCompute/empty (0.00s)\n    --- PASS: TestCompute/zero (0.00s)\n    --- PASS: TestCompute/range (0.00s)\n    --- PASS: TestCompute/extremes (0.00s)\nPASS\n",
+          "output_truncated": false,
+          "reason": "accepted",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 658,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/report",
+              "sha256": "0abaff63fea8fce2a5a157dcbbbc09937a1501dca93d47e1234b6c2f3b1d7203",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            },
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/stats",
+              "sha256": "be4efd0647c1a0d020f74c380b5f779a030ed3517c7c858e39213ece5a94a878",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": true,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v2",
+        "run_id": "g6-positive-v2",
+        "state": "succeeded"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "failed"
+      ],
+      "mode": "cross-manifest",
+      "phases": [
+        "loading_manifest"
+      ],
+      "revision": "v2",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "MANIFEST_DIGEST",
+        "result": {
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "not_run"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "not_run"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": null,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            }
+          ],
+          "duration_ms": 6,
+          "error_code": "MANIFEST_DIGEST",
+          "exit_code": null,
+          "failure_phase": "manifest",
+          "output": "",
+          "output_truncated": false,
+          "reason": "manifest_error",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 0,
+            "peak_guest_memory_bytes": null
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/report",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            },
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/stats",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            }
+          ],
+          "toolchain_verified": false
+        },
+        "revision": "v2",
+        "run_id": "g6-cross-manifest",
+        "state": "failed"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "failed"
+      ],
+      "mode": "cross-artifact",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact"
+      ],
+      "revision": "v2",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "ARTIFACT_DIGEST",
+        "result": {
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "not_run"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "not_run"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": null,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            }
+          ],
+          "duration_ms": 44,
+          "error_code": "ARTIFACT_DIGEST",
+          "exit_code": null,
+          "failure_phase": "artifact",
+          "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "",
+          "output_truncated": false,
+          "reason": "artifact_error",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 0,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/report",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            },
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/stats",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": false,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v2",
+        "run_id": "g6-cross-artifact",
+        "state": "failed"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "failed"
+      ],
+      "mode": "cross-artifact-reverse",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact"
+      ],
+      "revision": "v1",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "ARTIFACT_DIGEST",
+        "result": {
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "not_run"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "not_run"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": null,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            }
+          ],
+          "duration_ms": 39,
+          "error_code": "ARTIFACT_DIGEST",
+          "exit_code": null,
+          "failure_phase": "artifact",
+          "manifest_sha256": "47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "",
+          "output_truncated": false,
+          "reason": "artifact_error",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 0,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "4e9e48503fd8a0c32fcad4bce00e29e8169819d2",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "f937b979186f7432e55fc703af172756aff25996"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/report",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            },
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/stats",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": false,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v1",
+        "run_id": "g6-cross-artifact-reverse",
+        "state": "failed"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "succeeded"
+      ],
+      "mode": "rerun-v2",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "link",
+        "test",
+        "test"
+      ],
+      "revision": "v2",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "accepted",
+        "result": {
+          "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "passed"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "passed"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": 0,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "sha256": "0b4f8274275a320ae6bb1d4049232b32a9f1fb50d4b44cb5833133f9ab79d430",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/report",
+              "sha256": "bbcf9e8ebd0e5ae1240b430008ff01d8d527892a319f4b75b24bd5b13b39dac7",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "sha256": "6c8b9b8944af7bb64942323cb149e0df27d245e51100c7a05e8020f1f20365c9",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "sha256": "fe0a1901a081eadfe60632e7f723978ff0943571c3b2ebc85f2366bd5f8e444e",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "sha256": "bbc5f7c09a8ef5edb9e19461a43f809f7bc9d4d942e4fa45c3d7ccbd4150baba",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "sha256": "373cd6f80edd50a59352a83ae08395d7839d168e08eec88b4cba6a29d5277cb0",
+              "state": "compiled"
+            }
+          ],
+          "duration_ms": 6742,
+          "effective_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "exit_code": 0,
+          "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "=== RUN   TestFormat\n=== RUN   TestFormat/empty\n=== RUN   TestFormat/zero\n=== RUN   TestFormat/signed\n=== RUN   TestFormat/extremes\n--- PASS: TestFormat (0.00s)\n    --- PASS: TestFormat/empty (0.00s)\n    --- PASS: TestFormat/zero (0.00s)\n    --- PASS: TestFormat/signed (0.00s)\n    --- PASS: TestFormat/extremes (0.00s)\nPASS\n=== RUN   TestCompute\n=== RUN   TestCompute/empty\n=== RUN   TestCompute/zero\n=== RUN   TestCompute/range\n=== RUN   TestCompute/extremes\n--- PASS: TestCompute (0.00s)\n    --- PASS: TestCompute/empty (0.00s)\n    --- PASS: TestCompute/zero (0.00s)\n    --- PASS: TestCompute/range (0.00s)\n    --- PASS: TestCompute/extremes (0.00s)\nPASS\n",
+          "output_truncated": false,
+          "reason": "accepted",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 658,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/report",
+              "sha256": "0abaff63fea8fce2a5a157dcbbbc09937a1501dca93d47e1234b6c2f3b1d7203",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            },
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/stats",
+              "sha256": "be4efd0647c1a0d020f74c380b5f779a030ed3517c7c858e39213ece5a94a878",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": true,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v2",
+        "run_id": "g6-rerun-v2",
+        "state": "succeeded"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "failed"
+      ],
+      "mode": "product-reject-v1",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact"
+      ],
+      "revision": "v1",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "RESULT_INVALID",
+        "result": {
+          "artifact_sha256": "8a5fd9a29aacb8c958a17035f22e0e9b75818c0a8989708dc08eb276d204ac94",
+          "base_module_sha256": "966be1c5ad063e20d0579ab529acd1337c96d6927ca8f210ba59e06dd0c45e36",
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "not_run"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "not_run"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "not_started",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": null,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "state": "not_run"
+            },
+            {
+              "exit_code": null,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "state": "not_run"
+            }
+          ],
+          "duration_ms": 228,
+          "error_code": "RESULT_INVALID",
+          "exit_code": null,
+          "failure_phase": "worker",
+          "manifest_sha256": "47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "",
+          "output_truncated": false,
+          "reason": "process_error",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 0,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "4e9e48503fd8a0c32fcad4bce00e29e8169819d2",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "f937b979186f7432e55fc703af172756aff25996"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/report",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            },
+            {
+              "link_exit_code": null,
+              "link_state": "not_run",
+              "package": "forgelab.example/sample-summary/stats",
+              "test_exit_code": null,
+              "test_state": "not_run"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": false,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v1",
+        "run_id": "g6-product-reject-v1",
+        "state": "failed"
+      },
+      "terminated": 1
+    },
+    {
+      "active": false,
+      "constructed": 1,
+      "events": [
+        "queued",
+        "running",
+        "succeeded"
+      ],
+      "mode": "product-positive-v2",
+      "phases": [
+        "loading_manifest",
+        "loading_artifact",
+        "guest_starting",
+        "workspace_verified",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "compile",
+        "link",
+        "link",
+        "test",
+        "test"
+      ],
+      "revision": "v2",
+      "terminal": {
+        "contract_version": 2,
+        "experiment": "go-sample-summary",
+        "message": "accepted",
+        "result": {
+          "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+          "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "checks": [
+            {
+              "name": "forgelab.example/sample-summary/report::TestFormat",
+              "state": "passed"
+            },
+            {
+              "name": "forgelab.example/sample-summary/stats::TestCompute",
+              "state": "passed"
+            }
+          ],
+          "cleanup": {
+            "guest_stop": "stopped",
+            "worker_terminate": "called"
+          },
+          "compile_units": [
+            {
+              "exit_code": 0,
+              "id": "itest:forgelab.example/sample-summary/stats",
+              "sha256": "0b4f8274275a320ae6bb1d4049232b32a9f1fb50d4b44cb5833133f9ab79d430",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/report",
+              "sha256": "bbcf9e8ebd0e5ae1240b430008ff01d8d527892a319f4b75b24bd5b13b39dac7",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "main:forgelab.example/sample-summary/stats",
+              "sha256": "6c8b9b8944af7bb64942323cb149e0df27d245e51100c7a05e8020f1f20365c9",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/report",
+              "sha256": "fe0a1901a081eadfe60632e7f723978ff0943571c3b2ebc85f2366bd5f8e444e",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "pkg:forgelab.example/sample-summary/stats",
+              "sha256": "bbc5f7c09a8ef5edb9e19461a43f809f7bc9d4d942e4fa45c3d7ccbd4150baba",
+              "state": "compiled"
+            },
+            {
+              "exit_code": 0,
+              "id": "xtest:forgelab.example/sample-summary/report",
+              "sha256": "373cd6f80edd50a59352a83ae08395d7839d168e08eec88b4cba6a29d5277cb0",
+              "state": "compiled"
+            }
+          ],
+          "duration_ms": 6770,
+          "effective_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+          "exit_code": 0,
+          "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "module_path": "forgelab.example/sample-summary",
+          "output": "=== RUN   TestFormat\n=== RUN   TestFormat/empty\n=== RUN   TestFormat/zero\n=== RUN   TestFormat/signed\n=== RUN   TestFormat/extremes\n--- PASS: TestFormat (0.00s)\n    --- PASS: TestFormat/empty (0.00s)\n    --- PASS: TestFormat/zero (0.00s)\n    --- PASS: TestFormat/signed (0.00s)\n    --- PASS: TestFormat/extremes (0.00s)\nPASS\n=== RUN   TestCompute\n=== RUN   TestCompute/empty\n=== RUN   TestCompute/zero\n=== RUN   TestCompute/range\n=== RUN   TestCompute/extremes\n--- PASS: TestCompute (0.00s)\n    --- PASS: TestCompute/empty (0.00s)\n    --- PASS: TestCompute/zero (0.00s)\n    --- PASS: TestCompute/range (0.00s)\n    --- PASS: TestCompute/extremes (0.00s)\nPASS\n",
+          "output_truncated": false,
+          "reason": "accepted",
+          "resource_measurements": {
+            "cpus": 1,
+            "guest_memory_budget_mib": 768,
+            "output_bytes": 658,
+            "peak_guest_memory_bytes": null
+          },
+          "source": {
+            "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+            "repository": "bruceblink/forgelab",
+            "stage_tag": "",
+            "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+          },
+          "test_binaries": [
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/report",
+              "sha256": "0abaff63fea8fce2a5a157dcbbbc09937a1501dca93d47e1234b6c2f3b1d7203",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            },
+            {
+              "link_exit_code": 0,
+              "link_state": "linked",
+              "package": "forgelab.example/sample-summary/stats",
+              "sha256": "be4efd0647c1a0d020f74c380b5f779a030ed3517c7c858e39213ece5a94a878",
+              "test_exit_code": 0,
+              "test_state": "passed"
+            }
+          ],
+          "toolchain": {
+            "cgo_enabled": false,
+            "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+            "goarm64": "v8.0",
+            "language": "go1.27",
+            "target": "linux/arm64",
+            "version": "go1.27.4"
+          },
+          "toolchain_verified": true,
+          "unkernel": {
+            "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+            "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+            "release": "v0.3.0-261129-61519ce"
+          }
+        },
+        "revision": "v2",
+        "run_id": "g6-product-positive-v2",
+        "state": "succeeded"
+      },
+      "terminated": 1
+    },
+    {
+      "cases": 8,
+      "chromium": "159.0.8154.6",
+      "keys": {
+        "v1": {
+          "fallback": "forgelab.workspace-v2:47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+          "pending": "forgelab.pending.workspace-v2:47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012",
+          "primary": "workspace-v2:47dc95ba87f6f68ada5e11d7961bd8c7ae35dbf8092de00423dcb8e0a4a84012"
+        },
+        "v2": {
+          "fallback": "forgelab.workspace-v2:40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "pending": "forgelab.pending.workspace-v2:40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+          "primary": "workspace-v2:40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da"
+        }
+      },
+      "node": "v24.22.3",
+      "offline": "NOT_RUN",
+      "private_registry_entries": 6,
+      "product_registry_entries": 5,
+      "product_worker_sha256": "4a6acf91dde229c88150902d6afc81d7501041592c911a22b67c262c3faaa94a",
+      "publication": "NOT_AUTHORIZED",
+      "registration": "COMPILED_CANDIDATE_V2",
+      "sdk_files_verified": 21,
+      "status": "G6_PRIVATE_SOURCE_PAIR_GUEST_PASS"
+    }
+  ],
+  "publication": "NOT_AUTHORIZED",
+  "raw_log_sha256": {
+    "builder.log": "de11ee25dc13c1541ce8143ac0fd8791a3bdd9c6e43d1f667ac673b90fc194a9",
+    "lifecycle.log": "b6d69ed804cc4b8668a531ed5429492c57bdad6fc3aece09deb4469635fcfb3d",
+    "offline.log": "485670dac9406c98a7e53469d5f50297190a99193e907aa47c216740c085cbb1",
+    "platform-static-tests.log": "2a259bae75a18f34a8e301005bf7ba2388aba9cab6f417d84ecf8095b3455c58",
+    "private-builder.log": "939b3a1d241f4e44343a6c42cb2f84adb3abb11bf8262f3b1334d62d956416e5",
+    "private-guest.log": "81097a6398fa8a5017b14844b8224021ce4623bc0d2a2ca8b8a5e605da082be6",
+    "stage.log": "66e34808a697784b307052b34b44aebb4f5375b660f3da99fdcbd41aa04daa2f",
+    "static.json": "75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2",
+    "workspace.log": "f61d9217744cdb3fcc329f2038e7e5770e3f1d251c8ac3d998f86feac345a849"
+  },
+  "scope": "local isolated macOS ARM64 candidate; not frozen CI or registration",
+  "stage": {
+    "candidates": [
+      {
+        "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+        "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+        "chunk_count": 4,
+        "editor": {
+          "path": "src/taskgroup/run.go",
+          "solution": {
+            "bytes": 315,
+            "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec"
+          },
+          "starter": {
+            "bytes": 310,
+            "sha256": "7a5772c9af28c05bf0046a02def4707d1db2da75205eae8038568b8b9bcc248d"
+          }
+        },
+        "experiment": "go-errgroup-cancellation",
+        "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "public_files": 7,
+        "revision": "v2"
+      },
+      {
+        "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+        "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+        "chunk_count": 3,
+        "editor": null,
+        "experiment": "g3-real-module-reference",
+        "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "public_files": 4,
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact_sha256": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+        "base_module_sha256": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+        "chunk_count": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage01",
+        "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "public_files": 4,
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+        "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+        "chunk_count": 3,
+        "editor": null,
+        "experiment": "go-sqldb-stage05",
+        "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "public_files": 4,
+        "revision": "candidate-20261209"
+      },
+      {
+        "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+        "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+        "chunk_count": 3,
+        "editor": null,
+        "experiment": "go-sample-summary",
+        "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+        "public_files": 4,
+        "revision": "v2"
+      }
+    ],
+    "publication": "NOT_AUTHORIZED",
+    "registration": "COMPILED_CANDIDATE",
+    "status": "PRODUCT_ASSET_SET_STAGE_VERIFIED"
+  },
+  "static": {
+    "build_mode": "reference",
+    "file_count": 57,
+    "files": [
+      {
+        "path": "THIRD-PARTY-BROWSER.md",
+        "sha256": "910375881080fcd31552c3f7aeb3cfa45297298713b1ecc79775f1bce6cc9f00",
+        "size": 110888
+      },
+      {
+        "path": "_headers",
+        "sha256": "a900680714eb698f94e016ecb76abae97026bc10e86588caea289ae9266c2f84",
+        "size": 279
+      },
+      {
+        "path": "assets/index-CtebhLxt.js",
+        "sha256": "115914296faf23e9a2663544f7ea04230a5ebe0d79380ea0e02d165293d0c377",
+        "size": 147350
+      },
+      {
+        "path": "assets/index-FqBr6X6M.css",
+        "sha256": "5e574f873c0da6c0f54369c208daa7207e04f6eefbb25809a591ab1c84c2d132",
+        "size": 33155
+      },
+      {
+        "path": "assets/worker-v2-X-85RygM.js",
+        "sha256": "4a6acf91dde229c88150902d6afc81d7501041592c911a22b67c262c3faaa94a",
+        "size": 56275
+      },
+      {
+        "path": "forge-mountain-banner.png",
+        "sha256": "6acde96b33d90751d1130874075cc1eec309f00e2005a475bdeaec12867a47e9",
+        "size": 2026701
+      },
+      {
+        "path": "index.html",
+        "sha256": "c236fa11c59b12d3a279a848878a54284dfbecf40a943e586016b7b8c397cc8b",
+        "size": 569
+      },
+      {
+        "path": "opensource.txt",
+        "sha256": "9ac033b52b75de9bb8f8be29d6bf559f220c5f0de65bd55cc653d0c39a8e6956",
+        "size": 7388
+      },
+      {
+        "path": "runner-notices/GO-LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "size": 1453
+      },
+      {
+        "path": "runner-notices/GO-PATENTS",
+        "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "size": 1303
+      },
+      {
+        "path": "runner-notices/SQLDB-LICENSE",
+        "sha256": "50439e24a761ce1d304c627bb9f17a1658b07f0f156ba3f8aeca67811fc933c7",
+        "size": 1067
+      },
+      {
+        "path": "runner-notices/SYNC-LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "size": 1479
+      },
+      {
+        "path": "runner-notices/SYNC-PATENTS",
+        "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "size": 1303
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/manifest.json",
+        "sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "size": 68872
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-00.bin",
+        "sha256": "f35741ad3636fb814f9c8afd05c1aa021b8de9c9f88a2c24bcecd08bb027938e",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-01.bin",
+        "sha256": "8764757c72392a29f911aa485ef9b5cf82e1aad22bef5952ec8a93a40c1a22bf",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-02.bin",
+        "sha256": "dce11fed1fcacfa4241cec470057af642549026fc3022b58784528f681964dba",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-03.bin",
+        "sha256": "d154650c71f4cdec8f6f087867e9c5f6ba41a59a07de3bf2c5c68b17f31c925b",
+        "size": 975900
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/solution.go.txt",
+        "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec",
+        "size": 315
+      },
+      {
+        "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/starter.go.txt",
+        "sha256": "7a5772c9af28c05bf0046a02def4707d1db2da75205eae8038568b8b9bcc248d",
+        "size": 310
+      },
+      {
+        "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/manifest.json",
+        "sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+        "size": 67748
+      },
+      {
+        "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/part-00.bin",
+        "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/part-01.bin",
+        "sha256": "89172b6796f6d2bb0088e7a9dd8d1a982d5dd499b539add66487c90e5ec4012d",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/part-02.bin",
+        "sha256": "ad5b9f1be89f250aeb6fca3fd0f88db2297babd89e0c4fc608fa46c34906e86d",
+        "size": 7374741
+      },
+      {
+        "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/manifest.json",
+        "sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "size": 64568
+      },
+      {
+        "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/part-00.bin",
+        "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/part-01.bin",
+        "sha256": "36dcd8240b0df68aaf902442c5543308d20331b527344e1b0cc932f8e10ca1b7",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/part-02.bin",
+        "sha256": "a800b1df56170f31c7e906a79fb16afd1f6163b611176f393e040ec764e3e4a6",
+        "size": 7374273
+      },
+      {
+        "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/manifest.json",
+        "sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "size": 70691
+      },
+      {
+        "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/part-00.bin",
+        "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/part-01.bin",
+        "sha256": "a6328244a857d31c2c0182c2525aeecd9655e42f4b72d3e559a8ecd873eb0bb4",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/part-02.bin",
+        "sha256": "a368afc0eccb9e0409bfe8bcdf6fa73fa2a07452cbdde27615d5862362c5f045",
+        "size": 7375255
+      },
+      {
+        "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/manifest.json",
+        "sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "size": 94057
+      },
+      {
+        "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/part-00.bin",
+        "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/part-01.bin",
+        "sha256": "dfea10b0919c0a8f94f390a0eb057b40e8dfaccb6f27611e2929282aabe43108",
+        "size": 8388608
+      },
+      {
+        "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/part-02.bin",
+        "sha256": "27d9153eba7ea46fced74e14bd7cdfef1b1ef334c9fad1a5fbf520a7c561ddb9",
+        "size": 7410667
+      },
+      {
+        "path": "vendor/unkernel/LICENSE",
+        "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c",
+        "size": 18002
+      },
+      {
+        "path": "vendor/unkernel/LICENSE-MIT",
+        "sha256": "e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e",
+        "size": 1083
+      },
+      {
+        "path": "vendor/unkernel/THIRD-PARTY.md",
+        "sha256": "3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4",
+        "size": 7117
+      },
+      {
+        "path": "vendor/unkernel/_chunks/cli-imports.mjs",
+        "sha256": "36f7f2687a3ef7e3014afc0d5c010f1655a86c9b18e7292a5dc0cf26e34eb460",
+        "size": 1053
+      },
+      {
+        "path": "vendor/unkernel/_chunks/client.mjs",
+        "sha256": "c9cc231ed46a169b6a5dadf040dd5e19ecde25152bb0b09ad1ead1425c44075b",
+        "size": 179350
+      },
+      {
+        "path": "vendor/unkernel/_chunks/core.mjs",
+        "sha256": "e5c345150e7538a7b06712b0c01ddeaac1cbaf8af93d8be25aec03ed34528fc9",
+        "size": 1067724
+      },
+      {
+        "path": "vendor/unkernel/_chunks/index.d.mts",
+        "sha256": "c3f643b658fe0b81453b4b9caf88f896b938aa94675886ee4a91b11b101f4112",
+        "size": 432950
+      },
+      {
+        "path": "vendor/unkernel/_chunks/node.mjs",
+        "sha256": "15f141ddb114dee6284d790a44e96b2864708bd4cbb034439677c570f8b8e1b4",
+        "size": 588703
+      },
+      {
+        "path": "vendor/unkernel/_chunks/rolldown-runtime.mjs",
+        "sha256": "4b292861a6f77cc1c93684dd21d7538f51ab2bef9620069486d9869ca39f86d5",
+        "size": 382
+      },
+      {
+        "path": "vendor/unkernel/_chunks/vk-host.mjs",
+        "sha256": "31144191d1f426a40633952cde4cca66d71a5c77cc34a6741b12bc51e058561e",
+        "size": 410
+      },
+      {
+        "path": "vendor/unkernel/_chunks/vk-shader.mjs",
+        "sha256": "10fa58e384c1786282a938145f8f36b36bc9b2e70d73c48134b0c0c018afb4e7",
+        "size": 43
+      },
+      {
+        "path": "vendor/unkernel/cli.d.mts",
+        "sha256": "f4c5cf9bb78e85f15dc27180260637cf24b2a24bc39e0788783a3accc4dde614",
+        "size": 9
+      },
+      {
+        "path": "vendor/unkernel/cli.mjs",
+        "sha256": "aa035b3903b6f3361c48b3050ef24d66b61ee2232794a872a95ffb7fd0615ab7",
+        "size": 42790
+      },
+      {
+        "path": "vendor/unkernel/kwvk-naga.wasm",
+        "sha256": "03231fb0ca6ce2214b9152739e6589c7713c6c2dba1f1226d0fb974ca8731f63",
+        "size": 1478539
+      },
+      {
+        "path": "vendor/unkernel/node.d.mts",
+        "sha256": "a0872df8ce4e0dd61af6687ca8e13e079416ff2f9b69d09a009ab53bd9d1bec7",
+        "size": 24619
+      },
+      {
+        "path": "vendor/unkernel/node.mjs",
+        "sha256": "56ef41e574c5c77f152b39621298b489dd80cfa99d58d593d1ba35321ab21c36",
+        "size": 8019
+      },
+      {
+        "path": "vendor/unkernel/unkernel.wasm",
+        "sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+        "size": 13481795
+      },
+      {
+        "path": "vendor/unkernel/virgl.mjs",
+        "sha256": "ab244c6bbd34b22a36a3042b01acb92412d109ef7f6ca61c41abc1b2d8276115",
+        "size": 112812
+      },
+      {
+        "path": "vendor/unkernel/virgl.wasm",
+        "sha256": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979",
+        "size": 490165
+      },
+      {
+        "path": "vendor/unkernel/web.d.mts",
+        "sha256": "b200ec61c93378b262eaff4b4fc4e668fad68a40f8cc41a28fa32b4f31ec31e3",
+        "size": 60127
+      },
+      {
+        "path": "vendor/unkernel/web.mjs",
+        "sha256": "561651a4f4669f4ab76a9767cf2d4d8665ce1d1873eb39d8820769435d0147c5",
+        "size": 680891
+      }
+    ],
+    "format": 3,
+    "release": "v0.3.0-261129-61519ce",
+    "runners": [
+      {
+        "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55",
+        "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b",
+        "chunks": [
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-00.bin",
+            "sha256": "f35741ad3636fb814f9c8afd05c1aa021b8de9c9f88a2c24bcecd08bb027938e"
+          },
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-01.bin",
+            "sha256": "8764757c72392a29f911aa485ef9b5cf82e1aad22bef5952ec8a93a40c1a22bf"
+          },
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-02.bin",
+            "sha256": "dce11fed1fcacfa4241cec470057af642549026fc3022b58784528f681964dba"
+          },
+          {
+            "bytes": 975900,
+            "path": "runner-v2/08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd/part-03.bin",
+            "sha256": "d154650c71f4cdec8f6f087867e9c5f6ba41a59a07de3bf2c5c68b17f31c925b"
+          }
+        ],
+        "contract_version": 2,
+        "editor": {
+          "path": "src/taskgroup/run.go",
+          "solution": {
+            "bytes": 315,
+            "sha256": "7bf37c03eb6cf1b06bdb9bbd60118daf48c4eb56b4b1e02e1e875f3f2eb5afec"
+          },
+          "starter": {
+            "bytes": 310,
+            "sha256": "7a5772c9af28c05bf0046a02def4707d1db2da75205eae8038568b8b9bcc248d"
+          }
+        },
+        "experiment": "go-errgroup-cancellation",
+        "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+        "module_path": "github.com/bruceblink/forgelab/experiments/go-errgroup-cancellation",
+        "revision": "v2",
+        "toolchain": {
+          "cgo_enabled": false,
+          "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+          "goarm64": "v8.0",
+          "language": "go1.22",
+          "target": "linux/arm64",
+          "version": "go1.27.4"
+        },
+        "unkernel": {
+          "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+          "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+          "release": "v0.3.0-261129-61519ce"
+        }
+      },
+      {
+        "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+        "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+        "chunks": [
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/part-00.bin",
+            "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a"
+          },
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/part-01.bin",
+            "sha256": "a6328244a857d31c2c0182c2525aeecd9655e42f4b72d3e559a8ecd873eb0bb4"
+          },
+          {
+            "bytes": 7375255,
+            "path": "runner-v2/a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee/part-02.bin",
+            "sha256": "a368afc0eccb9e0409bfe8bcdf6fa73fa2a07452cbdde27615d5862362c5f045"
+          }
+        ],
+        "contract_version": 2,
+        "editor": null,
+        "experiment": "g3-real-module-reference",
+        "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+        "module_path": "github.com/bruceblink/forgelab/runner/contract/fixtures/real-go-module",
+        "revision": "candidate-20261209",
+        "toolchain": {
+          "cgo_enabled": false,
+          "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+          "goarm64": "v8.0",
+          "language": "go1.27",
+          "target": "linux/arm64",
+          "version": "go1.27.4"
+        },
+        "unkernel": {
+          "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+          "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+          "release": "v0.3.0-261129-61519ce"
+        }
+      },
+      {
+        "artifact_sha256": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e",
+        "base_module_sha256": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce",
+        "chunks": [
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/part-00.bin",
+            "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a"
+          },
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/part-01.bin",
+            "sha256": "36dcd8240b0df68aaf902442c5543308d20331b527344e1b0cc932f8e10ca1b7"
+          },
+          {
+            "bytes": 7374273,
+            "path": "runner-v2/55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48/part-02.bin",
+            "sha256": "a800b1df56170f31c7e906a79fb16afd1f6163b611176f393e040ec764e3e4a6"
+          }
+        ],
+        "contract_version": 2,
+        "editor": null,
+        "experiment": "go-sqldb-stage01",
+        "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+        "module_path": "github.com/bruceblink/go-sqldb",
+        "revision": "candidate-20261209",
+        "toolchain": {
+          "cgo_enabled": false,
+          "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+          "goarm64": "v8.0",
+          "language": "go1.27",
+          "target": "linux/arm64",
+          "version": "go1.27.4"
+        },
+        "unkernel": {
+          "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+          "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+          "release": "v0.3.0-261129-61519ce"
+        }
+      },
+      {
+        "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f",
+        "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4",
+        "chunks": [
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/part-00.bin",
+            "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a"
+          },
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/part-01.bin",
+            "sha256": "dfea10b0919c0a8f94f390a0eb057b40e8dfaccb6f27611e2929282aabe43108"
+          },
+          {
+            "bytes": 7410667,
+            "path": "runner-v2/b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90/part-02.bin",
+            "sha256": "27d9153eba7ea46fced74e14bd7cdfef1b1ef334c9fad1a5fbf520a7c561ddb9"
+          }
+        ],
+        "contract_version": 2,
+        "editor": null,
+        "experiment": "go-sqldb-stage05",
+        "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+        "module_path": "github.com/bruceblink/go-sqldb",
+        "revision": "candidate-20261209",
+        "toolchain": {
+          "cgo_enabled": false,
+          "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+          "goarm64": "v8.0",
+          "language": "go1.27",
+          "target": "linux/arm64",
+          "version": "go1.27.4"
+        },
+        "unkernel": {
+          "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+          "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+          "release": "v0.3.0-261129-61519ce"
+        }
+      },
+      {
+        "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+        "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9",
+        "chunks": [
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/part-00.bin",
+            "sha256": "37918599dabf40d220d9199b7fb105f3624a4ab224e5fa70bd3db0a5d9b7960a"
+          },
+          {
+            "bytes": 8388608,
+            "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/part-01.bin",
+            "sha256": "89172b6796f6d2bb0088e7a9dd8d1a982d5dd499b539add66487c90e5ec4012d"
+          },
+          {
+            "bytes": 7374741,
+            "path": "runner-v2/40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da/part-02.bin",
+            "sha256": "ad5b9f1be89f250aeb6fca3fd0f88db2297babd89e0c4fc608fa46c34906e86d"
+          }
+        ],
+        "contract_version": 2,
+        "editor": null,
+        "experiment": "go-sample-summary",
+        "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+        "module_path": "forgelab.example/sample-summary",
+        "revision": "v2",
+        "toolchain": {
+          "cgo_enabled": false,
+          "distribution_sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+          "goarm64": "v8.0",
+          "language": "go1.27",
+          "target": "linux/arm64",
+          "version": "go1.27.4"
+        },
+        "unkernel": {
+          "distribution_sha256": "bc59260593b515412e072c9184256b758416d46c17f18609c5090019e2349f5c",
+          "kernel_sha256": "041e9575851adc93bd7f3b99a7e5fb00cc94db88326bff521371262de22270e9",
+          "release": "v0.3.0-261129-61519ce"
+        }
+      }
+    ],
+    "total_bytes": 144217878,
+    "worker": "assets/worker-v2-X-85RygM.js"
+  },
+  "workspace": {
+    "activeHashSwitchRejected": true,
+    "artifact": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2",
+    "base": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97",
+    "bytes": 144217878,
+    "checks": 5,
+    "chromium": "159.0.8154.6",
+    "cleanup": {
+      "guest_stop": "stopped",
+      "worker_terminate": "called"
+    },
+    "crossIdentityImportRejected": true,
+    "duration_ms": 6633,
+    "exit": 0,
+    "failedSaveSwitchRejected": true,
+    "fallbackIsolated": true,
+    "files": 57,
+    "manifest": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+    "productionRegistryMatchesReviewedSet": true,
+    "registration": "COMPILED_CANDIDATE",
+    "resetIsolated": true,
+    "run_id": "a238fb23-dccc-4649-9ab3-cee6a73143f0",
+    "sample_summary_checks": 2,
+    "sample_summary_duration_ms": 6591,
+    "sample_summary_run_id": "638d6ebe-19d8-475f-9ce0-218bccf7e9a9",
+    "scope": "actual compiled product build on loopback",
+    "stage01_checks": 2,
+    "stage01_run_id": "d2919607-a3aa-410f-a9d8-702243dba945",
+    "stage01_targets": 1,
+    "stage01_units": 3,
+    "stage05_checks": 47,
+    "stage05_duration_ms": 30532,
+    "stage05_run_id": "6bb2620d-3fb9-48df-a532-e67e70d75495",
+    "stage05_targets": 7,
+    "stage05_units": 21,
+    "storageKeys": [
+      "workspace-v2:08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd",
+      "workspace-v2:a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee",
+      "workspace-v2:55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48",
+      "workspace-v2:b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90",
+      "workspace-v2:40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da"
+    ],
+    "targets": 2,
+    "units": 7,
+    "unknownIdentityRejected": true,
+    "worker": "assets/worker-v2-X-85RygM.js",
+    "workers": 4
+  }
+}
