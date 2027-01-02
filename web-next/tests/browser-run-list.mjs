@@ -34,7 +34,7 @@ try {
     for(let i=0;i<11;i++){
       const id="run-"+String(i).padStart(2,"0");
       store.put(JSON.stringify({digest:lab.digest,event:{contract_version:2,experiment:lab.experiment,
-        revision:lab.revision,run_id:id,state:"cancelled",message:"not for display",
+        revision:lab.revision,run_id:id,state:i===2?"failed":i===3?"timeout":"cancelled",message:"not for display",
         result:i===0?{duration_ms:0,exit_code:0}:undefined}}),id);
     }
     await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
@@ -56,6 +56,19 @@ try {
   assert.match(await page.innerText("#saved-runs"),/run-10.*cancelled/s);
   assert.doesNotMatch(await page.innerText("body"),/not for display/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const outcome=page.getByRole("combobox",{name:"Run status"});
+  assert.equal(await outcome.count(),1);
+  for (const [value,count] of [["failed",1],["timeout",1],["cancelled",8],["succeeded",0],["",10]]) {
+    await outcome.selectOption(value);
+    await wait("Page 1 · No matching runs");
+    await next.click();
+    await wait("Page 2 · ");
+    assert.equal(await status.textContent(),"Page 2 · " + (count ? count + (count===1?" run":" runs") : "No matching runs on this page"));
+    const items=await page.locator("#saved-runs li").allTextContents();
+    assert.equal(items.length,count);
+    assert(items.every(text=>text.includes(" · "+value+" · ")||!value));
+    assert(await next.isEnabled());
+  }
   await picker.selectOption(other.digest);
   await wait("No matching runs on this page");
   assert.equal(await page.locator("#saved-runs li").count(),0);
