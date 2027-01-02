@@ -34,7 +34,8 @@ try {
     for(let i=0;i<11;i++){
       const id="run-"+String(i).padStart(2,"0");
       store.put(JSON.stringify({digest:lab.digest,event:{contract_version:2,experiment:lab.experiment,
-        revision:lab.revision,run_id:id,state:"cancelled",message:"not for display"}}),id);
+        revision:lab.revision,run_id:id,state:"cancelled",message:"not for display",
+        result:i===0?{duration_ms:0,exit_code:0}:undefined}}),id);
     }
     await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
     db.close();
@@ -47,6 +48,8 @@ try {
   await page.keyboard.press("Enter");
   await wait("10 runs");
   assert.equal(await page.locator("#saved-runs li").count(),10);
+  assert.match(await page.innerText("#saved-runs"),/run-00 · cancelled · 0 ms · Exit 0/);
+  assert.match(await page.innerText("#saved-runs"),/run-01 · cancelled · Duration unknown · Exit unknown/);
   assert(await next.evaluate(el=>document.activeElement===el));
   await page.keyboard.press("Enter");
   await wait("Last page");

@@ -322,7 +322,12 @@ export async function readTerminalSummary(selection: WorkspaceSelection, digest:
       (event.result !== undefined && (!record(event.result) ||
         (event.result.manifest_sha256 !== undefined && event.result.manifest_sha256 !== digest))) ||
       (event.state === "succeeded" && !storedRun(event, binding))) return null;
-  return {runId, state: event.state, trust: "display-only"} as const;
+  const result = record(event.result) ? event.result : {};
+  const duration = result.duration_ms;
+  const exit = result.exit_code;
+  const durationMs = typeof duration === "number" && Number.isSafeInteger(duration) && duration >= 0 ? duration : null;
+  const exitCode = typeof exit === "number" && Number.isSafeInteger(exit) && exit >= -1 ? exit : null;
+  return {runId, state: event.state, trust: "display-only", durationMs, exitCode} as const;
 }
 
 type TerminalPage = {

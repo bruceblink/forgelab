@@ -135,7 +135,7 @@ try {
       db.close();
     };
   }),rows[0]);
-  assert.deepEqual(await inspect(),[{runId:"candidate",state:"cancelled",trust:"display-only"},null,null,null,null]);
+  assert.deepEqual(await inspect(),[{runId:"candidate",state:"cancelled",trust:"display-only",durationMs:null,exitCode:null},null,null,null,null]);
   const pages = await page.evaluate(async entries => {
     const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
     const {readTerminalPage,saveTerminal} = await import("/storage.js");
@@ -203,6 +203,25 @@ try {
     };
   },catalog.registry);
   assert.deepEqual(capacity,{saved:1,full:1,replay:"duplicate",conflict:"Conflicting terminal for run ID",original:"cancelled"});
+
+  const observations=await historyPage();
+  const cases=await observations.evaluate(async entries=>{
+    const {createWorkspaceSelection}=await import("/web/src/runtime/workspace-selection.mjs");
+    const {saveTerminal,readTerminalSummary}=await import("/storage.js");
+    const selection=createWorkspaceSelection(entries), b=selection.defaultBinding, digest=b.manifest_sha256;
+    const cases=[];
+    for (const [n,result] of [undefined,{duration_ms:0,exit_code:0},{duration_ms:12,exit_code:-1},
+      {duration_ms:-1,exit_code:-2},{duration_ms:"3",exit_code:1.5},{duration_ms:2**53,exit_code:null}].entries()) {
+      const runId="obs-"+n;
+      const event={contract_version:2,run_id:runId,experiment:b.experiment,revision:b.revision,state:"failed",message:"synthetic",result};
+      await saveTerminal(selection,{digest,runId,state:event.state,event,cancelRequested:false});
+      const row=await readTerminalSummary(selection,digest,runId);
+      cases.push([row.durationMs,row.exitCode]);
+    }
+    return cases;
+  },catalog.registry);
+
+  assert.deepEqual(cases,[[null,null],[0,0],[12,-1],[null,null],[null,null],[null,null]]);
   console.log("Chromium",browser.version(),"read-only history and version isolation, atomic terminal replay passed");
 } finally {
   await browser.close();
