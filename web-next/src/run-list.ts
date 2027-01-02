@@ -44,7 +44,9 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
       if (request !== generation || !section.isConnected) return;
       for (const entry of result.rows) {
         const item = document.createElement("li");
-        item.textContent = entry.runId + " · " + entry.state;
+        const duration = entry.durationMs === null ? "Duration unknown" : entry.durationMs + " ms";
+        const exit = entry.exitCode === null ? "Exit unknown" : "Exit " + entry.exitCode;
+        item.textContent = [entry.runId, entry.state, duration, exit].join(" · ");
         list.append(item);
       }
       const count = result.rows.length;
