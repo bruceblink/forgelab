@@ -44,6 +44,8 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
   let generation = 0;
   async function show(load: Load, number: number): Promise<void> {
     const request = ++generation;
+    const lab = experiments.find(row => row.digest === picker.value);
+    if (!lab) return;
     const restore = document.activeElement === next ? next : document.activeElement === refresh ? refresh : null;
     list.replaceChildren();
     next.disabled = refresh.disabled = true;
@@ -56,7 +58,15 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
         const item = document.createElement("li");
         const duration = entry.durationMs === null ? "Duration unknown" : entry.durationMs + " ms";
         const exit = entry.exitCode === null ? "Exit unknown" : "Exit " + entry.exitCode;
-        item.textContent = [entry.runId, entry.state, duration, exit].join(" · ");
+        const details = document.createElement("details");
+        details.style.overflowWrap = "anywhere";
+        const summary = document.createElement("summary");
+        summary.textContent = [entry.runId, entry.state, duration, exit].join(" · ");
+        const identity = document.createElement("p");
+        identity.textContent = "Experiment: " + lab.experiment + " · Revision: " + lab.revision +
+          " · Manifest: " + lab.digest + " · Local record, not verified.";
+        details.append(summary, identity);
+        item.append(details);
         list.append(item);
       }
       const count = list.childElementCount;
