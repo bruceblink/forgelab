@@ -15,6 +15,15 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
   picker.add(new Option("Choose a lab", ""));
   for (const row of experiments) picker.add(new Option(row.title + " · " + row.revision, row.digest));
   picker.value = selected?.digest ?? "";
+  const statusLabel = document.createElement("label");
+  statusLabel.textContent = "Run status";
+  statusLabel.htmlFor = "run-status-filter";
+  const outcome = document.createElement("select");
+  outcome.id = statusLabel.htmlFor;
+  outcome.add(new Option("All statuses", ""));
+  for (const [value, title] of Object.entries({
+    succeeded: "Succeeded", failed: "Failed", cancelled: "Cancelled", timeout: "Timed out"
+  })) outcome.add(new Option(title, value));
   const description = document.createElement("p");
   description.textContent = "Saved in this browser · Run ID order, not time. These summaries are not new verification results.";
   const status = document.createElement("p");
@@ -30,7 +39,7 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
   refresh.textContent = "Refresh history";
   next.textContent = "Next page";
   open.textContent = "Open lab";
-  section.append(label, picker, description, status, list, refresh, next, open);
+  section.append(label, picker, statusLabel, outcome, description, status, list, refresh, next, open);
 
   let generation = 0;
   async function show(load: Load, number: number): Promise<void> {
@@ -43,13 +52,14 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
       const result = await load();
       if (request !== generation || !section.isConnected) return;
       for (const entry of result.rows) {
+        if (outcome.value && entry.state !== outcome.value) continue;
         const item = document.createElement("li");
         const duration = entry.durationMs === null ? "Duration unknown" : entry.durationMs + " ms";
         const exit = entry.exitCode === null ? "Exit unknown" : "Exit " + entry.exitCode;
         item.textContent = [entry.runId, entry.state, duration, exit].join(" · ");
         list.append(item);
       }
-      const count = result.rows.length;
+      const count = list.childElementCount;
       const summary = !result.scanned && number === 1 ? "No saved runs in this browser"
         : !count ? "No matching runs on this page" : count === 1 ? "1 run" : count + " runs";
       const more = result.next;
@@ -79,7 +89,7 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
     next.disabled = true;
     next.onclick = null;
     next.textContent = "Next page";
-    refresh.disabled = !lab;
+    outcome.disabled = refresh.disabled = !lab;
     open.hidden = !lab;
     if (!lab) {
       status.textContent = "Choose an experiment to see its saved runs.";
@@ -88,7 +98,7 @@ export function runList(experiments: readonly Experiment[], selected?: Experimen
     open.href = workspaceHref(lab);
     void show(() => readTerminalPage(workspaces, lab.digest), 1);
   }
-  picker.onchange = refresh.onclick = reset;
+  picker.onchange = outcome.onchange = refresh.onclick = reset;
   reset();
   return section;
 }
