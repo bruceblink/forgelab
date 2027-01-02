@@ -51,6 +51,15 @@ try {
   assert.match(await page.innerText("#saved-runs"),/run-00 · cancelled · 0 ms · Exit 0/);
   assert.match(await page.innerText("#saved-runs"),/run-01 · cancelled · Duration unknown · Exit unknown/);
   assert(await next.evaluate(el=>document.activeElement===el));
+  const identity = page.locator("#saved-runs details").first();
+  assert.equal(await identity.count(),1);
+  await identity.locator("summary").press("Enter");
+  const text = await identity.innerText();
+  for (const value of [lab.experiment, lab.revision, lab.digest, "not verified"]) assert(text.includes(value));
+  assert.doesNotMatch(text,/not for display/);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await next.focus();
+  assert(await next.evaluate(el=>document.activeElement===el));
   await page.keyboard.press("Enter");
   await wait("Last page");
   assert.match(await page.innerText("#saved-runs"),/run-10.*cancelled/s);
