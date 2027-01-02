@@ -8,7 +8,7 @@ import {catalog} from "../../web/src/runtime/product.mjs";
 
 const source = stripTypeScriptTypes(await readFile(new URL("../src/storage.ts", import.meta.url), "utf8"));
 const browser = await chromium.launch({headless:true});
-try {
+async function historyPage() {
   const page = await browser.newPage();
   await page.route("**/*", async route => {
     const url = new URL(route.request().url());
@@ -20,6 +20,11 @@ try {
       contentType:url.pathname.endsWith(".json") ? "application/json" : "text/javascript"});
   });
   await page.goto("https://draft.invalid");
+  return page;
+}
+
+try {
+  const page = await historyPage();
   const result = await page.evaluate(async entries => {
     const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
     const {readBrowserWorkspace} = await import("/storage.js");
@@ -176,6 +181,28 @@ try {
     return {failure,saved,duplicate,state:summary?.state};
   },catalog.registry);
   assert.deepEqual(boundary,{failure:"RangeError",saved:"saved",duplicate:"duplicate",state:"cancelled"});
+  // A fresh browser context has its own empty history.
+  const isolated = await historyPage();
+  const capacity = await isolated.evaluate(async entries => {
+    const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
+    const {saveTerminal,readTerminalSummary,TerminalStorageFull} = await import("/storage.js");
+    const selection = createWorkspaceSelection(entries);
+    const b = selection.defaultBinding;
+    const digest = b.manifest_sha256;
+    const write = (runId,message="ok") => saveTerminal(selection,{digest,runId,state:"cancelled",
+      cancelRequested:true,event:{contract_version:2,run_id:runId,experiment:b.experiment,
+        revision:b.revision,state:"cancelled",message}});
+    for (let i=0;i<99;i++) await write("slot-"+i);
+    const results = await Promise.allSettled([write("last-a"),write("last-b")]);
+    return {
+      saved:results.filter(r=>r.status==="fulfilled" && r.value==="saved").length,
+      full:results.filter(r=>r.status==="rejected" && TerminalStorageFull && r.reason instanceof TerminalStorageFull).length,
+      replay:await write("slot-0"),
+      conflict:await write("slot-0","changed").then(()=>"accepted",e=>e.message),
+      original:(await readTerminalSummary(selection,digest,"slot-0"))?.state,
+    };
+  },catalog.registry);
+  assert.deepEqual(capacity,{saved:1,full:1,replay:"duplicate",conflict:"Conflicting terminal for run ID",original:"cancelled"});
   console.log("Chromium",browser.version(),"read-only history and version isolation, atomic terminal replay passed");
 } finally {
   await browser.close();

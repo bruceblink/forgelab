@@ -233,6 +233,8 @@ export function readBrowserWorkspace(digest: string, selection: WorkspaceSelecti
 
 // Count the serialized UTF-8 record, including digest and JSON escaping.
 const terminalByteLimit = 1024 * 1024;
+export const terminalCountLimit = 100;
+export class TerminalStorageFull extends Error {}
 export class TerminalTooLarge extends RangeError {}
 
 function fitsTerminal(payload: string): boolean {
@@ -277,8 +279,16 @@ export async function saveTerminal(selection: WorkspaceSelection,
         tx.onabort = () => reject(tx.error ?? Error("Terminal transaction aborted"));
         tx.oncomplete = () => resolve(duplicate ? "duplicate" : "saved");
         existing.onsuccess = () => {
-          if (existing.result === undefined) store.add(payload, runId);
-          else if (existing.result === payload) duplicate = true;
+          if (existing.result === undefined) {
+            const count = store.count();
+            count.onsuccess = () => {
+              if (count.result < terminalCountLimit) store.add(payload, runId);
+              else {
+                reject(new TerminalStorageFull("Run history is full"));
+                tx.abort();
+              }
+            };
+          } else if (existing.result === payload) duplicate = true;
           else {
             tx.abort();
             reject(Error("Conflicting terminal for run ID"));

@@ -1,5 +1,5 @@
 import {mountProject} from "./example-tree.ts";
-import {saveTerminal, TerminalTooLarge} from "./storage.ts";
+import {saveTerminal, TerminalTooLarge, TerminalStorageFull, terminalCountLimit} from "./storage.ts";
 import {draftStorage} from "./drafts.ts";
 import {catalog, workspaces, supervisor} from "../../web/src/runtime/product.mjs";
 import {validateEventShape} from "../../runner/contract/validation.mjs";
@@ -246,6 +246,10 @@ class WorkspaceView {
       const outcome = await saveTerminal(workspaces, terminal);
       status.textContent = outcome === "saved" ? "Saved in this browser." : "Already saved in this browser.";
     } catch (error) {
+      if (error instanceof TerminalStorageFull) {
+        status.textContent = `Run not saved. This browser has reached the ${terminalCountLimit}-run limit. No history was deleted. The result is still visible.`;
+        return;
+      }
       status.textContent = error instanceof TerminalTooLarge
         ? "Run not saved. Evidence exceeds the 1 MiB limit. The result is still visible."
         : "Run not saved. The result is still visible. Check browser storage and retry.";
